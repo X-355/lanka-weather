@@ -80,7 +80,7 @@ function placeOptions(select, selected) {
   const places = state.forecast?.places || [];
   const ds = [...state.meta.towns].sort((a, b) => a.name.localeCompare(b.name));
   select.innerHTML = ds.map(d => {
-    const ts = places.filter(p => p.district === d.key).map(p => p.name).sort((a, b) => a.localeCompare(b));
+    const ts = places.filter(p => p.district === d.key && p.name !== d.name).map(p => p.name).sort((a, b) => a.localeCompare(b));
     return `<optgroup label="${d.name} District"><option value="${d.key}">${d.name} (district)</option>` +
       ts.map(n => `<option value="t:${d.key}:${n}">${n}</option>`).join("") + `</optgroup>`;
   }).join("");
@@ -125,14 +125,15 @@ function renderDistrictPanel() {
   }
   const t = state.meta.towns.find(x => x.key === selectedDistrict);
   const d = f?.towns.find(x => x.town === selectedDistrict);
-  const places = (f?.places || []).filter(p => p.district === selectedDistrict);
+  // The district's main town is its forecast point, so it gets one row, not two (the town copy differs only by rounding).
+  const places = (f?.places || []).filter(p => p.district === selectedDistrict && p.name !== t.name);
   const thr = state.meta.targets;
   if (!d) {
     panel.innerHTML = `<h2 style="margin:0 0 4px">${t.name} District</h2><p class="sub" style="margin:0">No forecast yet for this district. It starts with the first forecast after the 25-district retrain.</p>`;
     return;
   }
   const dsk = state.metrics?.metrics?.by_town?.[selectedDistrict];
-  const rows = [{ name: `${t.name} (district point)`, p_rain: d.p_rain, p_heavy: d.p_heavy, today_precip: d.today_precip, elevation: t.elevation, hl: true,
+  const rows = [{ name: `${t.name} (main town, district forecast point)`, p_rain: d.p_rain, p_heavy: d.p_heavy, today_precip: d.today_precip, elevation: t.elevation, hl: true,
                   skill: dsk ? { bss: dsk.model.bss, markov_bss: dsk.markov.bss, auc: dsk.model.auc, unseen_cell: false } : null },
                 ...places.map(p => ({ ...p, skill: state.placesBacktest[p.name] }))];
   const skillCell = r => {
