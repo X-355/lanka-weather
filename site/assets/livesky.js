@@ -35,6 +35,10 @@ const FC_HOURS = 12;
 const FC_GRID = { lat0: 4.9, lat1: 10.9, lon0: 78.4, lon1: 83.2, step: 0.4 }; // must match lankaweather/snapshots.py
 
 // frames: [{ t: Date, fc: bool, layers: [Leaflet layers] }] — past satellite frames, then forecast hours.
+// "today"/"tomorrow" for the forecast's day, by the clock in Sri Lanka.
+const dayWord = () => { const t = state?.forecast?.target_date; if (!t) return "tomorrow";
+  const d = k => new Date(Date.now() + k * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+  return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
 let map, L, state, ui = {}, frames = [], idx = 0, timer = null, base = "enhanced", rain = "none", tint = true, future = true, built = false;
 let fcCache = null, liveTimer = null, lastObs = 0;
 
@@ -338,7 +342,7 @@ function districtsOverlay() {
     p.setAttribute("stroke-width", 1.2);
     const name = state.meta.towns.find(t => t.key === key)?.name ?? key;
     const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-    title.textContent = r ? `${name}: ${Math.round(100 * r.p_rain)}% chance of rain tomorrow` : name;
+    title.textContent = r ? `${name}: ${Math.round(100 * r.p_rain)}% chance of rain ${dayWord()}` : name;
     p.appendChild(title);
     svg.appendChild(p);
   }
@@ -355,6 +359,7 @@ function refreshDistricts() {
 
 export async function renderLiveSky(appState) {
   state = appState;
+  const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
   if (built) { map.invalidateSize(); return; }
   built = true;
   L = await loadLeaflet();

@@ -212,7 +212,7 @@ function runNote(f) {
 function methodNote(towns) {
   if (!towns.some(t => t.method)) return "";
   const hy = towns.filter(t => t.method === "hybrid").length;
-  if (hy === towns.length) return ` <span class="muted">Method: hybrid, the Weather Lab model corrected with tomorrow's ECMWF, GFS and ICON rain forecasts.</span>`;
+  if (hy === towns.length) return ` <span class="muted">Method: hybrid, the Weather Lab model corrected with ECMWF, GFS and ICON rain forecasts for the same day.</span>`;
   if (hy === 0) return ` <span class="status"><span class="dot" style="background:var(--warning)"></span><b>Tonight: Weather Lab alone.</b></span> <span class="muted">The professional forecasts the hybrid needs weren't available when this was issued, so these are the model's own probabilities. The record shows which method made each forecast.</span>`;
   return ` <span class="muted">Method: hybrid for ${hy} of ${towns.length} districts; the rest (marked) are Weather Lab alone because a professional forecast was missing.</span>`;
 }

@@ -10,6 +10,7 @@ const OM = "https://api.open-meteo.com/v1/forecast";
 const AQ = "https://air-quality-api.open-meteo.com/v1/air-quality";
 const FLOOD = "https://flood-api.open-meteo.com/v1/flood";
 const MARINE = "https://marine-api.open-meteo.com/v1/marine";
+const ENS = "https://ensemble-api.open-meteo.com/v1/ensemble";
 const TZ = "Asia/Colombo";
 const $ = id => document.getElementById(id);
 const pct = x => (x == null ? "–" : `${Math.round(100 * x)}%`);
@@ -167,7 +168,7 @@ async function load(place) {
   const panels = ["wx-now", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
   panels.forEach(id => $(id).innerHTML = `<p class="muted small">Loading…</p>`);
   const common = { latitude: place.lat, longitude: place.lon, timezone: TZ };
-  const [fc, aq, fl, mr] = await Promise.allSettled([
+  const [fc, aq, fl, mr, en] = await Promise.allSettled([
     q(OM, { ...common, forecast_days: 7,
       current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
       hourly: "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index",
@@ -176,9 +177,11 @@ async function load(place) {
     q(FLOOD, { latitude: place.lat, longitude: place.lon, forecast_days: 10, past_days: 7,
       daily: "river_discharge,river_discharge_mean,river_discharge_p75,river_discharge_max" }),
     q(MARINE, { ...common, forecast_days: 3, current: "wave_height,wave_direction,wave_period,sea_surface_temperature", daily: "wave_height_max" }),
+    // ECMWF's 51-member ensemble: share of members with >= 1 mm over the whole day, the same question ours answers.
+    q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 }),
   ]);
   if (current !== place) return;  // the visitor picked another place meanwhile
-  renderNow(place, fc.value);
+  renderNow(place, fc.value, en.value);
   renderHourly(fc.value);
   renderDaily(fc.value);
   renderAir(aq.value);
@@ -191,12 +194,22 @@ async function load(place) {
 
 const fail = (id, what) => { $(id).innerHTML = `<p class="muted small">Couldn't load ${what} right now. Try again in a minute.</p>`; };
 
-function renderNow(place, f) {
+// Share of ensemble members whose total for the local day reaches the threshold (needs a near-full day of hours).
+function ensChance(e, date, mm) {
+  const h = e?.hourly; if (!h) return null;
+  const idx = h.time.map((t, i) => t.startsWith(date) ? i : -1).filter(i => i >= 0);
+  const mem = Object.keys(h).filter(k => k.startsWith("precipitation"));
+  const tots = mem.map(k => idx.map(i => h[k][i])).filter(v => v.filter(x => x != null).length >= 20).map(v => v.reduce((a, x) => a + (x || 0), 0));
+  return tots.length >= 20 ? { p: tots.filter(t => t >= mm).length / tots.length, n: tots.length } : null;
+}
+
+function renderNow(place, f, ens) {
   if (!f) return fail("wx-now", "the forecast");
   const c = f.current, [word, icon] = wmo(c.weather_code), ours = ourForecast(place);
   // Look up the professional forecast for the same date as ours, never by position ("tomorrow").
   const di = ours ? f.daily.time.indexOf(ours.target) : -1;
-  const proP = di >= 0 ? f.daily.precipitation_probability_max?.[di] : null;
+  const proP = di >= 0 ? f.daily.precipitation_probability_max?.[di] : null, proMM = di >= 0 ? f.daily.precipitation_sum?.[di] : null;
+  const mm = state.meta?.targets?.rain_mm ?? 1, E = ours ? ensChance(ens, ours.target, mm) : null;
   const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   const tomISO = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: TZ });
   const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "";
@@ -215,7 +228,9 @@ function renderNow(place, f) {
     </div>
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
       <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })})</b>:
-      our model says <b>${pct(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}; the professional forecast's chance for the same day is <b>${proP == null ? "–" : proP + "%"}</b>.
+      our model's chance of at least ${mm} mm over the day is <b>${pct(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""};
+      the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.
+      <div class="muted small" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
       <span class="muted small">Ours is for ${ours.label}; see the Forecast checker tab for how each is tested.</span></div>` : ""}
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p>`;
 }
@@ -251,7 +266,7 @@ function renderDaily(f) {
       <td class="num"><b>${r0(d.temperature_2m_max[i])}°</b> / ${r0(d.temperature_2m_min[i])}°</td><td class="num">${r0(d.apparent_temperature_max[i])}°</td>
       <td class="num">${d.precipitation_probability_max[i] ?? "–"}%</td><td class="num">${r1(d.precipitation_sum[i])} mm</td>
       <td class="num">${r0(d.wind_speed_10m_max[i])} km/h</td><td class="num">${r1(d.uv_index_max[i])}</td></tr>`).join("")}
-    </tbody></table></div><p class="muted small" style="margin:8px 0 0">Source: Open-Meteo (ECMWF and other national weather models).</p>`;
+    </tbody></table></div><p class="muted small" style="margin:8px 0 0">Source: Open-Meteo (ECMWF and other national weather models). “Chance of rain” is the highest hourly chance of any rain (0.1 mm or more) during the day, not the chance of a wet day.</p>`;
 }
 
 function renderAir(a) {
