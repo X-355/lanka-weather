@@ -409,7 +409,7 @@ function renderScoreboards() {
   const F = M.fair;
   if (F) {
     const b = F.bootstrap, dHE = b.diff["hybrid - ecmwf_cal"], dME = b.diff["model - ecmwf_cal"];
-    $("fc-nwp-lede").innerHTML = `A fair test, probability against probability. ECMWF gives rain amounts, so its forecasts are turned into probabilities using how often ECMWF's amounts came true in ${F.fit_period[0].slice(0, 7)} → ${F.fit_period[1].slice(0, 7)}. Scored as plain yes/no, as before, ECMWF looks far worse than it is. The <b>hybrid</b> feeds tomorrow's ECMWF, GFS and ICON rain into the Weather Lab forecast, the way forecast offices correct weather models. It was fitted on the same earlier months only. Every row is scored on the same <b>${F.n_test.toLocaleString()} later district-days</b> (${F.test_period[0]} → ${F.test_period[1]}).`;
+    $("fc-nwp-lede").innerHTML = `A fair test, probability against probability. ECMWF gives rain amounts, so its forecasts are turned into probabilities using how often ECMWF's amounts came true in ${F.fit_period[0].slice(0, 7)} → ${F.fit_period[1].slice(0, 7)}. Scored as plain yes/no, as before, ECMWF looks far worse than it is. The <b>hybrid</b> feeds ECMWF, GFS and ICON's next-day rain into the Weather Lab forecast, the way forecast offices correct weather models. It was fitted on the same earlier months only. Every row is scored on the same <b>${F.n_test.toLocaleString()} later district-days</b> (${F.test_period[0]} → ${F.test_period[1]}).`;
     const rows2 = Object.entries(F.entries).map(([k, v]) => ({ ...v, key: k, ci: b.skill[k], hl: k === "hybrid" }));
     $("fc-nwp").innerHTML = scoreTable(rows2, [
       { label: "Forecast", get: r => r.label }, { label: "Type", get: r => `<span class="muted">${r.kind}</span>` },
