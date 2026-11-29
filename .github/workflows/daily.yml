@@ -1,8 +1,9 @@
 name: Daily forecast
 
-# 17:35 UTC = 23:05 Sri Lanka time, so "today" is almost complete when the forecast for tomorrow is issued.
-# GitHub may start scheduled jobs late at busy times, so there is a backup schedule. A run that starts outside
-# 18:00–23:59 local time still updates data and the site but does not issue a forecast.
+# The evening forecast is issued 18:00–22:00 Sri Lanka time (12:30–16:30 UTC), the "evening" slot that is scored.
+# GitHub may start scheduled jobs late at busy times, so there are backup schedules (18:05, 18:25, 18:55, 19:40).
+# A run that starts 22:00–24:00 is kept but labelled "off-schedule" and not scored in the headline; a run after
+# midnight still updates data and the site but does not issue a forecast.
 
 on:
   schedule:
