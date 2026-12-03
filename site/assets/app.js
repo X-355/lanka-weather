@@ -704,37 +704,47 @@ async function renderSoil() {
     try {
       const meta = await get("landslide_soil.json");
       const ks = Object.keys(meta.points);
-      const q = new URLSearchParams({ latitude: ks.map(k => meta.points[k][0]).join(","), longitude: ks.map(k => meta.points[k][1]).join(","),
-        hourly: meta.layers.join(","), daily: "precipitation_sum", past_days: 30, forecast_days: 1, models: "ecmwf_ifs025", timezone: "Asia/Colombo" });
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`);
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
-      soilData = { meta, ks, data: Array.isArray(j) ? j : [j] };
+      const lat = ks.map(k => meta.points[k][0]).join(","), lon = ks.map(k => meta.points[k][1]).join(",");
+      const iso = d => new Date(Date.now() + 5.5 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
+      // Soil: ERA5, the same source as the record it is compared with and the test (the forecast model's soil differs
+      // from ERA5 by a lot at some points). ERA5 runs a few days behind, so this is the latest day it has.
+      const qs = new URLSearchParams({ latitude: lat, longitude: lon, hourly: meta.layers.join(","), start_date: iso(14), end_date: iso(0),
+        models: "era5", timezone: "Asia/Colombo" });
+      // Rain: the forecast model's last 30 days at the same points.
+      const qr = new URLSearchParams({ latitude: lat, longitude: lon, daily: "precipitation_sum", past_days: 30, forecast_days: 1,
+        models: "ecmwf_ifs025", timezone: "Asia/Colombo" });
+      const [rs, rr] = await Promise.all([fetch(`https://archive-api.open-meteo.com/v1/archive?${qs}`), fetch(`https://api.open-meteo.com/v1/forecast?${qr}`)]);
+      if (!rs.ok || !rr.ok) throw new Error(rs.status + " " + rr.status);
+      const [js, jr] = await Promise.all([rs.json(), rr.json()]);
+      const arr = j => Array.isArray(j) ? j : [j];
+      soilData = { meta, ks, soil: arr(js), data: arr(jr) };
     } catch (e) {
       card.innerHTML = `<h2 style="margin:0 0 4px">How wet the ground already is</h2><p class="sub">Couldn't load ground wetness right now. Try again in a minute.</p>`;
       return;
     }
   }
-  const { meta, ks, data } = soilData, T = meta.test;
-  const nowKey = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 13) + ":00";
-  const month = +nowKey.slice(5, 7);
+  const { meta, ks, soil, data } = soilData, T = meta.test;
+  let asOf = null;
   const rows = ks.map((k, i) => {
-    const h = data[i]?.hourly, d = data[i]?.daily;
-    let at = h ? h.time.indexOf(nowKey) : -1;
-    if (at < 0 && h) at = h.time.length - 1;
-    const p = meta.layers.map(L => { let j = at; while (j > 0 && h[L][j] == null) j--; return soilPct(h?.[L]?.[j], meta.clim[k]?.[L]?.[month]); });
+    const h = soil[i]?.hourly, d = data[i]?.daily;
+    // latest 00:00 with all three layers (the value the test used: the ground before that day's rain)
+    let at = h ? h.time.length - 1 : -1;
+    while (at >= 0 && !(h.time[at].endsWith("T00:00") && meta.layers.every(L => h[L][at] != null))) at--;
+    const day = at >= 0 ? h.time[at].slice(0, 10) : null;
+    if (day && (!asOf || day < asOf)) asOf = day;
+    const p = meta.layers.map(L => at < 0 ? null : soilPct(h[L][at], meta.clim[k]?.[L]?.[+day.slice(5, 7)]));
     const pr = d?.precipitation_sum || [], n = pr.length;   // last value is today (still being forecast)
     const sum = (a, b) => pr.slice(a, b).reduce((s, v) => s + (v || 0), 0);
-    return { k, name: state.forecast?.towns.find(t => t.town === k)?.name || k, p, r3: n > 3 ? sum(n - 4, n - 1) : null, r30: n > 30 ? sum(n - 31, n - 1) : null };
+    return { k, day, name: state.forecast?.towns.find(t => t.town === k)?.name || k, p, r3: n > 3 ? sum(n - 4, n - 1) : null, r30: n > 30 ? sum(n - 31, n - 1) : null };
   }).sort((a, b) => (b.p[2] ?? -1) - (a.p[2] ?? -1));
   const cell = p => p == null ? `<td class="num muted">–</td>` : `<td class="num"><b${p >= 90 ? ' style="color:var(--serious)"' : ""}>${p >= 99 ? "≥ 99%" : Math.round(p) + "%"}</b><div class="muted small">${wetWord(p)}</div></td>`;
   const repo = "https://github.com/X-355/lanka-weather/blob/main";
   card.innerHTML = `<h2 style="margin:0 0 4px">How wet the ground already is</h2>
     <p class="notice" style="margin:0 0 10px;border-left-color:var(--neutral)"><b>Information, not a forecast.</b> We tested whether knowing how wet the ground is helps pick out the days when landslides were actually recorded (Disaster Management Centre and NASA records, ${T.test_events} landslide days from ${T.cutoff.slice(0, 4)} to ${T.end.slice(0, 4)}, with the rules fixed in advance). It didn't: rain that day, over the last 3 days and over the month before scored ${T.auc_rain_only.toFixed(2)} with or without it (0.5 is a coin toss, 1 is perfect). So these numbers are shown as they are and not turned into a chance. <a href="${repo}/experiments/landslide_soil_RULES.md" rel="noopener">Rules</a> · <a href="${repo}/reports/experiments/landslide_soil.json" rel="noopener">results</a>.</p>
-    <p class="sub small" style="margin:0 0 8px">Water in the soil in three layers down to 1 m at each district's point right now, from the ECMWF forecast model, compared with the same point's record for ${MONTHS_LONG[month - 1]} since ${meta.since}: 90% means wetter than 90% of past ${MONTHS_LONG[month - 1]} days. Wet ground drains slowly, so the deep layer shows how much rain has built up over weeks. Rain totals are the model's for the same point (today not included). The live values come from ECMWF's forecast model and the record from ERA5, close relatives but not identical, so treat a few percent either way as noise. One point stands for a whole district, so slopes nearby can be much wetter or drier.</p>
+    <p class="sub small" style="margin:0 0 8px">Water in the soil in three layers down to 1 m at each district's point on <b>${asOf ? fmtDate(asOf) : "–"}</b>, the latest day in ERA5 (it runs a few days behind), compared with the same point's record for ${MONTHS_LONG[+(asOf || "0000-01").slice(5, 7) - 1]} since ${meta.since}: 90% means wetter than 90% of past ${MONTHS_LONG[+(asOf || "0000-01").slice(5, 7) - 1]} days. Wet ground drains slowly, so the deep layer shows how much rain has built up over weeks. ERA5 is used because it's what the record and the test use; the forecast model's soil differs from it a lot at some points. Rain totals are the forecast model's for the same point, up to yesterday. One point stands for a whole district, so slopes nearby can be much wetter or drier.</p>
     <div class="table-scroll"><table class="data"><thead><tr><th>District</th>${SOIL_LAYERS.map(l => `<th class="num">Soil ${l}</th>`).join("")}<th class="num">Rain, last 3 days</th><th class="num">Rain, last 30 days</th></tr></thead>
     <tbody>${rows.map(r => `<tr><td>${r.name}</td>${r.p.map(cell).join("")}<td class="num">${r.r3 == null ? "–" : Math.round(r.r3) + " mm"}</td><td class="num">${r.r30 == null ? "–" : Math.round(r.r30) + " mm"}</td></tr>`).join("")}</tbody></table></div>
-    <p class="muted small" style="margin:8px 0 0">Soil and rain now: ECMWF IFS through <a href="https://open-meteo.com">Open-Meteo</a>. Record since ${meta.since}: ERA5 (the same source as the rest of the site's history). Landslide records: DesInventar Sri Lanka (Disaster Management Centre) and NASA's Global Landslide Catalog.</p>`;
+    <p class="muted small" style="margin:8px 0 0">Soil: ERA5 through <a href="https://open-meteo.com">Open-Meteo</a>, the same source as the record since ${meta.since} and the test. Rain: ECMWF IFS through Open-Meteo. Landslide records: DesInventar Sri Lanka (Disaster Management Centre) and NASA's Global Landslide Catalog.</p>`;
 }
 const badgeLS = ([, lvl, colour, css]) => `<span class="status"><span class="dot" style="background:${css}"></span>${lvl} (${colour})</span>`;
 
