@@ -4,6 +4,7 @@
 // Data: USGS real-time GeoJSON feeds (free, no key, updated about every minute).
 
 const USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary";
+import { tr, LANG } from "./i18n.js?v=dev";
 import { loadMapLibre, makeMap, whenLoaded, tooltip, resolveColour } from "./mapbase.js?v=dev";
 const TZ = "Asia/Colombo";
 const $ = id => document.getElementById(id);
@@ -52,6 +53,8 @@ const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 60 
 export function checkBanner(hits) {
   if (!hits.length) return "";
   const q = hits.sort((a, b) => b.mag - a.mag)[0];
+  if (LANG !== "en") return `<div class="notice quake-alert" role="alert">${tr("tsunami_alert", "", { mag: q.mag.toFixed(1), place: q.place, when: fmtT(q.time),
+    ago: ago(q.time), dist: Math.round(q.dist).toLocaleString(), depth: Math.round(q.depth) })}</div>`;
   return `<div class="notice quake-alert" role="alert"><b>Large earthquake: magnitude ${q.mag.toFixed(1)}, ${q.place}</b>, ${fmtT(q.time)} Sri Lanka time
     (${ago(q.time)}), about ${Math.round(q.dist).toLocaleString()} km from Sri Lanka, ${Math.round(q.depth)} km deep${q.zone ? `, in the ${q.zone}` : ""}.
     <b>This site does not assess tsunami threat.</b> Check the official bulletin now: <a href="https://www.meteo.gov.lk" rel="noopener">Department of Meteorology</a>
@@ -107,8 +110,8 @@ async function drawMap() {
 function render() {
   const hits = needsCheck(qs);
   $("eq-check").innerHTML = hits.length ? checkBanner(hits)
-    : `<div class="notice" style="border-left-color:var(--good)"><b>No large shallow earthquake in a tsunami source zone in the last ${CHECK_HOURS} hours.</b>
-       This page only watches earthquakes; it is not a tsunami warning. Official warnings come from the Department of Meteorology and the DMC.</div>`;
+    : `<div class="notice" style="border-left-color:var(--good)">${tr("tsunami_quiet", `<b>No large shallow earthquake in a tsunami source zone in the last {hours} hours.</b>
+       This page only watches earthquakes; it is not a tsunami warning. Official warnings come from the Department of Meteorology and the DMC.`, { hours: String(CHECK_HOURS) })}</div>`;
   const near = qs.filter(q => q.dist < 600);
   $("eq-status").textContent = `Updated ${new Date().toLocaleTimeString((window.LOC || "en-GB"), { timeZone: TZ, hour: "2-digit", minute: "2-digit" })} Sri Lanka time from USGS; refreshes every 2 minutes while this page is open. ${qs.length} earthquakes in the region this week${near.length ? `, ${near.length} within 600 km of Sri Lanka` : ", none within 600 km of Sri Lanka"}.`;
   $("eq-list").innerHTML = qs.length ? `<div class="table-scroll"><table class="data"><thead><tr><th>When (Sri Lanka time)</th><th class="num">Magnitude</th><th class="num">Depth</th>
