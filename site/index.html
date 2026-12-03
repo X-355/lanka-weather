@@ -62,6 +62,17 @@
       <p class="sub small" id="fc-rank-note" style="margin:8px 0 0"></p>
     </div>
 
+    <details class="explain" style="margin-top:24px">
+      <summary>How to read the scores below</summary>
+      <ul>
+        <li><b>"Better than the calendar odds" (Brier skill).</b> Each forecast is compared with simply saying how often it usually rains on that date. 0% means no better than the calendar; 30% means its errors are 30% smaller; below 0% means you'd do better just using the calendar.</li>
+        <li><b>Honest chances (the reliability chart).</b> When the site says 70%, it should rain on about 7 in 10 of those days. Points on the dashed line mean the chances can be taken at face value.</li>
+        <li><b>Ranking (AUC).</b> How often a rainier day got a higher chance than a drier one. 0.5 is a coin toss, 1 is perfect.</li>
+        <li><b>Ranges (small grey numbers).</b> How much a score could move by luck. If the range for a difference includes 0, that difference isn't proven.</li>
+        <li><b>District-days.</b> One district on one day. The more of them, the more a score can be trusted.</li>
+      </ul>
+    </details>
+
     <h2>Live track record</h2>
     <p class="sub">Each night's forecast is saved before the day happens and can't be changed afterwards. About six days later it's scored against the reanalysis rainfall.</p>
     <div id="fc-ledger"></div>

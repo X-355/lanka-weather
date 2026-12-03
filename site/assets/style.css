@@ -380,3 +380,9 @@ path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }
 #about-body .about-list { margin: 0; padding-left: 20px; }
 #about-body .about-list li { margin: 4px 0; }
 #about-body td { vertical-align: top; }
+
+/* plain-language explainers */
+details.explain { border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; background: var(--surface-1); }
+details.explain summary { cursor: pointer; font-weight: 600; }
+details.explain ul { margin: 8px 0 2px; padding-left: 20px; color: var(--text-2, inherit); }
+details.explain li { margin: 6px 0; line-height: 1.5; }

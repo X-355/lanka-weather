@@ -979,9 +979,9 @@ renderers.about = () => {
   const rows = [
     ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
       tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against NASA satellite rain and rain gauges, and scored every night`)],
-    ["How much rain (1–10, 10–50, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+",
+    ["How much rain (1–10, 10–50, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
       tested("Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research, with low skill on such rare days", "good")],
-    ["Landslide rain watch", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
+    ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
       tested("The models' numbers are shown as they are. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
     ["How wet the ground already is (landslide watch)", "Soil water at three depths down to 1 m (ECMWF via Open-Meteo, record from ERA5) and multi-day rain",
       tested("Tested against real landslide records (Disaster Management Centre and NASA) with rules fixed in advance: it didn't add to rain alone, so it's shown as information, not as a chance", "warning")],
@@ -1018,11 +1018,11 @@ renderers.about = () => {
   <p><b>Rain amounts.</b> Separate models give the chance of 10 mm or more, 25 mm or more and 50 mm or more. Together with the 1 mm chance, they split tomorrow into dry, 1–10 mm, 10–50 mm and 50 mm or more.</p>
 
   <h2>How it's tested</h2>
-  <p><b>Never graded on days it learned from.</b> The records are split by date, never shuffled: the model learned from ${span(sp.train)}; ${span(sp.valid)} was used only to decide when to stop training; and it was graded on ${span(sp.test)}, which it never saw. Every forecast, ours and the professional ones, is scored on exactly the same days.</p>
-  ${fs.hybrid ? `<p><b>Results.</b> On the later test days (${per}), the published hybrid was <b>${pct(fs.hybrid.bss, 0)}</b> better than the calendar odds, our model alone ${pct(fs.model?.bss, 0)} and ECMWF alone (calibrated) ${pct(fs.ecmwf_cal?.bss, 0)}. "Better than the calendar odds" is the Brier skill score: 0% means no better than knowing how often it usually rains on that date. The Forecast checker tab has the full results, with error ranges.</p>` : ""}
+  <p><b>Never graded on days it learned from.</b> The records are split by date, never shuffled: the model learned from ${span(sp.train)}; ${span(sp.valid)} was used only to decide when to stop training; and it was graded on ${span(sp.test)}, which it never saw. Every comparison scores all the forecasts on exactly the same days.</p>
+  ${fs.hybrid ? `<p><b>Results.</b> The archive of professional forecasts is shorter, and the hybrid was fitted on its earlier part, so the head-to-head uses only the later days (${F.test_period ? `${monthYear(F.test_period[0])} to ${monthYear(F.test_period[1])}` : ""}). On those days the published hybrid was <b>${pct(fs.hybrid.bss, 0)}</b> better than the calendar odds, our model alone ${pct(fs.model?.bss, 0)} and ECMWF alone (calibrated) ${pct(fs.ecmwf_cal?.bss, 0)}. "Better than the calendar odds" is the Brier skill score: 0% means no better than knowing how often it usually rains on that date. The Forecast checker tab has the full results, with error ranges.</p>` : ""}
   <p><b>Simple rivals it has to beat.</b> <i>Calendar odds</i>: how often it rained at that town within 15 days of the date in the training years. <i>Yesterday's pattern</i> (a Markov chain): the same, split by whether it rained today. <i>Persistence</i>: tomorrow will be like today.</p>
   <p><b>What counts as the truth.</b> The main scores use ERA5, a reconstruction of past weather for a ~25 km square around each town. It isn't a rain gauge: it smooths out showers, records too many drizzle days and underestimates extremes, and it's made by ECMWF, whose model also feeds the hybrid. So every forecast is also checked against two records no model has seen: NASA's satellite rainfall (GPM IMERG) and rain gauges (NOAA, quality-checked).</p>
-  <p><b>Rules fixed in advance.</b> Whenever something new is added (a model, a rain amount, the landslide chance), its pass mark is written down before the result is known, and it's only shown on the site if it passes.</p>
+  <p><b>Rules fixed in advance.</b> Whenever something new is added (a model, a rain amount, the landslide chance), its pass mark is written down before the result is known, and it's only shown as a forecast if it passes. If it fails, it's left off, or shown as plain information and labelled as such (like ground wetness on the Landslide watch).</p>
 
   <h2>Every night</h2>
   <p>The forecast is made between 18:00 and 22:00 Sri Lanka time and saved before the day starts; a later run that evening never replaces it, and one started by hand after 22:00 saves nothing. About a day later it's checked against NASA's satellite rain, and about six days later against ERA5. The model is retrained every month on all the data up to then, test years included, so each new month of weather is added; the nightly record then shows how that model does.</p>
@@ -1030,6 +1030,7 @@ renderers.about = () => {
 
   <h2>Limits</h2>
   <p>A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested here. And this is a research project, not a weather service.</p>
+  <p>The Sinhala and Tamil versions were translated by us and are being checked by native speakers. If anything reads wrong, use the link at the top of the page.</p>
   <p class="muted small">Full evaluation report: <a href="data/REPORT.md">REPORT.md</a> · the models on Hugging Face: <a href="https://huggingface.co/xi1514r/lanka-weather">xi1514r/lanka-weather</a> · code: <a href="https://github.com/X-355/lanka-weather">github.com/X-355/lanka-weather</a></p>`;
 };
 
