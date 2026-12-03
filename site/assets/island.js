@@ -2,6 +2,7 @@
 // Fetched live in the browser from Open-Meteo (forecast + marine), many places per request. Both views are simple,
 // stated rules on professional forecasts; neither is tested here, and each says so.
 
+import { tr } from "./i18n.js?v=dev";
 const OM = "https://api.open-meteo.com/v1/forecast";
 const MARINE = "https://marine-api.open-meteo.com/v1/marine";
 const TZ = "Asia/Colombo";
@@ -10,7 +11,7 @@ const r0 = x => (x == null ? "–" : Math.round(x));
 const r1 = x => (x == null ? "–" : (Math.round(x * 10) / 10).toString());
 const STATUS = { good: "var(--good)", warning: "var(--warning)", serious: "var(--serious)", critical: "var(--critical)", neutral: "var(--neutral)" };
 const badge = (l, t) => `<span class="status"><span class="dot" style="background:${STATUS[l]}"></span>${t}</span>`;
-const dayName = (iso, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(iso + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+const dayName = (iso, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(iso + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric" });
 
 // Destinations, grouped by area. sea: a point just offshore for the marine forecast (beach places only).
 const PLACES = [
@@ -81,7 +82,7 @@ async function renderGood() {
   const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
   box.innerHTML = `<p style="margin:0 0 10px">Best this week: <b>${best.slice(0, 4).join(", ")}</b> (${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</p>
     <div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
-      <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "narrow" })}</span>`).join("")}</th>
+      <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "narrow" })}</span>`).join("")}</th>
       <th class="num">Sun a day</th><th class="num">Rain, week</th><th>Notes</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td><td class="muted">${r.area}</td><td class="num"><b>${r.good}</b>/7</td>
         <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td>
@@ -125,7 +126,7 @@ async function renderSea() {
         const g = r.w.wind_gusts_10m_max[j], wv = r.m.wave_height_max?.[j], [l, t] = seaLevel(g, wv);
         return `<td>${badge(l, t)}<div class="muted small">waves ${r1(wv)} m · gusts ${r0(g)} km/h</div></td>`; }).join("")}</tr>`).join("")}
     </tbody></table></div>
-    <p class="muted small" style="margin:8px 0 0"><b>Don't go out:</b> gusts of 60 km/h or more, or waves of 2.5 m or more. <b>Take care:</b> gusts of 50 km/h or more, or waves of 1.5 m or more. Our simple rule on Open-Meteo's wind and wave forecasts (a few km offshore), roughly matching the wind speeds at which the Department of Meteorology warns fishing communities; not tested here. Storms can build within hours: <b>the Department of Meteorology's sea area forecasts and warnings are the official ones</b> (<a href="https://www.meteo.gov.lk">meteo.gov.lk</a>).</p>`;
+    <p class="muted small" style="margin:8px 0 0">${tr("sea_rule", `<b>Don't go out:</b> gusts of 60 km/h or more, or waves of 2.5 m or more. <b>Take care:</b> gusts of 50 km/h or more, or waves of 1.5 m or more. Our simple rule on Open-Meteo's wind and wave forecasts (a few km offshore), roughly matching the wind speeds at which the Department of Meteorology warns fishing communities; not tested here. Storms can build within hours: <b>the Department of Meteorology's sea area forecasts and warnings are the official ones</b> (<a href="https://www.meteo.gov.lk">meteo.gov.lk</a>).`)}</p>`;
 }
 
 let built = false;

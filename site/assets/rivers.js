@@ -62,7 +62,7 @@ const RESERVOIRS = [
 const STATUS = { neutral: "var(--neutral)", good: "var(--good)", warning: "var(--warning)", serious: "var(--serious)", critical: "var(--critical)" };
 const badge = (l, t) => `<span class="status"><span class="dot" style="background:${STATUS[l]}"></span>${t}</span>`;
 const r0 = x => (x == null ? "–" : Math.round(x).toLocaleString());
-const fmtD = s => new Date(s + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const fmtD = s => new Date(s + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" });
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
 
 // The label follows the "× average" number shown beside it (peak flow ÷ long-term average for that date).
@@ -270,7 +270,7 @@ export async function renderRivers() {
   rivers = rv.status === "fulfilled" ? rv.value : [];
   reservoirs = rs.status === "fulfilled" ? rs.value : [];
   $("rv-status").textContent = !(rivers.length || reservoirs.length) ? "Couldn't reach the river and rain services. Try again in a minute."
-    : source ? `Data updated ${new Date(source).toLocaleString("en-GB", { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" })} Sri Lanka time (refreshed every 3 hours; the river model itself updates once a day).` : "";
+    : source ? `Data updated ${new Date(source).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" })} Sri Lanka time (refreshed every 3 hours; the river model itself updates once a day).` : "";
   if (!rivers.length) $("rv-rivers").innerHTML = `<p class="muted small">River data unavailable right now.</p>`;
   if (!reservoirs.length) $("rv-res").innerHTML = `<p class="muted small">Reservoir rain data unavailable right now.</p>`;
   drawMap();

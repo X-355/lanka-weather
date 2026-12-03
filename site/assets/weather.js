@@ -1,5 +1,6 @@
 // Weather tab: the full picture for any district capital, town, or the visitor's own location.
 import { fill, fitSoon } from "./fit.js?v=dev";
+import { tr } from "./i18n.js?v=dev";
 // Everything is fetched live in the browser from free, keyless services, and each card names its source:
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
@@ -69,8 +70,8 @@ function moon(d = new Date()) {
   return { name: names[i], icon: icons[i], illum: (1 - Math.cos(2 * Math.PI * age / SYNODIC)) / 2, nextFull };
 }
 
-const fmtTime = s => s ? new Date(s).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "–";
-const fmtDay = (s, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(s + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+const fmtTime = s => s ? new Date(s).toLocaleTimeString((window.LOC || "en-GB"), { hour: "2-digit", minute: "2-digit" }) : "–";
+const fmtDay = (s, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(s + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric" });
 const q = (base, params) => fetch(`${base}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : Promise.reject(r.status));
 
 let state, places = [], built = false, cyclones = null, current = null;
@@ -229,7 +230,7 @@ function renderNow(place, f, ens) {
       </div>
     </div>
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
-      <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })})</b>:
+      <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
       our model's chance of at least ${mm} mm over the day is <b>${pct(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""};
       the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.
       <div class="muted small" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
@@ -262,13 +263,13 @@ function renderTimes(f, e) {
   const grid = days.map(d => ({ d, cells: BLOCKS.map(B => cell(d, B)) }));
   const anyThunder = grid.flatMap(g => g.cells).some(c => c.thunder && !c.past);
   const col = p => p == null ? "var(--surface-2)" : `color-mix(in oklab, var(--series-1) ${Math.round(8 + 70 * p)}%, var(--surface-2))`;
-  $("wx-times").innerHTML = grid.map((g, k) => `<div class="tod-row"><div class="tod-day">${k === 0 ? "Today" : "Tomorrow"}<span class="muted small">${new Date(g.d + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span></div>
+  $("wx-times").innerHTML = grid.map((g, k) => `<div class="tod-row"><div class="tod-day">${k === 0 ? "Today" : "Tomorrow"}<span class="muted small">${new Date(g.d + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" })}</span></div>
       ${g.cells.map(c => `<div class="tod-cell${c.past ? " past" : ""}" style="background:${c.past ? "transparent" : col(c.p)}">
         <div class="tod-name">${c.icon} ${c.name}</div>
         <div class="tod-p">${c.past ? "–" : c.p == null ? "–" : pct(c.p)}</div>
         <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
         ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⛈ Thunder ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
-    (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)"><b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.</p>` : "") +
+    (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)">${tr("lightning", `<b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.`)}</p>` : "") +
     `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the main forecast's total for the block. Thunder: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
 }
 
@@ -278,8 +279,8 @@ function renderHourly(f) {
   let start = h.time.findIndex(t => new Date(t).getTime() >= now - 3600e3);
   if (start < 0) start = 0;
   const idx = [...Array(48).keys()].map(i => start + i).filter(i => i < h.time.length);
-  const cats = idx.map(i => { const d = new Date(h.time[i]); return d.getHours() === 0 ? d.toLocaleDateString("en-GB", { weekday: "short" }) : `${d.getHours()}:00`; });
-  const tip = i => new Date(h.time[idx[i]]).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
+  const cats = idx.map(i => { const d = new Date(h.time[i]); return d.getHours() === 0 ? d.toLocaleDateString((window.LOC || "en-GB"), { weekday: "short" }) : `${d.getHours()}:00`; });
+  const tip = i => new Date(h.time[idx[i]]).toLocaleString((window.LOC || "en-GB"), { weekday: "short", hour: "2-digit", minute: "2-digit" });
   $("wx-hourly").innerHTML = `<h3 style="margin:0 0 4px;font-size:15px">Temperature (°C)</h3><div id="wx-h-t"></div>
     <h3 style="margin:14px 0 4px;font-size:15px">Chance of rain (%)</h3><div id="wx-h-p"></div>`;
   // Start compact; fit.js grows both charts to fill the box when the Air quality box beside it is taller.
@@ -320,7 +321,7 @@ function renderFarm(f) {
   const spells = [];
   for (let i = 0; i < n;) { if (!dry(i)) { i++; continue; } let j = i; while (j + 1 < n && dry(j + 1)) j++; if (j > i) spells.push([i, j]); i = j + 1; }
   const heavy = d.time.map((_, i) => i).filter(i => (d.precipitation_sum[i] ?? 0) >= 25);
-  const m = new Date().toLocaleDateString("en-GB", { timeZone: TZ, month: "numeric" }) - 1;
+  const m = new Date().toLocaleDateString((window.LOC || "en-GB"), { timeZone: TZ, month: "numeric" }) - 1;
   const season = m >= 8 || m <= 2
     ? ["Maha", "The main season, with the northeast monsoon. Paddy is usually sown in September–October and harvested from January to March."]
     : ["Yala", "The minor season, with the southwest monsoon. Paddy is usually sown in April–May and harvested in August–September."];
@@ -406,15 +407,15 @@ function renderSun(f, place) {
   $("wx-sun").innerHTML = `<div class="grid kpis">
     <div class="kpi"><div class="label">Sunshine tomorrow</div><div class="value" style="font-size:22px">${sun == null ? "–" : `${(sun / 3600).toFixed(1)} h`}</div><div class="note">${sun == null || !d.daylight_duration?.[1] ? "" : `of ${(d.daylight_duration[1] / 3600).toFixed(1)} h daylight`}</div></div>
     <div class="kpi"><div class="label">UV tomorrow</div><div class="value" style="font-size:22px">${uv == null ? "–" : `${Math.round(uv)}`}</div><div class="note">${uv == null ? "" : `${badge(uvk, uvl)} ${uvadv}`}</div></div>
-    <div class="kpi"><div class="label">Solar panels tomorrow</div><div class="value" style="font-size:22px">${sv ? `${Math.round(100 * sv.ratio)}%` : "–"}</div><div class="note">${sv ? `of a normal ${new Date(d.time[1] + "T00:00").toLocaleDateString("en-GB", { month: "long" })} day: ${solarWord(sv.ratio)} (${sv.kwh.toFixed(1)} vs ${sv.normal.toFixed(1)} kWh/m² sunlight)` : ""}</div></div>
+    <div class="kpi"><div class="label">Solar panels tomorrow</div><div class="value" style="font-size:22px">${sv ? `${Math.round(100 * sv.ratio)}%` : "–"}</div><div class="note">${sv ? `of a normal ${new Date(d.time[1] + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { month: "long" })} day: ${solarWord(sv.ratio)} (${sv.kwh.toFixed(1)} vs ${sv.normal.toFixed(1)} kWh/m² sunlight)` : ""}</div></div>
     <div class="kpi"><div class="label">Sunrise</div><div class="value" style="font-size:22px">${d ? fmtTime(d.sunrise[0]) : "–"}</div></div>
     <div class="kpi"><div class="label">Sunset</div><div class="value" style="font-size:22px">${d ? fmtTime(d.sunset[0]) : "–"}</div><div class="note">${dl ? `${Math.floor(dl / 3600)} h ${Math.round(dl % 3600 / 60)} min of daylight` : ""}</div></div>
     <div class="kpi"><div class="label">Moon</div><div class="value" style="font-size:22px">${m.icon} ${m.name}</div><div class="note">${Math.round(m.illum * 100)}% lit</div></div>
-    <div class="kpi"><div class="label">Next full moon (Poya)</div><div class="value" style="font-size:22px">${m.nextFull.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" })}</div><div class="note">Astronomical estimate; the official Poya holiday can differ by a day.</div></div>
+    <div class="kpi"><div class="label">Next full moon (Poya)</div><div class="value" style="font-size:22px">${m.nextFull.toLocaleDateString((window.LOC || "en-GB"), { timeZone: TZ, weekday: "short", day: "numeric", month: "short" })}</div><div class="note">Astronomical estimate; the official Poya holiday can differ by a day.</div></div>
   </div><div id="wx-sun-uv" class="fill-bottom"></div>`;
   // Spare height in this box: the week's peak UV index (WHO: 8–10 very high, 11+ extreme). Hidden if there's no room.
   if (d?.uv_index_max) {
-    const days = d.time.map(t => new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "short" }));
+    const days = d.time.map(t => new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short" }));
     fill($("wx-sun-uv"), hh => {
       if (hh < 1) return;
       $("wx-sun-uv").innerHTML = `<h3 style="margin:12px 0 2px;font-size:14px">Peak UV index, next 7 days</h3>`;
@@ -449,7 +450,7 @@ function renderRiver(fl, place) {
   const fut = d.river_discharge.slice(i0), peak = Math.max(...fut.filter(v => v != null)), pi = i0 + fut.indexOf(peak);
   const ratio = d.river_discharge_mean[pi] ? peak / d.river_discharge_mean[pi] : null;
   const lvl = riverStatus(peak, d.river_discharge_mean[pi], d.river_discharge_max[pi]);
-  $("wx-river").innerHTML = `<p style="margin:0 0 8px">${badge(...lvl)} Peak flow in the next 10 days: <b>${r0(peak)} m³/s</b> on ${new Date(d.time[pi] + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}${ratio ? ` (${ratio.toFixed(1)}× the long-term average for the date)` : ""}.</p><div id="wx-river-chart"></div>
+  $("wx-river").innerHTML = `<p style="margin:0 0 8px">${badge(...lvl)} Peak flow in the next 10 days: <b>${r0(peak)} m³/s</b> on ${new Date(d.time[pi] + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" })}${ratio ? ` (${ratio.toFixed(1)}× the long-term average for the date)` : ""}.</p><div id="wx-river-chart"></div>
     <p class="muted small" style="margin:8px 0 0">Copernicus <a href="https://global-flood.emergency.copernicus.eu">GloFAS</a> river model, nearest ~5 km river cell to ${place.name}. It may be a small stream rather than the main river, and it is a model, not a gauge. ${RIVER_RULE} For flood warnings, follow the Irrigation Department and the Disaster Management Centre.</p>`;
   fill($("wx-river-chart"), hr => bars($("wx-river-chart"), { categories: d.time.map(t => t.slice(5)), height: hr, fmt: v => v.toFixed(0), yTitle: "m³/s", min: 0,
     series: [{ name: "River flow (past week + forecast)", color: "var(--series-1)", values: d.river_discharge },
@@ -461,7 +462,7 @@ function renderRiver(fl, place) {
 function renderCyclones() {
   const c = cyclones;
   if (!c) { $("wx-cyclone").innerHTML = `<p class="muted small">Cyclone check runs nightly; no data yet.</p>`; return; }
-  const when = t => new Date(t).toLocaleString("en-GB", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" });
+  const when = t => new Date(t).toLocaleString((window.LOC || "en-GB"), { timeZone: TZ, dateStyle: "medium", timeStyle: "short" });
   if (!c.ok && !c.last_ok_at) { $("wx-cyclone").innerHTML = `<p class="muted small">The cyclone check couldn't reach GDACS yet. It retries every 3 hours.</p>`; return; }
   for (const e of c.events) if (/^Tropical Cyclone \d+-\d+(-\d+)?$/.test(e.name || "")) e.name = "Unnamed tropical system";
   const active = c.events.filter(e => e.ongoing);
@@ -470,7 +471,7 @@ function renderCyclones() {
     : `<p style="margin:0">${badge("good", "None active")} No tropical cyclone is active in the region around Sri Lanka right now.</p>`;
   // Systems from the last two weeks that have ended, so the record is complete (newest first).
   const past = c.events.filter(e => !e.ongoing).sort((a, b) => String(b.to).localeCompare(String(a.to)));
-  const day = t => t ? new Date(t + "Z").toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric", month: "short" }) : "";
+  const day = t => t ? new Date(t + "Z").toLocaleDateString((window.LOC || "en-GB"), { timeZone: TZ, day: "numeric", month: "short" }) : "";
   if (past.length) $("wx-cyclone").innerHTML += `<p class="small" style="margin:8px 0 2px">Ended in the last two weeks:</p><ul class="small" style="margin:0">${past.map(e =>
     `<li>${e.url ? `<a href="${e.url}" rel="noopener">${e.name}</a>` : e.name}, ${day(e.from)}${e.to && e.to !== e.from ? `–${day(e.to)}` : ""}${e.countries ? ` (${e.countries})` : ""}: ${(e.severity || "").replace(/\s*\(.*\)/, "").toLowerCase() || "system"}.</li>`).join("")}</ul>`;
   $("wx-cyclone").innerHTML += `<p class="muted small" style="margin:8px 0 0">${c.ok ? `Checked ${when(c.fetched_at)}` : `Last successful check ${when(c.last_ok_at)}; the latest try (${when(c.fetched_at)}) couldn't reach GDACS and is retried every 3 hours`} from <a href="https://www.gdacs.org">GDACS</a>, which compiles agency advisories. Official cyclone warnings come from the Department of Meteorology.</p>`;

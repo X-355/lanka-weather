@@ -29,7 +29,7 @@ const FC_GRID = { lat0: 4.9, lat1: 10.9, lon0: 78.4, lon1: 83.2, step: 0.4 }; //
 // "today"/"tomorrow" for the forecast's day, by the clock in Sri Lanka.
 const dayWord = () => { const t = state?.forecast?.target_date; if (!t) return "tomorrow";
   const d = k => new Date(Date.now() + k * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
-  return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
+  return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" }); };
 let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "ir", rain = "none", tint = false, future = true, nowcast = true, built = false;
 let ncInfo = null;
 let fcCache = null, liveTimer = null, lastObs = 0;
@@ -195,7 +195,7 @@ function forecastLayer(fc, h) {
   return addFrameLayer({ type: "image", url: soft.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.9);
 }
 
-const fmtT = t => t.toLocaleString("en-GB", { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" });
+const fmtT = t => t.toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 function show(i) {
   idx = i;

@@ -1,3 +1,4 @@
+import { startTranslator, tr } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
 
@@ -9,16 +10,16 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const DAYS_IN = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const pct = (x, d = 0) => (x == null ? "–" : `${(100 * x).toFixed(d)}%`);
 const num = (x, d = 3) => (x == null ? "–" : x.toFixed(d));
-const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 // Day words follow the clock in Sri Lanka, not the time the forecast was issued: after midnight the forecast
 // day is "today" and the issue day's rain is "yesterday's".
 const slISO = (off = 0) => new Date(Date.now() + off * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
 const shiftISO = (iso, k) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
-const wkd = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+const wkd = iso => new Date(iso + "T00:00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" });
 const relDay = iso => iso === slISO(0) ? "today" : iso === slISO(1) ? "tomorrow" : iso === slISO(-1) ? "yesterday" : null;
 const forDay = () => { const t = state.forecast?.target_date; return t ? (relDay(t) ?? `on ${wkd(t)}`) : "tomorrow"; };
 // Rain on the day the forecast was made (the day before the target), named by weekday so it never goes stale.
-const obsLabel = () => { const t = state.forecast?.target_date; return t ? `${new Date(shiftISO(t, -1) + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long" })}'s rain` : "Rain today"; };
+const obsLabel = () => { const t = state.forecast?.target_date; return t ? `${new Date(shiftISO(t, -1) + "T00:00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long" })}'s rain` : "Rain today"; };
 const $ = id => document.getElementById(id);
 
 async function get(name) {
@@ -241,13 +242,13 @@ function renderMap() {
 }
 
 // "2026-01-08" → "January 2026" (for sentences that name the split of an out-of-sample test).
-const monthYear = iso => iso ? new Date(iso.slice(0, 10) + "T00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "the middle of the period";
+const monthYear = iso => iso ? new Date(iso.slice(0, 10) + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { month: "long", year: "numeric" }) : "the middle of the period";
 
 // Which professional-forecast runs fed the hybrid, against the archive the hybrid was tested on.
 function runNote(f) {
   const R = f.nwp_runs;
   if (!R || !f.towns.some(t => t.method === "hybrid")) return "";
-  const fmtRun = r => r ? `${r.run.slice(11, 13)} UTC ${new Date(r.run).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}` : "unknown";
+  const fmtRun = r => r ? `${r.run.slice(11, 13)} UTC ${new Date(r.run).toLocaleDateString((window.LOC || "en-GB"), { day: "numeric", month: "short", timeZone: "UTC" })}` : "unknown";
   const e = R.ecmwf, a = f.archive_lead_h || [24, 30];
   const L = e?.lead_to_midday_h;
   const verdict = !e ? "" : L < a[0] - 3 ? "fresher than" : L > a[1] + 6 ? "older than" : L >= a[0] && L <= a[1] ? "within" : "close to";
@@ -276,7 +277,7 @@ function renderForecastCards() {
   }
   const rel = relDay(f.target_date);
   $("fc-h1").textContent = `Will it rain ${rel ?? "on " + wkd(f.target_date)}?`;
-  $("fc-lede").innerHTML = `Chance of at least ${state.meta.targets.rain_mm} mm of rain on <b>${fmtDate(f.target_date)}</b>, ${f.season}. Issued ${new Date(f.issued_at).toLocaleString("en-GB", { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" })} Sri Lanka time.` +
+  $("fc-lede").innerHTML = `Chance of at least ${state.meta.targets.rain_mm} mm of rain on <b>${fmtDate(f.target_date)}</b>, ${f.season}. Issued ${new Date(f.issued_at).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" })} Sri Lanka time.` +
     methodNote(f.towns) + runNote(f);
   renderRank();
 }
@@ -365,7 +366,7 @@ function renderLedger() {
   const s = L?.summary;
   const pv = s?.provisional_imerg;
   const os_ = s?.off_schedule;
-  const fmtIss = a => new Date(a).toLocaleString("en-GB", { timeZone: "Asia/Colombo", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const fmtIss = a => new Date(a).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const rule = `<p class="sub small"><b>Which forecast is scored.</b> One forecast per district per day, issued in a fixed window (${s?.window ?? "18:00–22:00, the evening before"}), about 2–6 hours before the day starts, so every forecast has nearly the same lead time. Until 29 November the window was 22:00–24:00, so those forecasts were made 0–2 hours ahead. Saved forecasts are never changed or replaced.${os_ ? ` Forecasts issued at any other time are also kept and scored, but separately, and they're left out of the scores above.` : ""}</p>` +
     (os_ ? `<p class="sub small"><b>Off-schedule forecasts (${os_.issued})</b></p><ul class="sub small" style="margin:4px 0 0">${os_.issues.map(x => `<li>${x.n} districts for ${fmtDate(x.target_date)}, issued ${fmtIss(x.issued_at)}: <b>${x.lead_hours} h</b> before the day began (${(x.lead_hours + 24).toFixed(1)} h before it ended), ${/before hybrid/.test(x.method) ? "Weather Lab alone, before the hybrid existed" : x.method}. The evening forecast for the same day is scored in the headline.</li>`).join("")}</ul>${os_.scores ? `<p class="sub small" style="margin:6px 0 0">Scored separately: skill ${pct(os_.scores.published.bss, 1)} over ${os_.scored} forecasts (Markov ${pct(os_.scores.markov.bss, 1)}).</p>` : ""}` : "");
   const bm_ = s?.by_method, meth = bm_ ? `<p class="sub small">Made by: ${Object.entries(bm_).map(([k, v]) => `${k === "hybrid" ? "hybrid" : k === "model" ? "Weather Lab alone (professional forecasts missing)" : "Weather Lab alone (before the hybrid)"} ${v.toLocaleString()}`).join(" · ")}.</p>` : "";
@@ -513,7 +514,7 @@ function renderScoreboards() {
         { label: "When it said", get: b => `${Math.round(100 * b.bin_lo)}–${Math.round(100 * b.bin_hi)}%` },
         { label: "It rained", num: true, get: b => `<b>${pct(b.obs_freq)}</b>` },
         { label: "Gap", num: true, get: gap },
-        { label: "Days", num: true, get: b => b.n.toLocaleString("en-GB"), title: "District-days in this group" },
+        { label: "Days", num: true, get: b => b.n.toLocaleString((window.LOC || "en-GB")), title: "District-days in this group" },
       ], "compact") +
       `<p class="sub small" style="margin:8px 0 0">“Days” counts district-days on the later test period. A gap of a few points is normal; a steady lean one way means the percentages run a little high or low.</p>`;
   } else {
@@ -638,7 +639,7 @@ function renderLandslide() {
     : `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`;
   const tested = LS.filter(([T]) => L.show?.[T]);
   card.innerHTML = `<h2 style="margin:0 0 4px">Landslide rain watch</h2>
-    <p class="sub" style="margin:0 0 10px">NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: ${forDay()}'s rain in the landslide-prone districts from five professional forecasts.</p>
+    <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
     ${head}
     <div class="table-scroll">${scoreTable(rows, [
       { label: "District", get: r => r.name, cls: "sticky" },
@@ -647,7 +648,7 @@ function renderLandslide() {
       ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]} of ${r.vals.length}</b>` : `<span class="muted">0</span>` })),
       ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
     ], "compact")}</div>
-    <p class="sub small" style="margin:8px 0 0">Order of forecasts: ${Object.keys(rows[0]?.nwp_mm || {}).map(k => LS_NAMES[k] || k).join(", ")}. These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division. <b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b> ${tested.length ? "" : `A tested chance isn't shown yet: on ${L.test_period ? `${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)}` : "recent"} days the models never saw, such heavy days were too few to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs monthly as more heavy days build up.`}</p>`;
+    <p class="sub small" style="margin:8px 0 0">Order of forecasts: ${Object.keys(rows[0]?.nwp_mm || {}).map(k => LS_NAMES[k] || k).join(", ")}. These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division. ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `A tested chance isn't shown yet: on ${L.test_period ? `${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)}` : "recent"} days the models never saw, such heavy days were too few to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs monthly as more heavy days build up.`}</p>`;
 }
 const badgeLS = ([, lvl, colour, css]) => `<span class="status"><span class="dot" style="background:${css}"></span>${lvl} (${colour})</span>`;
 
@@ -887,13 +888,14 @@ renderers.about = () => {
 
 // ------------------------------------------------------------------ boot
 (async () => {
+  startTranslator();
   const [meta, forecast, metrics, backtest, ledger, climate, solar, heavy, placesBacktest] = await Promise.all(
     ["meta.json", "forecast.json", "metrics.json", "backtest.json", "ledger.json", "climate.json", "solar.json", "heavy.json",
      "places_backtest.json"].map(get));
   if (!meta) { $("fc-lede").textContent = "Site data has not been built yet."; return; }
   Object.assign(state, { meta, forecast, metrics, backtest, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
-  $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString("en-GB")}` : "";
+  $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString((window.LOC || "en-GB"))}` : "";
   setupChecker(); setupMonsoon(); setupHeavy();
   if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
   $("map-mode").addEventListener("click", e => {

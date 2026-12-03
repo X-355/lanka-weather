@@ -46,7 +46,7 @@ export function needsCheck(qs, now = Date.now()) {
     ((q.mag >= CHECK_MAG && q.depth <= CHECK_DEPTH && q.zone) || q.tsunami));
 }
 
-const fmtT = t => new Date(t).toLocaleString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const fmtT = t => new Date(t).toLocaleString((window.LOC || "en-GB"), { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 
 export function checkBanner(hits) {
@@ -110,7 +110,7 @@ function render() {
     : `<div class="notice" style="border-left-color:var(--good)"><b>No large shallow earthquake in a tsunami source zone in the last ${CHECK_HOURS} hours.</b>
        This page only watches earthquakes; it is not a tsunami warning. Official warnings come from the Department of Meteorology and the DMC.</div>`;
   const near = qs.filter(q => q.dist < 600);
-  $("eq-status").textContent = `Updated ${new Date().toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" })} Sri Lanka time from USGS; refreshes every 2 minutes while this page is open. ${qs.length} earthquakes in the region this week${near.length ? `, ${near.length} within 600 km of Sri Lanka` : ", none within 600 km of Sri Lanka"}.`;
+  $("eq-status").textContent = `Updated ${new Date().toLocaleTimeString((window.LOC || "en-GB"), { timeZone: TZ, hour: "2-digit", minute: "2-digit" })} Sri Lanka time from USGS; refreshes every 2 minutes while this page is open. ${qs.length} earthquakes in the region this week${near.length ? `, ${near.length} within 600 km of Sri Lanka` : ", none within 600 km of Sri Lanka"}.`;
   $("eq-list").innerHTML = qs.length ? `<div class="table-scroll"><table class="data"><thead><tr><th>When (Sri Lanka time)</th><th class="num">Magnitude</th><th class="num">Depth</th>
     <th>Where</th><th class="num">From Sri Lanka</th><th>Note</th></tr></thead><tbody>
     ${qs.map(q => `<tr class="${needsCheck([q]).length ? "hl" : ""}"><td>${fmtT(q.time)}<div class="muted small">${ago(q.time)}</div></td>
