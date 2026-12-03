@@ -199,13 +199,17 @@ function renderMap() {
     + `<br><span class="muted">District map: <a href="https://mapsvg.com/maps/sri-lanka">MapSVG</a> via <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span>`;
 }
 
+// "2026-01-08" → "January 2026" (for sentences that name the split of an out-of-sample test).
+const monthYear = iso => iso ? new Date(iso.slice(0, 10) + "T00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" }) : "the middle of the period";
+
 // Which professional-forecast runs fed the hybrid, against the archive the hybrid was tested on.
 function runNote(f) {
   const R = f.nwp_runs;
   if (!R || !f.towns.some(t => t.method === "hybrid")) return "";
   const fmtRun = r => r ? `${r.run.slice(11, 13)} UTC ${new Date(r.run).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}` : "unknown";
   const e = R.ecmwf, a = f.archive_lead_h || [24, 30];
-  const verdict = !e ? "" : e.lead_to_midday_h < a[0] - 3 ? "fresher than" : e.lead_to_midday_h > a[1] + 6 ? "older than" : "in line with";
+  const L = e?.lead_to_midday_h;
+  const verdict = !e ? "" : L < a[0] - 3 ? "fresher than" : L > a[1] + 6 ? "older than" : L >= a[0] && L <= a[1] ? "within" : "close to";
   return ` <span class="muted">Runs used: ECMWF ${fmtRun(e)}, GFS ${fmtRun(R.gfs)}, ICON ${fmtRun(R.icon)}.${e ? ` ECMWF's run started ${e.lead_to_midday_h} h before midday of the forecast day: ${verdict} the ${a[0]}–${a[1]} h of the day-ahead runs the hybrid was tested on.` : ""}</span>`;
 }
 
@@ -378,7 +382,7 @@ function renderTruths(M) {
         { label: "95% range", num: true, get: r => `${num(r.auc.lo)}–${num(r.auc.hi)}` },
         { label: "Adjusted skill ↑", num: true, get: r => r.adj ? pct(r.adj.bss, 1) : "–", title: `Same recalibration for every forecast, fitted on ${a.fit_period[0]} → ${a.fit_period[1]}; scored ${a.test_period[0]} → ${a.test_period[1]} against each ${src === "gauge" ? "gauge" : "district"}'s own calendar odds` },
         { label: "95% range", num: true, get: r => r.adj ? range(r.adj) : "–" }]) +
-      (r.n_days < 365 ? `<p class="sub small" style="margin:8px 0 0"><span class="status"><span class="dot" style="background:var(--warning)"></span><b>Too small to judge:</b></span> only ${r.n_days} days, less than one full monsoon cycle. Read the ranges, not the order.</p>` : "") +
+      (r.n_days < 365 ? `<p class="sub small" style="margin:8px 0 0"><span class="status"><span class="dot" style="background:var(--warning)"></span><b>Under a year of data:</b></span> only ${r.n_days} days, so not every season is in it. Read the ranges, not the order.</p>` : "") +
       (plain.length ? `<p class="sub small" style="margin:8px 0 0">${plain.join(" ")}</p>` : "") +
       (cmp.length ? `<p class="sub small" style="margin:8px 0 2px"><b>Head to head, on the same days</b> (each gap is measured pair by pair, resampling whole days):</p><ul class="sub small" style="margin:0;padding-left:20px">${cmp.join("")}</ul>` : "");
   };
@@ -387,7 +391,7 @@ function renderTruths(M) {
     if (!t) return "";
     const st = t.strict, ne = t.nwp_era, al = t.all_years;
     const dup = ne && al && ne.n === al.n && ne.period[0] === al.period[0] && ne.period[1] === al.period[1];
-    const oofNote = ne ? `<p class="sub small" style="margin:14px 0 0">${st ? "The next table uses more days." : ""} It starts in February 2024 but is still out of sample: each day's hybrid and ECMWF calibration come from a fit that didn't include it. Days before July 2025 are predicted by a fit on the later months, and later days by a fit on the earlier months.</p>` : "";
+    const oofNote = ne ? `<p class="sub small" style="margin:14px 0 0">${st ? "The next table uses more days." : ""} It starts in ${monthYear(state.metrics?.metrics?.fair?.fit_period?.[0])} but is still out of sample: each day's hybrid and ECMWF calibration come from a fit that didn't include it. Days before ${monthYear(state.metrics?.metrics?.fair?.test_period?.[0])} are predicted by a fit on the later months, and later days by a fit on the earlier months.</p>` : "";
     const sa = t.strict_available;
     const noStrict = !st && sa ? `<p class="sub small" style="margin:0"><b>No strict gauge test.</b> After quality checks, only ${sa.n} gauge-days (${sa.n_days} days at ${sa.stations} stations) remain from ${sa.from}: far too few to judge. NOAA's recent Sri Lankan rain records mostly fail the check against NASA's satellite rain, because missing days seem to be stored as 0 mm. Those records are left out.</p>` : "";
     return noStrict + (st ? `<p class="sub small" style="margin:0"><b>Strict test first.</b> Only days from ${st.period[0]}, with the hybrid and ECMWF calibration fitted on earlier months alone. These are the same rows as the fair comparison above.</p>` + block(st, src) : "") +
@@ -543,7 +547,7 @@ function renderChecker() {
     ${entries.map(([n, v, kind, hl]) => `<tr class="${hl ? "hl" : ""}"><td>${n}</td><td class="num">${v == null ? "–" : kind === "prob" ? pct(v) + " chance" : v.toFixed(1) + " mm"}</td><td>${verdict(v, kind)}</td></tr>`).join("")}
     </tbody></table>
     ${P.town ? `<p class="sub small" style="margin:10px 0 0">For towns, the test covers Weather Lab alone and the baselines: the archive of professional forecasts was only collected for the 25 district points. The town's calendar odds come from its own record before the test years.</p>` : ""}
-    ${hasHy ? `<p class="sub small" style="margin:10px 0 0">The hybrid and calibrated ECMWF shown here come from a fit that didn't include this day: months before July 2025 use a fit on later months, and later months use a fit on earlier ones.</p>` : b.hybrid ? `<p class="sub small" style="margin:10px 0 0">The hybrid starts in February 2024, when the archive of professional forecasts begins.</p>` : ""}
+    ${hasHy ? `<p class="sub small" style="margin:10px 0 0">The hybrid and calibrated ECMWF shown here come from a fit that didn't include this day: days before ${monthYear(state.metrics?.metrics?.fair?.test_period?.[0])} use a fit on later months, and later days use a fit on earlier ones.</p>` : b.hybrid ? `<p class="sub small" style="margin:10px 0 0">The hybrid starts in February 2024, when the archive of professional forecasts begins.</p>` : ""}
     <p class="sub small" style="margin:10px 0 0">A single day can't show skill. A 30% forecast is supposed to see rain on about 3 days in 10. The tables above are the real test.</p>`;
   const lo = Math.max(0, i - 45), hi = Math.min(b.dates.length, i + 15);
   $("ck-timeline").innerHTML = "";
@@ -598,15 +602,19 @@ renderers.monsoon = () => {
   const [b0, b1] = CL.baseline;
   const ytd = yv.reduce((a, v) => a + (v ?? 0), 0);
   const nMonths = yv.filter(v => v != null).length;
-  const normYtd = t.normal_total.slice(0, nMonths).reduce((a, v) => a + v, 0);
   const lastMonth = nMonths - 1;
   const lastIsPartial = year === CL.last_day.slice(0, 4);
+  // Compare like with like: if the newest month is only partly in the data, count only that part of its normal.
+  const ld = new Date(CL.last_day + "T00:00"), partMonth = lastIsPartial && ld.getMonth() === lastMonth;
+  const share = partMonth ? ld.getDate() / new Date(ld.getFullYear(), lastMonth + 1, 0).getDate() : 1;
+  const normYtd = t.normal_total.slice(0, nMonths).reduce((a, v, i) => a + (i === lastMonth ? v * share : v), 0);
+  const ytdLabel = MONTHS[0] + "–" + (partMonth && share < 1 ? `${ld.getDate()} ${MONTHS[lastMonth]}` : MONTHS[lastMonth]);
   const sp = t.seasons[moSeason]?.partial;
   const seasonNormal = (() => { const T = t.seasons[moSeason]; const xs = T.totals.filter((_, i) => T.years[i] <= b1); return xs.length ? xs.reduce((a, v) => a + v, 0) / xs.length : null; })();
   $("mo-kpis").innerHTML = `
-    <div class="card kpi"><div class="label">${year} so far</div><div class="value">${Math.round(ytd).toLocaleString()} mm</div><div class="note">${normYtd ? Math.round(100 * ytd / normYtd) + "% of normal for " + MONTHS[0] + "–" + MONTHS[lastMonth] : ""}</div></div>
+    <div class="card kpi"><div class="label">${year} so far</div><div class="value">${Math.round(ytd).toLocaleString()} mm</div><div class="note">${normYtd ? Math.round(100 * ytd / normYtd) + "% of normal for " + ytdLabel : ""}</div></div>
     <div class="card kpi"><div class="label">Normal year</div><div class="value">${t.annual_normal.toLocaleString()} mm</div><div class="note">${b0}–${b1} average</div></div>
-    <div class="card kpi"><div class="label">${moSeason} ${sp ? sp.year + " (in progress)" : "normal"}</div><div class="value">${sp ? Math.round(sp.total) : Math.round(seasonNormal ?? 0)} mm</div><div class="note">${sp ? `${sp.days} of ${sp.of} days; full-season normal ${Math.round(seasonNormal)} mm` : state.meta.seasons[moSeason]}</div></div>
+    <div class="card kpi"><div class="label">${state.meta.seasons[moSeason].replace(/ \(.*/, "")} ${sp ? sp.year + " (partial)" : "normal"}</div><div class="value">${sp ? Math.round(sp.total) : Math.round(seasonNormal ?? 0)} mm</div><div class="note">${sp ? `${sp.days} of ${sp.of} days with final data; full-season normal ${Math.round(seasonNormal)} mm` : state.meta.seasons[moSeason]}</div></div>
     <div class="card kpi"><div class="label">Final data through</div><div class="value" style="font-size:20px">${fmtDate(CL.last_day)}</div><div class="note">${CL.provisional_through ? `final; provisional through ${fmtDate(CL.provisional_through)}` : "ERA5 is published ~5 days late"}</div></div>`;
   $("mo-monthly-sub").textContent = `Grey bars are the ${b0}–${b1} average. Whiskers span the 10th–90th percentile of past years.${lastIsPartial ? ` ${MONTHS[lastMonth]} ${year} is incomplete.` : ""}` +
     (P.town ? ` ${P.name}'s own weather record starts in ${b0}, so its "normal" is the ${b0}–${b1} average, not the 30-year normal the districts use.${sharedNote(P)}` : "");
@@ -673,7 +681,7 @@ renderers.solar = () => {
     <div class="card kpi"><div class="label">Per kWp</div><div class="value">${kwp ? Math.round(annual / kwp).toLocaleString() : "–"} kWh</div><div class="note">${(annual / 365).toFixed(1)} kWh a day on average</div></div>
     <div class="card kpi"><div class="label">Value per year</div><div class="value">LKR ${Math.round(savings / 1000).toLocaleString()}k</div><div class="note">at LKR ${tariff}/kWh</div></div>
     <div class="card kpi"><div class="label">Simple payback</div><div class="value">${payback ? payback.toFixed(1) + " yrs" : "–"}</div><div class="note">on LKR ${(cost / 1e6).toFixed(2)}M upfront</div></div>`;
-  $("so-sub").textContent = `Best month ${MONTHS[best]}, weakest ${MONTHS[worst]}: monsoon cloud cuts output by ${Math.round(100 * (1 - monthly[worst] / monthly[best]))}%. Sunlight data: ${S.source}, ${S.years[0]}–${S.years[1]}.`;
+  $("so-sub").textContent = `Best month ${MONTHS[best]}, weakest ${MONTHS[worst]}: the cloudiest month makes ${Math.round(100 * (1 - monthly[worst] / monthly[best]))}% less than the best. Sunlight data: ${S.source}, ${S.years[0]}–${S.years[1]}.`;
   $("so-chart").innerHTML = "";
   bars($("so-chart"), {
     categories: MONTHS,
@@ -701,7 +709,7 @@ function setupHeavy() {
 renderers.heavy = () => {
   const H = state.heavy, f = state.forecast, thr = state.meta.targets.heavy_mm;
   if (f) {
-    $("hv-lede").innerHTML = `Model chance of ≥ ${thr} mm on <b>${fmtDate(f.target_date)}</b>, compared with the calendar odds for that date. In ERA5, a ${thr} mm day is rare. Even the wettest districts see only a few a year.`;
+    $("hv-lede").innerHTML = `Model chance of ≥ ${thr} mm on <b>${fmtDate(f.target_date)}</b>, compared with the calendar odds for that date. In ERA5, a ${thr} mm day is rare: most districts see one to three a year${H?.towns?.ratnapura?.per_year ? `, and even Ratnapura, much the wettest, only about ${Math.round(H.towns.ratnapura.per_year)}` : ""}.`;
     const rows = [...f.towns].sort((a, b) => b.p_heavy - a.p_heavy);
     $("hv-table").innerHTML = scoreTable(rows, [
       { label: "District", get: r => r.name },
@@ -725,18 +733,20 @@ renderers.heavy = () => {
       { label: "False-alarm %", num: true, get: r => pct(r.far), title: "Share of warnings that were wrong" },
       { label: "CSI ↑", num: true, get: r => num(r.csi) + rng(r.bs?.csi_range), title: "Hits / (hits + misses + false alarms)" }]) + heavyVerdict(h); };
   // Plain verdict on the head-to-head: "ahead" only when the 95% range of the paired difference excludes 0.
+  const sgn3 = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
+  const sgnPct = x => (x > 0 ? "+" : x < 0 ? "−" : "") + pct(Math.abs(x));
   const heavyVerdict = h => {
     const v = h.bootstrap?.entries?.hybrid_30?.vs_ref, v20 = h.bootstrap?.entries?.hybrid_20?.vs_ref;
     if (!v) return "";
     const sig = r => r[0] > 0 ? "ahead" : r[1] < 0 ? "behind" : "level";
     const csi = sig(v.csi_diff_range);
     return `<p class="sub" style="margin:8px 0 0"><b>Is the hybrid better than ECMWF at heavy rain? ${csi === "ahead" ? "Yes, clearly." : csi === "behind" ? "No, it's behind." : "Not proven yet."}</b>
-      Warning at 30%, the hybrid's CSI is ${v.csi_diff >= 0 ? "+" : ""}${v.csi_diff.toFixed(3)} against ECMWF's ≥ 50 mm forecast, but the 95% range of that gap is ${v.csi_diff_range[0].toFixed(3)} to +${v.csi_diff_range[1].toFixed(3)}, which includes zero${csi === "level" ? `: with only ${h.events} heavy-rain district-days, bunched into a few stormy days, call them level for now` : ""}.
-      ${v20 ? `Warning at 20%, the hybrid catches ${pct(v20.pod_diff)} more heavy days (range ${pct(v20.pod_diff_range[0])} to ${pct(v20.pod_diff_range[1])}${v20.pod_diff_range[0] > 0 ? ", a clear gain" : ""}) for a similar CSI, at the cost of more false alarms.` : ""}</p>`;
+      Warning at 30%, the hybrid's CSI is ${Math.abs(v.csi_diff).toFixed(3)} ${v.csi_diff >= 0 ? "higher" : "lower"} than ECMWF's ≥ 50 mm forecast; the 95% range of that gap is ${sgn3(v.csi_diff_range[0])} to ${sgn3(v.csi_diff_range[1])}${csi === "level" ? `, which includes zero: with only ${h.events} heavy-rain district-days, bunched into a few stormy days, call them level for now` : ", which is clear of zero"}.
+      ${v20 ? `Warning at 20%, the hybrid catches ${pct(Math.abs(v20.pod_diff))} ${v20.pod_diff >= 0 ? "more" : "fewer"} heavy days than ECMWF (range ${sgnPct(v20.pod_diff_range[0])} to ${sgnPct(v20.pod_diff_range[1])}${v20.pod_diff_range[0] > 0 ? ", a clear gain" : v20.pod_diff_range[1] < 0 ? ", a clear loss" : ", not a clear difference"}), with more false alarms.` : ""}</p>`;
   };
   if ($("hv-scorecard")) $("hv-scorecard").innerHTML = (HS || HM)
     ? card(HS, "Against ECMWF, same days") + card(HM, "Weather Lab alone, all test years") +
-      `<p class="sub small" style="margin:10px 0 0">Heavy days are rare (about 1 in 70 district-days), so accuracy and Brier score look good even for a forecast that misses most floods. These counts are the honest measure. The thresholds were fixed in advance, not tuned on these days.</p>`
+      `<p class="sub small" style="margin:10px 0 0">Heavy days are rare (about 1 in ${HM?.events ? Math.round(HM.n / HM.events) : 90} district-days), so accuracy and Brier score look good even for a forecast that misses most floods. These counts are the honest measure. The thresholds were fixed in advance, not tuned on these days.</p>`
     : "<p class='muted small'>Appears after the next retrain.</p>";
   const M = state.metrics?.metrics?.heavy;
   if (M) {
@@ -811,8 +821,9 @@ renderers.about = () => {
   <p><b>Honest testing.</b> The data is split by date, never shuffled. Train: ${sp.train?.join(" → ") ?? "–"}. Validation, used only to decide when to stop training: ${sp.valid?.join(" → ") ?? "–"}. Test, never touched during development: ${sp.test?.join(" → ") ?? "–"}. Every forecast, including the baselines and professional models, is scored on the same rows.</p>
   <p><b>The live model learns from everything, including the test years.</b> Holding recent years back is only how the scores above are measured honestly: a model can't be graded on days it has already seen. Once testing is done, the model that makes the daily forecasts is retrained on all the data, ${sp.train?.[0] ?? "1980"} up to ${sp.test?.[1] ?? "the latest day"}. This happens again every month, so each new month of weather is added. The live ledger then checks that model against what actually happens, day by day.</p>
   <p><b>Baselines.</b> <i>Climatology</i>: how often it rained at that town within ±15 days of the date in the training years. <i>Markov</i>: the same, split by whether it rained today. <i>Persistence</i>: tomorrow = today. A model that can't beat the Markov baseline isn't learning much weather.</p>
-  <p><b>Professional forecasts.</b> Day-ahead runs of ECMWF IFS, NCEP GFS and DWD ICON from the Open-Meteo Previous Runs archive (forecasts made ~24 h earlier, from 2024), summed to local days.</p>
-  <p><b>"Truth".</b> ERA5 reanalysis rainfall for the ~25 km grid cell containing the town. This is not a rain gauge: it smooths out showers, records too many drizzle days and underestimates extremes. The evaluation also cross-checks against NASA POWER rainfall as a second, independent estimate.</p>
+  <p><b>Professional forecasts.</b> Day-ahead runs of ECMWF IFS, ECMWF's AI model AIFS, NCEP GFS, DWD ICON and Canada's GEM from the Open-Meteo Previous Runs archive (forecasts made ~24 h earlier, summed to local days). The archive starts in 2024 for most of them and in February 2025 for AIFS.</p>
+  <p><b>The published forecast is a hybrid.</b> Each evening the Weather Lab probability is corrected with those five models' rain for tomorrow, by a small logistic regression fitted on past days where every model had a forecast, the way forecast offices correct weather models. AIFS and GEM were added in December 2026 only after a test whose pass mark was fixed in advance, scored on days the fit never saw. If a professional forecast is missing on the night, that district gets the Weather Lab probability alone, and the page says so. The forecast is issued 18:00–22:00 Sri Lanka time and saved before the day starts; later runs that evening never replace it.</p>
+  <p><b>"Truth".</b> ERA5 reanalysis rainfall for the ~25 km grid cell containing the town. This is not a rain gauge: it smooths out showers, records too many drizzle days and underestimates extremes, and it is made by ECMWF, whose models feed the hybrid. So the scores are also checked against two truths no forecast model has seen: NASA's GPM IMERG satellite rainfall and NOAA's Sri Lankan rain gauges (quality-checked).</p>
   <p><b>Live inputs differ from training.</b> For the nightly forecast, the last 45 days come from Open-Meteo's forecast API (operational analyses), because ERA5 is published ~5 days late. Small statistical differences between the two are a known risk, and the live ledger measures what they cost.</p>
   ${imp.length ? `<p><b>Most influential inputs:</b> ${imp.map(([k, v]) => `<code>${k}</code> ${(100 * v).toFixed(0)}%`).join(", ")}.</p>` : ""}
   <p><b>Not an official forecast.</b> For decisions that matter, use the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>.</p>

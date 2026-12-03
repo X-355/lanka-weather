@@ -336,10 +336,10 @@ def ledger_summary() -> dict:
         ents = [("published", "p_rain"), ("markov", "p_markov"), ("climatology", "p_clim")]
         if prov["p_ecmwf_ens"].notna().any():
             ents.append(("ecmwf_ens", "p_ecmwf_ens"))
-        out = {}
-        for n, c in ents:
-            sub = prov[c].notna()
-            out[n] = scores(y[sub], prov.loc[sub, c].astype(float), prov.loc[sub, "p_clim"].astype(float))
+        # Every forecast on the same rows: a night without the ECMWF ensemble is left out for all of them.
+        same = prov[[c for _, c in ents]].notna().all(axis=1)
+        prov, y = prov[same], y[same]
+        out = {n: scores(y, prov[c].astype(float), prov["p_clim"].astype(float)) for n, c in ents}
         summary["provisional_imerg"] = {"n": int(len(prov)), "first_target": str(prov["target_date"].min()),
                                         "last_target": str(prov["target_date"].max()), "scores": out}
     return summary

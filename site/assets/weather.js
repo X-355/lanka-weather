@@ -363,7 +363,7 @@ function renderRiver(fl, place) {
   const fut = d.river_discharge.slice(i0), peak = Math.max(...fut.filter(v => v != null)), pi = i0 + fut.indexOf(peak);
   const ratio = d.river_discharge_mean[pi] ? peak / d.river_discharge_mean[pi] : null;
   const lvl = riverStatus(peak, d.river_discharge_mean[pi], d.river_discharge_max[pi]);
-  $("wx-river").innerHTML = `<p style="margin:0 0 8px">${badge(...lvl)} Peak flow in the next 10 days: <b>${r0(peak)} m³/s</b> on ${new Date(d.time[pi] + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}${ratio ? ` (${r1(ratio)}× the long-term average for the date)` : ""}.</p><div id="wx-river-chart"></div>
+  $("wx-river").innerHTML = `<p style="margin:0 0 8px">${badge(...lvl)} Peak flow in the next 10 days: <b>${r0(peak)} m³/s</b> on ${new Date(d.time[pi] + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}${ratio ? ` (${ratio.toFixed(1)}× the long-term average for the date)` : ""}.</p><div id="wx-river-chart"></div>
     <p class="muted small" style="margin:8px 0 0">Copernicus <a href="https://global-flood.emergency.copernicus.eu">GloFAS</a> river model, nearest ~5 km river cell to ${place.name}. It may be a small stream rather than the main river, and it is a model, not a gauge. ${RIVER_RULE} For flood warnings, follow the Irrigation Department and the Disaster Management Centre.</p>`;
   fill($("wx-river-chart"), hr => bars($("wx-river-chart"), { categories: d.time.map(t => t.slice(5)), height: hr, fmt: v => v.toFixed(0), yTitle: "m³/s", min: 0,
     series: [{ name: "River flow (past week + forecast)", color: "var(--series-1)", values: d.river_discharge },
@@ -377,6 +377,7 @@ function renderCyclones() {
   if (!c) { $("wx-cyclone").innerHTML = `<p class="muted small">Cyclone check runs nightly; no data yet.</p>`; return; }
   const when = t => new Date(t).toLocaleString("en-GB", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" });
   if (!c.ok && !c.last_ok_at) { $("wx-cyclone").innerHTML = `<p class="muted small">The cyclone check couldn't reach GDACS yet. It retries every 3 hours.</p>`; return; }
+  for (const e of c.events) if (/^Tropical Cyclone \d+-\d+(-\d+)?$/.test(e.name || "")) e.name = "Unnamed tropical system";
   const active = c.events.filter(e => e.ongoing);
   $("wx-cyclone").innerHTML = active.length
     ? active.map(e => `<p style="margin:0 0 6px">${badge(e.alert === "Red" ? "critical" : e.alert === "Orange" ? "serious" : "warning", `${e.alert} alert`)} <b>${e.name}</b>, ${e.severity || ""}. ${e.url ? `<a href="${e.url}" rel="noopener">GDACS report</a>` : ""}</p>`).join("")

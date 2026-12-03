@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ["site/**", "lankaweather/snapshots.py", "config/rivers.json"]
   # Refresh the shared live data (sky forecast grid, rivers, reservoirs) every 3 hours.
-  # Times avoid the nightly forecast window (17:00–18:30 UTC), which needs the API quota.
+  # 13:40 UTC (19:10 Sri Lanka) comes after the 18:05 forecast run has normally finished (it shares the API quota).
   schedule:
     - cron: "40 1-22/3 * * *"
 
@@ -34,6 +34,14 @@ jobs:
         run: |
           pip install -q requests pyyaml
           python -m lankaweather snapshots || true
+          # If a fetch failed, carry over the copy that is live now rather than publishing without it
+          # (the site ignores copies older than 6 hours, so a stale one is never shown as current).
+          mkdir -p site/data/live
+          for f in skygrid rivers reservoirs; do
+            [ -s "site/data/live/$f.json" ] && continue
+            curl -fsS --max-time 30 "https://x-355.github.io/lanka-weather/data/live/$f.json" -o "site/data/live/$f.json" \
+              && echo "kept the previous $f.json" || { rm -f "site/data/live/$f.json"; echo "no $f.json this time"; }
+          done
           ls -la site/data/live || true
       - name: Stamp asset URLs with this commit (so browsers never mix old and new code)
         run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" site/index.html site/assets/*.js

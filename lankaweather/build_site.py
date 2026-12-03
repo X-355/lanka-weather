@@ -188,7 +188,6 @@ def build_town_bundles() -> None:
     pred = pd.read_parquet(pred_p) if pred_p.exists() else None
     out_dir = SITE_DATA / "towns"
     out_dir.mkdir(parents=True, exist_ok=True)
-    district_of = dict(zip(places["name"], places["district"]))
     for district, names in places.groupby("district")["name"]:
         bundle = {"district": district, "baseline": [int(min(full)), int(max(full))] if full else None,
                   "last_day": last_day.date().isoformat(), "towns": {}}

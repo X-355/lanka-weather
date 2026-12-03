@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta
 import numpy as np
 import pandas as pd
 
-from .config import CELL_MAP, CELLS_DIR, ERA5_DIR, LIVE_DIR, NWP_DIR, PLACES, POWER_DIR, Town, load_config, towns
+from .config import CELL_MAP, CELLS_DIR, ERA5_DIR, LIVE_DIR, NWP_DIR, PLACES, POWER_DIR, load_config, towns
 from .http import BudgetExhausted, Client, RateLimited, openmeteo_weight
 
 log = logging.getLogger(__name__)

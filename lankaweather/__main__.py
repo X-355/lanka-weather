@@ -104,7 +104,7 @@ def main(argv=None) -> int:
         start = int(cfg["data"]["start_date"][:4])
         missing = [f"{t}/{y}" for t in town_keys() for y in range(start, need + 1)
                    if not (ERA5_DIR / t / f"{y}.parquet").exists()]
-        print(f"history complete" if not missing else f"{len(missing)} town-years missing, e.g. {missing[:5]}")
+        print("history complete" if not missing else f"{len(missing)} town-years missing, e.g. {missing[:5]}")
         return 0 if not missing else 3
     elif c == "daily":
         from . import build_site, fetch, predict

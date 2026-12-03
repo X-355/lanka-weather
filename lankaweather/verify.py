@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from .metrics import reliability, scores
+from .metrics import reliability
 
 B_DEFAULT = 1000
 
