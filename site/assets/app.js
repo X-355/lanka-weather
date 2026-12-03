@@ -708,7 +708,7 @@ async function renderSoil() {
       const iso = d => new Date(Date.now() + 5.5 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
       // Soil: ERA5, the same source as the record it is compared with and the test (the forecast model's soil differs
       // from ERA5 by a lot at some points). ERA5 runs a few days behind, so this is the latest day it has.
-      const qs = new URLSearchParams({ latitude: lat, longitude: lon, hourly: meta.layers.join(","), start_date: iso(14), end_date: iso(0),
+      const qs = new URLSearchParams({ latitude: lat, longitude: lon, hourly: meta.layers.join(","), start_date: iso(15), end_date: iso(1),
         models: "era5", timezone: "Asia/Colombo" });
       // Rain: the forecast model's last 30 days at the same points.
       const qr = new URLSearchParams({ latitude: lat, longitude: lon, daily: "precipitation_sum", past_days: 30, forecast_days: 1,
