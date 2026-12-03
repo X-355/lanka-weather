@@ -151,7 +151,7 @@ const stationData = () => ({ type: "FeatureCollection", features: rivers.map((s,
 
 async function buildMap() {
   ml = await loadMapLibre();
-  map = makeMap(ml, "rv-map", { bounds: LK, minZoom: 6.5, maxZoom: 12, maxBounds: [[78.6, 4.8], [82.9, 10.9]],
+  map = await makeMap(ml, "rv-map", { bounds: LK, minZoom: 6.5, maxZoom: 12, maxBounds: [[78.6, 4.8], [82.9, 10.9]],
     attribution: ["Rivers: Copernicus GloFAS via Open-Meteo"] });
   // Re-fit Sri Lanka when the box changes size, until the visitor pans or zooms themselves.
   map.on("dragstart", () => { moved = true; });

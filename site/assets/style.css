@@ -297,3 +297,18 @@ table.data.compact td.sticky .small { display: block; }
 .lw-diamond { width: 9px; height: 9px; transform: rotate(45deg); outline: 1.5px solid rgba(255,255,255,.95); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 .tag.nc { color: #fff; background: var(--series-1); }
+
+/* Map chrome in the Apple Weather spirit: frosted round buttons, credits as quiet small text */
+.lw-map .maplibregl-ctrl-group { background: rgba(255,255,255,.72); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,.18); border: 0; overflow: hidden; margin: 12px 12px 0 0; }
+.lw-map .maplibregl-ctrl-group button { width: 34px; height: 34px; background: transparent; }
+.lw-map .maplibregl-ctrl-group button + button { border-top: 1px solid rgba(0,0,0,.08); }
+.lw-map .maplibregl-ctrl-group button:hover { background: rgba(0,0,0,.05); }
+.lw-map.lw-dark .maplibregl-ctrl-group { background: rgba(40,42,46,.66); box-shadow: 0 1px 6px rgba(0,0,0,.45); }
+.lw-map.lw-dark .maplibregl-ctrl-group button + button { border-top-color: rgba(255,255,255,.08); }
+.lw-map.lw-dark .maplibregl-ctrl-group button:hover { background: rgba(255,255,255,.07); }
+.lw-map.lw-dark .maplibregl-ctrl-icon { filter: invert(1) brightness(1.6); }
+.lw-map .maplibregl-ctrl-attrib { background: transparent !important; padding: 0 8px 4px; font-size: 10px; line-height: 1.3; }
+.lw-map .maplibregl-ctrl-attrib, .lw-map .maplibregl-ctrl-attrib a { color: rgba(60,60,67,.55); }
+.lw-map.lw-dark .maplibregl-ctrl-attrib, .lw-map.lw-dark .maplibregl-ctrl-attrib a { color: rgba(235,235,245,.38); }
+.lw-map .maplibregl-ctrl-attrib a:hover { text-decoration: underline; }

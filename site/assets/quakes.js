@@ -81,7 +81,7 @@ const quakeData = () => ({ type: "FeatureCollection", features: [...qs].reverse(
 
 async function buildMap() {
   ml = await loadMapLibre();
-  map = makeMap(ml, "eq-map", { bounds: [[REGION.lon0, REGION.lat0], [REGION.lon1, REGION.lat1]], minZoom: 2, maxZoom: 9,
+  map = await makeMap(ml, "eq-map", { bounds: [[REGION.lon0, REGION.lat0], [REGION.lon1, REGION.lat1]], minZoom: 2, maxZoom: 9,
     attribution: ['Earthquakes: <a href="https://earthquake.usgs.gov">USGS</a>'] });
   await whenLoaded(map);
   map.addSource("lw-zones", { type: "geojson", data: { type: "FeatureCollection",

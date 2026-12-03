@@ -14,7 +14,7 @@ const BASES = {
   // tall, cold storm tops stand out in yellow → red → magenta, like the "enhanced" satellite maps on weather sites.
   enhanced: { layer: "msg_iodc:ir108", label: "Storm clouds (enhanced infrared)", opacity: 0.9, pane: "cloudsColor", colour: true },
   // Infrared is an opaque greyscale image; "screen" blending drops the dark clear sky and keeps bright cloud tops.
-  ir: { layer: "msg_iodc:ir108", label: "Clouds (infrared, day & night)", opacity: 1, pane: "clouds" },
+  ir: { layer: "msg_iodc:ir108", label: "Clouds (infrared, day & night)", opacity: 0.85, pane: "clouds" },
   natural: { layer: "msg_iodc:rgb_naturalenhncd", label: "True colour (daytime only)", opacity: 1, pane: "imagery" },
   none: null,
 };
@@ -30,7 +30,7 @@ const FC_GRID = { lat0: 4.9, lat1: 10.9, lon0: 78.4, lon1: 83.2, step: 0.4 }; //
 const dayWord = () => { const t = state?.forecast?.target_date; if (!t) return "tomorrow";
   const d = k => new Date(Date.now() + k * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
   return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
-let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "enhanced", rain = "none", tint = true, future = true, nowcast = true, built = false;
+let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "ir", rain = "none", tint = false, future = true, nowcast = true, built = false;
 let ncInfo = null;
 let fcCache = null, liveTimer = null, lastObs = 0;
 
@@ -75,9 +75,9 @@ function imergLayer(time) {
 // Colour table for the enhanced infrared picture. EUMETView's IR10.8 greyscale is brighter for colder cloud tops,
 // so brightness stands in for cloud-top height. Breakpoints were set by eye on Sri Lankan scenes; they are bands of
 // "how tall", not calibrated temperatures.
-const STOPS = [ // [grey value, r, g, b, alpha]
-  [70, 255, 255, 255, 0], [150, 225, 230, 238, 0.7], [151, 150, 200, 240, 0.8], [178, 60, 140, 230, 0.85],
-  [179, 50, 200, 90, 0.9], [196, 255, 220, 20, 0.92], [197, 255, 150, 20, 0.95], [220, 240, 50, 40, 0.97], [221, 215, 60, 240, 1], [255, 255, 200, 255, 1],
+const STOPS = [ // [grey value, r, g, b, alpha] — soft: white cloud, then gentle blue → violet → rose for taller tops
+  [70, 255, 255, 255, 0], [150, 244, 246, 250, 0.42], [151, 214, 228, 248, 0.5], [178, 160, 196, 244, 0.6],
+  [179, 150, 170, 242, 0.66], [196, 172, 150, 236, 0.72], [197, 196, 146, 228, 0.76], [220, 226, 136, 196, 0.82], [221, 240, 128, 170, 0.86], [255, 252, 176, 196, 0.92],
 ];
 const LUT = (() => {
   const lut = new Uint8ClampedArray(256 * 4);
@@ -90,7 +90,7 @@ const LUT = (() => {
   }
   return lut;
 })();
-export const CLOUD_LEGEND = [["Low / thin", "rgb(225,230,238)"], ["Raised", "rgb(60,140,230)"], ["Tall", "rgb(255,220,20)"], ["Storm tops", "rgb(240,50,40)"], ["Severe", "rgb(215,60,240)"]];
+export const CLOUD_LEGEND = [["Low / thin", "rgb(244,246,250)"], ["Raised", "rgb(160,196,244)"], ["Tall", "rgb(172,150,236)"], ["Storm tops", "rgb(226,136,196)"], ["Severe", "rgb(252,176,196)"]];
 
 // Infrared tiles recoloured in the browser, through a custom "lwir://" tile protocol:
 //   enh — the storm-colour table above;  ir — grey clouds whose darkness turns transparent (the same result as
@@ -125,8 +125,8 @@ function irLayer(mode, time, opacity) {
 }
 
 // ---- "future" frames: next 12 h of model cloud and rain on a coarse grid, smoothed by the browser when scaled up.
-const RAIN_STOPS = [[0.2, [120, 190, 255]], [1, [40, 120, 240]], [4, [255, 215, 0]], [10, [255, 130, 0]], [25, [230, 30, 30]], [50, [200, 40, 220]]];
-export const RAIN_LEGEND = [["0.2", "rgb(120,190,255)"], ["1", "rgb(40,120,240)"], ["4", "rgb(255,215,0)"], ["10", "rgb(255,130,0)"], ["25", "rgb(230,30,30)"], ["50+ mm/h", "rgb(200,40,220)"]];
+const RAIN_STOPS = [[0.2, [168, 208, 255]], [1, [96, 160, 246]], [4, [72, 196, 160]], [10, [246, 206, 92]], [25, [246, 146, 80]], [50, [232, 92, 104]]];
+export const RAIN_LEGEND = [["0.2", "rgb(168,208,255)"], ["1", "rgb(96,160,246)"], ["4", "rgb(72,196,160)"], ["10", "rgb(246,206,92)"], ["25", "rgb(246,146,80)"], ["50+ mm/h", "rgb(232,92,104)"]];
 function rainColour(mm) {
   let c = null;
   for (const [v, rgb] of RAIN_STOPS) if (mm >= v) c = rgb;
@@ -163,8 +163,8 @@ function forecastLayer(fc, h) {
   for (let k = 0; k < W * H; k++) {
     const row = Math.floor(k / W), col = k % W, y = H - 1 - row, o = (y * W + col) * 4;
     const mm = fc.P(h, k) ?? 0, cc = fc.C(h, k) ?? 0, rc = rainColour(mm);
-    if (rc) im.data.set([...rc, 215], o);
-    else im.data.set([235, 240, 248, cc < 30 ? 0 : Math.round(((cc - 30) / 70) * 115)], o);
+    if (rc) im.data.set([...rc, 185], o);
+    else im.data.set([244, 246, 250, cc < 30 ? 0 : Math.round(((cc - 30) / 70) * 95)], o);
   }
   ctx.putImageData(im, 0, 0);
   // Scale up smoothly, then fade the edges so the forecast blends into the map instead of ending in a hard box.
@@ -398,7 +398,7 @@ function refreshDistricts() {
   if (!districts || !map.getSource("lw-dist")) return;
   map.getSource("lw-dist").setData(districtData());
   map.setPaintProperty("lw-dist-fill", "fill-opacity",
-    tint ? ["case", ["<", ["get", "p"], 0], 0, ["*", 0.5, ["+", 0.12, ["*", 0.88, ["get", "p"]]]]] : 0);
+    tint ? ["case", ["<", ["get", "p"], 0], 0, ["*", 0.32, ["+", 0.1, ["*", 0.9, ["get", "p"]]]]] : 0);
 }
 
 export async function renderLiveSky(appState) {
@@ -411,13 +411,13 @@ export async function renderLiveSky(appState) {
   ui = { time: document.getElementById("ls-time"), slider: document.getElementById("ls-slider"), play: document.getElementById("ls-play"),
          note: document.getElementById("ls-note"), legend: document.getElementById("ls-legend") };
   // Always the dark basemap here: white clouds and coloured rain need a dark background to show up.
-  map = makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: "dark",
+  map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: "dark",
     attribution: ["Districts: MapSVG / svg-maps (CC BY 4.0)", "Forecast: Open-Meteo"] });
   [districts] = await Promise.all([fetch("assets/districts.geojson").then(r => r.json()), whenLoaded(map)]);
   // Our layers go above the whole basemap (roads included); only the place names are moved back on top of them.
   map.addSource("lw-dist", { type: "geojson", data: districtData() });
   map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } });
-  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": 1.1 } });
+  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.22, "line-width": 0.7 } });
   placeLabelsOnTop(map);
   tooltip(ml, map, "lw-dist-fill", f => f.properties.tip);
   refreshDistricts();
