@@ -375,3 +375,8 @@ path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }
 
 .lang-note { max-width: 1120px; margin: 10px auto 0; padding: 8px 14px; border-radius: 10px; font-size: 13.5px;
   background: color-mix(in oklab, var(--series-1) 12%, var(--surface-1)); color: var(--text-secondary); }
+
+#about-body h2 { font-size: 19px; margin: 22px 0 8px; }
+#about-body .about-list { margin: 0; padding-left: 20px; }
+#about-body .about-list li { margin: 4px 0; }
+#about-body td { vertical-align: top; }

@@ -888,21 +888,69 @@ renderers.live = async () => {
 
 // ------------------------------------------------------------------ about
 renderers.about = () => {
-  const m = state.meta, sp = m.model.split || {};
-  const imp = state.metrics?.importance?.slice(0, 8) ?? [];
+  const m = state.meta, sp = m.model.split || {}, M = state.metrics?.metrics || {};
+  const F = M.fair || {}, fs = F.bootstrap?.skill || {}, per = F.test_period ? `${F.test_period[0].slice(0, 7)} → ${F.test_period[1].slice(0, 7)}` : "";
+  const nPlaces = state.forecast?.places?.length || 0;
+  const mon = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const span = r => r?.length === 2 ? `${mon(r[0])} to ${mon(r[1])}` : "–";
+  const PLAIN = { precip: "today's rain", precip_hours: "hours with rain today", rain: "today's steady (non-shower) rain", run_wet: "days in a row with rain",
+    town_code: "which district", rh: "humidity", wetdays30: "wet days in the last 30", doy_cos: "time of year", doy_sin: "time of year",
+    pressure_change: "change in air pressure", isl_precip: "rain across the island today" };
+  const imp = (state.metrics?.importance ?? []).slice(0, 6);
+  const tested = (t, cls = "good") => `<span class="status"><span class="dot" style="background:var(--${cls})"></span>${t}</span>`;
+  const rows = [
+    ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
+      tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against NASA satellite rain and rain gauges, and scored every night`)],
+    ["How much rain (1–10, 10–50, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+",
+      tested("Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research, with low skill on such rare days", "good")],
+    ["Landslide rain watch", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
+      tested("The models' numbers are shown as they are. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
+    ["Rain and lightning by time of day", "ECMWF's 51-run ensemble forecast; lightning from the forecast's thunderstorm signal",
+      tested("Not tested by us: there's no free lightning record over Sri Lanka to check it against", "warning")],
+    ["Weather now, hourly and 7-day forecasts, UV, air quality, sun and moon", "Open-Meteo (ECMWF and other national weather services), Copernicus CAMS for air",
+      tested("Professional forecasts, shown as they are", "neutral")],
+    ["Farming week, where's good this week, sea for fishermen", "Simple rules on those forecasts, written on each card",
+      tested("Not tested: rules of thumb", "warning")],
+    ["Live sky", "Meteosat satellite pictures (EUMETSAT); the next 3 hours slide the clouds along their recent motion",
+      tested("The 3-hour nowcast is checked each time the page loads, against assuming nothing moves", "good")],
+    ["Rivers & reservoirs", "Copernicus GloFAS river-flow model; rain over each reservoir's catchment",
+      tested("Model outlook, not tested here. Official levels: rivernet.lk", "neutral")],
+    ["Earthquakes & tsunami, cyclone watch", "USGS earthquakes; GDACS cyclone advisories",
+      tested("Shown as reported. Official warnings: DMC and the Department of Meteorology", "neutral")],
+    ["Monsoon & rainfall", "ERA5 rainfall records since 1980", tested("Past records, not forecasts", "neutral")],
+  ];
   $("about-body").innerHTML = `
-  <p><b>What it predicts.</b> For each of the 25 districts (and the towns inside them), the probability that tomorrow (local calendar day) gets at least ${m.targets.rain_mm} mm of rain. A second model estimates the chance of ≥ ${m.targets.heavy_mm} mm, for research only. Two more give the chance of ≥ 10 mm and ≥ 25 mm, so the site can split the day into 1–10 mm, 10–50 mm and 50 mm or more; each was shown only after passing a test fixed in advance, on days the models never saw. The landslide rain watch shows the five professional forecasts' rain against the amounts at which NBRO issues landslide warnings (75, 100 and 150 mm); its own chance forecast hasn't passed its test yet, so none is shown.</p>
-  <p><b>Model.</b> One LightGBM gradient-boosted tree model shared by all ${m.towns.length} district capitals. It uses today's and recent weather at the town: rain over the last 1–30 days, humidity, pressure and its change, cloud, temperature range, wind direction. It also uses today's rain across the whole island, the season and the town's geography. Every input is known by the evening of the forecast day. A unit test checks that changing the future never changes a feature.</p>
-  <p><b>Honest testing.</b> The data is split by date, never shuffled. Train: ${sp.train?.join(" → ") ?? "–"}. Validation, used only to decide when to stop training: ${sp.valid?.join(" → ") ?? "–"}. Test, never touched during development: ${sp.test?.join(" → ") ?? "–"}. Every forecast, including the baselines and professional models, is scored on the same rows.</p>
-  <p><b>The live model learns from everything, including the test years.</b> Holding recent years back is only how the scores above are measured honestly: a model can't be graded on days it has already seen. Once testing is done, the model that makes the daily forecasts is retrained on all the data, ${sp.train?.[0] ?? "1980"} up to ${sp.test?.[1] ?? "the latest day"}. This happens again every month, so each new month of weather is added. The live ledger then checks that model against what actually happens, day by day.</p>
-  <p><b>Baselines.</b> <i>Climatology</i>: how often it rained at that town within ±15 days of the date in the training years. <i>Markov</i>: the same, split by whether it rained today. <i>Persistence</i>: tomorrow = today. A model that can't beat the Markov baseline isn't learning much weather.</p>
-  <p><b>Professional forecasts.</b> Day-ahead runs of ECMWF IFS, ECMWF's AI model AIFS, NCEP GFS, DWD ICON and Canada's GEM from the Open-Meteo Previous Runs archive (forecasts made ~24 h earlier, summed to local days). The archive starts in 2024 for most of them and in February 2025 for AIFS.</p>
-  <p><b>The published forecast is a hybrid.</b> Each evening the Weather Lab probability is corrected with those five models' rain for tomorrow, by a small logistic regression fitted on past days where every model had a forecast, the way forecast offices correct weather models. AIFS and GEM were added in December 2026 only after a test whose pass mark was fixed in advance, scored on days the fit never saw. If AIFS or GEM is missing on the night for a district, it gets the earlier, also tested, 3-model hybrid (ECMWF, GFS and ICON); if ECMWF is missing, the Weather Lab probability alone. The page says which models didn't arrive. The forecast is issued 18:00–22:00 Sri Lanka time and saved before the day starts; later runs that evening never replace it, and a run started by hand after 22:00 saves nothing.</p>
-  <p><b>"Truth".</b> ERA5 reanalysis rainfall for the ~25 km grid cell containing the town. This is not a rain gauge: it smooths out showers, records too many drizzle days and underestimates extremes, and it is made by ECMWF, whose models feed the hybrid. So the scores are also checked against two truths no forecast model has seen: NASA's GPM IMERG satellite rainfall and NOAA's Sri Lankan rain gauges (quality-checked).</p>
-  <p><b>Live inputs differ from training.</b> For the nightly forecast, the last 45 days come from Open-Meteo's forecast API (operational analyses), because ERA5 is published ~5 days late. Small statistical differences between the two are a known risk, and the live ledger measures what they cost.</p>
-  ${imp.length ? `<p><b>Most influential inputs:</b> ${imp.map(([k, v]) => `<code>${k}</code> ${(100 * v).toFixed(0)}%`).join(", ")}.</p>` : ""}
-  <p><b>Not an official forecast.</b> For decisions that matter, use the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>.</p>
-  <p class="muted small">Full evaluation report: <a href="data/REPORT.md">REPORT.md</a> · model on Hugging Face: <a href="https://huggingface.co/xi1514r/lanka-weather">xi1514r/lanka-weather</a></p>`;
+  <h2 style="margin-top:0">In short</h2>
+  <ul class="about-list">
+    <li>Every evening around 6 pm, the site gives each of Sri Lanka's ${m.towns.length} districts${nPlaces ? ` and ${nPlaces} towns` : ""} a chance of rain tomorrow, and how much.</li>
+    <li>It's our own machine-learning model, trained on weather since 1980, then corrected with five professional weather models, the way forecast offices do.</li>
+    <li>It was tested on years it never saw, and every night's forecast is saved before the day starts and scored against the rain that actually fell. Nothing is changed afterwards.</li>
+    <li><b>It's experimental, not an official forecast.</b> For warnings, follow the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>, the Disaster Management Centre (hotline 117) and, for landslides, NBRO.</li>
+  </ul>
+
+  <h2>What's tested and what isn't</h2>
+  <div class="table-scroll">${scoreTable(rows.map(([what, src, t]) => ({ what, src, t })), [
+    { label: "What you see", get: r => `<b>${r.what}</b>` }, { label: "Where it comes from", get: r => r.src }, { label: "Tested?", get: r => r.t }])}</div>
+
+  <h2>How the rain forecast works</h2>
+  <p>One model (a type called gradient-boosted trees, using LightGBM) is shared by all ${m.towns.length} districts. Each evening it looks at today's and recent weather at the district's main town: rain over the last 1–30 days, humidity, air pressure and how it's changing, cloud, the day's temperature range and the wind direction. It also uses today's rain across the whole island, the time of year and the town's geography. Everything it uses is known by the evening, and an automatic check makes sure no information from the future can leak in.${imp.length ? ` The inputs it leans on most: ${imp.map(([k, v]) => `${PLAIN[k] || k} (${(100 * v).toFixed(0)}%)`).join(", ")}.` : ""}</p>
+  <p><b>Corrected with professional forecasts.</b> The published chance is a "hybrid": our model's chance, adjusted using five professional models' rain forecasts for tomorrow: ECMWF (Europe's main model), ECMWF's AI model AIFS, GFS (USA), ICON (Germany) and GEM (Canada). The adjustment was fitted on past days where every model had a forecast. AIFS and GEM were added in December 2026, and only after passing a test fixed in advance. If AIFS or GEM doesn't arrive on a night, those districts use the earlier, also tested, 3-model version (ECMWF, GFS and ICON); if ECMWF is missing, our model alone. The page says when that happens.</p>
+  <p><b>Rain amounts.</b> Separate models give the chance of 10 mm or more, 25 mm or more and 50 mm or more. Together with the 1 mm chance, they split tomorrow into dry, 1–10 mm, 10–50 mm and 50 mm or more.</p>
+
+  <h2>How it's tested</h2>
+  <p><b>Never graded on days it learned from.</b> The records are split by date, never shuffled: the model learned from ${span(sp.train)}; ${span(sp.valid)} was used only to decide when to stop training; and it was graded on ${span(sp.test)}, which it never saw. Every forecast, ours and the professional ones, is scored on exactly the same days.</p>
+  ${fs.hybrid ? `<p><b>Results.</b> On the later test days (${per}), the published hybrid was <b>${pct(fs.hybrid.bss, 0)}</b> better than the calendar odds, our model alone ${pct(fs.model?.bss, 0)} and ECMWF alone (calibrated) ${pct(fs.ecmwf_cal?.bss, 0)}. "Better than the calendar odds" is the Brier skill score: 0% means no better than knowing how often it usually rains on that date. The Forecast checker tab has the full results, with error ranges.</p>` : ""}
+  <p><b>Simple rivals it has to beat.</b> <i>Calendar odds</i>: how often it rained at that town within 15 days of the date in the training years. <i>Yesterday's pattern</i> (a Markov chain): the same, split by whether it rained today. <i>Persistence</i>: tomorrow will be like today.</p>
+  <p><b>What counts as the truth.</b> The main scores use ERA5, a reconstruction of past weather for a ~25 km square around each town. It isn't a rain gauge: it smooths out showers, records too many drizzle days and underestimates extremes, and it's made by ECMWF, whose model also feeds the hybrid. So every forecast is also checked against two records no model has seen: NASA's satellite rainfall (GPM IMERG) and rain gauges (NOAA, quality-checked).</p>
+  <p><b>Rules fixed in advance.</b> Whenever something new is added (a model, a rain amount, the landslide chance), its pass mark is written down before the result is known, and it's only shown on the site if it passes.</p>
+
+  <h2>Every night</h2>
+  <p>The forecast is made between 18:00 and 22:00 Sri Lanka time and saved before the day starts; a later run that evening never replaces it, and one started by hand after 22:00 saves nothing. About a day later it's checked against NASA's satellite rain, and about six days later against ERA5. The model is retrained every month on all the data up to then, test years included, so each new month of weather is added; the nightly record then shows how that model does.</p>
+  <p><b>A known risk.</b> For the nightly forecast, the last 45 days of weather come from a live forecast service, because ERA5 is published about 5 days late. The two differ a little, and the nightly record measures what that costs.</p>
+
+  <h2>Limits</h2>
+  <p>A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested here. And this is a research project, not a weather service.</p>
+  <p class="muted small">Full evaluation report: <a href="data/REPORT.md">REPORT.md</a> · the models on Hugging Face: <a href="https://huggingface.co/xi1514r/lanka-weather">xi1514r/lanka-weather</a> · code: <a href="https://github.com/X-355/lanka-weather">github.com/X-355/lanka-weather</a></p>`;
 };
 
 // ------------------------------------------------------------------ boot
