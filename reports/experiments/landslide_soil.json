@@ -1,0 +1,89 @@
+{
+ "generated_at": "2026-12-03T22:36:46+00:00",
+ "rules": "experiments/landslide_soil_RULES.md",
+ "main": {
+  "cutoff": "2012-05-28",
+  "end": "2020-01-25",
+  "train_days": 54145,
+  "train_events": 809,
+  "test_days": 36387,
+  "test_events": 405,
+  "auc_rain_only": 0.830060263327823,
+  "auc_soil_rain": 0.8300524747970693,
+  "auc_diff": -7.788530753671807e-06,
+  "brier_skill_vs_rain_only": -0.0050898700440586975,
+  "nbro_75mm": {
+   "event_days_flagged": 0.037037037037037035,
+   "flagged_days_with_record": 0.10135135135135136,
+   "flagged_days": 148
+  },
+  "auc_soil_rain_95": [
+   0.8126292928110316,
+   0.8466677688528628
+  ],
+  "auc_diff_95": [
+   -0.006299421162499483,
+   0.006589108672339204
+  ]
+ },
+ "checks": {
+  "enough_events": true,
+  "auc_above_chance": true,
+  "soil_adds_to_rain": false,
+  "brier_better_than_rain_only": false
+ },
+ "passed": false,
+ "reference_only": {
+  "record_on_next_day": {
+   "cutoff": "2012-05-27",
+   "end": "2020-01-25",
+   "train_days": 54132,
+   "train_events": 809,
+   "test_days": 36400,
+   "test_events": 405,
+   "auc_rain_only": 0.8181186344468281,
+   "auc_soil_rain": 0.8199081148101846,
+   "auc_diff": 0.001789480363356466,
+   "brier_skill_vs_rain_only": -0.0012851545643526308,
+   "nbro_75mm": {
+    "event_days_flagged": 0.037037037037037035,
+    "flagged_days_with_record": 0.10135135135135136,
+    "flagged_days": 148
+   }
+  },
+  "DesInventar_only": {
+   "cutoff": "2011-11-25",
+   "end": "2020-01-25",
+   "train_days": 51740,
+   "train_events": 776,
+   "test_days": 38792,
+   "test_events": 388,
+   "auc_rain_only": 0.8328844074446713,
+   "auc_soil_rain": 0.8339542192232984,
+   "auc_diff": 0.0010698117786270833,
+   "brier_skill_vs_rain_only": -0.006988152146289339,
+   "nbro_75mm": {
+    "event_days_flagged": 0.03865979381443299,
+    "flagged_days_with_record": 0.09740259740259741,
+    "flagged_days": 154
+   }
+  },
+  "NASA_GLC_only": {
+   "cutoff": "2014-10-26",
+   "end": "2020-01-25",
+   "train_days": 65598,
+   "train_events": 45,
+   "test_days": 24934,
+   "test_events": 23,
+   "auc_rain_only": 0.8198368801629453,
+   "auc_soil_rain": 0.8330683319574207,
+   "auc_diff": 0.01323145179447538,
+   "brier_skill_vs_rain_only": -0.005453877779362681,
+   "nbro_75mm": {
+    "event_days_flagged": 0.0,
+    "flagged_days_with_record": 0.0,
+    "flagged_days": 112
+   }
+  }
+ }
+}
