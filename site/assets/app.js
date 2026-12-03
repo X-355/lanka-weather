@@ -111,22 +111,29 @@ function hybridNote(k) {
   const per = F?.test_period ? ` (${F.test_period[0].slice(0, 7)} → ${F.test_period[1].slice(0, 7)})` : "";
   return ` <b>Published forecast = hybrid.</b> At the ${townName(k)} district point over the same later period${per}, the hybrid scored <b>${pct(bt.hybrid.bss, 0)}</b> and Weather Lab alone ${pct(bt.model.bss, 0)}, so the town numbers above are likely on the low side for what's published.`;
 }
-// How much rain: dry / light / moderate / heavy / very heavy, from the chances of ≥ 1, 10, 25 and 50 mm.
+// How much rain: dry / 1–10 / 10–50 / 50 mm +, from the chances of ≥ 1, 10, 25 and 50 mm (≥ 25 keeps them consistent).
 // Shown only for thresholds that passed their test fixed in advance (forecast.amounts[T].show).
-const AMT = [["dry", "Dry (under 1 mm)", "var(--axis)"], ["light", "Light (1–10 mm)", "#9cc8f0"],
-  ["moderate", "Moderate (10–25 mm)", "#3d84d6"], ["heavy", "Heavy (25–50 mm)", "#f0a03c"], ["very_heavy", "Very heavy (50 mm +)", "#d9443a"]];
+const AMT = [["dry", "Dry (under 1 mm)", "var(--axis)"], ["light", "1–10 mm", "#9cc8f0"],
+  ["mid", "10–50 mm", "#3d84d6"], ["very_heavy", "50 mm +", "#d9443a"]];
 const amountsOn = () => { const a = state.forecast?.amounts; return !!(a?.["10"]?.show && a?.["25"]?.show); };
 function amountCats(r) {
   if (r?.p_10 == null || r?.p_25 == null) return null;
   const a = r.p_rain, b = Math.min(r.p_10, a), c = Math.min(r.p_25, b), d = Math.min(r.p_heavy, c);
-  return { dry: 1 - a, light: a - b, moderate: b - c, heavy: c - d, very_heavy: d };
+  return { dry: 1 - a, light: a - b, moderate: b - c, heavy: c - d, mid: b - d, very_heavy: d };
 }
+// Map bands: chance that the day's total falls in 1–10 mm or 10–50 mm, and its normal for the date.
+const BANDS = {
+  b1: { label: "1–10 mm", colour: "#4f9be6", val: t => { const k = amountCats(t); return k ? k.light : null; },
+        norm: t => t.p_clim_10 == null ? null : Math.max(0, t.p_clim - t.p_clim_10) },
+  b10: { label: "10–50 mm", colour: "#1f5fae", val: t => { const k = amountCats(t); return k ? k.mid : null; },
+         norm: t => t.p_clim_10 == null ? null : Math.max(0, t.p_clim_10 - t.p_clim_heavy) },
+};
 function amountBar(r, wide = false) {
   const k = amountCats(r);
   if (!k) return "–";
   const tip = AMT.map(([key, label]) => `${label}: ${pct(k[key], k[key] < 0.1 ? 1 : 0)}`).join("\n");
   const segs = AMT.map(([key, , col]) => k[key] > 0.002 ? `<i style="flex:${k[key]};background:${col}"></i>` : "").join("");
-  return `<span class="amt${wide ? " wide" : ""}" title="${tip}"><span class="amt-bar">${segs}</span><span class="amt-n">≥10 mm ${pct(r.p_10)}</span></span>`;
+  return `<span class="amt${wide ? " wide" : ""}" title="${tip}"><span class="amt-bar">${segs}</span><span class="amt-n">10 mm + ${pct(r.p_10)}</span></span>`;
 }
 function amountSummary(d, name) {
   const k = amountCats(d);
@@ -135,7 +142,7 @@ function amountSummary(d, name) {
   const per = A["10"]?.test_period ? ` (${A["10"].test_period[0].slice(0, 7)} → ${A["10"].test_period[1].slice(0, 7)})` : "";
   return `<div class="amt-sum"><b>How much rain at ${name}, ${forDay()}</b>${amountBar(d, true)}
     <div class="amt-key">${AMT.map(([key, label, col]) => `<span><i style="background:${col}"></i>${label} <b>${pct(k[key], k[key] < 0.1 && k[key] > 0 ? 1 : 0)}</b></span>`).join("")}</div>
-    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm and ${sk("25")} for ≥ 25 mm, and both picked out NASA's satellite-measured rain days well. Heavy and very heavy are rare, so their chances stay small even on stormy days.</p></div>`;
+    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm and ${sk("25")} for ≥ 25 mm, and both picked out NASA's satellite-measured rain days well. 50 mm or more is rare, so its chance stays small even on stormy days.</p></div>`;
 }
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
@@ -174,7 +181,7 @@ function renderDistrictPanel() {
     <div class="table-scroll" style="margin-top:8px">${scoreTable(rows, [
       { label: "Town", get: r => r.name, cls: "sticky" },
       { label: `Rain ≥ ${thr.rain_mm} mm`, num: true, get: r => `<span class="swatch" style="background:color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))"></span>${pct(r.p_rain)}` },
-      ...(amountsOn() ? [{ label: "How much", get: r => amountBar(r), title: "Chance of each daily total: dry, light, moderate, heavy, very heavy (hover a bar for the numbers)" }] : []),
+      ...(amountsOn() ? [{ label: "How much", get: r => amountBar(r), title: "Chance of each daily total: dry, 1–10 mm, 10–50 mm, 50 mm or more (hover a bar for the numbers)" }] : []),
       { label: `Heavy ≥ ${thr.heavy_mm} mm`, num: true, get: r => pct(r.p_heavy, 1) },
       { label: obsLabel(), num: true, get: r => r.today_precip == null ? "–" : `${r.today_precip} mm` },
       { label: "Elevation", num: true, get: r => r.elevation == null ? "–" : `${r.elevation} m` },
@@ -211,6 +218,10 @@ function renderMap() {
     if (!r) {
       areas[t.key] = { label: t.name, muted: true, fill: "url(#nodata-hatch)",
         tip: `<b>${t.name}</b><div>${t.region} Province</div><div class="muted">Joins at the next retrain, once its history has downloaded.</div>` };
+    } else if (BANDS[mapMode]) {
+      const B = BANDS[mapMode], v = B.val(r), n = B.norm(r);
+      areas[t.key] = { label: t.name, fill: v == null ? "url(#nodata-hatch)" : `color-mix(in oklab, ${B.colour} ${Math.round(8 + 85 * Math.min(1, v / 0.6))}%, var(--surface-1))`,
+        tip: `<b>${t.name}</b><div class="row"><span>Chance of ${B.label}</span><b>${pct(v)}</b></div><div class="row"><span>Normal for date</span><b>${pct(n)}</b></div>` };
     } else if (mapMode === "heavy") {
       const st = heavyStatus(r.p_heavy, r.p_clim_heavy);
       areas[t.key] = { label: t.name, fill: `color-mix(in oklab, ${st.color} 70%, var(--surface-1))`,
@@ -222,7 +233,9 @@ function renderMap() {
   }
   districtMap($("fc-map"), { areas, labelNudge: NUDGE, selected: selectedDistrict,
     onClick: key => { selectedDistrict = key; renderMap(); renderDistrictPanel(); renderRank(); $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
-  $("map-note").innerHTML = (mapMode === "rain" ? `Darker blue = higher chance of rain ${forDay()}. ` : "Heavy-rain status, research only. ")
+  $("map-note").innerHTML = (mapMode === "rain" ? `Darker blue = higher chance of rain ${forDay()}. `
+      : BANDS[mapMode] ? `Darker = higher chance that ${forDay()}'s total is ${BANDS[mapMode].label} (full colour at 60% or more). `
+      : "Chance of 50 mm or more, coloured by heavy-rain status (research only). ")
     + (missing ? `Hatched: no forecast yet for ${missing} districts. ` : "")
     + `<br><span class="muted">District map: <a href="https://mapsvg.com/maps/sri-lanka">MapSVG</a> via <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span>`;
 }
@@ -274,15 +287,16 @@ let rankSort = "chance";
 function renderRank() {
   const f = state.forecast;
   if (!f) return;
-  const heavy = mapMode === "heavy", info = Object.fromEntries(state.meta.towns.map(t => [t.key, t]));
-  const val = t => heavy ? t.p_heavy : t.p_rain, norm = t => heavy ? t.p_clim_heavy : t.p_clim;
+  const heavy = mapMode === "heavy", B = BANDS[mapMode], info = Object.fromEntries(state.meta.towns.map(t => [t.key, t]));
+  const val = t => (B ? B.val(t) : heavy ? t.p_heavy : t.p_rain) ?? 0, norm = t => (B ? B.norm(t) : heavy ? t.p_clim_heavy : t.p_clim) ?? 0;
   const rows = [...f.towns].sort(rankSort === "name" ? (a, b) => a.name.localeCompare(b.name)
     : rankSort === "province" ? (a, b) => (info[a.town].region + a.name).localeCompare(info[b.town].region + b.name)
     : (a, b) => val(b) - val(a));
-  const top = heavy ? Math.max(0.05, ...rows.map(t => Math.max(val(t), norm(t)))) : 1;  // heavy chances are small: own scale
+  const top = heavy || B ? Math.max(heavy ? 0.05 : 0.2, ...rows.map(t => Math.max(val(t), norm(t)))) : 1;  // smaller chances: own scale
   const thr = state.meta.targets;
-  $("fc-rank-title").textContent = `All ${rows.length} districts, ${heavy ? `chance of ≥ ${thr.heavy_mm} mm` : `chance of rain`}`;
-  const head = second => `<div class="rank-row rank-head${second ? " second" : ""}" aria-hidden="true"><span>District</span><span>${heavy ? `Chance ≥ ${thr.heavy_mm} mm` : `Chance ≥ ${thr.rain_mm} mm`}</span><span class="num">Chance</span><span class="num">vs normal</span><span class="num">${obsLabel()}</span></div>`;
+  const what = B ? `chance of ${B.label}` : heavy ? `chance of ≥ ${thr.heavy_mm} mm` : "chance of rain";
+  $("fc-rank-title").textContent = `All ${rows.length} districts, ${what}`;
+  const head = second => `<div class="rank-row rank-head${second ? " second" : ""}" aria-hidden="true"><span>District</span><span>${B ? `Chance ${B.label}` : heavy ? `Chance ≥ ${thr.heavy_mm} mm` : `Chance ≥ ${thr.rain_mm} mm`}</span><span class="num">Chance</span><span class="num">vs normal</span><span class="num">${obsLabel()}</span></div>`;
   const rowHTML = t => {
     const v = val(t), n = norm(t), d = v - n;
     const st = heavy ? heavyStatus(t.p_heavy, t.p_clim_heavy) : null;
@@ -290,7 +304,7 @@ function renderRank() {
     return `<button class="rank-row${selectedDistrict === t.town ? " sel" : ""}" data-k="${t.town}" role="listitem"
       aria-label="${t.name}: ${pct(v, heavy ? 1 : 0)} chance, normal ${pct(n, heavy ? 1 : 0)}">
       <span class="nm">${t.name}${t.method === "model" && f.towns.some(x => x.method === "hybrid") ? ' <span class="muted" title="Weather Lab alone: no professional forecast">*</span>' : ""}</span>
-      <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${st ? `background:${st.color}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
+      <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${st ? `background:${st.color}` : B ? `background:${B.colour}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
       <span class="num pc">${pct(v, heavy ? 1 : 0)}</span>
       <span class="num vs ${d > (heavy ? 0.005 : 0.08) ? "up" : d < -(heavy ? 0.005 : 0.08) ? "down" : ""}">${vs} pts</span>
       <span class="num td">${t.today_precip == null ? "–" : `${t.today_precip} mm`}</span></button>`;
@@ -868,6 +882,7 @@ renderers.about = () => {
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
   $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString("en-GB")}` : "";
   setupChecker(); setupMonsoon(); setupSolar(); setupHeavy();
+  if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
   $("map-mode").addEventListener("click", e => {
     const m = e.target.dataset.m; if (!m) return;
     mapMode = m;

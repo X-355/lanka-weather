@@ -150,6 +150,12 @@ def run(offline: bool = False, force: bool = False) -> dict:
     today = add_hybrid(today.assign(key=today["town"]), nwp)
     A = amounts.load()
     today = amounts.add(today, today, A)
+    for T in amounts.THRESHOLDS:   # normal chance of ≥ T mm for the date (training years), for the map's amount bands
+        today[f"p_clim_{T}"] = np.nan
+        if A is not None:
+            cl = A["clim"][T].rename(columns={"p": "_c"})
+            m = today[["town", "target_date"]].assign(doy=today["target_date"].dt.dayofyear).merge(cl, on=["town", "doy"], how="left")
+            today[f"p_clim_{T}"] = m["_c"].to_numpy()
     if ens is not None:
         today = today.merge(ens.drop(columns=["n_members"]), on="key", how="left")
     for c in ["p_ecmwf_ens", "p_ecmwf_ens_heavy", *hybrid.NWP]:
@@ -212,7 +218,9 @@ def run(offline: bool = False, force: bool = False) -> dict:
              "method": r.method, "p_base": round(float(r.p_base), 3),
              "ecmwf_mm": None if pd.isna(r.nwp_ecmwf_ifs025) else round(float(r.nwp_ecmwf_ifs025), 1),
              "p_ecmwf_ens": None if pd.isna(r.p_ecmwf_ens) else round(float(r.p_ecmwf_ens), 3),
-             **amount_fields(r)}
+             **amount_fields(r),
+             **{f"p_clim_{T}": None if pd.isna(getattr(r, f"p_clim_{T}")) else round(float(getattr(r, f"p_clim_{T}")), 4)
+                for T in amounts.THRESHOLDS}}
             for r in today.itertuples()
         ],
     }
