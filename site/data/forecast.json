@@ -53,7 +53,20 @@
    "p_10": 0.224,
    "p_25": 0.023,
    "p_clim_10": 0.2753,
-   "p_clim_25": 0.0739
+   "p_clim_25": 0.0739,
+   "nwp_mm": {
+    "ecmwf_ifs025": 7.5,
+    "gfs_seamless": 2.1,
+    "icon_seamless": 11.3,
+    "ecmwf_aifs025_single": 6.6,
+    "gem_global": 6.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "kandy",
@@ -71,7 +84,20 @@
    "p_10": 0.228,
    "p_25": 0.033,
    "p_clim_10": 0.2509,
-   "p_clim_25": 0.0697
+   "p_clim_25": 0.0697,
+   "nwp_mm": {
+    "ecmwf_ifs025": 13.9,
+    "gfs_seamless": 0.0,
+    "icon_seamless": 0.0,
+    "ecmwf_aifs025_single": 9.6,
+    "gem_global": 2.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "galle",
@@ -89,7 +115,20 @@
    "p_10": 0.511,
    "p_25": 0.07,
    "p_clim_10": 0.3226,
-   "p_clim_25": 0.0711
+   "p_clim_25": 0.0711,
+   "nwp_mm": {
+    "ecmwf_ifs025": 10.0,
+    "gfs_seamless": 6.0,
+    "icon_seamless": 8.3,
+    "ecmwf_aifs025_single": 11.1,
+    "gem_global": 9.4
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "jaffna",
@@ -107,7 +146,20 @@
    "p_10": 0.483,
    "p_25": 0.064,
    "p_clim_10": 0.262,
-   "p_clim_25": 0.085
+   "p_clim_25": 0.085,
+   "nwp_mm": {
+    "ecmwf_ifs025": 14.9,
+    "gfs_seamless": 10.8,
+    "icon_seamless": 6.9,
+    "ecmwf_aifs025_single": 11.8,
+    "gem_global": 1.1
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "trincomalee",
@@ -125,7 +177,20 @@
    "p_10": 0.71,
    "p_25": 0.143,
    "p_clim_10": 0.3143,
-   "p_clim_25": 0.1143
+   "p_clim_25": 0.1143,
+   "nwp_mm": {
+    "ecmwf_ifs025": 15.3,
+    "gfs_seamless": 27.8,
+    "icon_seamless": 16.9,
+    "ecmwf_aifs025_single": 15.9,
+    "gem_global": 0.2
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "batticaloa",
@@ -143,7 +208,20 @@
    "p_10": 0.919,
    "p_25": 0.415,
    "p_clim_10": 0.3352,
-   "p_clim_25": 0.0934
+   "p_clim_25": 0.0934,
+   "nwp_mm": {
+    "ecmwf_ifs025": 22.6,
+    "gfs_seamless": 37.0,
+    "icon_seamless": 17.3,
+    "ecmwf_aifs025_single": 24.7,
+    "gem_global": 6.2
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "anuradhapura",
@@ -161,7 +239,20 @@
    "p_10": 0.247,
    "p_25": 0.025,
    "p_clim_10": 0.207,
-   "p_clim_25": 0.0446
+   "p_clim_25": 0.0446,
+   "nwp_mm": {
+    "ecmwf_ifs025": 7.4,
+    "gfs_seamless": 5.4,
+    "icon_seamless": 2.2,
+    "ecmwf_aifs025_single": 8.3,
+    "gem_global": 0.6
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "nuwara_eliya",
@@ -179,7 +270,20 @@
    "p_10": 0.201,
    "p_25": 0.024,
    "p_clim_10": 0.3101,
-   "p_clim_25": 0.0808
+   "p_clim_25": 0.0808,
+   "nwp_mm": {
+    "ecmwf_ifs025": 10.2,
+    "gfs_seamless": 1.0,
+    "icon_seamless": 0.2,
+    "ecmwf_aifs025_single": 7.1,
+    "gem_global": 8.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "ratnapura",
@@ -197,7 +301,20 @@
    "p_10": 0.621,
    "p_25": 0.116,
    "p_clim_10": 0.5582,
-   "p_clim_25": 0.3066
+   "p_clim_25": 0.3066,
+   "nwp_mm": {
+    "ecmwf_ifs025": 4.7,
+    "gfs_seamless": 9.3,
+    "icon_seamless": 2.7,
+    "ecmwf_aifs025_single": 12.0,
+    "gem_global": 27.8
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "hambantota",
@@ -215,7 +332,20 @@
    "p_10": 0.108,
    "p_25": 0.013,
    "p_clim_10": 0.1596,
-   "p_clim_25": 0.0348
+   "p_clim_25": 0.0348,
+   "nwp_mm": {
+    "ecmwf_ifs025": 12.7,
+    "gfs_seamless": 0.7,
+    "icon_seamless": 0.5,
+    "ecmwf_aifs025_single": 5.6,
+    "gem_global": 4.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "gampaha",
@@ -233,7 +363,20 @@
    "p_10": 0.039,
    "p_25": 0.005,
    "p_clim_10": 0.2286,
-   "p_clim_25": 0.0544
+   "p_clim_25": 0.0544,
+   "nwp_mm": {
+    "ecmwf_ifs025": 3.9,
+    "gfs_seamless": 0.0,
+    "icon_seamless": 0.6,
+    "ecmwf_aifs025_single": 3.9,
+    "gem_global": 0.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "kalutara",
@@ -251,7 +394,20 @@
    "p_10": 0.555,
    "p_25": 0.077,
    "p_clim_10": 0.3171,
-   "p_clim_25": 0.0871
+   "p_clim_25": 0.0871,
+   "nwp_mm": {
+    "ecmwf_ifs025": 2.7,
+    "gfs_seamless": 4.2,
+    "icon_seamless": 10.1,
+    "ecmwf_aifs025_single": 12.1,
+    "gem_global": 6.8
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "matale",
@@ -269,7 +425,20 @@
    "p_10": 0.106,
    "p_25": 0.014,
    "p_clim_10": 0.2383,
-   "p_clim_25": 0.069
+   "p_clim_25": 0.069,
+   "nwp_mm": {
+    "ecmwf_ifs025": 5.7,
+    "gfs_seamless": 0.1,
+    "icon_seamless": 0.0,
+    "ecmwf_aifs025_single": 6.2,
+    "gem_global": 1.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "matara",
@@ -287,7 +456,20 @@
    "p_10": 0.267,
    "p_25": 0.025,
    "p_clim_10": 0.2641,
-   "p_clim_25": 0.062
+   "p_clim_25": 0.062,
+   "nwp_mm": {
+    "ecmwf_ifs025": 9.0,
+    "gfs_seamless": 3.2,
+    "icon_seamless": 5.9,
+    "ecmwf_aifs025_single": 7.7,
+    "gem_global": 2.7
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "kilinochchi",
@@ -305,7 +487,20 @@
    "p_10": 0.575,
    "p_25": 0.088,
    "p_clim_10": 0.276,
-   "p_clim_25": 0.0878
+   "p_clim_25": 0.0878,
+   "nwp_mm": {
+    "ecmwf_ifs025": 14.6,
+    "gfs_seamless": 10.7,
+    "icon_seamless": 9.8,
+    "ecmwf_aifs025_single": 13.1,
+    "gem_global": 0.1
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "mannar",
@@ -323,7 +518,20 @@
    "p_10": 0.12,
    "p_25": 0.013,
    "p_clim_10": 0.207,
-   "p_clim_25": 0.0516
+   "p_clim_25": 0.0516,
+   "nwp_mm": {
+    "ecmwf_ifs025": 11.8,
+    "gfs_seamless": 5.2,
+    "icon_seamless": 2.4,
+    "ecmwf_aifs025_single": 6.4,
+    "gem_global": 0.6
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "vavuniya",
@@ -341,7 +549,20 @@
    "p_10": 0.33,
    "p_25": 0.037,
    "p_clim_10": 0.2139,
-   "p_clim_25": 0.0481
+   "p_clim_25": 0.0481,
+   "nwp_mm": {
+    "ecmwf_ifs025": 12.4,
+    "gfs_seamless": 6.4,
+    "icon_seamless": 1.9,
+    "ecmwf_aifs025_single": 9.2,
+    "gem_global": 5.1
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "mullaitivu",
@@ -359,7 +580,20 @@
    "p_10": 0.736,
    "p_25": 0.166,
    "p_clim_10": 0.3115,
-   "p_clim_25": 0.101
+   "p_clim_25": 0.101,
+   "nwp_mm": {
+    "ecmwf_ifs025": 11.2,
+    "gfs_seamless": 19.1,
+    "icon_seamless": 18.3,
+    "ecmwf_aifs025_single": 14.4,
+    "gem_global": 10.4
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "ampara",
@@ -377,7 +611,20 @@
    "p_10": 0.855,
    "p_25": 0.282,
    "p_clim_10": 0.2794,
-   "p_clim_25": 0.0711
+   "p_clim_25": 0.0711,
+   "nwp_mm": {
+    "ecmwf_ifs025": 22.4,
+    "gfs_seamless": 14.1,
+    "icon_seamless": 8.5,
+    "ecmwf_aifs025_single": 20.6,
+    "gem_global": 16.2
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "kurunegala",
@@ -395,7 +642,20 @@
    "p_10": 0.04,
    "p_25": 0.005,
    "p_clim_10": 0.1916,
-   "p_clim_25": 0.0439
+   "p_clim_25": 0.0439,
+   "nwp_mm": {
+    "ecmwf_ifs025": 3.7,
+    "gfs_seamless": 0.0,
+    "icon_seamless": 0.2,
+    "ecmwf_aifs025_single": 4.0,
+    "gem_global": 0.2
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "puttalam",
@@ -413,7 +673,20 @@
    "p_10": 0.055,
    "p_25": 0.005,
    "p_clim_10": 0.2014,
-   "p_clim_25": 0.039
+   "p_clim_25": 0.039,
+   "nwp_mm": {
+    "ecmwf_ifs025": 7.8,
+    "gfs_seamless": 1.2,
+    "icon_seamless": 2.9,
+    "ecmwf_aifs025_single": 4.2,
+    "gem_global": 0.3
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "polonnaruwa",
@@ -431,7 +704,20 @@
    "p_10": 0.728,
    "p_25": 0.146,
    "p_clim_10": 0.2523,
-   "p_clim_25": 0.053
+   "p_clim_25": 0.053,
+   "nwp_mm": {
+    "ecmwf_ifs025": 17.3,
+    "gfs_seamless": 14.9,
+    "icon_seamless": 9.9,
+    "ecmwf_aifs025_single": 16.4,
+    "gem_global": 1.0
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "badulla",
@@ -449,7 +735,20 @@
    "p_10": 0.575,
    "p_25": 0.105,
    "p_clim_10": 0.246,
-   "p_clim_25": 0.0613
+   "p_clim_25": 0.0613,
+   "nwp_mm": {
+    "ecmwf_ifs025": 17.6,
+    "gfs_seamless": 0.8,
+    "icon_seamless": 2.9,
+    "ecmwf_aifs025_single": 11.9,
+    "gem_global": 24.4
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "monaragala",
@@ -467,7 +766,20 @@
    "p_10": 0.455,
    "p_25": 0.071,
    "p_clim_10": 0.3045,
-   "p_clim_25": 0.0613
+   "p_clim_25": 0.0613,
+   "nwp_mm": {
+    "ecmwf_ifs025": 8.1,
+    "gfs_seamless": 0.0,
+    "icon_seamless": 0.6,
+    "ecmwf_aifs025_single": 11.3,
+    "gem_global": 8.8
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   },
   {
    "town": "kegalle",
@@ -485,7 +797,20 @@
    "p_10": 0.042,
    "p_25": 0.005,
    "p_clim_10": 0.2293,
-   "p_clim_25": 0.0641
+   "p_clim_25": 0.0641,
+   "nwp_mm": {
+    "ecmwf_ifs025": 5.7,
+    "gfs_seamless": 0.3,
+    "icon_seamless": 0.0,
+    "ecmwf_aifs025_single": 4.2,
+    "gem_global": 0.2
+   },
+   "nwp_n_75": 0,
+   "p_75": null,
+   "nwp_n_100": 0,
+   "p_100": null,
+   "nwp_n_150": 0,
+   "p_150": null
   }
  ],
  "places": [
@@ -501,7 +826,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 24.2,
    "method": "hybrid",
-   "p_10": 0.855,
+   "p_10": 0.854,
    "p_25": 0.272
   },
   {
@@ -516,8 +841,8 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 22.8,
    "method": "hybrid",
-   "p_10": 0.856,
-   "p_25": 0.28
+   "p_10": 0.855,
+   "p_25": 0.279
   },
   {
    "name": "Dehiattakandiya",
@@ -531,7 +856,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 28.4,
    "method": "hybrid",
-   "p_10": 0.825,
+   "p_10": 0.827,
    "p_25": 0.232
   },
   {
@@ -546,8 +871,8 @@
    "p_clim_heavy": 0.0342,
    "today_precip": 20.4,
    "method": "hybrid",
-   "p_10": 0.901,
-   "p_25": 0.342
+   "p_10": 0.9,
+   "p_25": 0.341
   },
   {
    "name": "Pottuvil",
@@ -561,8 +886,8 @@
    "p_clim_heavy": 0.0132,
    "today_precip": 12.3,
    "method": "hybrid",
-   "p_10": 0.8,
-   "p_25": 0.209
+   "p_10": 0.792,
+   "p_25": 0.208
   },
   {
    "name": "Sammanthurai",
@@ -576,7 +901,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 20.3,
    "method": "hybrid",
-   "p_10": 0.865,
+   "p_10": 0.863,
    "p_25": 0.271
   },
   {
@@ -591,7 +916,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 21.9,
    "method": "hybrid",
-   "p_10": 0.859,
+   "p_10": 0.86,
    "p_25": 0.282
   },
   {
@@ -606,7 +931,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 12.9,
    "method": "hybrid",
-   "p_10": 0.247,
+   "p_10": 0.238,
    "p_25": 0.025
   },
   {
@@ -621,7 +946,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 8.7,
    "method": "hybrid",
-   "p_10": 0.221,
+   "p_10": 0.215,
    "p_25": 0.023
   },
   {
@@ -636,7 +961,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 16.3,
    "method": "hybrid",
-   "p_10": 0.212,
+   "p_10": 0.216,
    "p_25": 0.019
   },
   {
@@ -651,7 +976,7 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 10.9,
    "method": "hybrid",
-   "p_10": 0.297,
+   "p_10": 0.3,
    "p_25": 0.032
   },
   {
@@ -666,7 +991,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 12.9,
    "method": "hybrid",
-   "p_10": 0.258,
+   "p_10": 0.253,
    "p_25": 0.026
   },
   {
@@ -681,7 +1006,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 20.0,
    "method": "hybrid",
-   "p_10": 0.587,
+   "p_10": 0.582,
    "p_25": 0.087
   },
   {
@@ -696,7 +1021,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 9.5,
    "method": "hybrid",
-   "p_10": 0.115,
+   "p_10": 0.113,
    "p_25": 0.011
   },
   {
@@ -711,7 +1036,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 20.3,
    "method": "hybrid",
-   "p_10": 0.577,
+   "p_10": 0.579,
    "p_25": 0.104
   },
   {
@@ -726,7 +1051,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 13.8,
    "method": "hybrid",
-   "p_10": 0.255,
+   "p_10": 0.266,
    "p_25": 0.034
   },
   {
@@ -741,7 +1066,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 24.3,
    "method": "hybrid",
-   "p_10": 0.584,
+   "p_10": 0.581,
    "p_25": 0.104
   },
   {
@@ -756,7 +1081,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 13.2,
    "method": "hybrid",
-   "p_10": 0.471,
+   "p_10": 0.474,
    "p_25": 0.084
   },
   {
@@ -771,7 +1096,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 12.6,
    "method": "hybrid",
-   "p_10": 0.215,
+   "p_10": 0.22,
    "p_25": 0.024
   },
   {
@@ -786,7 +1111,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 26.8,
    "method": "hybrid",
-   "p_10": 0.795,
+   "p_10": 0.8,
    "p_25": 0.219
   },
   {
@@ -801,7 +1126,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 9.6,
    "method": "hybrid",
-   "p_10": 0.697,
+   "p_10": 0.698,
    "p_25": 0.169
   },
   {
@@ -816,8 +1141,8 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 18.1,
    "method": "hybrid",
-   "p_10": 0.507,
-   "p_25": 0.09
+   "p_10": 0.521,
+   "p_25": 0.091
   },
   {
    "name": "Batticaloa",
@@ -831,8 +1156,8 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 19.4,
    "method": "hybrid",
-   "p_10": 0.923,
-   "p_25": 0.419
+   "p_10": 0.921,
+   "p_25": 0.418
   },
   {
    "name": "Chenkalady",
@@ -846,8 +1171,8 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 21.4,
    "method": "hybrid",
-   "p_10": 0.915,
-   "p_25": 0.399
+   "p_10": 0.913,
+   "p_25": 0.398
   },
   {
    "name": "Eravur",
@@ -861,8 +1186,8 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 21.4,
    "method": "hybrid",
-   "p_10": 0.915,
-   "p_25": 0.399
+   "p_10": 0.913,
+   "p_25": 0.398
   },
   {
    "name": "Kattankudy",
@@ -876,7 +1201,7 @@
    "p_clim_heavy": 0.0342,
    "today_precip": 18.7,
    "method": "hybrid",
-   "p_10": 0.904,
+   "p_10": 0.902,
    "p_25": 0.357
   },
   {
@@ -891,8 +1216,8 @@
    "p_clim_heavy": 0.0316,
    "today_precip": 19.4,
    "method": "hybrid",
-   "p_10": 0.904,
-   "p_25": 0.352
+   "p_10": 0.903,
+   "p_25": 0.351
   },
   {
    "name": "Valaichchenai",
@@ -906,7 +1231,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 14.9,
    "method": "hybrid",
-   "p_10": 0.893,
+   "p_10": 0.891,
    "p_25": 0.355
   },
   {
@@ -921,7 +1246,7 @@
    "p_clim_heavy": 0.0342,
    "today_precip": 5.5,
    "method": "hybrid",
-   "p_10": 0.235,
+   "p_10": 0.253,
    "p_25": 0.024
   },
   {
@@ -936,7 +1261,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.227,
+   "p_10": 0.216,
    "p_25": 0.023
   },
   {
@@ -951,7 +1276,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.223,
+   "p_10": 0.212,
    "p_25": 0.023
   },
   {
@@ -966,7 +1291,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 8.2,
    "method": "hybrid",
-   "p_10": 0.456,
+   "p_10": 0.461,
    "p_25": 0.061
   },
   {
@@ -981,8 +1306,8 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 8.2,
    "method": "hybrid",
-   "p_10": 0.445,
-   "p_25": 0.066
+   "p_10": 0.429,
+   "p_25": 0.065
   },
   {
    "name": "Kolonnawa",
@@ -996,7 +1321,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.223,
+   "p_10": 0.212,
    "p_25": 0.023
   },
   {
@@ -1011,7 +1336,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.223,
+   "p_10": 0.212,
    "p_25": 0.023
   },
   {
@@ -1026,7 +1351,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 8.2,
    "method": "hybrid",
-   "p_10": 0.446,
+   "p_10": 0.43,
    "p_25": 0.061
   },
   {
@@ -1041,7 +1366,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 7.0,
    "method": "hybrid",
-   "p_10": 0.412,
+   "p_10": 0.417,
    "p_25": 0.049
   },
   {
@@ -1056,7 +1381,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.223,
+   "p_10": 0.212,
    "p_25": 0.023
   },
   {
@@ -1071,7 +1396,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 7.4,
    "method": "hybrid",
-   "p_10": 0.458,
+   "p_10": 0.46,
    "p_25": 0.065
   },
   {
@@ -1086,7 +1411,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.226,
+   "p_10": 0.215,
    "p_25": 0.023
   },
   {
@@ -1101,7 +1426,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 8.2,
    "method": "hybrid",
-   "p_10": 0.201,
+   "p_10": 0.191,
    "p_25": 0.021
   },
   {
@@ -1116,8 +1441,8 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 10.4,
    "method": "hybrid",
-   "p_10": 0.465,
-   "p_25": 0.068
+   "p_10": 0.441,
+   "p_25": 0.067
   },
   {
    "name": "Baddegama",
@@ -1131,7 +1456,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 18.2,
    "method": "hybrid",
-   "p_10": 0.493,
+   "p_10": 0.504,
    "p_25": 0.074
   },
   {
@@ -1146,8 +1471,8 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 18.7,
    "method": "hybrid",
-   "p_10": 0.504,
-   "p_25": 0.074
+   "p_10": 0.48,
+   "p_25": 0.073
   },
   {
    "name": "Galle",
@@ -1161,7 +1486,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 13.4,
    "method": "hybrid",
-   "p_10": 0.509,
+   "p_10": 0.513,
    "p_25": 0.07
   },
   {
@@ -1176,7 +1501,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 18.2,
    "method": "hybrid",
-   "p_10": 0.493,
+   "p_10": 0.504,
    "p_25": 0.075
   },
   {
@@ -1191,7 +1516,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 13.4,
    "method": "hybrid",
-   "p_10": 0.509,
+   "p_10": 0.513,
    "p_25": 0.07
   },
   {
@@ -1206,7 +1531,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 14.5,
    "method": "hybrid",
-   "p_10": 0.332,
+   "p_10": 0.334,
    "p_25": 0.033
   },
   {
@@ -1221,7 +1546,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 14.5,
    "method": "hybrid",
-   "p_10": 0.327,
+   "p_10": 0.33,
    "p_25": 0.033
   },
   {
@@ -1236,7 +1561,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 13.4,
    "method": "hybrid",
-   "p_10": 0.512,
+   "p_10": 0.515,
    "p_25": 0.072
   },
   {
@@ -1251,7 +1576,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 7.9,
    "method": "hybrid",
-   "p_10": 0.039,
+   "p_10": 0.038,
    "p_25": 0.005
   },
   {
@@ -1266,7 +1591,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 17.8,
    "method": "hybrid",
-   "p_10": 0.153,
+   "p_10": 0.157,
    "p_25": 0.018
   },
   {
@@ -1281,8 +1606,8 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
    "method": "hybrid",
-   "p_10": 0.17,
-   "p_25": 0.018
+   "p_10": 0.161,
+   "p_25": 0.017
   },
   {
    "name": "Ja Ela",
@@ -1296,7 +1621,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 12.5,
    "method": "hybrid",
-   "p_10": 0.146,
+   "p_10": 0.143,
    "p_25": 0.018
   },
   {
@@ -1311,7 +1636,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 12.5,
    "method": "hybrid",
-   "p_10": 0.146,
+   "p_10": 0.143,
    "p_25": 0.018
   },
   {
@@ -1326,7 +1651,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 10.1,
    "method": "hybrid",
-   "p_10": 0.043,
+   "p_10": 0.04,
    "p_25": 0.005
   },
   {
@@ -1341,8 +1666,8 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.215,
-   "p_25": 0.023
+   "p_10": 0.204,
+   "p_25": 0.022
   },
   {
    "name": "Minuwangoda",
@@ -1356,7 +1681,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 14.7,
    "method": "hybrid",
-   "p_10": 0.045,
+   "p_10": 0.042,
    "p_25": 0.005
   },
   {
@@ -1371,7 +1696,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 13.5,
    "method": "hybrid",
-   "p_10": 0.046,
+   "p_10": 0.043,
    "p_25": 0.005
   },
   {
@@ -1386,7 +1711,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 10.6,
    "method": "hybrid",
-   "p_10": 0.047,
+   "p_10": 0.045,
    "p_25": 0.005
   },
   {
@@ -1401,7 +1726,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
    "method": "hybrid",
-   "p_10": 0.209,
+   "p_10": 0.198,
    "p_25": 0.023
   },
   {
@@ -1416,7 +1741,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 10.1,
    "method": "hybrid",
-   "p_10": 0.046,
+   "p_10": 0.044,
    "p_25": 0.005
   },
   {
@@ -1431,7 +1756,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 12.8,
    "method": "hybrid",
-   "p_10": 0.049,
+   "p_10": 0.044,
    "p_25": 0.005
   },
   {
@@ -1446,8 +1771,8 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
    "method": "hybrid",
-   "p_10": 0.17,
-   "p_25": 0.018
+   "p_10": 0.161,
+   "p_25": 0.017
   },
   {
    "name": "Welisara",
@@ -1461,7 +1786,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
    "method": "hybrid",
-   "p_10": 0.144,
+   "p_10": 0.141,
    "p_25": 0.017
   },
   {
@@ -1476,7 +1801,7 @@
    "p_clim_heavy": 0.0053,
    "today_precip": 14.0,
    "method": "hybrid",
-   "p_10": 0.113,
+   "p_10": 0.107,
    "p_25": 0.013
   },
   {
@@ -1491,7 +1816,7 @@
    "p_clim_heavy": 0.0053,
    "today_precip": 20.3,
    "method": "hybrid",
-   "p_10": 0.138,
+   "p_10": 0.144,
    "p_25": 0.016
   },
   {
@@ -1506,7 +1831,7 @@
    "p_clim_heavy": 0.0053,
    "today_precip": 15.9,
    "method": "hybrid",
-   "p_10": 0.112,
+   "p_10": 0.105,
    "p_25": 0.012
   },
   {
@@ -1521,7 +1846,7 @@
    "p_clim_heavy": 0.0053,
    "today_precip": 12.7,
    "method": "hybrid",
-   "p_10": 0.136,
+   "p_10": 0.141,
    "p_25": 0.015
   },
   {
@@ -1536,8 +1861,8 @@
    "p_clim_heavy": 0.0105,
    "today_precip": 25.1,
    "method": "hybrid",
-   "p_10": 0.249,
-   "p_25": 0.035
+   "p_10": 0.271,
+   "p_25": 0.036
   },
   {
    "name": "Weeraketiya",
@@ -1551,7 +1876,7 @@
    "p_clim_heavy": 0.0105,
    "today_precip": 10.4,
    "method": "hybrid",
-   "p_10": 0.117,
+   "p_10": 0.121,
    "p_25": 0.013
   },
   {
@@ -1566,7 +1891,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 14.4,
    "method": "hybrid",
-   "p_10": 0.529,
+   "p_10": 0.539,
    "p_25": 0.077
   },
   {
@@ -1581,7 +1906,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 9.8,
    "method": "hybrid",
-   "p_10": 0.5,
+   "p_10": 0.507,
    "p_25": 0.064
   },
   {
@@ -1596,7 +1921,7 @@
    "p_clim_heavy": 0.0447,
    "today_precip": 6.7,
    "method": "hybrid",
-   "p_10": 0.557,
+   "p_10": 0.564,
    "p_25": 0.081
   },
   {
@@ -1611,7 +1936,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 9.8,
    "method": "hybrid",
-   "p_10": 0.484,
+   "p_10": 0.494,
    "p_25": 0.064
   },
   {
@@ -1626,7 +1951,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 9.5,
    "method": "hybrid",
-   "p_10": 0.516,
+   "p_10": 0.521,
    "p_25": 0.07
   },
   {
@@ -1641,7 +1966,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 9.5,
    "method": "hybrid",
-   "p_10": 0.516,
+   "p_10": 0.521,
    "p_25": 0.07
   },
   {
@@ -1656,7 +1981,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 17.6,
    "method": "hybrid",
-   "p_10": 0.607,
+   "p_10": 0.604,
    "p_25": 0.105
   },
   {
@@ -1671,8 +1996,8 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 7.3,
    "method": "hybrid",
-   "p_10": 0.44,
-   "p_25": 0.057
+   "p_10": 0.447,
+   "p_25": 0.058
   },
   {
    "name": "Bentota",
@@ -1686,8 +2011,8 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 12.0,
    "method": "hybrid",
-   "p_10": 0.521,
-   "p_25": 0.094
+   "p_10": 0.491,
+   "p_25": 0.093
   },
   {
    "name": "Beruwala",
@@ -1701,8 +2026,8 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 12.9,
    "method": "hybrid",
-   "p_10": 0.505,
-   "p_25": 0.085
+   "p_10": 0.475,
+   "p_25": 0.084
   },
   {
    "name": "Horana",
@@ -1716,7 +2041,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 8.4,
    "method": "hybrid",
-   "p_10": 0.438,
+   "p_10": 0.446,
    "p_25": 0.058
   },
   {
@@ -1731,7 +2056,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 7.7,
    "method": "hybrid",
-   "p_10": 0.553,
+   "p_10": 0.554,
    "p_25": 0.08
   },
   {
@@ -1746,7 +2071,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 20.9,
    "method": "hybrid",
-   "p_10": 0.607,
+   "p_10": 0.604,
    "p_25": 0.097
   },
   {
@@ -1761,8 +2086,8 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 3.5,
    "method": "hybrid",
-   "p_10": 0.406,
-   "p_25": 0.045
+   "p_10": 0.411,
+   "p_25": 0.046
   },
   {
    "name": "Digana",
@@ -1851,7 +2176,7 @@
    "p_clim_heavy": 0.0868,
    "today_precip": 9.0,
    "method": "hybrid",
-   "p_10": 0.348,
+   "p_10": 0.342,
    "p_25": 0.047
   },
   {
@@ -1941,8 +2266,8 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 7.1,
    "method": "hybrid",
-   "p_10": 0.048,
-   "p_25": 0.006
+   "p_10": 0.046,
+   "p_25": 0.005
   },
   {
    "name": "Kilinochchi",
@@ -1956,7 +2281,7 @@
    "p_clim_heavy": 0.0368,
    "today_precip": 19.8,
    "method": "hybrid",
-   "p_10": 0.576,
+   "p_10": 0.575,
    "p_25": 0.088
   },
   {
@@ -1971,7 +2296,7 @@
    "p_clim_heavy": 0.0368,
    "today_precip": 13.3,
    "method": "hybrid",
-   "p_10": 0.54,
+   "p_10": 0.546,
    "p_25": 0.072
   },
   {
@@ -1986,7 +2311,7 @@
    "p_clim_heavy": 0.0368,
    "today_precip": 19.1,
    "method": "hybrid",
-   "p_10": 0.581,
+   "p_10": 0.58,
    "p_25": 0.088
   },
   {
@@ -2001,7 +2326,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 16.6,
    "method": "hybrid",
-   "p_10": 0.529,
+   "p_10": 0.525,
    "p_25": 0.077
   },
   {
@@ -2016,7 +2341,7 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 2.5,
    "method": "hybrid",
-   "p_10": 0.026,
+   "p_10": 0.025,
    "p_25": 0.003
   },
   {
@@ -2031,7 +2356,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 4.6,
    "method": "hybrid",
-   "p_10": 0.04,
+   "p_10": 0.039,
    "p_25": 0.004
   },
   {
@@ -2046,7 +2371,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 4.9,
    "method": "hybrid",
-   "p_10": 0.043,
+   "p_10": 0.041,
    "p_25": 0.005
   },
   {
@@ -2061,7 +2386,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 7.7,
    "method": "hybrid",
-   "p_10": 0.046,
+   "p_10": 0.044,
    "p_25": 0.005
   },
   {
@@ -2076,7 +2401,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 5.5,
    "method": "hybrid",
-   "p_10": 0.044,
+   "p_10": 0.043,
    "p_25": 0.005
   },
   {
@@ -2091,7 +2416,7 @@
    "p_clim_heavy": 0.0289,
    "today_precip": 3.8,
    "method": "hybrid",
-   "p_10": 0.038,
+   "p_10": 0.039,
    "p_25": 0.004
   },
   {
@@ -2106,7 +2431,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 13.5,
    "method": "hybrid",
-   "p_10": 0.165,
+   "p_10": 0.162,
    "p_25": 0.018
   },
   {
@@ -2121,7 +2446,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 7.1,
    "method": "hybrid",
-   "p_10": 0.123,
+   "p_10": 0.129,
    "p_25": 0.012
   },
   {
@@ -2136,7 +2461,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 10.0,
    "method": "hybrid",
-   "p_10": 0.133,
+   "p_10": 0.137,
    "p_25": 0.013
   },
   {
@@ -2151,7 +2476,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 8.5,
    "method": "hybrid",
-   "p_10": 0.412,
+   "p_10": 0.411,
    "p_25": 0.051
   },
   {
@@ -2166,7 +2491,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 15.2,
    "method": "hybrid",
-   "p_10": 0.486,
+   "p_10": 0.491,
    "p_25": 0.07
   },
   {
@@ -2181,7 +2506,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 14.6,
    "method": "hybrid",
-   "p_10": 0.19,
+   "p_10": 0.186,
    "p_25": 0.018
   },
   {
@@ -2211,7 +2536,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 18.5,
    "method": "hybrid",
-   "p_10": 0.492,
+   "p_10": 0.479,
    "p_25": 0.079
   },
   {
@@ -2241,8 +2566,8 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 21.0,
    "method": "hybrid",
-   "p_10": 0.452,
-   "p_25": 0.06
+   "p_10": 0.465,
+   "p_25": 0.061
   },
   {
    "name": "Akuressa",
@@ -2256,7 +2581,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 6.4,
    "method": "hybrid",
-   "p_10": 0.26,
+   "p_10": 0.276,
    "p_25": 0.026
   },
   {
@@ -2271,7 +2596,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 14.0,
    "method": "hybrid",
-   "p_10": 0.268,
+   "p_10": 0.264,
    "p_25": 0.025
   },
   {
@@ -2286,7 +2611,7 @@
    "p_clim_heavy": 0.0053,
    "today_precip": 16.1,
    "method": "hybrid",
-   "p_10": 0.177,
+   "p_10": 0.173,
    "p_25": 0.015
   },
   {
@@ -2301,7 +2626,7 @@
    "p_clim_heavy": 0.0053,
    "today_precip": 10.9,
    "method": "hybrid",
-   "p_10": 0.19,
+   "p_10": 0.205,
    "p_25": 0.017
   },
   {
@@ -2316,7 +2641,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 11.9,
    "method": "hybrid",
-   "p_10": 0.268,
+   "p_10": 0.263,
    "p_25": 0.025
   },
   {
@@ -2331,7 +2656,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 8.7,
    "method": "hybrid",
-   "p_10": 0.311,
+   "p_10": 0.314,
    "p_25": 0.03
   },
   {
@@ -2346,7 +2671,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 5.7,
    "method": "hybrid",
-   "p_10": 0.307,
+   "p_10": 0.309,
    "p_25": 0.029
   },
   {
@@ -2361,8 +2686,8 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 30.9,
    "method": "hybrid",
-   "p_10": 0.864,
-   "p_25": 0.332
+   "p_10": 0.86,
+   "p_25": 0.331
   },
   {
    "name": "Buttala",
@@ -2391,8 +2716,8 @@
    "p_clim_heavy": 0.0132,
    "today_precip": 21.6,
    "method": "hybrid",
-   "p_10": 0.308,
-   "p_25": 0.043
+   "p_10": 0.324,
+   "p_25": 0.044
   },
   {
    "name": "Monaragala",
@@ -2406,7 +2731,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 23.1,
    "method": "hybrid",
-   "p_10": 0.458,
+   "p_10": 0.461,
    "p_25": 0.069
   },
   {
@@ -2421,8 +2746,8 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 21.0,
    "method": "hybrid",
-   "p_10": 0.747,
-   "p_25": 0.203
+   "p_10": 0.762,
+   "p_25": 0.205
   },
   {
    "name": "Wattegama",
@@ -2436,8 +2761,8 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 18.2,
    "method": "hybrid",
-   "p_10": 0.61,
-   "p_25": 0.11
+   "p_10": 0.624,
+   "p_25": 0.111
   },
   {
    "name": "Wellawaya",
@@ -2466,7 +2791,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 15.5,
    "method": "hybrid",
-   "p_10": 0.295,
+   "p_10": 0.289,
    "p_25": 0.032
   },
   {
@@ -2496,7 +2821,7 @@
    "p_clim_heavy": 0.0395,
    "today_precip": 22.3,
    "method": "hybrid",
-   "p_10": 0.671,
+   "p_10": 0.669,
    "p_25": 0.142
   },
   {
@@ -2511,8 +2836,8 @@
    "p_clim_heavy": 0.0395,
    "today_precip": 25.3,
    "method": "hybrid",
-   "p_10": 0.742,
-   "p_25": 0.159
+   "p_10": 0.745,
+   "p_25": 0.16
   },
   {
    "name": "Hatton",
@@ -2526,7 +2851,7 @@
    "p_clim_heavy": 0.0868,
    "today_precip": 19.8,
    "method": "hybrid",
-   "p_10": 0.381,
+   "p_10": 0.386,
    "p_25": 0.039
   },
   {
@@ -2541,7 +2866,7 @@
    "p_clim_heavy": 0.1026,
    "today_precip": 14.7,
    "method": "hybrid",
-   "p_10": 0.535,
+   "p_10": 0.539,
    "p_25": 0.077
   },
   {
@@ -2556,7 +2881,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 9.7,
    "method": "hybrid",
-   "p_10": 0.193,
+   "p_10": 0.206,
    "p_25": 0.023
   },
   {
@@ -2571,7 +2896,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 14.2,
    "method": "hybrid",
-   "p_10": 0.207,
+   "p_10": 0.221,
    "p_25": 0.024
   },
   {
@@ -2586,7 +2911,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 19.8,
    "method": "hybrid",
-   "p_10": 0.25,
+   "p_10": 0.253,
    "p_25": 0.023
   },
   {
@@ -2601,7 +2926,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 17.7,
    "method": "hybrid",
-   "p_10": 0.264,
+   "p_10": 0.276,
    "p_25": 0.029
   },
   {
@@ -2616,8 +2941,8 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 21.9,
    "method": "hybrid",
-   "p_10": 0.804,
-   "p_25": 0.208
+   "p_10": 0.802,
+   "p_25": 0.207
   },
   {
    "name": "Hingurakgoda",
@@ -2646,7 +2971,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 19.0,
    "method": "hybrid",
-   "p_10": 0.73,
+   "p_10": 0.724,
    "p_25": 0.143
   },
   {
@@ -2661,8 +2986,8 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 24.9,
    "method": "hybrid",
-   "p_10": 0.656,
-   "p_25": 0.113
+   "p_10": 0.651,
+   "p_25": 0.112
   },
   {
    "name": "Polonnaruwa",
@@ -2676,7 +3001,7 @@
    "p_clim_heavy": 0.0211,
    "today_precip": 19.0,
    "method": "hybrid",
-   "p_10": 0.727,
+   "p_10": 0.725,
    "p_25": 0.143
   },
   {
@@ -2691,7 +3016,7 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 10.9,
    "method": "hybrid",
-   "p_10": 0.058,
+   "p_10": 0.057,
    "p_25": 0.006
   },
   {
@@ -2706,7 +3031,7 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 7.1,
    "method": "hybrid",
-   "p_10": 0.028,
+   "p_10": 0.029,
    "p_25": 0.003
   },
   {
@@ -2751,7 +3076,7 @@
    "p_clim_heavy": 0.0158,
    "today_precip": 8.2,
    "method": "hybrid",
-   "p_10": 0.055,
+   "p_10": 0.054,
    "p_25": 0.005
   },
   {
@@ -2781,8 +3106,8 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 16.2,
    "method": "hybrid",
-   "p_10": 0.424,
-   "p_25": 0.048
+   "p_10": 0.428,
+   "p_25": 0.049
   },
   {
    "name": "Eheliyagoda",
@@ -2796,8 +3121,8 @@
    "p_clim_heavy": 0.0553,
    "today_precip": 10.0,
    "method": "hybrid",
-   "p_10": 0.492,
-   "p_25": 0.08
+   "p_10": 0.534,
+   "p_25": 0.082
   },
   {
    "name": "Embilipitiya",
@@ -2811,7 +3136,7 @@
    "p_clim_heavy": 0.0105,
    "today_precip": 10.9,
    "method": "hybrid",
-   "p_10": 0.134,
+   "p_10": 0.14,
    "p_25": 0.018
   },
   {
@@ -2826,8 +3151,8 @@
    "p_clim_heavy": 0.0316,
    "today_precip": 16.9,
    "method": "hybrid",
-   "p_10": 0.623,
-   "p_25": 0.102
+   "p_10": 0.629,
+   "p_25": 0.103
   },
   {
    "name": "Ratnapura",
@@ -2841,7 +3166,7 @@
    "p_clim_heavy": 0.1026,
    "today_precip": 18.1,
    "method": "hybrid",
-   "p_10": 0.628,
+   "p_10": 0.624,
    "p_25": 0.131
   },
   {
@@ -2856,7 +3181,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 22.3,
    "method": "hybrid",
-   "p_10": 0.674,
+   "p_10": 0.666,
    "p_25": 0.125
   },
   {
@@ -2871,7 +3196,7 @@
    "p_clim_heavy": 0.0342,
    "today_precip": 19.9,
    "method": "hybrid",
-   "p_10": 0.717,
+   "p_10": 0.711,
    "p_25": 0.145
   },
   {
@@ -2886,7 +3211,7 @@
    "p_clim_heavy": 0.0263,
    "today_precip": 19.2,
    "method": "hybrid",
-   "p_10": 0.757,
+   "p_10": 0.754,
    "p_25": 0.162
   },
   {
@@ -2901,8 +3226,8 @@
    "p_clim_heavy": 0.0342,
    "today_precip": 20.1,
    "method": "hybrid",
-   "p_10": 0.856,
-   "p_25": 0.279
+   "p_10": 0.853,
+   "p_25": 0.278
   },
   {
    "name": "Trincomalee",
@@ -2916,8 +3241,8 @@
    "p_clim_heavy": 0.0342,
    "today_precip": 22.0,
    "method": "hybrid",
-   "p_10": 0.728,
-   "p_25": 0.147
+   "p_10": 0.729,
+   "p_25": 0.148
   },
   {
    "name": "Cheddikulam",
@@ -2931,7 +3256,7 @@
    "p_clim_heavy": 0.0184,
    "today_precip": 14.6,
    "method": "hybrid",
-   "p_10": 0.194,
+   "p_10": 0.188,
    "p_25": 0.02
   },
   {
@@ -2961,7 +3286,7 @@
    "p_clim_heavy": 0.0237,
    "today_precip": 22.0,
    "method": "hybrid",
-   "p_10": 0.393,
+   "p_10": 0.389,
    "p_25": 0.049
   },
   {
@@ -3018,5 +3343,63 @@
    "base_rate": 0.0458
   }
  },
- "amounts_added_at": "2026-12-03T15:24:03Z"
+ "amounts_added_at": "2026-12-03T16:27:21Z",
+ "landslide": {
+  "prone": [
+   "badulla",
+   "colombo",
+   "galle",
+   "gampaha",
+   "kalutara",
+   "kandy",
+   "kegalle",
+   "kurunegala",
+   "matale",
+   "matara",
+   "monaragala",
+   "nuwara_eliya",
+   "ratnapura"
+  ],
+  "show": {
+   "75": false,
+   "100": false,
+   "150": false
+  },
+  "test_period": [
+   "2026-01-06",
+   "2026-11-27"
+  ],
+  "levels": {
+   "75": {
+    "name": "Level 1 (yellow)",
+    "events_test": 20,
+    "decision": {
+     "skill_ok": false,
+     "imerg_ok": true,
+     "enough_events": true,
+     "show": false
+    }
+   },
+   "100": {
+    "name": "Level 2 (amber)",
+    "events_test": 7,
+    "decision": {
+     "skill_ok": false,
+     "imerg_ok": true,
+     "enough_events": false,
+     "show": false
+    }
+   },
+   "150": {
+    "name": "Level 3 (red)",
+    "events_test": 0,
+    "decision": {
+     "skill_ok": false,
+     "imerg_ok": false,
+     "enough_events": false,
+     "show": false
+    }
+   }
+  }
+ }
 }
