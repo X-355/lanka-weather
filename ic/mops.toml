@@ -1,0 +1,11 @@
+[toolchain]
+moc = "1.14.0"
+
+[moc]
+args = [ "--default-persistent-actors" ]
+
+[canisters.record]
+main = "src/record/main.mo"
+
+[dependencies]
+core = "https://github.com/caffeinelabs/motoko-core#v2.7.1@6e7c265194673779cd204f7eb3a5c0753102461d"

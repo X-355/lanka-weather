@@ -1,0 +1,30 @@
+name: Internet Computer
+
+# test: deploy the website and the forecast record to a local ICP network and check the record's rules.
+# The mainnet steps are added once the owner has created the canisters (see ic/README.md).
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: "test", required: true, default: test }
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: inputs.step == 'test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DO_NOT_TRACK: "1"
+      ICP_CLI_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install -g @icp-sdk/icp-cli @icp-sdk/ic-wasm ic-mops
+      - name: Motoko check
+        working-directory: ic
+        run: mops install && mops check
+      - name: Local network test
+        run: bash ic/test-local.sh

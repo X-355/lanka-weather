@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://github.com/dfinity/icp-cli/raw/refs/tags/v1.3.0/docs/schemas/icp-yaml-schema.json
+# The Weather Lab on the Internet Computer.
+#   website: the site, served with certified responses (built from ../site, stamped like GitHub Pages).
+#   record:  the forecast record. Each evening's forecast is added before the day starts and can never be
+#            changed or deleted (see src/record/main.mo).
+canisters:
+  - name: website
+    recipe:
+      type: "@dfinity/static-site@v1.0.0"
+      configuration:
+        build:
+          - sh build-site.sh
+        dir: dist
+  - name: record
+    recipe:
+      type: "@dfinity/motoko@v5.1.0"

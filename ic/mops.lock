@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "mopsTomlDepsHash": "8a15fa2723b67ede121d0824335d4c2c8b68fdf5b39476754b31777049b2f3fe",
+  "deps": {
+    "core": "https://github.com/caffeinelabs/motoko-core#v2.7.1@6e7c265194673779cd204f7eb3a5c0753102461d"
+  },
+  "graph": {},
+  "github": {
+    "core": {
+      "resolved": "6e7c265194673779cd204f7eb3a5c0753102461d",
+      "hash": "65d73c031f6b5e42ad31e347e4783c1e839c94a38106a5b43ded828cbc961c2c"
+    }
+  },
+  "hashes": {}
+}
