@@ -225,10 +225,10 @@ function play(on) {
 }
 
 // ---- satellite nowcast: the latest pictures slid forward along the cloud motion of the last 30 minutes.
-const NC = { lon0: 77.9, lon1: 83.7, lat0: 4.4, lat1: 11.4, W: 240, STEPS: 12, MIN: 15 };
+const NC = { lon0: 76.4, lon1: 85.2, lat0: 3.2, lat1: 12.6, W: 320, STEPS: 12, MIN: 15 };
 const mx = lon => (lon * 20037508.34) / 180, my = lat => Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) * 6378137;
 NC.H = Math.round((NC.W * (my(NC.lat1) - my(NC.lat0))) / (mx(NC.lon1) - mx(NC.lon0)));
-NC.kmPerPx = ((NC.lon1 - NC.lon0) * 111.3 * Math.cos((7.9 * Math.PI) / 180)) / NC.W;
+NC.kmPerPx = ((NC.lon1 - NC.lon0) * 111.3 * Math.cos((7.9 * Math.PI) / 180)) / NC.W;   // ≈ 3 km
 
 async function grab(layer, time) {
   const url = `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true` +
@@ -250,7 +250,15 @@ function paint(rgba, mode) {
     else { const v = d[i]; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = v; }
   }
   const c = document.createElement("canvas"); c.width = NC.W; c.height = NC.H;
-  c.getContext("2d").putImageData(new ImageData(d, NC.W, NC.H), 0, 0);
+  const g = c.getContext("2d");
+  g.putImageData(new ImageData(d, NC.W, NC.H), 0, 0);
+  // fade the edges so the nowcast blends into the map instead of ending in a hard box
+  g.globalCompositeOperation = "destination-in";
+  for (const horiz of [true, false]) {
+    const len = horiz ? NC.W : NC.H, gr = horiz ? g.createLinearGradient(0, 0, len, 0) : g.createLinearGradient(0, 0, 0, len);
+    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.12, "rgba(0,0,0,1)"); gr.addColorStop(0.88, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, NC.W, NC.H);
+  }
   return c.toDataURL();
 }
 
