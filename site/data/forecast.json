@@ -49,7 +49,11 @@
    "method": "hybrid",
    "p_base": 0.947,
    "ecmwf_mm": 7.5,
-   "p_ecmwf_ens": 0.843
+   "p_ecmwf_ens": 0.843,
+   "p_10": 0.224,
+   "p_25": 0.023,
+   "p_clim_10": 0.2753,
+   "p_clim_25": 0.0739
   },
   {
    "town": "kandy",
@@ -63,7 +67,11 @@
    "method": "hybrid",
    "p_base": 0.918,
    "ecmwf_mm": 13.9,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.228,
+   "p_25": 0.033,
+   "p_clim_10": 0.2509,
+   "p_clim_25": 0.0697
   },
   {
    "town": "galle",
@@ -77,7 +85,11 @@
    "method": "hybrid",
    "p_base": 0.976,
    "ecmwf_mm": 10.0,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.511,
+   "p_25": 0.07,
+   "p_clim_10": 0.3226,
+   "p_clim_25": 0.0711
   },
   {
    "town": "jaffna",
@@ -91,7 +103,11 @@
    "method": "hybrid",
    "p_base": 0.943,
    "ecmwf_mm": 14.9,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.483,
+   "p_25": 0.064,
+   "p_clim_10": 0.262,
+   "p_clim_25": 0.085
   },
   {
    "town": "trincomalee",
@@ -105,7 +121,11 @@
    "method": "hybrid",
    "p_base": 0.98,
    "ecmwf_mm": 15.3,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.71,
+   "p_25": 0.143,
+   "p_clim_10": 0.3143,
+   "p_clim_25": 0.1143
   },
   {
    "town": "batticaloa",
@@ -119,7 +139,11 @@
    "method": "hybrid",
    "p_base": 0.992,
    "ecmwf_mm": 22.6,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.919,
+   "p_25": 0.415,
+   "p_clim_10": 0.3352,
+   "p_clim_25": 0.0934
   },
   {
    "town": "anuradhapura",
@@ -133,7 +157,11 @@
    "method": "hybrid",
    "p_base": 0.959,
    "ecmwf_mm": 7.4,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.247,
+   "p_25": 0.025,
+   "p_clim_10": 0.207,
+   "p_clim_25": 0.0446
   },
   {
    "town": "nuwara_eliya",
@@ -147,7 +175,11 @@
    "method": "hybrid",
    "p_base": 0.984,
    "ecmwf_mm": 10.2,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.201,
+   "p_25": 0.024,
+   "p_clim_10": 0.3101,
+   "p_clim_25": 0.0808
   },
   {
    "town": "ratnapura",
@@ -161,7 +193,11 @@
    "method": "hybrid",
    "p_base": 0.986,
    "ecmwf_mm": 4.7,
-   "p_ecmwf_ens": 0.961
+   "p_ecmwf_ens": 0.961,
+   "p_10": 0.621,
+   "p_25": 0.116,
+   "p_clim_10": 0.5582,
+   "p_clim_25": 0.3066
   },
   {
    "town": "hambantota",
@@ -175,7 +211,11 @@
    "method": "hybrid",
    "p_base": 0.87,
    "ecmwf_mm": 12.7,
-   "p_ecmwf_ens": 0.902
+   "p_ecmwf_ens": 0.902,
+   "p_10": 0.108,
+   "p_25": 0.013,
+   "p_clim_10": 0.1596,
+   "p_clim_25": 0.0348
   },
   {
    "town": "gampaha",
@@ -189,7 +229,11 @@
    "method": "hybrid",
    "p_base": 0.932,
    "ecmwf_mm": 3.9,
-   "p_ecmwf_ens": 0.765
+   "p_ecmwf_ens": 0.765,
+   "p_10": 0.039,
+   "p_25": 0.005,
+   "p_clim_10": 0.2286,
+   "p_clim_25": 0.0544
   },
   {
    "town": "kalutara",
@@ -203,7 +247,11 @@
    "method": "hybrid",
    "p_base": 0.968,
    "ecmwf_mm": 2.7,
-   "p_ecmwf_ens": 0.98
+   "p_ecmwf_ens": 0.98,
+   "p_10": 0.555,
+   "p_25": 0.077,
+   "p_clim_10": 0.3171,
+   "p_clim_25": 0.0871
   },
   {
    "town": "matale",
@@ -217,7 +265,11 @@
    "method": "hybrid",
    "p_base": 0.947,
    "ecmwf_mm": 5.7,
-   "p_ecmwf_ens": 0.961
+   "p_ecmwf_ens": 0.961,
+   "p_10": 0.106,
+   "p_25": 0.014,
+   "p_clim_10": 0.2383,
+   "p_clim_25": 0.069
   },
   {
    "town": "matara",
@@ -231,7 +283,11 @@
    "method": "hybrid",
    "p_base": 0.964,
    "ecmwf_mm": 9.0,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.267,
+   "p_25": 0.025,
+   "p_clim_10": 0.2641,
+   "p_clim_25": 0.062
   },
   {
    "town": "kilinochchi",
@@ -245,7 +301,11 @@
    "method": "hybrid",
    "p_base": 0.969,
    "ecmwf_mm": 14.6,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.575,
+   "p_25": 0.088,
+   "p_clim_10": 0.276,
+   "p_clim_25": 0.0878
   },
   {
    "town": "mannar",
@@ -259,7 +319,11 @@
    "method": "hybrid",
    "p_base": 0.835,
    "ecmwf_mm": 11.8,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.12,
+   "p_25": 0.013,
+   "p_clim_10": 0.207,
+   "p_clim_25": 0.0516
   },
   {
    "town": "vavuniya",
@@ -273,7 +337,11 @@
    "method": "hybrid",
    "p_base": 0.969,
    "ecmwf_mm": 12.4,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.33,
+   "p_25": 0.037,
+   "p_clim_10": 0.2139,
+   "p_clim_25": 0.0481
   },
   {
    "town": "mullaitivu",
@@ -287,7 +355,11 @@
    "method": "hybrid",
    "p_base": 0.976,
    "ecmwf_mm": 11.2,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.736,
+   "p_25": 0.166,
+   "p_clim_10": 0.3115,
+   "p_clim_25": 0.101
   },
   {
    "town": "ampara",
@@ -301,7 +373,11 @@
    "method": "hybrid",
    "p_base": 0.984,
    "ecmwf_mm": 22.4,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.855,
+   "p_25": 0.282,
+   "p_clim_10": 0.2794,
+   "p_clim_25": 0.0711
   },
   {
    "town": "kurunegala",
@@ -315,7 +391,11 @@
    "method": "hybrid",
    "p_base": 0.857,
    "ecmwf_mm": 3.7,
-   "p_ecmwf_ens": 0.726
+   "p_ecmwf_ens": 0.726,
+   "p_10": 0.04,
+   "p_25": 0.005,
+   "p_clim_10": 0.1916,
+   "p_clim_25": 0.0439
   },
   {
    "town": "puttalam",
@@ -329,7 +409,11 @@
    "method": "hybrid",
    "p_base": 0.925,
    "ecmwf_mm": 7.8,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.055,
+   "p_25": 0.005,
+   "p_clim_10": 0.2014,
+   "p_clim_25": 0.039
   },
   {
    "town": "polonnaruwa",
@@ -343,7 +427,11 @@
    "method": "hybrid",
    "p_base": 0.99,
    "ecmwf_mm": 17.3,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.728,
+   "p_25": 0.146,
+   "p_clim_10": 0.2523,
+   "p_clim_25": 0.053
   },
   {
    "town": "badulla",
@@ -357,7 +445,11 @@
    "method": "hybrid",
    "p_base": 0.994,
    "ecmwf_mm": 17.6,
-   "p_ecmwf_ens": 1.0
+   "p_ecmwf_ens": 1.0,
+   "p_10": 0.575,
+   "p_25": 0.105,
+   "p_clim_10": 0.246,
+   "p_clim_25": 0.0613
   },
   {
    "town": "monaragala",
@@ -371,7 +463,11 @@
    "method": "hybrid",
    "p_base": 0.977,
    "ecmwf_mm": 8.1,
-   "p_ecmwf_ens": 0.98
+   "p_ecmwf_ens": 0.98,
+   "p_10": 0.455,
+   "p_25": 0.071,
+   "p_clim_10": 0.3045,
+   "p_clim_25": 0.0613
   },
   {
    "town": "kegalle",
@@ -385,7 +481,11 @@
    "method": "hybrid",
    "p_base": 0.941,
    "ecmwf_mm": 5.7,
-   "p_ecmwf_ens": 0.941
+   "p_ecmwf_ens": 0.941,
+   "p_10": 0.042,
+   "p_25": 0.005,
+   "p_clim_10": 0.2293,
+   "p_clim_25": 0.0641
   }
  ],
  "places": [
@@ -400,7 +500,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0211,
    "today_precip": 24.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.855,
+   "p_25": 0.272
   },
   {
    "name": "Ampara",
@@ -413,7 +515,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0211,
    "today_precip": 22.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.856,
+   "p_25": 0.28
   },
   {
    "name": "Dehiattakandiya",
@@ -426,7 +530,9 @@
    "p_clim": 0.7395,
    "p_clim_heavy": 0.0184,
    "today_precip": 28.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.825,
+   "p_25": 0.232
   },
   {
    "name": "Kalmunai",
@@ -439,7 +545,9 @@
    "p_clim": 0.7658,
    "p_clim_heavy": 0.0342,
    "today_precip": 20.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.901,
+   "p_25": 0.342
   },
   {
    "name": "Pottuvil",
@@ -452,7 +560,9 @@
    "p_clim": 0.75,
    "p_clim_heavy": 0.0132,
    "today_precip": 12.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.8,
+   "p_25": 0.209
   },
   {
    "name": "Sammanthurai",
@@ -465,7 +575,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0211,
    "today_precip": 20.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.865,
+   "p_25": 0.271
   },
   {
    "name": "Uhana",
@@ -478,7 +590,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0211,
    "today_precip": 21.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.859,
+   "p_25": 0.282
   },
   {
    "name": "Anuradhapura",
@@ -491,7 +605,9 @@
    "p_clim": 0.7053,
    "p_clim_heavy": 0.0184,
    "today_precip": 12.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.247,
+   "p_25": 0.025
   },
   {
    "name": "Eppawala",
@@ -504,7 +620,9 @@
    "p_clim": 0.7053,
    "p_clim_heavy": 0.0184,
    "today_precip": 8.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.221,
+   "p_25": 0.023
   },
   {
    "name": "Kekirawa",
@@ -517,7 +635,9 @@
    "p_clim": 0.6895,
    "p_clim_heavy": 0.0184,
    "today_precip": 16.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.212,
+   "p_25": 0.019
   },
   {
    "name": "Medawachchiya",
@@ -530,7 +650,9 @@
    "p_clim": 0.7026,
    "p_clim_heavy": 0.0158,
    "today_precip": 10.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.297,
+   "p_25": 0.032
   },
   {
    "name": "Mihintale",
@@ -543,7 +665,9 @@
    "p_clim": 0.7053,
    "p_clim_heavy": 0.0184,
    "today_precip": 12.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.258,
+   "p_25": 0.026
   },
   {
    "name": "Padaviya",
@@ -556,7 +680,9 @@
    "p_clim": 0.7263,
    "p_clim_heavy": 0.0211,
    "today_precip": 20.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.587,
+   "p_25": 0.087
   },
   {
    "name": "Tambuttegama",
@@ -569,7 +695,9 @@
    "p_clim": 0.6684,
    "p_clim_heavy": 0.0184,
    "today_precip": 9.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.115,
+   "p_25": 0.011
   },
   {
    "name": "Badulla",
@@ -582,7 +710,9 @@
    "p_clim": 0.7579,
    "p_clim_heavy": 0.0184,
    "today_precip": 20.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.577,
+   "p_25": 0.104
   },
   {
    "name": "Bandarawela",
@@ -595,7 +725,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0184,
    "today_precip": 13.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.255,
+   "p_25": 0.034
   },
   {
    "name": "Bogahakumbura",
@@ -608,7 +740,9 @@
    "p_clim": 0.7579,
    "p_clim_heavy": 0.0184,
    "today_precip": 24.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.584,
+   "p_25": 0.104
   },
   {
    "name": "Ella",
@@ -621,7 +755,9 @@
    "p_clim": 0.7579,
    "p_clim_heavy": 0.0184,
    "today_precip": 13.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.471,
+   "p_25": 0.084
   },
   {
    "name": "Haputale",
@@ -634,7 +770,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0184,
    "today_precip": 12.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.215,
+   "p_25": 0.024
   },
   {
    "name": "Mahiyanganaya",
@@ -647,7 +785,9 @@
    "p_clim": 0.7158,
    "p_clim_heavy": 0.0263,
    "today_precip": 26.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.795,
+   "p_25": 0.219
   },
   {
    "name": "Passara",
@@ -660,7 +800,9 @@
    "p_clim": 0.7921,
    "p_clim_heavy": 0.0237,
    "today_precip": 9.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.697,
+   "p_25": 0.169
   },
   {
    "name": "Welimada",
@@ -673,7 +815,9 @@
    "p_clim": 0.7579,
    "p_clim_heavy": 0.0184,
    "today_precip": 18.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.507,
+   "p_25": 0.09
   },
   {
    "name": "Batticaloa",
@@ -686,7 +830,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0237,
    "today_precip": 19.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.923,
+   "p_25": 0.419
   },
   {
    "name": "Chenkalady",
@@ -699,7 +845,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0237,
    "today_precip": 21.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.915,
+   "p_25": 0.399
   },
   {
    "name": "Eravur",
@@ -712,7 +860,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0237,
    "today_precip": 21.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.915,
+   "p_25": 0.399
   },
   {
    "name": "Kattankudy",
@@ -725,7 +875,9 @@
    "p_clim": 0.7658,
    "p_clim_heavy": 0.0342,
    "today_precip": 18.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.904,
+   "p_25": 0.357
   },
   {
    "name": "Vakarai",
@@ -738,7 +890,9 @@
    "p_clim": 0.7474,
    "p_clim_heavy": 0.0316,
    "today_precip": 19.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.904,
+   "p_25": 0.352
   },
   {
    "name": "Valaichchenai",
@@ -751,7 +905,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0237,
    "today_precip": 14.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.893,
+   "p_25": 0.355
   },
   {
    "name": "Avissawella",
@@ -764,7 +920,9 @@
    "p_clim": 0.7711,
    "p_clim_heavy": 0.0342,
    "today_precip": 5.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.235,
+   "p_25": 0.024
   },
   {
    "name": "Battaramulla",
@@ -777,7 +935,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.227,
+   "p_25": 0.023
   },
   {
    "name": "Colombo",
@@ -790,7 +950,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.223,
+   "p_25": 0.023
   },
   {
    "name": "Dehiwala-Mount Lavinia",
@@ -803,7 +965,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 8.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.456,
+   "p_25": 0.061
   },
   {
    "name": "Homagama",
@@ -816,7 +980,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 8.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.445,
+   "p_25": 0.066
   },
   {
    "name": "Kolonnawa",
@@ -829,7 +995,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.223,
+   "p_25": 0.023
   },
   {
    "name": "Kotikawatta",
@@ -842,7 +1010,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.223,
+   "p_25": 0.023
   },
   {
    "name": "Maharagama",
@@ -855,7 +1025,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 8.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.446,
+   "p_25": 0.061
   },
   {
    "name": "Moratuwa",
@@ -868,7 +1040,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 7.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.412,
+   "p_25": 0.049
   },
   {
    "name": "Mulleriyawa",
@@ -881,7 +1055,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.223,
+   "p_25": 0.023
   },
   {
    "name": "Padukka",
@@ -894,7 +1070,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 7.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.458,
+   "p_25": 0.065
   },
   {
    "name": "Pita Kotte",
@@ -907,7 +1085,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.226,
+   "p_25": 0.023
   },
   {
    "name": "Sri Jayawardenepura Kotte",
@@ -920,7 +1100,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 8.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.201,
+   "p_25": 0.021
   },
   {
    "name": "Ambalangoda",
@@ -933,7 +1115,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 10.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.465,
+   "p_25": 0.068
   },
   {
    "name": "Baddegama",
@@ -946,7 +1130,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 18.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.493,
+   "p_25": 0.074
   },
   {
    "name": "Elpitiya",
@@ -959,7 +1145,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 18.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.504,
+   "p_25": 0.074
   },
   {
    "name": "Galle",
@@ -972,7 +1160,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 13.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.509,
+   "p_25": 0.07
   },
   {
    "name": "Hikkaduwa",
@@ -985,7 +1175,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 18.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.493,
+   "p_25": 0.075
   },
   {
    "name": "Karapitiya",
@@ -998,7 +1190,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 13.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.509,
+   "p_25": 0.07
   },
   {
    "name": "Koggala",
@@ -1011,7 +1205,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 14.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.332,
+   "p_25": 0.033
   },
   {
    "name": "Talpe",
@@ -1024,7 +1220,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 14.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.327,
+   "p_25": 0.033
   },
   {
    "name": "Unawatuna",
@@ -1037,7 +1235,9 @@
    "p_clim": 0.8026,
    "p_clim_heavy": 0.0211,
    "today_precip": 13.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.512,
+   "p_25": 0.072
   },
   {
    "name": "Divulapitiya",
@@ -1050,7 +1250,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 7.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.039,
+   "p_25": 0.005
   },
   {
    "name": "Gampaha",
@@ -1063,7 +1265,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 17.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.153,
+   "p_25": 0.018
   },
   {
    "name": "Hendala",
@@ -1076,7 +1280,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.17,
+   "p_25": 0.018
   },
   {
    "name": "Ja Ela",
@@ -1089,7 +1295,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 12.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.146,
+   "p_25": 0.018
   },
   {
    "name": "Kandana",
@@ -1102,7 +1310,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 12.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.146,
+   "p_25": 0.018
   },
   {
    "name": "Katunayaka",
@@ -1115,7 +1325,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 10.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.043,
+   "p_25": 0.005
   },
   {
    "name": "Kelaniya",
@@ -1128,7 +1340,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.215,
+   "p_25": 0.023
   },
   {
    "name": "Minuwangoda",
@@ -1141,7 +1355,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 14.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.045,
+   "p_25": 0.005
   },
   {
    "name": "Negombo",
@@ -1154,7 +1370,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 13.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.046,
+   "p_25": 0.005
   },
   {
    "name": "Nittambuwa",
@@ -1167,7 +1385,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 10.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.047,
+   "p_25": 0.005
   },
   {
    "name": "Peliyagoda",
@@ -1180,7 +1400,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.209,
+   "p_25": 0.023
   },
   {
    "name": "Seeduwa",
@@ -1193,7 +1415,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 10.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.046,
+   "p_25": 0.005
   },
   {
    "name": "Veyangoda",
@@ -1206,7 +1430,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 12.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.049,
+   "p_25": 0.005
   },
   {
    "name": "Wattala",
@@ -1219,7 +1445,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.17,
+   "p_25": 0.018
   },
   {
    "name": "Welisara",
@@ -1232,7 +1460,9 @@
    "p_clim": 0.6868,
    "p_clim_heavy": 0.0263,
    "today_precip": 13.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.144,
+   "p_25": 0.017
   },
   {
    "name": "Ambalantota",
@@ -1245,7 +1475,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0053,
    "today_precip": 14.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.113,
+   "p_25": 0.013
   },
   {
    "name": "Beliatta",
@@ -1258,7 +1490,9 @@
    "p_clim": 0.7868,
    "p_clim_heavy": 0.0053,
    "today_precip": 20.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.138,
+   "p_25": 0.016
   },
   {
    "name": "Hambantota",
@@ -1271,7 +1505,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0053,
    "today_precip": 15.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.112,
+   "p_25": 0.012
   },
   {
    "name": "Tangalle",
@@ -1284,7 +1520,9 @@
    "p_clim": 0.7868,
    "p_clim_heavy": 0.0053,
    "today_precip": 12.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.136,
+   "p_25": 0.015
   },
   {
    "name": "Tissamaharama",
@@ -1297,7 +1535,9 @@
    "p_clim": 0.6895,
    "p_clim_heavy": 0.0105,
    "today_precip": 25.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.249,
+   "p_25": 0.035
   },
   {
    "name": "Weeraketiya",
@@ -1310,7 +1550,9 @@
    "p_clim": 0.6947,
    "p_clim_heavy": 0.0105,
    "today_precip": 10.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.117,
+   "p_25": 0.013
   },
   {
    "name": "Chavakachcheri",
@@ -1323,7 +1565,9 @@
    "p_clim": 0.6895,
    "p_clim_heavy": 0.0289,
    "today_precip": 14.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.529,
+   "p_25": 0.077
   },
   {
    "name": "Jaffna",
@@ -1336,7 +1580,9 @@
    "p_clim": 0.7,
    "p_clim_heavy": 0.0289,
    "today_precip": 9.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.5,
+   "p_25": 0.064
   },
   {
    "name": "Kayts",
@@ -1349,7 +1595,9 @@
    "p_clim": 0.7079,
    "p_clim_heavy": 0.0447,
    "today_precip": 6.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.557,
+   "p_25": 0.081
   },
   {
    "name": "Nallur",
@@ -1362,7 +1610,9 @@
    "p_clim": 0.7,
    "p_clim_heavy": 0.0289,
    "today_precip": 9.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.484,
+   "p_25": 0.064
   },
   {
    "name": "Point Pedro",
@@ -1375,7 +1625,9 @@
    "p_clim": 0.6895,
    "p_clim_heavy": 0.0289,
    "today_precip": 9.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.516,
+   "p_25": 0.07
   },
   {
    "name": "Valvedditturai",
@@ -1388,7 +1640,9 @@
    "p_clim": 0.6895,
    "p_clim_heavy": 0.0289,
    "today_precip": 9.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.516,
+   "p_25": 0.07
   },
   {
    "name": "Agalawatta",
@@ -1401,7 +1655,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0289,
    "today_precip": 17.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.607,
+   "p_25": 0.105
   },
   {
    "name": "Bandaragama",
@@ -1414,7 +1670,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 7.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.44,
+   "p_25": 0.057
   },
   {
    "name": "Bentota",
@@ -1427,7 +1685,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0289,
    "today_precip": 12.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.521,
+   "p_25": 0.094
   },
   {
    "name": "Beruwala",
@@ -1440,7 +1700,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 12.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.505,
+   "p_25": 0.085
   },
   {
    "name": "Horana",
@@ -1453,7 +1715,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 8.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.438,
+   "p_25": 0.058
   },
   {
    "name": "Kalutara",
@@ -1466,7 +1730,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 7.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.553,
+   "p_25": 0.08
   },
   {
    "name": "Matugama",
@@ -1479,7 +1745,9 @@
    "p_clim": 0.7816,
    "p_clim_heavy": 0.0289,
    "today_precip": 20.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.607,
+   "p_25": 0.097
   },
   {
    "name": "Panadura",
@@ -1492,7 +1760,9 @@
    "p_clim": 0.7421,
    "p_clim_heavy": 0.0289,
    "today_precip": 3.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.406,
+   "p_25": 0.045
   },
   {
    "name": "Digana",
@@ -1505,7 +1775,9 @@
    "p_clim": 0.7684,
    "p_clim_heavy": 0.0368,
    "today_precip": 10.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.314,
+   "p_25": 0.041
   },
   {
    "name": "Gampola",
@@ -1518,7 +1790,9 @@
    "p_clim": 0.6553,
    "p_clim_heavy": 0.0395,
    "today_precip": 4.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.065,
+   "p_25": 0.009
   },
   {
    "name": "Kadugannawa",
@@ -1531,7 +1805,9 @@
    "p_clim": 0.6553,
    "p_clim_heavy": 0.0395,
    "today_precip": 4.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.066,
+   "p_25": 0.009
   },
   {
    "name": "Kandy",
@@ -1544,7 +1820,9 @@
    "p_clim": 0.7684,
    "p_clim_heavy": 0.0368,
    "today_precip": 3.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.231,
+   "p_25": 0.032
   },
   {
    "name": "Katugastota",
@@ -1557,7 +1835,9 @@
    "p_clim": 0.6553,
    "p_clim_heavy": 0.0395,
    "today_precip": 5.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.066,
+   "p_25": 0.009
   },
   {
    "name": "Nawalapitiya",
@@ -1570,7 +1850,9 @@
    "p_clim": 0.7868,
    "p_clim_heavy": 0.0868,
    "today_precip": 9.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.348,
+   "p_25": 0.047
   },
   {
    "name": "Peradeniya",
@@ -1583,7 +1865,9 @@
    "p_clim": 0.6553,
    "p_clim_heavy": 0.0395,
    "today_precip": 3.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.067,
+   "p_25": 0.008
   },
   {
    "name": "Kegalle",
@@ -1596,7 +1880,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0211,
    "today_precip": 5.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.043,
+   "p_25": 0.005
   },
   {
    "name": "Mawanella",
@@ -1609,7 +1895,9 @@
    "p_clim": 0.6553,
    "p_clim_heavy": 0.0395,
    "today_precip": 5.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.06,
+   "p_25": 0.008
   },
   {
    "name": "Rambukkana",
@@ -1622,7 +1910,9 @@
    "p_clim": 0.6553,
    "p_clim_heavy": 0.0395,
    "today_precip": 7.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.066,
+   "p_25": 0.008
   },
   {
    "name": "Ruwanwella",
@@ -1635,7 +1925,9 @@
    "p_clim": 0.7711,
    "p_clim_heavy": 0.0342,
    "today_precip": 10.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.219,
+   "p_25": 0.025
   },
   {
    "name": "Warakapola",
@@ -1648,7 +1940,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0211,
    "today_precip": 7.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.048,
+   "p_25": 0.006
   },
   {
    "name": "Kilinochchi",
@@ -1661,7 +1955,9 @@
    "p_clim": 0.7263,
    "p_clim_heavy": 0.0368,
    "today_precip": 19.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.576,
+   "p_25": 0.088
   },
   {
    "name": "Pallai",
@@ -1674,7 +1970,9 @@
    "p_clim": 0.7263,
    "p_clim_heavy": 0.0368,
    "today_precip": 13.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.54,
+   "p_25": 0.072
   },
   {
    "name": "Paranthan",
@@ -1687,7 +1985,9 @@
    "p_clim": 0.7263,
    "p_clim_heavy": 0.0368,
    "today_precip": 19.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.581,
+   "p_25": 0.088
   },
   {
    "name": "Poonakary",
@@ -1700,7 +2000,9 @@
    "p_clim": 0.7,
    "p_clim_heavy": 0.0211,
    "today_precip": 16.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.529,
+   "p_25": 0.077
   },
   {
    "name": "Kuliyapitiya",
@@ -1713,7 +2015,9 @@
    "p_clim": 0.6368,
    "p_clim_heavy": 0.0158,
    "today_precip": 2.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.026,
+   "p_25": 0.003
   },
   {
    "name": "Kurunegala",
@@ -1726,7 +2030,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0289,
    "today_precip": 4.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.04,
+   "p_25": 0.004
   },
   {
    "name": "Narammala",
@@ -1739,7 +2045,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0289,
    "today_precip": 4.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.043,
+   "p_25": 0.005
   },
   {
    "name": "Nikaweratiya",
@@ -1752,7 +2060,9 @@
    "p_clim": 0.6053,
    "p_clim_heavy": 0.0184,
    "today_precip": 7.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.046,
+   "p_25": 0.005
   },
   {
    "name": "Polgahawela",
@@ -1765,7 +2075,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0211,
    "today_precip": 5.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.044,
+   "p_25": 0.005
   },
   {
    "name": "Wariyapola",
@@ -1778,7 +2090,9 @@
    "p_clim": 0.6211,
    "p_clim_heavy": 0.0289,
    "today_precip": 3.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.038,
+   "p_25": 0.004
   },
   {
    "name": "Madhu",
@@ -1791,7 +2105,9 @@
    "p_clim": 0.6658,
    "p_clim_heavy": 0.0184,
    "today_precip": 13.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.165,
+   "p_25": 0.018
   },
   {
    "name": "Mannar",
@@ -1804,7 +2120,9 @@
    "p_clim": 0.6526,
    "p_clim_heavy": 0.0211,
    "today_precip": 7.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.123,
+   "p_25": 0.012
   },
   {
    "name": "Murunkan",
@@ -1817,7 +2135,9 @@
    "p_clim": 0.6447,
    "p_clim_heavy": 0.0237,
    "today_precip": 10.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.133,
+   "p_25": 0.013
   },
   {
    "name": "Talaimannar",
@@ -1830,7 +2150,9 @@
    "p_clim": 0.6526,
    "p_clim_heavy": 0.0211,
    "today_precip": 8.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.412,
+   "p_25": 0.051
   },
   {
    "name": "Dambulla",
@@ -1843,7 +2165,9 @@
    "p_clim": 0.7395,
    "p_clim_heavy": 0.0263,
    "today_precip": 15.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.486,
+   "p_25": 0.07
   },
   {
    "name": "Galewela",
@@ -1856,7 +2180,9 @@
    "p_clim": 0.6711,
    "p_clim_heavy": 0.0263,
    "today_precip": 14.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.19,
+   "p_25": 0.018
   },
   {
    "name": "Matale",
@@ -1869,7 +2195,9 @@
    "p_clim": 0.6816,
    "p_clim_heavy": 0.0342,
    "today_precip": 9.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.109,
+   "p_25": 0.014
   },
   {
    "name": "Naula",
@@ -1882,7 +2210,9 @@
    "p_clim": 0.7395,
    "p_clim_heavy": 0.0263,
    "today_precip": 18.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.492,
+   "p_25": 0.079
   },
   {
    "name": "Rattota",
@@ -1895,7 +2225,9 @@
    "p_clim": 0.7921,
    "p_clim_heavy": 0.0395,
    "today_precip": 13.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.413,
+   "p_25": 0.067
   },
   {
    "name": "Sigiriya",
@@ -1908,7 +2240,9 @@
    "p_clim": 0.7263,
    "p_clim_heavy": 0.0237,
    "today_precip": 21.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.452,
+   "p_25": 0.06
   },
   {
    "name": "Akuressa",
@@ -1921,7 +2255,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 6.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.26,
+   "p_25": 0.026
   },
   {
    "name": "Devinuwara",
@@ -1934,7 +2270,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 14.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.268,
+   "p_25": 0.025
   },
   {
    "name": "Dickwella",
@@ -1947,7 +2285,9 @@
    "p_clim": 0.7868,
    "p_clim_heavy": 0.0053,
    "today_precip": 16.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.177,
+   "p_25": 0.015
   },
   {
    "name": "Hakmana",
@@ -1960,7 +2300,9 @@
    "p_clim": 0.7868,
    "p_clim_heavy": 0.0053,
    "today_precip": 10.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.19,
+   "p_25": 0.017
   },
   {
    "name": "Matara",
@@ -1973,7 +2315,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 11.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.268,
+   "p_25": 0.025
   },
   {
    "name": "Mirissa",
@@ -1986,7 +2330,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 8.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.311,
+   "p_25": 0.03
   },
   {
    "name": "Weligama",
@@ -1999,7 +2345,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0237,
    "today_precip": 5.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.307,
+   "p_25": 0.029
   },
   {
    "name": "Bibile",
@@ -2012,7 +2360,9 @@
    "p_clim": 0.7553,
    "p_clim_heavy": 0.0237,
    "today_precip": 30.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.864,
+   "p_25": 0.332
   },
   {
    "name": "Buttala",
@@ -2025,7 +2375,9 @@
    "p_clim": 0.7789,
    "p_clim_heavy": 0.0211,
    "today_precip": 9.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.384,
+   "p_25": 0.053
   },
   {
    "name": "Kataragama",
@@ -2038,7 +2390,9 @@
    "p_clim": 0.6763,
    "p_clim_heavy": 0.0132,
    "today_precip": 21.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.308,
+   "p_25": 0.043
   },
   {
    "name": "Monaragala",
@@ -2051,7 +2405,9 @@
    "p_clim": 0.7789,
    "p_clim_heavy": 0.0211,
    "today_precip": 23.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.458,
+   "p_25": 0.069
   },
   {
    "name": "Siyambalanduwa",
@@ -2064,7 +2420,9 @@
    "p_clim": 0.7658,
    "p_clim_heavy": 0.0158,
    "today_precip": 21.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.747,
+   "p_25": 0.203
   },
   {
    "name": "Wattegama",
@@ -2077,7 +2435,9 @@
    "p_clim": 0.7184,
    "p_clim_heavy": 0.0158,
    "today_precip": 18.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.61,
+   "p_25": 0.11
   },
   {
    "name": "Wellawaya",
@@ -2090,7 +2450,9 @@
    "p_clim": 0.7763,
    "p_clim_heavy": 0.0184,
    "today_precip": 8.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.384,
+   "p_25": 0.052
   },
   {
    "name": "Mallavi",
@@ -2103,7 +2465,9 @@
    "p_clim": 0.7,
    "p_clim_heavy": 0.0211,
    "today_precip": 15.5,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.295,
+   "p_25": 0.032
   },
   {
    "name": "Mullaitivu",
@@ -2116,7 +2480,9 @@
    "p_clim": 0.7474,
    "p_clim_heavy": 0.0395,
    "today_precip": 21.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.736,
+   "p_25": 0.167
   },
   {
    "name": "Oddusuddan",
@@ -2129,7 +2495,9 @@
    "p_clim": 0.7474,
    "p_clim_heavy": 0.0395,
    "today_precip": 22.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.671,
+   "p_25": 0.142
   },
   {
    "name": "Puthukkudiyiruppu",
@@ -2142,7 +2510,9 @@
    "p_clim": 0.7474,
    "p_clim_heavy": 0.0395,
    "today_precip": 25.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.742,
+   "p_25": 0.159
   },
   {
    "name": "Hatton",
@@ -2155,7 +2525,9 @@
    "p_clim": 0.7868,
    "p_clim_heavy": 0.0868,
    "today_precip": 19.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.381,
+   "p_25": 0.039
   },
   {
    "name": "Maskeliya",
@@ -2168,7 +2540,9 @@
    "p_clim": 0.8605,
    "p_clim_heavy": 0.1026,
    "today_precip": 14.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.535,
+   "p_25": 0.077
   },
   {
    "name": "Nuwara Eliya",
@@ -2181,7 +2555,9 @@
    "p_clim": 0.7553,
    "p_clim_heavy": 0.0237,
    "today_precip": 9.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.193,
+   "p_25": 0.023
   },
   {
    "name": "Ragala",
@@ -2194,7 +2570,9 @@
    "p_clim": 0.7553,
    "p_clim_heavy": 0.0237,
    "today_precip": 14.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.207,
+   "p_25": 0.024
   },
   {
    "name": "Talawakele",
@@ -2207,7 +2585,9 @@
    "p_clim": 0.7553,
    "p_clim_heavy": 0.0237,
    "today_precip": 19.8,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.25,
+   "p_25": 0.023
   },
   {
    "name": "Walapane",
@@ -2220,7 +2600,9 @@
    "p_clim": 0.7553,
    "p_clim_heavy": 0.0237,
    "today_precip": 17.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.264,
+   "p_25": 0.029
   },
   {
    "name": "Dimbulagala",
@@ -2233,7 +2615,9 @@
    "p_clim": 0.7395,
    "p_clim_heavy": 0.0184,
    "today_precip": 21.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.804,
+   "p_25": 0.208
   },
   {
    "name": "Hingurakgoda",
@@ -2246,7 +2630,9 @@
    "p_clim": 0.7211,
    "p_clim_heavy": 0.0211,
    "today_precip": 23.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.701,
+   "p_25": 0.139
   },
   {
    "name": "Kaduruwela",
@@ -2259,7 +2645,9 @@
    "p_clim": 0.7211,
    "p_clim_heavy": 0.0211,
    "today_precip": 19.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.73,
+   "p_25": 0.143
   },
   {
    "name": "Medirigiriya",
@@ -2272,7 +2660,9 @@
    "p_clim": 0.7342,
    "p_clim_heavy": 0.0263,
    "today_precip": 24.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.656,
+   "p_25": 0.113
   },
   {
    "name": "Polonnaruwa",
@@ -2285,7 +2675,9 @@
    "p_clim": 0.7211,
    "p_clim_heavy": 0.0211,
    "today_precip": 19.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.727,
+   "p_25": 0.143
   },
   {
    "name": "Anamaduwa",
@@ -2298,7 +2690,9 @@
    "p_clim": 0.6421,
    "p_clim_heavy": 0.0158,
    "today_precip": 10.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.058,
+   "p_25": 0.006
   },
   {
    "name": "Chilaw",
@@ -2311,7 +2705,9 @@
    "p_clim": 0.6368,
    "p_clim_heavy": 0.0158,
    "today_precip": 7.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.028,
+   "p_25": 0.003
   },
   {
    "name": "Kalpitiya",
@@ -2324,7 +2720,9 @@
    "p_clim": 0.6474,
    "p_clim_heavy": 0.0079,
    "today_precip": 8.7,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.097,
+   "p_25": 0.009
   },
   {
    "name": "Marawila",
@@ -2337,7 +2735,9 @@
    "p_clim": 0.6368,
    "p_clim_heavy": 0.0158,
    "today_precip": 3.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.026,
+   "p_25": 0.003
   },
   {
    "name": "Puttalam",
@@ -2350,7 +2750,9 @@
    "p_clim": 0.6421,
    "p_clim_heavy": 0.0158,
    "today_precip": 8.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.055,
+   "p_25": 0.005
   },
   {
    "name": "Wennappuwa",
@@ -2363,7 +2765,9 @@
    "p_clim": 0.6237,
    "p_clim_heavy": 0.0184,
    "today_precip": 7.4,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.036,
+   "p_25": 0.004
   },
   {
    "name": "Balangoda",
@@ -2376,7 +2780,9 @@
    "p_clim": 0.8632,
    "p_clim_heavy": 0.0237,
    "today_precip": 16.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.424,
+   "p_25": 0.048
   },
   {
    "name": "Eheliyagoda",
@@ -2389,7 +2795,9 @@
    "p_clim": 0.7711,
    "p_clim_heavy": 0.0553,
    "today_precip": 10.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.492,
+   "p_25": 0.08
   },
   {
    "name": "Embilipitiya",
@@ -2402,7 +2810,9 @@
    "p_clim": 0.6947,
    "p_clim_heavy": 0.0105,
    "today_precip": 10.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.134,
+   "p_25": 0.018
   },
   {
    "name": "Pelmadulla",
@@ -2415,7 +2825,9 @@
    "p_clim": 0.8474,
    "p_clim_heavy": 0.0316,
    "today_precip": 16.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.623,
+   "p_25": 0.102
   },
   {
    "name": "Ratnapura",
@@ -2428,7 +2840,9 @@
    "p_clim": 0.8605,
    "p_clim_heavy": 0.1026,
    "today_precip": 18.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.628,
+   "p_25": 0.131
   },
   {
    "name": "Kantale",
@@ -2441,7 +2855,9 @@
    "p_clim": 0.7342,
    "p_clim_heavy": 0.0263,
    "today_precip": 22.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.674,
+   "p_25": 0.125
   },
   {
    "name": "Kinniya",
@@ -2454,7 +2870,9 @@
    "p_clim": 0.7526,
    "p_clim_heavy": 0.0342,
    "today_precip": 19.9,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.717,
+   "p_25": 0.145
   },
   {
    "name": "Kuchchaveli",
@@ -2467,7 +2885,9 @@
    "p_clim": 0.7632,
    "p_clim_heavy": 0.0263,
    "today_precip": 19.2,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.757,
+   "p_25": 0.162
   },
   {
    "name": "Mutur",
@@ -2480,7 +2900,9 @@
    "p_clim": 0.7526,
    "p_clim_heavy": 0.0342,
    "today_precip": 20.1,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.856,
+   "p_25": 0.279
   },
   {
    "name": "Trincomalee",
@@ -2493,7 +2915,9 @@
    "p_clim": 0.7526,
    "p_clim_heavy": 0.0342,
    "today_precip": 22.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.728,
+   "p_25": 0.147
   },
   {
    "name": "Cheddikulam",
@@ -2506,7 +2930,9 @@
    "p_clim": 0.6658,
    "p_clim_heavy": 0.0184,
    "today_precip": 14.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.194,
+   "p_25": 0.02
   },
   {
    "name": "Nedunkeni",
@@ -2519,7 +2945,9 @@
    "p_clim": 0.7474,
    "p_clim_heavy": 0.0263,
    "today_precip": 24.6,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.639,
+   "p_25": 0.107
   },
   {
    "name": "Omanthai",
@@ -2532,7 +2960,9 @@
    "p_clim": 0.7316,
    "p_clim_heavy": 0.0237,
    "today_precip": 22.0,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.393,
+   "p_25": 0.049
   },
   {
    "name": "Vavuniya",
@@ -2545,7 +2975,48 @@
    "p_clim": 0.7184,
    "p_clim_heavy": 0.0211,
    "today_precip": 13.3,
-   "method": "hybrid"
+   "method": "hybrid",
+   "p_10": 0.333,
+   "p_25": 0.036
   }
- ]
+ ],
+ "amounts": {
+  "10": {
+   "show": true,
+   "skill": {
+    "bss": 0.5071,
+    "lo": 0.4548,
+    "hi": 0.5591
+   },
+   "imerg_auc": {
+    "auc": 0.8956,
+    "lo": 0.8774,
+    "hi": 0.9107
+   },
+   "test_period": [
+    "2026-01-08",
+    "2026-11-27"
+   ],
+   "base_rate": 0.1695
+  },
+  "25": {
+   "show": true,
+   "skill": {
+    "bss": 0.2638,
+    "lo": 0.1587,
+    "hi": 0.3594
+   },
+   "imerg_auc": {
+    "auc": 0.9122,
+    "lo": 0.8951,
+    "hi": 0.9283
+   },
+   "test_period": [
+    "2026-01-08",
+    "2026-11-27"
+   ],
+   "base_rate": 0.0458
+  }
+ },
+ "amounts_added_at": "2026-12-03T15:24:03Z"
 }
