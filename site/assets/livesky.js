@@ -180,8 +180,9 @@ function forecastLayer(fc, h) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x / K, gy = (H - 1 - y) / K;   // grid rows run south → north
     const mm = val(fc.P, gx, gy), o = (y * W + x) * 4;
-    // soft oval edge: full strength in the middle, fading out over the outer fifth
-    const ex = (2 * x) / (W - 1) - 1, ey = (2 * y) / (H - 1) - 1, edge = 1 - ramp(Math.hypot(ex, ey), 0.8, 1.15);
+    // soft edge: fades to nothing at every side of the model's area (the outer ~15% of each side)
+    const sx = Math.min(x, W - 1 - x) / (W - 1), sy = Math.min(y, H - 1 - y) / (H - 1);
+    const edge = (ramp(sx, 0.02, 0.16) * ramp(sy, 0.02, 0.16)) ** 0.8;
     const rc = rainColour(Math.max(mm, 0.2));
     const a = mm >= 0.2 ? 0.25 + 0.65 * ramp(Math.log(mm), Math.log(0.2), Math.log(8)) : 0;
     if (a <= 0.004 || edge <= 0) continue;
