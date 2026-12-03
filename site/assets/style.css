@@ -296,3 +296,4 @@ table.data.compact td.sticky .small { display: block; }
 .lw-res { width: 14px; height: 14px; display: grid; place-items: center; cursor: pointer; }
 .lw-diamond { width: 9px; height: 9px; transform: rotate(45deg); outline: 1.5px solid rgba(255,255,255,.95); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+.tag.nc { color: #fff; background: var(--series-1); }

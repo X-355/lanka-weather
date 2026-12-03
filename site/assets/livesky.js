@@ -5,6 +5,7 @@
 //   Open-Meteo Forecast — next 12 hours of model cloud cover and rain on a 0.3° grid ("future" frames)
 import { snapshot } from "./snapshot.js?v=dev";
 import { loadMapLibre, makeMap, whenLoaded, placeLabelsOnTop, tooltip, cssVar } from "./mapbase.js?v=dev";
+import { motionField, advectRGBA, greyOf, hindcastSkill } from "./nowcast.js?v=dev";
 
 const EUM = "https://view.eumetsat.int/geoserver";
 const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
@@ -29,7 +30,8 @@ const FC_GRID = { lat0: 4.9, lat1: 10.9, lon0: 78.4, lon1: 83.2, step: 0.4 }; //
 const dayWord = () => { const t = state?.forecast?.target_date; if (!t) return "tomorrow";
   const d = k => new Date(Date.now() + k * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
   return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
-let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "enhanced", rain = "none", tint = true, future = true, built = false;
+let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "enhanced", rain = "none", tint = true, future = true, nowcast = true, built = false;
+let ncInfo = null;
 let fcCache = null, liveTimer = null, lastObs = 0;
 
 async function eumTimes(layer) {
@@ -189,7 +191,10 @@ function show(i) {
   const f = frames[i];
   if (!f) return;
   const mins = Math.round((Date.now() - f.t) / 60e3);
-  if (f.fc) {
+  if (f.fc === "nc") {
+    const m = -mins;
+    ui.time.innerHTML = `<span class="tag nc">NOWCAST</span> <b>${fmtT(f.t)}</b> · ${m > 90 ? `in ${(m / 60).toFixed(1)} h` : m > 2 ? `in ${m} min` : m < -2 ? `${-m} min ago` : "now"}`;
+  } else if (f.fc) {
     const h = Math.max(1, Math.round(-mins / 60));
     ui.time.innerHTML = `<span class="tag fc">FORECAST</span> <b>${fmtT(f.t)}</b> · in ${h} h`;
   } else {
@@ -219,6 +224,64 @@ function play(on) {
   ui.play.setAttribute("aria-pressed", on);
 }
 
+// ---- satellite nowcast: the latest pictures slid forward along the cloud motion of the last 30 minutes.
+const NC = { lon0: 77.9, lon1: 83.7, lat0: 4.4, lat1: 11.4, W: 240, STEPS: 12, MIN: 15 };
+const mx = lon => (lon * 20037508.34) / 180, my = lat => Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) * 6378137;
+NC.H = Math.round((NC.W * (my(NC.lat1) - my(NC.lat0))) / (mx(NC.lon1) - mx(NC.lon0)));
+NC.kmPerPx = ((NC.lon1 - NC.lon0) * 111.3 * Math.cos((7.9 * Math.PI) / 180)) / NC.W;
+
+async function grab(layer, time) {
+  const url = `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true` +
+    `&crs=EPSG:3857&bbox=${mx(NC.lon0)},${my(NC.lat0)},${mx(NC.lon1)},${my(NC.lat1)}&width=${NC.W}&height=${NC.H}&time=${iso(time)}`;
+  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(`EUMETSAT ${r.status}`);
+  const bmp = await createImageBitmap(await r.blob());
+  const c = document.createElement("canvas"); c.width = NC.W; c.height = NC.H;
+  const ctx = c.getContext("2d", { willReadFrequently: true }); ctx.drawImage(bmp, 0, 0);
+  return ctx.getImageData(0, 0, NC.W, NC.H).data;
+}
+
+// Same colouring as the live tiles: storm colours, grey clouds (white at alpha = brightness), or as delivered.
+function paint(rgba, mode) {
+  const d = new Uint8ClampedArray(rgba);
+  if (mode !== "raw") for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    if (mode === "enh") { const o = d[i] * 4; d[i] = LUT[o]; d[i + 1] = LUT[o + 1]; d[i + 2] = LUT[o + 2]; d[i + 3] = LUT[o + 3]; }
+    else { const v = d[i]; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = v; }
+  }
+  const c = document.createElement("canvas"); c.width = NC.W; c.height = NC.H;
+  c.getContext("2d").putImageData(new ImageData(d, NC.W, NC.H), 0, 0);
+  return c.toDataURL();
+}
+
+const imageLayer = (url, max) => addFrameLayer({ type: "image", url,
+  coordinates: [[NC.lon0, NC.lat1], [NC.lon1, NC.lat1], [NC.lon1, NC.lat0], [NC.lon0, NC.lat0]] }, max);
+
+async function buildNowcast(times) {
+  if (times.length < 7 || rain === "imerg") return null;
+  const t = i => times.at(i), half = 30 / NC.MIN;  // motion is measured over 30 min = 2 frames
+  const ir = await Promise.all([-7, -5, -3, -1].map(i => grab("msg_iodc:ir108", t(i))));
+  const [g90, g60, g30, g0] = ir.map(greyOf);
+  const f = motionField(g30, g0, NC.W, NC.H);
+  // Live check: the same method run an hour ago (motion from −90 → −60 min, slid forward 60 min) vs what happened.
+  const fh = motionField(g90, g60, NC.W, NC.H);
+  const check = hindcastSkill(greyOf(advectRGBA(ir[1], NC.W, NC.H, fh, 2)), g60, g0);
+  const B = BASES[base], specs = [];
+  if (B) specs.push(B.colour ? { img: ir[3], mode: "enh", max: B.opacity } : B.pane === "clouds" ? { img: ir[3], mode: "ir", max: B.opacity }
+    : { img: await grab(B.layer, t(-1)), mode: "raw", max: B.opacity });
+  if (rain === "eum") specs.push({ img: await grab(RAIN_EUM, t(-1)), mode: "raw", max: 0.9 });
+  const out = [];
+  for (let k = 1; k <= NC.STEPS; k++) {
+    const fade = 1 - (0.45 * k) / NC.STEPS;   // less certain further ahead: drawn fainter
+    out.push({ t: new Date(+t(-1) + k * NC.MIN * 60e3), fc: "nc",
+      layers: specs.map(sp => imageLayer(paint(advectRGBA(sp.img, NC.W, NC.H, f, k / half), sp.mode), sp.max * fade)) });
+  }
+  const speed = Math.hypot(...f.median) * NC.kmPerPx * 2;   // px per 30 min → km/h
+  const dir = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][
+    Math.round(((Math.atan2(f.median[0], -f.median[1]) * 180) / Math.PI + 360) % 360 / 45) % 8];
+  return { frames: out, check, speed, dir, until: out.at(-1).t };
+}
+
 async function rebuild(keepPlaying = true) {
   play(false);
   frames.forEach(f => f.layers.forEach(l => { map.removeLayer(l.id); map.removeSource(l.id); }));
@@ -239,11 +302,18 @@ async function rebuild(keepPlaying = true) {
     if (rain === "imerg") ls.push(imergLayer(t));
     return { t, fc: false, layers: ls };
   });
+  ncInfo = null;
+  if (nowcast && times.length) {
+    ui.time.textContent = "Measuring cloud motion…";
+    try { ncInfo = await buildNowcast(times); if (ncInfo) frames.push(...ncInfo.frames); }
+    catch (e) { ncInfo = { error: true }; }
+  }
   if (future) {
     try {
       const fc = await loadForecast();
+      const after = ncInfo?.until ? +ncInfo.until + 30 * 60e3 : Date.now() + 20 * 60e3;   // the model takes over after the nowcast
       fc.times.forEach((t, h) => {
-        if (t <= Date.now() + 20 * 60e3 || t > Date.now() + (FC_HOURS + 0.5) * 3600e3) return; // next 12 hours only
+        if (t <= after || t > Date.now() + (FC_HOURS + 0.5) * 3600e3) return; // next 12 hours only
         frames.push({ t, fc: true, layers: [forecastLayer(fc, h)] });
       });
     } catch (e) { /* forecast frames are optional */ }
@@ -268,7 +338,16 @@ async function rebuild(keepPlaying = true) {
     : rain === "eum"
     ? "Rain: EUMETSAT H SAF satellite estimate (infrared, adjusted with microwave passes), every 15 minutes. It's an estimate from space, not radar. Light drizzle and small showers are often missed."
     : "";
-  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "After “now”, the animation continues with the next 12 hours of forecast cloud and rain from a weather model (Open-Meteo, ~30 km grid). Forecast frames are smoother and less certain than the satellite frames before them.";
+  if (ncInfo?.frames) {
+    const c = ncInfo.check;
+    ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `<b>Nowcast (next ${NC.STEPS * NC.MIN / 60} hours):</b> the latest satellite picture slid forward along the clouds' motion over the last 30 minutes` +
+      (ncInfo.speed > 3 ? ` (mostly towards the ${ncInfo.dir}, about ${Math.round(ncInfo.speed)} km/h)` : " (they've barely moved)") +
+      `. It can't see storms forming or fading, so it's drawn fainter further ahead. ` +
+      (c ? `<b>Checked just now:</b> the same method, run an hour ago, predicted “now” with ${c.skill >= 0 ? `${Math.round(100 * c.skill)}% less error than assuming nothing moves` : `${Math.round(-100 * c.skill)}% more error than assuming nothing moves, so treat it with care today`}.`
+         : "Not enough cloud to check it against the last hour.");
+  } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "The satellite nowcast couldn't be made just now.";
+  else if (nowcast && rain === "imerg") ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "No nowcast with NASA rain: its pictures are hours old.";
+  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with forecast cloud and rain from a weather model for up to 12 hours (Open-Meteo, ~30 km grid). Forecast frames are smoother and less certain than the satellite frames before them.`;
   const nowIdx = frames.filter(f => !f.fc).length - 1;
   show(Math.max(0, nowIdx));
   if (keepPlaying) play(true);
@@ -344,6 +423,7 @@ export async function renderLiveSky(appState) {
   seg("ls-rain", rain, v => { rain = v; rebuild(); });
   document.getElementById("ls-tint").addEventListener("change", e => { tint = e.target.checked; refreshDistricts(); });
   document.getElementById("ls-future").addEventListener("change", e => { future = e.target.checked; rebuild(); });
+  document.getElementById("ls-nowcast")?.addEventListener("change", e => { nowcast = e.target.checked; rebuild(); });
   ui.slider.addEventListener("input", () => { play(false); show(+ui.slider.value); });
   ui.play.addEventListener("click", () => play(!timer));
   await rebuild();
