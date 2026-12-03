@@ -331,3 +331,6 @@ table.data.compact td.sticky .small { display: block; }
 .amt-sum { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
 .amt-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
 .amt-key i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
+
+/* selected district on the forecast map: lifted, not outlined in black */
+path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }

@@ -344,9 +344,11 @@ export function districtMap(container, opts) {
     if (a.muted) path.setAttribute("stroke-dasharray", "3 2"), path.setAttribute("stroke", "var(--axis)");
     path.style.cursor = opts.onClick ? "pointer" : "default";
     if (opts.onClick) path.addEventListener("click", () => { hideTip(); opts.onClick(key); });
-    if (opts.selected === key) { path.setAttribute("stroke", "var(--text-primary)"); path.setAttribute("stroke-width", 3); }
-    path.addEventListener("mousemove", e => { path.setAttribute("stroke", "var(--text-primary)"); showTip(e, a.tip || key); });
-    path.addEventListener("mouseleave", () => { path.setAttribute("stroke", opts.selected === key ? "var(--text-primary)" : a.muted ? "var(--axis)" : "var(--surface-1)"); hideTip(); });
+    // Selected: white outline with a soft shadow, so the district looks lifted off the map. Hover: a lighter outline.
+    const rest = () => opts.selected === key ? "#ffffff" : a.muted ? "var(--axis)" : "var(--surface-1)";
+    if (opts.selected === key) { path.setAttribute("stroke", "#ffffff"); path.setAttribute("stroke-width", 3); path.classList.add("dm-sel"); }
+    path.addEventListener("mousemove", e => { path.setAttribute("stroke", "#ffffff"); path.setAttribute("stroke-width", 3); showTip(e, a.tip || key); });
+    path.addEventListener("mouseleave", () => { path.setAttribute("stroke", rest()); path.setAttribute("stroke-width", opts.selected === key ? 3 : 1.6); hideTip(); });
     const b = path.getBBox(), n = (opts.labelNudge || {})[key] || [0, 0];
     const t = el("text", { x: b.x + b.width / 2 + n[0], y: b.y + b.height / 2 + 4 + n[1], "text-anchor": "middle",
       style: "font-size:13px;font-weight:500;fill:var(--text-primary);paint-order:stroke;stroke:var(--surface-1);stroke-width:3px;stroke-linejoin:round" }, labels);
