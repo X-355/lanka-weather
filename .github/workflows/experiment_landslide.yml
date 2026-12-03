@@ -1,0 +1,28 @@
+name: Experiment - soil moisture landslide test
+
+# Research only. Step "probe" looks at the data sources; later steps run the test fixed in
+# experiments/landslide_soil_RULES.md. Changes nothing on the site.
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: "probe | fetch | test", required: true, default: probe }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt xlrd lxml html5lib
+      - name: Probe
+        if: inputs.step == 'probe'
+        run: python experiments/landslide_probe.py
