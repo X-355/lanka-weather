@@ -274,3 +274,12 @@ input.timeline { accent-color: var(--series-1);
 .card.fill-table table { flex: 1 1 auto; height: 100%; }
 
 .quake-alert { border-left-color: var(--critical) !important; background: color-mix(in oklab, var(--critical) 10%, var(--surface-1)); margin: 12px 0; }
+
+/* Town table in the district panel: compact rows, town name pinned while the numbers scroll sideways */
+table.data.compact th, table.data.compact td { padding: 6px 8px; }
+table.data.compact td { vertical-align: middle; }
+table.data th.sticky, table.data td.sticky { position: sticky; left: 0; z-index: 1; background: var(--surface-1); min-width: 8.5em; white-space: normal; }
+table.data tr.hl td.sticky { background: color-mix(in srgb, var(--series-1) 8%, var(--surface-1)); }
+table.data.compact td.sticky .small { display: block; }
+/* Calibration chart: keep it close to square now that it has the full width */
+#fc-reliability { max-width: 640px; margin: 0 auto; }

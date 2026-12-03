@@ -18,7 +18,7 @@ const wkd = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { wee
 const relDay = iso => iso === slISO(0) ? "today" : iso === slISO(1) ? "tomorrow" : iso === slISO(-1) ? "yesterday" : null;
 const forDay = () => { const t = state.forecast?.target_date; return t ? (relDay(t) ?? `on ${wkd(t)}`) : "tomorrow"; };
 // Rain on the day the forecast was made (the day before the target), named by weekday so it never goes stale.
-const obsLabel = () => { const t = state.forecast?.target_date; return t ? `${new Date(shiftISO(t, -1) + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short" })}'s rain` : "Rain today"; };
+const obsLabel = () => { const t = state.forecast?.target_date; return t ? `${new Date(shiftISO(t, -1) + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long" })}'s rain` : "Rain today"; };
 const $ = id => document.getElementById(id);
 
 async function get(name) {
@@ -133,7 +133,7 @@ function renderDistrictPanel() {
     return;
   }
   const dsk = state.metrics?.metrics?.by_town?.[selectedDistrict];
-  const rows = [{ name: `${t.name} (main town, district forecast point)`, p_rain: d.p_rain, p_heavy: d.p_heavy, today_precip: d.today_precip, elevation: t.elevation, hl: true,
+  const rows = [{ name: `${t.name} <span class="muted small" style="font-weight:450">district point</span>`, p_rain: d.p_rain, p_heavy: d.p_heavy, today_precip: d.today_precip, elevation: t.elevation, hl: true,
                   skill: dsk ? { bss: dsk.model.bss, markov_bss: dsk.markov.bss, auc: dsk.model.auc, unseen_cell: false } : null },
                 ...places.map(p => ({ ...p, skill: state.placesBacktest[p.name] }))];
   const skillCell = r => {
@@ -145,15 +145,15 @@ function renderDistrictPanel() {
   panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
       <h2 style="margin:0">${t.name} District${auto ? ` <span class="muted small" style="font-weight:450">highest chance ${forDay()} · click any district to switch</span>` : ""}</h2><span class="muted small">${t.region} Province · ${t.zone} zone · normal for the date ${pct(d.p_clim)}</span></div>
     <div class="table-scroll" style="margin-top:8px">${scoreTable(rows, [
-      { label: "Town", get: r => r.name },
+      { label: "Town", get: r => r.name, cls: "sticky" },
       { label: `Rain ≥ ${thr.rain_mm} mm`, num: true, get: r => `<span class="swatch" style="background:color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))"></span>${pct(r.p_rain)}` },
       { label: `Heavy ≥ ${thr.heavy_mm} mm`, num: true, get: r => pct(r.p_heavy, 1) },
       { label: obsLabel(), num: true, get: r => r.today_precip == null ? "–" : `${r.today_precip} mm` },
       { label: "Elevation", num: true, get: r => r.elevation == null ? "–" : `${r.elevation} m` },
-      { label: "Tested skill, Weather Lab alone", num: true, get: skillCell, title: "Backtest skill vs climatology on 2022→ test years, Weather Lab model without the professional forecasts" },
-    ])}</div>
+      { label: "Tested skill*", num: true, get: skillCell, title: "Backtest skill vs climatology on 2022→ test years, Weather Lab model without the professional forecasts" },
+    ], "compact")}</div>
     <p class="sub small" style="margin:8px 0 0">${places.length ? (Object.keys(state.placesBacktest).length
-        ? "Town forecasts use the same model, fed with each town's own weather. <b>Tested skill</b> is the town's backtest on the test years: how much better than the town's own calendar odds (hover for detail). It is Weather Lab alone: the professional forecasts that feed the hybrid were only collected for the district points, so towns can't be backtested as hybrid yet. Most towns are places the model never trained on. Towns close together often share weather data, so similar numbers are expected." + hybridNote(selectedDistrict)
+        ? "Town forecasts use the same model, fed with each town's own weather. <b>*Tested skill</b> is the town's backtest on the test years: how much better than the town's own calendar odds (hover for detail). It is Weather Lab alone: the professional forecasts that feed the hybrid were only collected for the district points, so towns can't be backtested as hybrid yet. Most towns are places the model never trained on. Towns close together often share weather data, so similar numbers are expected." + hybridNote(selectedDistrict)
         : "Town forecasts use the same model, fed with each town's own weather. Their backtest is still downloading (“not yet”); the published scores are for the district points. Towns close together often share weather data, so similar numbers are expected.") : "No town list for this district yet."}</p>
     <div id="dp-recent" class="dp-recent"></div>`;
   // Spare height under the town table: the district's rain over the last 30 days (hidden when there's no room).
@@ -261,7 +261,14 @@ function renderRank() {
       <span class="num td">${t.today_precip == null ? "–" : `${t.today_precip} mm`}</span></button>`;
   };
   // Two columns on wide screens, each with its own header; province labels repeat at the top of the second.
-  const half = Math.ceil(rows.length / 2);
+  let half = Math.ceil(rows.length / 2);
+  if (rankSort === "province") {   // never split a province across the two columns
+    const cuts = rows.map((t, i) => i).filter(i => i > 0 && info[rows[i].town].region !== info[rows[i - 1].town].region);
+    // weigh each column by rows + province headings, pick the most balanced boundary
+    const groupsBefore = i => new Set(rows.slice(0, i).map(t => info[t.town].region)).size;
+    const groupsAfter = i => new Set(rows.slice(i).map(t => info[t.town].region)).size;
+    if (cuts.length) half = cuts.reduce((b, i) => Math.abs((i + groupsBefore(i)) - (rows.length - i + groupsAfter(i))) <= Math.abs((b + groupsBefore(b)) - (rows.length - b + groupsAfter(b))) ? i : b, cuts[0]);
+  }
   const col = (part, second) => {
     let last = second && rankSort === "province" ? null : "";
     return head(second) + part.map((t, k) => {
@@ -290,9 +297,10 @@ document.addEventListener("click", e => {
   renderRank();
 });
 
-function scoreTable(rows, cols) {
-  return `<table class="data"><thead><tr>${cols.map(c => `<th class="${c.num ? "num" : ""}" title="${c.title || ""}">${c.label}</th>`).join("")}</tr></thead>
-  <tbody>${rows.map(r => `<tr class="${r.hl ? "hl" : ""}">${cols.map(c => `<td class="${c.num ? "num" : ""}">${c.get(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+function scoreTable(rows, cols, tableClass = "") {
+  const cl = c => [c.num ? "num" : "", c.cls || ""].join(" ").trim();
+  return `<table class="data ${tableClass}"><thead><tr>${cols.map(c => `<th class="${cl(c)}" title="${c.title || ""}">${c.label}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map(r => `<tr class="${r.hl ? "hl" : ""}">${cols.map(c => `<td class="${cl(c)}">${c.get(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 const SCORE_COLS = [
   { label: "Brier ↓", num: true, get: r => num(r.brier), title: "Mean squared error of the probability; lower is better" },
@@ -443,7 +451,7 @@ function renderScoreboards() {
   $("fc-reliability").innerHTML = "";
   if (FR?.hybrid) {
     $("fc-reliability-sub").textContent = `Same later days as the fair comparison (${per}), judged against ERA5. Points on the dashed line mean the probabilities can be taken at face value.`;
-    reliability($("fc-reliability"), { height: 590, series: [
+    reliability($("fc-reliability"), { height: 520, series: [
       { name: "Hybrid (published)", color: C.hybrid, points: FR.hybrid },
       { name: "ECMWF, calibrated", color: C.nwp, points: FR.ecmwf_cal },
       { name: "Weather Lab alone", color: C.model, points: FR.model },
