@@ -1,0 +1,128 @@
+{
+ "rules": "(same honesty rules as hybrid.py):\n- Inputs: the saved backtest predictions (reports/test_predictions.parquet: Weather Lab evaluation-model\n  probabilities, ERA5 outcome, the three current models) joined with the extra archives by district and day.\n- Every comparison uses identical rows: district-days where every model in that comparison has a forecast.\n- Strict forward split by day: fit on the first half of the days, score on the second half only.\n- Model choice uses the fit half only (greedy forward selection, scored on the last third of the fit half;\n  a model joins only if it cuts that Brier score by at least 0.2%). The test half is touched once, at the end.\n- Adopt a bigger blend only if, on the test half:\n    1. Brier skill vs ERA5 improves on the current 3-model hybrid, with the 95% range of the gain (resampling\n       whole days, 1,000 times) above zero; and\n    2. it ranks rain days at least as well against NASA's satellite rain (IMERG AUC not lower by more than\n       0.002, which is within day-to-day noise).\n  Otherwise the site keeps the current hybrid.",
+ "coverage": {
+  "ukmo_global_deterministic_10km": {
+   "label": "UK Met Office global",
+   "days_with_data": 697,
+   "first": "2024-08-09"
+  },
+  "jma_gsm": {
+   "label": "JMA GSM (Japan)",
+   "days_with_data": 1026,
+   "first": "2024-02-05"
+  },
+  "ecmwf_aifs025_single": {
+   "label": "ECMWF AIFS (AI model)",
+   "days_with_data": 647,
+   "first": "2025-02-18"
+  },
+  "gem_global": {
+   "label": "Canada GEM",
+   "days_with_data": 1026,
+   "first": "2024-02-05"
+  },
+  "meteofrance_arpege_world": {
+   "label": "M\u00e9t\u00e9o-France ARPEGE",
+   "days_with_data": 1022,
+   "first": "2024-02-05"
+  }
+ },
+ "usable": [
+  "ukmo_global_deterministic_10km",
+  "jma_gsm",
+  "ecmwf_aifs025_single",
+  "gem_global",
+  "meteofrance_arpege_world"
+ ],
+ "single_model_tests": {
+  "ukmo_global_deterministic_10km": {
+   "rows_test": 1745,
+   "days_test": 349,
+   "test_from": "2025-11-25",
+   "skill_current": 0.4828,
+   "skill_bigger": 0.4849,
+   "gain": 0.0022,
+   "gain_95": [
+    -0.0052,
+    0.0093
+   ],
+   "imerg_auc_current": 0.8628,
+   "imerg_auc_bigger": 0.8685
+  },
+  "jma_gsm": {
+   "rows_test": 2565,
+   "days_test": 513,
+   "test_from": "2025-07-02",
+   "skill_current": 0.4591,
+   "skill_bigger": 0.4598,
+   "gain": 0.0007,
+   "gain_95": [
+    -0.0012,
+    0.0026
+   ],
+   "imerg_auc_current": 0.8392,
+   "imerg_auc_bigger": 0.8394
+  },
+  "ecmwf_aifs025_single": {
+   "rows_test": 1620,
+   "days_test": 324,
+   "test_from": "2026-01-07",
+   "skill_current": 0.4636,
+   "skill_bigger": 0.5181,
+   "gain": 0.0545,
+   "gain_95": [
+    0.0297,
+    0.0819
+   ],
+   "imerg_auc_current": 0.8617,
+   "imerg_auc_bigger": 0.8874
+  },
+  "gem_global": {
+   "rows_test": 2565,
+   "days_test": 513,
+   "test_from": "2025-07-02",
+   "skill_current": 0.4591,
+   "skill_bigger": 0.4573,
+   "gain": -0.0018,
+   "gain_95": [
+    -0.0044,
+    0.0008
+   ],
+   "imerg_auc_current": 0.8392,
+   "imerg_auc_bigger": 0.8368
+  },
+  "meteofrance_arpege_world": {
+   "rows_test": 2555,
+   "days_test": 511,
+   "test_from": "2025-06-30",
+   "skill_current": 0.4604,
+   "skill_bigger": 0.4625,
+   "gain": 0.0021,
+   "gain_95": [
+    -0.003,
+    0.0075
+   ],
+   "imerg_auc_current": 0.8402,
+   "imerg_auc_bigger": 0.84
+  }
+ },
+ "selected": [
+  "ecmwf_aifs025_single",
+  "gem_global"
+ ],
+ "decision": "adopt",
+ "selected_test": {
+  "rows_test": 1620,
+  "days_test": 324,
+  "test_from": "2026-01-07",
+  "skill_current": 0.4636,
+  "skill_bigger": 0.5315,
+  "gain": 0.0679,
+  "gain_95": [
+   0.0412,
+   0.0975
+  ],
+  "imerg_auc_current": 0.8617,
+  "imerg_auc_bigger": 0.8836
+ }
+}
