@@ -34,6 +34,44 @@ def _guard() -> dict:
     return meta
 
 
+def extras() -> str:
+    """The parts added in Dec 2026: the published hybrid, the rain-amount models and the landslide watch."""
+    out = []
+    try:
+        h = json.loads((MODELS / "hybrid.json").read_text())
+        names = [i.removeprefix("log1p_") for i in h["rain"]["inputs"][1:]]
+        out.append("## Published forecast: hybrid\n\nThe site publishes a logistic correction of the LightGBM probability with "
+                   f"day-ahead rain from {len(names)} professional models ({', '.join(names)}), file `hybrid.json`. "
+                   "If a newer model (AIFS, GEM) is missing for a district, the earlier 3-model version "
+                   "(`rain3` / `heavy3`: ECMWF, GFS, ICON) is used; without ECMWF, the LightGBM probability alone.")
+    except Exception:
+        pass
+    try:
+        a = json.loads((REPORTS / "amounts.json").read_text())
+        rows = []
+        for T, v in a["thresholds"].items():
+            b = ((v.get("fair") or {}).get("bootstrap") or {}).get("skill", {}).get("hybrid") or {}
+            auc = ((((v.get("fair") or {}).get("imerg") or {}).get("ranking") or {}).get("auc") or {}).get("hybrid") or {}
+            rows.append(f"| ≥ {T} mm | {b.get('bss', 0):.2f} ({b.get('lo', 0):.2f} to {b.get('hi', 0):.2f}) | "
+                        f"{auc.get('auc', 0):.2f} | {'shown' if v['decision']['show'] else 'not shown'} |")
+        out.append("## How much rain: ≥ 10 mm and ≥ 25 mm\n\nSame features and split, files `amount_10.txt`, `amount_25.txt`, "
+                   "`hybrid_amounts.json`. Rule fixed in advance: shown only if skill vs calendar odds and the NASA IMERG "
+                   "ranking both clear chance on days never seen.\n\n| Threshold | Skill vs climatology (95% range) | IMERG AUC | Site |\n|---|---|---|---|\n"
+                   + "\n".join(rows))
+    except Exception:
+        pass
+    try:
+        L = json.loads((REPORTS / "landslide.json").read_text())
+        rows = [f"| ≥ {T} mm ({v['name']}) | {v['events_test']} | {'passed' if v['decision']['show'] else 'not passed'} |" for T, v in L["levels"].items()]
+        out.append("## Landslide rain watch (NBRO warning amounts)\n\nChance of ≥ 75 / 100 / 150 mm, the amounts at which NBRO "
+                   "issues landslide warnings (`landslide.json`). None has passed its test fixed in advance yet (too few such "
+                   "days), so the site shows the professional forecasts' amounts instead. Re-tested monthly.\n\n"
+                   "| Level | Days in test half | Test |\n|---|---|---|\n" + "\n".join(rows))
+    except Exception:
+        pass
+    return "\n\n".join(out)
+
+
 def model_card(meta: dict, metrics: dict) -> str:
     rain = metrics["metrics"]["rain"]
     comp = metrics["metrics"].get("nwp_comparison")
@@ -74,6 +112,8 @@ for {len(meta['towns'])} Sri Lankan towns, plus a research-only heavy-rain (≥ 
 {rows}
 {nwp}
 
+{extras()}
+
 ## Limitations
 
 Truth is ERA5 reanalysis (~25 km grid), not rain gauges. Not an official forecast; the heavy-rain model is for research
@@ -92,8 +132,9 @@ def publish_model() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         shutil.copytree(MODELS, t, dirs_exist_ok=True)
-        for f in ["metrics.json", "REPORT.md"]:
-            shutil.copy(REPORTS / f, t / f)
+        for f in ["metrics.json", "REPORT.md", "amounts.json", "landslide.json"]:
+            if (REPORTS / f).exists():
+                shutil.copy(REPORTS / f, t / f)
         shutil.copy(ROOT / "config" / "config.yaml", t / "config.yaml")
         (t / "README.md").write_text(model_card(meta, metrics))
         api.upload_folder(repo_id=repo, repo_type="model", folder_path=tmp,
