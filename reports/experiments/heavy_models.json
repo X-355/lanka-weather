@@ -1,0 +1,221 @@
+{
+ "rule": "- Data: the backtest predictions (reports/test_predictions.parquet: Weather Lab's evaluation-model chance of\n  \u2265 50 mm on unseen years, the ERA5 outcome, the five professional forecasts).\n- Identical rows for both: district-days where all five professional forecasts exist.\n- Strict forward split by day: both hybrids fitted on the first half of the days, scored on the second half only.\n  Same fitting as the live hybrid (logistic on Weather Lab's log-odds plus log1p of each model's rain).\n- Calendar odds: from 2018-and-earlier history only (same as the main model).\n- Decision: the heavy forecast switches back to 3 models only if the 5-model one is clearly worse on the test half:\n    1. its Brier skill gain over the 3-model one has a 95% range entirely below zero (whole days resampled), or\n    2. against NASA IMERG satellite rain \u2265 50 mm, its ranking (AUC) gain has a 95% range entirely below zero.\n  Otherwise the 5-model hybrid stays (no evidence of harm). Warning hit rates (CSI at 20% and 30%) are\n  reported for information, not used in the decision.",
+ "rows": 16100,
+ "fit_period": [
+  "2025-02-18",
+  "2026-01-05"
+ ],
+ "test_period": [
+  "2026-01-06",
+  "2026-11-27"
+ ],
+ "heavy_days_fit": 131,
+ "heavy_days_test": 68,
+ "test_rows": 8050,
+ "scores": {
+  "five": {
+   "n": 8050,
+   "base_rate": 0.0084472049689441,
+   "brier": 0.0075412027208102755,
+   "bss": 0.07887601897218577,
+   "log_loss": 0.030711414185468074,
+   "auc": 0.9579108140374667,
+   "avg_precision": 0.1746666316084856,
+   "accuracy": 0.9915527950310559,
+   "pod": 0.0,
+   "far": null,
+   "csi": 0.0,
+   "freq_bias": 0.0
+  },
+  "three": {
+   "n": 8050,
+   "base_rate": 0.0084472049689441,
+   "brier": 0.007888595460864423,
+   "bss": 0.036443558853350044,
+   "log_loss": 0.03276689719603372,
+   "auc": 0.9483193803705396,
+   "avg_precision": 0.16611106453931207,
+   "accuracy": 0.991304347826087,
+   "pod": 0.04411764705882353,
+   "far": 0.625,
+   "csi": 0.0410958904109589,
+   "freq_bias": 0.11764705882352941
+  },
+  "weather_lab": {
+   "n": 8050,
+   "base_rate": 0.0084472049689441,
+   "brier": 0.007990763843688032,
+   "bss": 0.023964150593715705,
+   "log_loss": 0.037084470405801775,
+   "auc": 0.9208439577284183,
+   "avg_precision": 0.11451381381342078,
+   "accuracy": 0.9915527950310559,
+   "pod": 0.014705882352941176,
+   "far": 0.5,
+   "csi": 0.014492753623188406,
+   "freq_bias": 0.029411764705882353
+  }
+ },
+ "bootstrap": {
+  "n_days": 322,
+  "n": 8050,
+  "B": 1000,
+  "skill": {
+   "five": {
+    "bss": 0.0789,
+    "lo": -0.0027,
+    "hi": 0.1409
+   },
+   "three": {
+    "bss": 0.0364,
+    "lo": -0.0796,
+    "hi": 0.1141
+   },
+   "weather_lab": {
+    "bss": 0.024,
+    "lo": -0.0165,
+    "hi": 0.0585
+   }
+  },
+  "diff": {
+   "five - three": {
+    "est": 0.0424,
+    "lo": 0.0067,
+    "hi": 0.0998,
+    "share_positive": 0.99
+   }
+  }
+ },
+ "csi": {
+  "five": {
+   "0.2": {
+    "hits": 14,
+    "misses": 54,
+    "false_alarms": 43,
+    "csi": 0.126
+   },
+   "0.3": {
+    "hits": 6,
+    "misses": 62,
+    "false_alarms": 14,
+    "csi": 0.073
+   }
+  },
+  "three": {
+   "0.2": {
+    "hits": 17,
+    "misses": 51,
+    "false_alarms": 58,
+    "csi": 0.135
+   },
+   "0.3": {
+    "hits": 9,
+    "misses": 59,
+    "false_alarms": 35,
+    "csi": 0.087
+   }
+  },
+  "weather_lab": {
+   "0.2": {
+    "hits": 6,
+    "misses": 62,
+    "false_alarms": 24,
+    "csi": 0.065
+   },
+   "0.3": {
+    "hits": 2,
+    "misses": 66,
+    "false_alarms": 7,
+    "csi": 0.027
+   }
+  }
+ },
+ "imerg": {
+  "label": "NASA IMERG \u2265 50 mm",
+  "period": [
+   "2026-01-06",
+   "2026-11-27"
+  ],
+  "n": 8050,
+  "n_days": 322,
+  "towns": 25,
+  "wet_freq_truth": 0.01,
+  "wet_freq_era5": 0.541,
+  "mean_forecast": {
+   "five": 0.008,
+   "three": 0.009,
+   "weather_lab": 0.006
+  },
+  "agreement_with_era5": 0.469,
+  "ranking": {
+   "auc": {
+    "five": {
+     "auc": 0.9143,
+     "lo": 0.8832,
+     "hi": 0.9398
+    },
+    "three": {
+     "auc": 0.8928,
+     "lo": 0.8545,
+     "hi": 0.9231
+    },
+    "weather_lab": {
+     "auc": 0.8135,
+     "lo": 0.7494,
+     "hi": 0.8612
+    }
+   },
+   "diff": {
+    "five - three": {
+     "est": 0.0215,
+     "lo": 0.0101,
+     "hi": 0.0358,
+     "share_positive": 1.0
+    }
+   }
+  },
+  "adjusted": {
+   "fit_period": [
+    "2026-01-06",
+    "2026-06-19"
+   ],
+   "test_period": [
+    "2026-06-20",
+    "2026-11-27"
+   ],
+   "n_days": 161,
+   "n": 4025,
+   "B": 1000,
+   "skill": {
+    "five": {
+     "bss": -0.0804,
+     "lo": -0.3012,
+     "hi": 0.0228
+    },
+    "three": {
+     "bss": -0.0576,
+     "lo": -0.2398,
+     "hi": 0.0261
+    },
+    "weather_lab": {
+     "bss": -0.0131,
+     "lo": -0.0713,
+     "hi": 0.0125
+    }
+   },
+   "diff": {
+    "five - three": {
+     "est": -0.0227,
+     "lo": -0.0889,
+     "hi": 0.0215,
+     "share_positive": 0.174
+    }
+   }
+  }
+ },
+ "decision": {
+  "brier_clearly_worse": false,
+  "imerg_clearly_worse": false,
+  "heavy_uses": "five"
+ }
+}
