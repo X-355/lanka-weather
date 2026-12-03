@@ -153,6 +153,29 @@ def soil(budget: float = 4500) -> dict:
     return stats
 
 
+def site() -> dict:
+    """site/data/landslide_soil.json: the test result, each district's point, and its soil-moisture record (00:00 values,
+    2000 to now) as 5%-step quantiles by month and layer, so the page can say how wet the ground is for the time of year."""
+    rep = json.loads((ROOT / "reports/experiments/landslide_soil.json").read_text())
+    m = rep["main"]
+    clim, points = {}, {}
+    for t in towns():
+        if t.key not in PRONE:
+            continue
+        points[t.key] = [t.lat, t.lon]
+        s = pd.concat(pd.read_parquet(p) for p in sorted((SOIL / t.key).glob("*.parquet")))
+        s["m"] = pd.to_datetime(s["date"]).dt.month
+        clim[t.key] = {c: {int(mo): [round(float(v), 4) for v in np.nanquantile(g[f"{c}_00"], np.linspace(0, 1, 21))]
+                           for mo, g in s.groupby("m")} for c in SM}
+    out = {"test": {"passed": rep["passed"], "checks": rep["checks"], "test_events": m["test_events"], "train_events": m["train_events"],
+                    "cutoff": m["cutoff"], "end": m["end"], "auc_rain_only": round(m["auc_rain_only"], 3),
+                    "auc_soil_rain": round(m["auc_soil_rain"], 3), "auc_diff_95": [round(x, 3) for x in m["auc_diff_95"]],
+                    "nbro_event_days_flagged": round(m["nbro_75mm"]["event_days_flagged"], 3), "generated_at": rep["generated_at"]},
+           "since": SOIL_START.year, "layers": SM, "points": points, "clim": clim}
+    (ROOT / "site/data/landslide_soil.json").write_text(json.dumps(out, separators=(",", ":")))
+    return out["test"]
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -160,6 +183,8 @@ if __name__ == "__main__":
         print(json.dumps(summary(records()), indent=1))
     elif cmd == "soil":
         print(json.dumps(soil(float(sys.argv[2]) if len(sys.argv) > 2 else 4500)))
+    elif cmd == "site":
+        print(json.dumps(site()))
     elif cmd == "test":
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from landslide_soil_test import main  # noqa: E402  (written separately, after the rules)
