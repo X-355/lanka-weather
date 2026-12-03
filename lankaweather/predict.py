@@ -15,12 +15,12 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from .config import ERA5_DIR, LEDGER, MODELS, SITE_DATA, load_config, towns
+from .config import ERA5_DIR, LEDGER, MODELS, REPORTS, SITE_DATA, load_config, towns
 from .features import SEASON_NAMES, SEASON_OF_MONTH, build, build_points
 from .fetch import fetch_live, fetch_live_places, load_history, load_places
 from .http import Client
 from .metrics import scores
-from . import hybrid, livenwp
+from . import amounts, hybrid, livenwp
 
 log = logging.getLogger(__name__)
 
@@ -34,7 +34,8 @@ LEDGER_COLS = ["issued_at", "issue_date", "target_date", "town", "p_rain", "p_he
                "issue_slot", "lead_hours",
                # added 29 Nov 2026: which model run fed the hybrid (start time, UTC) and its lead to midday
                "run_ecmwf", "run_gfs", "run_icon", "run_lead_ecmwf_h"] + \
-              [c for c in hybrid.EXTRA]   # added Dec 2026: further professional models fed to the hybrid
+              [c for c in hybrid.EXTRA] + \
+              ["p_10", "p_25", "p_base_10", "p_base_25"]   # added Dec 2026: chances of ≥ 10 mm and ≥ 25 mm (amounts.py)
 TEXT_COLS = ["issued_at", "issue_date", "target_date", "town", "model_version", "input_source", "scored_at", "method",
              "imerg_product", "issue_slot", "run_ecmwf", "run_gfs", "run_icon"]
 
@@ -147,6 +148,8 @@ def run(offline: bool = False, force: bool = False) -> dict:
         except Exception as e:
             log.warning("ECMWF ensemble failed: %s", e)
     today = add_hybrid(today.assign(key=today["town"]), nwp)
+    A = amounts.load()
+    today = amounts.add(today, today, A)
     if ens is not None:
         today = today.merge(ens.drop(columns=["n_members"]), on="key", how="left")
     for c in ["p_ecmwf_ens", "p_ecmwf_ens_heavy", *hybrid.NWP]:
@@ -173,6 +176,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
         "p_ecmwf_ens_heavy": today["p_ecmwf_ens_heavy"],
         **{f"run_{k}": ((runs or {}).get(k) or {}).get("run") for k in ("ecmwf", "gfs", "icon")},
         "run_lead_ecmwf_h": ((runs or {}).get("ecmwf") or {}).get("lead_to_midday_h"),
+        **{c: today[c].round(4) for c in ("p_10", "p_25", "p_base_10", "p_base_25")},
     })
     saved = append_ledger(new)
     # The site must show the forecast that is saved and scored. A later run for the same evening adds nothing to
@@ -197,6 +201,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
         "nwp_runs": runs,
         "archive_lead_h": list(livenwp.ARCHIVE_LEAD_HOURS),
         # which professional models the saved hybrid actually uses (its inputs after the Weather Lab probability)
+        "amounts": amounts_meta(A),
         "hybrid_models": [hybrid.LEGACY.get(n, "nwp_" + n.removeprefix("log1p_"))[4:]
                           for n in (hybrid.load_spec() or {}).get("rain", {}).get("inputs", [])[1:]],
         "towns": [
@@ -206,7 +211,8 @@ def run(offline: bool = False, force: bool = False) -> dict:
              "today_precip": None if pd.isna(r.precip) else round(float(r.precip), 1),
              "method": r.method, "p_base": round(float(r.p_base), 3),
              "ecmwf_mm": None if pd.isna(r.nwp_ecmwf_ifs025) else round(float(r.nwp_ecmwf_ifs025), 1),
-             "p_ecmwf_ens": None if pd.isna(r.p_ecmwf_ens) else round(float(r.p_ecmwf_ens), 3)}
+             "p_ecmwf_ens": None if pd.isna(r.p_ecmwf_ens) else round(float(r.p_ecmwf_ens), 3),
+             **amount_fields(r)}
             for r in today.itertuples()
         ],
     }
@@ -342,7 +348,59 @@ def ledger_summary() -> dict:
         out = {n: scores(y, prov[c].astype(float), prov["p_clim"].astype(float)) for n, c in ents}
         summary["provisional_imerg"] = {"n": int(len(prov)), "first_target": str(prov["target_date"].min()),
                                         "last_target": str(prov["target_date"].max()), "scores": out}
+    summary["amounts"] = amounts_record(led)
     return summary
+
+
+def amounts_record(led: pd.DataFrame) -> dict | None:
+    """Live record of the ≥ 10 mm and ≥ 25 mm forecasts (evening issues), against ERA5 and, provisionally, IMERG.
+    Calendar odds come from the saved per-threshold climatology (training years only)."""
+    if "p_10" not in led or led["p_10"].isna().all():
+        return None
+    out = {}
+    for T in amounts.THRESHOLDS:
+        try:
+            clim = pd.read_csv(MODELS / f"climatology_{T}.csv")
+        except FileNotFoundError:
+            return None
+        d = led.dropna(subset=[f"p_{T}"]).copy()
+        d["doy"] = pd.to_datetime(d["target_date"]).dt.dayofyear
+        d = d.merge(clim.rename(columns={"p": "c"}), on=["town", "doy"], how="left")
+        d["c"] = d["c"].clip(lower=1e-3)
+        r = {"issued": int(len(d))}
+        for truth, col in (("era5", "obs_precip"), ("imerg", "obs_imerg")):
+            s = d.dropna(subset=[col, "c"])
+            if len(s):
+                r[truth] = {"n": int(len(s)), "first_target": str(s["target_date"].min()), "last_target": str(s["target_date"].max()),
+                            "published": scores((s[col].astype(float) >= T).astype(float), s[f"p_{T}"].astype(float), s["c"]),
+                            "climatology": scores((s[col].astype(float) >= T).astype(float), s["c"], s["c"])}
+        out[str(T)] = r
+    return out
+
+
+def amount_fields(r) -> dict:
+    """Chances of ≥ 10 and ≥ 25 mm for forecast.json (None before the amounts models exist)."""
+    g = lambda c: None if pd.isna(getattr(r, c, np.nan)) else round(float(getattr(r, c)), 3)
+    return {"p_10": g("p_10"), "p_25": g("p_25")}
+
+
+def amounts_meta(A) -> dict | None:
+    """Which amount thresholds passed their test (only those are shown) and their tested skill, for the site."""
+    if A is None:
+        return None
+    rep = {}
+    try:
+        rep = json.loads((REPORTS / "amounts.json").read_text())["thresholds"]
+    except Exception:
+        pass
+    out = {}
+    for T in amounts.THRESHOLDS:
+        r = rep.get(str(T), {}); f = r.get("fair") or {}
+        sk = ((f.get("bootstrap") or {}).get("skill") or {}).get("hybrid")
+        auc = ((((f.get("imerg") or {}).get("ranking") or {}).get("auc") or {}).get("hybrid"))
+        out[str(T)] = {"show": bool(A["meta"]["show"].get(str(T))), "skill": sk, "imerg_auc": auc,
+                       "test_period": f.get("test_period"), "base_rate": r.get("base_rate_test")}
+    return out
 
 
 def predict_places(live: pd.DataFrame, issue_date: pd.Timestamp, meta: dict, offline: bool = False) -> list[dict]:
@@ -380,6 +438,7 @@ def predict_places(live: pd.DataFrame, issue_date: pd.Timestamp, meta: dict, off
         except Exception as e:
             log.warning("town professional forecasts failed: %s", e)
     today = add_hybrid(today.assign(key=today["town"]), nwp)
+    today = amounts.add(today, today, amounts.load())
     clim = town_climatology(today["target_date"].iloc[0])
     def c(name, k):
         v = clim.get(name, {}).get(k)
@@ -388,7 +447,8 @@ def predict_places(live: pd.DataFrame, issue_date: pd.Timestamp, meta: dict, off
              "elevation": None if pd.isna(r.elevation) else round(float(r.elevation)),
              "p_rain": round(float(r.p_rain), 3), "p_heavy": round(float(r.p_heavy), 4),
              "p_clim": c(r.town, "rain"), "p_clim_heavy": c(r.town, "heavy"),
-             "today_precip": None if pd.isna(r.precip) else round(float(r.precip), 1), "method": r.method}
+             "today_precip": None if pd.isna(r.precip) else round(float(r.precip), 1), "method": r.method,
+             **amount_fields(r)}
             for r in today.sort_values(["district", "town"]).itertuples()]
 
 

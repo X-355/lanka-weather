@@ -111,6 +111,32 @@ function hybridNote(k) {
   const per = F?.test_period ? ` (${F.test_period[0].slice(0, 7)} → ${F.test_period[1].slice(0, 7)})` : "";
   return ` <b>Published forecast = hybrid.</b> At the ${townName(k)} district point over the same later period${per}, the hybrid scored <b>${pct(bt.hybrid.bss, 0)}</b> and Weather Lab alone ${pct(bt.model.bss, 0)}, so the town numbers above are likely on the low side for what's published.`;
 }
+// How much rain: dry / light / moderate / heavy / very heavy, from the chances of ≥ 1, 10, 25 and 50 mm.
+// Shown only for thresholds that passed their test fixed in advance (forecast.amounts[T].show).
+const AMT = [["dry", "Dry (under 1 mm)", "var(--axis)"], ["light", "Light (1–10 mm)", "#9cc8f0"],
+  ["moderate", "Moderate (10–25 mm)", "#3d84d6"], ["heavy", "Heavy (25–50 mm)", "#f0a03c"], ["very_heavy", "Very heavy (50 mm +)", "#d9443a"]];
+const amountsOn = () => { const a = state.forecast?.amounts; return !!(a?.["10"]?.show && a?.["25"]?.show); };
+function amountCats(r) {
+  if (r?.p_10 == null || r?.p_25 == null) return null;
+  const a = r.p_rain, b = Math.min(r.p_10, a), c = Math.min(r.p_25, b), d = Math.min(r.p_heavy, c);
+  return { dry: 1 - a, light: a - b, moderate: b - c, heavy: c - d, very_heavy: d };
+}
+function amountBar(r, wide = false) {
+  const k = amountCats(r);
+  if (!k) return "–";
+  const tip = AMT.map(([key, label]) => `${label}: ${pct(k[key], k[key] < 0.1 ? 1 : 0)}`).join("\n");
+  const segs = AMT.map(([key, , col]) => k[key] > 0.002 ? `<i style="flex:${k[key]};background:${col}"></i>` : "").join("");
+  return `<span class="amt${wide ? " wide" : ""}" title="${tip}"><span class="amt-bar">${segs}</span><span class="amt-n">≥10 mm ${pct(r.p_10)}</span></span>`;
+}
+function amountSummary(d, name) {
+  const k = amountCats(d);
+  if (!k || !amountsOn()) return "";
+  const A = state.forecast.amounts, sk = T => A[T]?.skill ? `${pct(A[T].skill.bss, 0)}` : "–";
+  const per = A["10"]?.test_period ? ` (${A["10"].test_period[0].slice(0, 7)} → ${A["10"].test_period[1].slice(0, 7)})` : "";
+  return `<div class="amt-sum"><b>How much rain at ${name}, ${forDay()}</b>${amountBar(d, true)}
+    <div class="amt-key">${AMT.map(([key, label, col]) => `<span><i style="background:${col}"></i>${label} <b>${pct(k[key], k[key] < 0.1 && k[key] > 0 ? 1 : 0)}</b></span>`).join("")}</div>
+    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm and ${sk("25")} for ≥ 25 mm, and both picked out NASA's satellite-measured rain days well. Heavy and very heavy are rare, so their chances stay small even on stormy days.</p></div>`;
+}
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
   let auto = false;
@@ -133,7 +159,7 @@ function renderDistrictPanel() {
     return;
   }
   const dsk = state.metrics?.metrics?.by_town?.[selectedDistrict];
-  const rows = [{ name: `${t.name} <span class="muted small" style="font-weight:450">district point</span>`, p_rain: d.p_rain, p_heavy: d.p_heavy, today_precip: d.today_precip, elevation: t.elevation, hl: true,
+  const rows = [{ name: `${t.name} <span class="muted small" style="font-weight:450">district point</span>`, p_rain: d.p_rain, p_heavy: d.p_heavy, p_10: d.p_10, p_25: d.p_25, today_precip: d.today_precip, elevation: t.elevation, hl: true,
                   skill: dsk ? { bss: dsk.model.bss, markov_bss: dsk.markov.bss, auc: dsk.model.auc, unseen_cell: false } : null },
                 ...places.map(p => ({ ...p, skill: state.placesBacktest[p.name] }))];
   const skillCell = r => {
@@ -144,9 +170,11 @@ function renderDistrictPanel() {
   };
   panel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
       <h2 style="margin:0">${t.name} District${auto ? ` <span class="muted small" style="font-weight:450">highest chance ${forDay()} · click any district to switch</span>` : ""}</h2><span class="muted small">${t.region} Province · ${t.zone} zone · normal for the date ${pct(d.p_clim)}</span></div>
+    ${amountSummary(d, `the ${t.name} district point`)}
     <div class="table-scroll" style="margin-top:8px">${scoreTable(rows, [
       { label: "Town", get: r => r.name, cls: "sticky" },
       { label: `Rain ≥ ${thr.rain_mm} mm`, num: true, get: r => `<span class="swatch" style="background:color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))"></span>${pct(r.p_rain)}` },
+      ...(amountsOn() ? [{ label: "How much", get: r => amountBar(r), title: "Chance of each daily total: dry, light, moderate, heavy, very heavy (hover a bar for the numbers)" }] : []),
       { label: `Heavy ≥ ${thr.heavy_mm} mm`, num: true, get: r => pct(r.p_heavy, 1) },
       { label: obsLabel(), num: true, get: r => r.today_precip == null ? "–" : `${r.today_precip} mm` },
       { label: "Elevation", num: true, get: r => r.elevation == null ? "–" : `${r.elevation} m` },

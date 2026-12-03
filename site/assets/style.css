@@ -317,3 +317,14 @@ table.data.compact td.sticky .small { display: block; }
 .lw-map .maplibregl-ctrl-attrib, .lw-map .maplibregl-ctrl-attrib a { color: rgba(60,60,67,.55); }
 .lw-map.lw-dark .maplibregl-ctrl-attrib, .lw-map.lw-dark .maplibregl-ctrl-attrib a { color: rgba(235,235,245,.38); }
 .lw-map .maplibregl-ctrl-attrib a:hover { text-decoration: underline; }
+
+/* How much rain: stacked bar of dry / light / moderate / heavy / very heavy */
+.amt { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.amt-bar { display: inline-flex; width: 72px; height: 9px; border-radius: 5px; overflow: hidden; background: var(--surface-2); }
+.amt-bar i { display: block; height: 100%; }
+.amt.wide { display: flex; margin: 6px 0 4px; }
+.amt.wide .amt-bar { flex: 1; width: auto; height: 14px; border-radius: 7px; }
+.amt-n { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.amt-sum { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.amt-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
+.amt-key i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: 0; }
