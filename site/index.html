@@ -168,7 +168,14 @@
         <div class="legend" style="padding:8px 12px;margin:0">
           <span><svg width="12" height="12" style="margin-right:6px"><circle cx="6" cy="6" r="5" fill="var(--neutral)"/></svg>River gauging station</span>
           <span><svg width="12" height="12" style="margin-right:6px"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="var(--neutral)"/></svg>Reservoir</span>
-          <span>Colour = status in the tables</span></div></div>
+        </div>
+        <div class="legend" style="padding:0 12px 10px;margin:0">
+          <span><i class="lg-dot" style="background:var(--good)"></i>Normal</span>
+          <span><i class="lg-dot" style="background:var(--warning)"></i>Raised</span>
+          <span><i class="lg-dot" style="background:var(--serious)"></i>High</span>
+          <span><i class="lg-dot" style="background:var(--critical)"></i>Very high or record</span>
+          <span><i class="lg-dot" style="background:var(--neutral)"></i>Low (rivers)</span>
+          <span class="muted small">Rivers: flow vs usual for the date. Reservoirs: rain upstream.</span></div></div>
       <div class="card" id="rv-detail"></div>
     </div>
     <h2>Main rivers</h2>

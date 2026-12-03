@@ -7,7 +7,7 @@
 import { bars } from "./charts.js?v=dev";
 import { snapshot } from "./snapshot.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { loadMapLibre, makeMap, whenLoaded, tooltip, resolveColour } from "./mapbase.js?v=dev";
+import { placeLabelsOnTop, loadMapLibre, makeMap, whenLoaded, tooltip, resolveColour } from "./mapbase.js?v=dev";
 
 const FLOOD = "https://flood-api.open-meteo.com/v1/flood";
 const OM = "https://api.open-meteo.com/v1/forecast";
@@ -175,6 +175,9 @@ async function buildMap() {
     "circle-stroke-color": ["case", ["==", ["get", "on"], 1], "#ffd24a", "#ffffff"],
     "circle-stroke-width": ["case", ["==", ["get", "on"], 1], 2.5, 1.5] } });
   tooltip(ml, map, "lw-st", f => f.properties.tip, { onClick: f => select(rivers[f.properties.i]) });
+  // Place names above the station dots; the country name only clutters a map of one country.
+  placeLabelsOnTop(map);
+  if (map.getLayer("countries")) map.setLayoutProperty("countries", "visibility", "none");
 }
 
 async function drawMap() {
