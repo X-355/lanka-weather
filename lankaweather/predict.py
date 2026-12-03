@@ -188,6 +188,9 @@ def run(offline: bool = False, force: bool = False) -> dict:
         "input_source": source,
         "nwp_runs": runs,
         "archive_lead_h": list(livenwp.ARCHIVE_LEAD_HOURS),
+        # which professional models the saved hybrid actually uses (its inputs after the Weather Lab probability)
+        "hybrid_models": [hybrid.LEGACY.get(n, "nwp_" + n.removeprefix("log1p_"))[4:]
+                          for n in (hybrid.load_spec() or {}).get("rain", {}).get("inputs", [])[1:]],
         "towns": [
             {"town": r.town, "name": names[r.town], "p_rain": round(float(r.p_rain), 3),
              "p_heavy": round(float(r.p_heavy), 4), "p_clim": round(float(r.p_clim), 3),

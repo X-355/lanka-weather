@@ -201,7 +201,7 @@ def evaluate_extended(test: pd.DataFrame, hist: pd.DataFrame, cfg: dict) -> dict
         for m in labels:
             fwd[f"yn_{m}"] = (fwd[f"nwp_{m}"] >= rain_mm).astype(float)
         y, c = fwd["y_rain"], fwd["p_clim"]
-        ent = {"hybrid": ("Hybrid: Weather Lab + ECMWF/GFS/ICON", "probability", "p_hybrid"),
+        ent = {"hybrid": ("Hybrid: Weather Lab + ECMWF/GFS/ICON/AIFS/GEM", "probability", "p_hybrid"),
                "model": ("Weather Lab (LightGBM)", "probability", "p_rain"),
                "ecmwf_cal": (f"{labels.get('ecmwf_ifs025', 'ECMWF')}, as a calibrated probability", "probability", "p_ecmwf_cal")}
         for m, lab in labels.items():
@@ -532,7 +532,9 @@ def write_report_md(full: dict) -> None:
               "- NWP forecasts are single deterministic runs scored yes/no, which penalises them under Brier score; "
               "compare CSI/POD/FAR for a like-for-like view.",
               "- Home advantage: the model learned from ERA5 and is graded against ERA5, so it has absorbed ERA5's quirks "
-              "(e.g. its drizzle days); ECMWF, GFS and ICON have not. Treat the head-to-head as indicative until it is "
+              "(e.g. its drizzle days); ECMWF, GFS and ICON have not. ECMWF's AI model AIFS, an input to the hybrid since "
+              "Dec 2026, was itself trained on ERA5, so it shares that home advantage: the NASA IMERG and rain-gauge "
+              "checks are the fairer test of the hybrid. Treat the head-to-head as indicative until it is "
               "repeated against rain-gauge data.", "",
               "## Top features (share of gain)", ""]
     lines += [f"- `{k}` {100 * v:.1f}%" for k, v in full["importance"][:12]]

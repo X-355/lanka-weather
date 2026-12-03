@@ -210,10 +210,13 @@ function runNote(f) {
 }
 
 // Say plainly which method made tonight's numbers. Forecasts issued before the hybrid existed carry no method.
+const NWP_NAMES = { ecmwf_ifs025: "ECMWF", ecmwf_aifs025_single: "ECMWF's AI model AIFS", gfs_seamless: "GFS", icon_seamless: "ICON", gem_global: "Canada's GEM" };
 function methodNote(towns) {
   if (!towns.some(t => t.method)) return "";
   const hy = towns.filter(t => t.method === "hybrid").length;
-  if (hy === towns.length) return ` <span class="muted">Method: hybrid, the Weather Lab model corrected with ECMWF, GFS and ICON rain forecasts for the same day.</span>`;
+  const ms = (state.forecast?.hybrid_models?.length ? state.forecast.hybrid_models : ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"]).map(m => NWP_NAMES[m] || m);
+  const list = ms.length > 1 ? ms.slice(0, -1).join(", ") + " and " + ms.at(-1) : ms[0];
+  if (hy === towns.length) return ` <span class="muted">Method: hybrid, the Weather Lab model corrected with ${ms.length} professional rain forecasts for the same day (${list}).</span>`;
   if (hy === 0) return ` <span class="status"><span class="dot" style="background:var(--warning)"></span><b>Tonight: Weather Lab alone.</b></span> <span class="muted">The professional forecasts the hybrid needs weren't available when this was issued, so these are the model's own probabilities. The record shows which method made each forecast.</span>`;
   return ` <span class="muted">Method: hybrid for ${hy} of ${towns.length} districts; the rest (marked) are Weather Lab alone because a professional forecast was missing.</span>`;
 }
@@ -418,7 +421,7 @@ function renderScoreboards() {
   const F = M.fair;
   if (F) {
     const b = F.bootstrap, dHE = b.diff["hybrid - ecmwf_cal"], dME = b.diff["model - ecmwf_cal"];
-    $("fc-nwp-lede").innerHTML = `A fair test, probability against probability. ECMWF gives rain amounts, so its forecasts are turned into probabilities using how often ECMWF's amounts came true in ${F.fit_period[0].slice(0, 7)} → ${F.fit_period[1].slice(0, 7)}. Scored as plain yes/no, as before, ECMWF looks far worse than it is. The <b>hybrid</b> feeds ECMWF, GFS and ICON's next-day rain into the Weather Lab forecast, the way forecast offices correct weather models. It was fitted on the same earlier months only. Every row is scored on the same <b>${F.n_test.toLocaleString()} later district-days</b> (${F.test_period[0]} → ${F.test_period[1]}).`;
+    $("fc-nwp-lede").innerHTML = `A fair test, probability against probability. ECMWF gives rain amounts, so its forecasts are turned into probabilities using how often ECMWF's amounts came true in ${F.fit_period[0].slice(0, 7)} → ${F.fit_period[1].slice(0, 7)}. Scored as plain yes/no, as before, ECMWF looks far worse than it is. The <b>hybrid</b> feeds next-day rain from five professional models (ECMWF, ECMWF's AI model AIFS, GFS, ICON and Canada's GEM; AIFS and GEM added in December 2026 after a held-out test) into the Weather Lab forecast, the way forecast offices correct weather models. It was fitted on the same earlier months only. Every row is scored on the same <b>${F.n_test.toLocaleString()} later district-days</b> (${F.test_period[0]} → ${F.test_period[1]}).`;
     const rows2 = Object.entries(F.entries).map(([k, v]) => ({ ...v, key: k, ci: b.skill[k], hl: k === "hybrid" }));
     $("fc-nwp").innerHTML = scoreTable(rows2, [
       { label: "Forecast", get: r => r.label }, { label: "Type", get: r => `<span class="muted">${r.kind}</span>` },

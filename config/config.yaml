@@ -66,6 +66,11 @@ nwp:
     ecmwf_ifs025: "ECMWF IFS 0.25°"
     gfs_seamless: "NCEP GFS"
     icon_seamless: "DWD ICON"
+    # Added 3 Dec 2026 after experiments/more_models.py (rule fixed in advance; held-out gain +5.9 points of
+    # Brier skill, 95% range +4.0 to +7.9; better rain-day ranking against NASA IMERG). Archives start later
+    # (AIFS: Feb 2025), and the hybrid only learns from days where every model has a forecast.
+    ecmwf_aifs025_single: "ECMWF AIFS (AI model)"
+    gem_global: "Canada GEM"
 
 solar:
   performance_ratio: 0.78     # inverter, wiring, soiling, temperature losses (typical rooftop 0.75–0.80)
