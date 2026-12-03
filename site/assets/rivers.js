@@ -161,12 +161,15 @@ const stationData = () => ({ type: "FeatureCollection", features: rivers.map((s,
 
 async function buildMap() {
   ml = await loadMapLibre();
-  map = await makeMap(ml, "rv-map", { bounds: LK, minZoom: 6.5, maxZoom: 12, maxBounds: [[78.6, 4.8], [82.9, 10.9]],
+  map = await makeMap(ml, "rv-map", { bounds: LK, minZoom: 5, maxZoom: 12, maxBounds: [[76.0, 2.5], [85.5, 13.2]],
     attribution: ["Rivers: GloFAS / Open-Meteo"] });
+  // Opens one zoom step out from a tight fit of the island.
+  const fit = () => { map.fitBounds(LK, { padding: 6, animate: false }); map.setZoom(map.getZoom() - 1); };
+  fit();
   // Re-fit Sri Lanka when the box changes size, until the visitor pans or zooms themselves.
   map.on("dragstart", () => { moved = true; });
   map.on("zoomstart", e => { if (e.originalEvent) moved = true; });
-  new ResizeObserver(() => { if (!moved) map.fitBounds(LK, { padding: 6, animate: false }); }).observe($("rv-map"));
+  new ResizeObserver(() => { if (!moved) fit(); }).observe($("rv-map"));
   await whenLoaded(map);
   map.addSource("lw-st", { type: "geojson", data: stationData() });
   map.addLayer({ id: "lw-st", type: "circle", source: "lw-st", paint: {
