@@ -67,7 +67,7 @@ def run() -> dict:
         train = train.assign(**{f"y_{T}": (train["y_amount"] >= T).astype(float)})
         d[f"y_{T}"] = (d["y_amount"] >= T).astype(float)
         clim = climatology_table(train, f"y_{T}").rename(columns={"p": f"p_clim_{T}"})
-        d["doy"] = d["target_date"].dt.dayofyear
+        d["doy"] = d["target_date"].dt.day_of_year
         d = d.merge(clim, on=["town", "doy"], how="left").drop(columns=["doy"])
         d[f"p_clim_{T}"] = d[f"p_clim_{T}"].clip(lower=MIN_CLIM)
     era = d.dropna(subset=hybrid.NWP + ["p_heavy", "y_amount"]).copy()
@@ -106,8 +106,9 @@ def run() -> dict:
                     r["imerg"] = {"error": "too few satellite days at this amount to check"}
             # warnings in plain terms: when the chance is ≥ 30%, how often did it happen, and how many were caught
             w = late[f"p_{T}"] >= 0.3
-            r["at_30pct"] = {"warned_days": int(w.sum()), "came_true": int((w & (late[y] == 1)).sum()),
-                             "caught": int((w & (late[y] == 1)).sum()), "events": int(late[y].sum())}
+            hit = int((w & (late[y] == 1)).sum())
+            r["at_30pct"] = {"warned": int(w.sum()), "hits": hit, "false_alarms": int(w.sum()) - hit,
+                             "missed": int(late[y].sum()) - hit, "events": int(late[y].sum())}
             specs[str(T)] = {"inputs": ["logit_p_heavy"] + [f"log1p_{c[4:]}" for c in hybrid.NWP],
                              "coef": [round(float(v), 6) for v in _fit(era, "p_heavy", y).coef_[0]],
                              "intercept": round(float(_fit(era, "p_heavy", y).intercept_[0]), 6)}

@@ -90,7 +90,7 @@ def run() -> dict:
         models[T] = m
         test[_p(T)] = m.predict(test[cols], num_iteration=m.best_iteration)
         clim = climatology_table(train, _y(T))
-        test["doy"] = test["target_date"].dt.dayofyear
+        test["doy"] = test["target_date"].dt.day_of_year
         test = test.merge(clim.rename(columns={"p": f"p_clim_{T}"}), on=["town", "doy"], how="left").drop(columns=["doy"])
         test[f"p_clim_{T}"] = test[f"p_clim_{T}"].clip(lower=MIN_CLIM)
         log.info("≥%d mm: best iteration %d", T, m.best_iteration)

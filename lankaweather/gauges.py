@@ -195,13 +195,13 @@ def truth(era5: pd.DataFrame | None = None, test_start: str = "2022-01-01") -> t
     pre = g[g["target_date"] < test_start]
     clim = {}
     for sid, s in pre.groupby("station"):
-        doy, wet = s["target_date"].dt.dayofyear.to_numpy(), (s["prcp_mm"] >= 1).to_numpy(float)
+        doy, wet = s["target_date"].dt.day_of_year.to_numpy(), (s["prcp_mm"] >= 1).to_numpy(float)
         if len(s) < 700:
             continue
         for d in range(1, 367):
             dist = np.minimum(np.abs(doy - d), 366 - np.abs(doy - d))
             m = dist <= 15
             clim[(sid, d)] = wet[m].mean() if m.sum() >= 20 else np.nan
-    g["clim_truth"] = [clim.get((s, d), np.nan) for s, d in zip(g["station"], g["target_date"].dt.dayofyear)]
+    g["clim_truth"] = [clim.get((s, d), np.nan) for s, d in zip(g["station"], g["target_date"].dt.day_of_year)]
     out = g[g["target_date"] >= test_start][["town", "target_date", "station", "prcp_mm", "clim_truth"]]
     return out.rename(columns={"prcp_mm": "obs_mm"}), info

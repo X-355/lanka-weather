@@ -32,7 +32,7 @@ def climatology_table(train: pd.DataFrame, target: str, halfwidth: int = 15) -> 
     """P(target | town, day-of-year of target date), smoothed over a ±15 day window, from training only."""
     rows = []
     for town, g in train.groupby("town"):
-        doy = g["target_date"].dt.dayofyear.to_numpy()
+        doy = g["target_date"].dt.day_of_year.to_numpy()
         y = g[target].to_numpy()
         for d in range(1, 367):
             dist = np.abs(doy - d)
@@ -50,7 +50,7 @@ def markov_table(train: pd.DataFrame, rain_mm: float) -> pd.DataFrame:
 
 def add_baselines(df: pd.DataFrame, clim_rain, clim_heavy, markov, rain_mm: float) -> pd.DataFrame:
     df = df.copy()
-    df["doy"] = df["target_date"].dt.dayofyear
+    df["doy"] = df["target_date"].dt.day_of_year
     df = df.merge(clim_rain.rename(columns={"p": "p_clim"}), on=["town", "doy"], how="left")
     df = df.merge(clim_heavy.rename(columns={"p": "p_clim_heavy"}), on=["town", "doy"], how="left")
     df["month"] = df["target_date"].dt.month

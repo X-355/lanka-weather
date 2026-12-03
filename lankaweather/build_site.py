@@ -104,7 +104,7 @@ def build_climate(hist: pd.DataFrame) -> None:
     h = hist.copy()
     h["year"], h["month"] = h["date"].dt.year, h["date"].dt.month
     last_day = h["date"].max()
-    full_years = [y for y in sorted(h["year"].unique()) if (h[h["year"] == y]["date"].dt.dayofyear.max() >= 365)]
+    full_years = [y for y in sorted(h["year"].unique()) if (h[h["year"] == y]["date"].dt.day_of_year.max() >= 365)]
     # WMO standard climate normal 1991-2020 (falls back to whatever full years exist)
     base_years = [y for y in full_years if 1991 <= y <= 2020] or full_years
     live_path = LIVE_DIR / "latest.parquet"
@@ -183,7 +183,7 @@ def build_town_bundles() -> None:
     ph = ph[["town", "date", "precip"]].dropna(subset=["precip"])
     last_day = ph["date"].max()
     years = ph["date"].dt.year
-    full = sorted(y for y in years.unique() if (ph[years == y]["date"].dt.dayofyear.max() >= 365))
+    full = sorted(y for y in years.unique() if (ph[years == y]["date"].dt.day_of_year.max() >= 365))
     pred_p = REPORTS / "places_test_predictions.parquet"
     pred = pd.read_parquet(pred_p) if pred_p.exists() else None
     out_dir = SITE_DATA / "towns"

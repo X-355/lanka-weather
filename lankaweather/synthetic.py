@@ -74,7 +74,7 @@ def generate(end: date | None = None, seed: int = 7) -> None:
         sel.drop(columns="precip").to_parquet(NWP_DIR / f"{town.key}.parquet", index=False)
 
         POWER_DIR.mkdir(parents=True, exist_ok=True)
-        clear = 6.8 - 0.6 * np.cos(2 * np.pi * (dates.dayofyear - 80) / 365)
+        clear = 6.8 - 0.6 * np.cos(2 * np.pi * (dates.day_of_year - 80) / 365)
         pd.DataFrame({
             "date": dates,
             "ghi": np.clip(clear * (1 - 0.0055 * cloud) + rng.normal(0, 0.3, n), 1, 8),

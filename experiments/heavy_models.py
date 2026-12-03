@@ -63,7 +63,7 @@ def main():
     feat = build(load_history())
     hist = feat[(feat["target_date"] <= pd.Timestamp(cfg["split"]["train_end"])) & feat["y_heavy"].notna()]
     clim = climatology_table(hist, "y_heavy").rename(columns={"p": "p_clim_heavy"})
-    d["doy"] = d["target_date"].dt.dayofyear
+    d["doy"] = d["target_date"].dt.day_of_year
     d = d.merge(clim, on=["town", "doy"], how="left").drop(columns=["doy"])
     d["p_clim_heavy"] = d["p_clim_heavy"].clip(lower=1e-3)
     d = d.dropna(subset=FIVE + ["y_heavy", "p_heavy"]).copy()

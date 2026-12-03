@@ -111,7 +111,7 @@ def predict_frame(live: pd.DataFrame, issue_date: pd.Timestamp):
     X = today.reindex(columns=meta["features"])  # columns the API no longer offers become NaN
     today["p_rain"] = rain.predict(X)
     today["p_heavy"] = heavy.predict(X)
-    today["doy"] = today["target_date"].dt.dayofyear
+    today["doy"] = today["target_date"].dt.day_of_year
     today = today.merge(clim.rename(columns={"p": "p_clim"}), on=["town", "doy"], how="left")
     today = today.merge(clim_h.rename(columns={"p": "p_clim_heavy"}), on=["town", "doy"], how="left")
     today["month"] = today["target_date"].dt.month
@@ -174,11 +174,11 @@ def run(offline: bool = False, force: bool = False) -> dict:
     A = amounts.load()
     today = amounts.add(today, today, A)
     today = landslide.add(today, landslide.load())
-    for T in amounts.THRESHOLDS:   # normal chance of ≥ T mm for the date (training years), for the map's amount bands
+    for T in amounts.THRESHOLDS:   # normal chance of ≥ T mm for the date (all years on record), for the map's amount bands
         today[f"p_clim_{T}"] = np.nan
         if A is not None:
             cl = A["clim"][T].rename(columns={"p": "_c"})
-            m = today[["town", "target_date"]].assign(doy=today["target_date"].dt.dayofyear).merge(cl, on=["town", "doy"], how="left")
+            m = today[["town", "target_date"]].assign(doy=today["target_date"].dt.day_of_year).merge(cl, on=["town", "doy"], how="left")
             today[f"p_clim_{T}"] = m["_c"].to_numpy()
     if ens is not None:
         today = today.merge(ens.drop(columns=["n_members"]), on="key", how="left")
@@ -390,7 +390,7 @@ def ledger_summary() -> dict:
 
 def amounts_record(led: pd.DataFrame) -> dict | None:
     """Live record of the ≥ 10 mm and ≥ 25 mm forecasts (evening issues), against ERA5 and, provisionally, IMERG.
-    Calendar odds come from the saved per-threshold climatology (training years only)."""
+    Calendar odds come from the saved per-threshold climatology (all years on record, ±15 days around the date)."""
     if "p_10" not in led or led["p_10"].isna().all():
         return None
     out = {}
@@ -400,7 +400,7 @@ def amounts_record(led: pd.DataFrame) -> dict | None:
         except FileNotFoundError:
             return None
         d = led.dropna(subset=[f"p_{T}"]).copy()
-        d["doy"] = pd.to_datetime(d["target_date"]).dt.dayofyear
+        d["doy"] = pd.to_datetime(d["target_date"]).dt.day_of_year
         d = d.merge(clim.rename(columns={"p": "c"}), on=["town", "doy"], how="left")
         d["c"] = d["c"].clip(lower=1e-3)
         r = {"issued": int(len(d))}
@@ -432,7 +432,7 @@ def amounts_tonight() -> dict:
     for c in ("p_rain", "p_heavy", *hybrid.NWP):   # the published chances and the saved professional forecasts
         today[c] = today["town"].map(L[c]).astype(float) if c in L else np.nan
     today = amounts.add(today, today, A)
-    doy = pd.Timestamp(f["target_date"]).dayofyear
+    doy = pd.Timestamp(f["target_date"]).day_of_year
     clim = {T: A["clim"][T][A["clim"][T]["doy"] == doy].set_index("town")["p"] for T in amounts.THRESHOLDS}
     by = today.set_index("town")
     for t in f["towns"]:
@@ -574,8 +574,8 @@ def town_climatology(target: pd.Timestamp, window: int = 15) -> dict:
     if ph is None:
         return {}
     ph = ph[ph["date"] < target].dropna(subset=["precip"])
-    doy = ph["date"].dt.dayofyear.to_numpy()
-    d = abs(doy - target.dayofyear)
+    doy = ph["date"].dt.day_of_year.to_numpy()
+    d = abs(doy - target.day_of_year)
     near = np.minimum(d, 366 - d) <= window
     sub = ph[near]
     g = sub.groupby("town")["precip"]

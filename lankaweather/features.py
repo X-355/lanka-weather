@@ -80,7 +80,7 @@ def _island(feat: pd.DataFrame) -> pd.DataFrame:
 
 
 def _calendar(feat: pd.DataFrame) -> pd.DataFrame:
-    doy = feat["date"].dt.dayofyear
+    doy = feat["date"].dt.day_of_year
     feat["doy_sin"] = np.sin(2 * np.pi * doy / 365.25)
     feat["doy_cos"] = np.cos(2 * np.pi * doy / 365.25)
     target_month = (feat["date"] + pd.Timedelta(days=1)).dt.month

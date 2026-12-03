@@ -250,15 +250,19 @@ function renderTimes(f, e) {
     const hrs = h.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= a && +t.slice(11, 13) < b).map(([, i]) => i);
     const past = Date.parse(`${day}T00:00:00+05:30`) + b * 3600e3 <= now;   // block already over
     const mm = hrs.reduce((s, i) => s + (h.precipitation[i] || 0), 0);
-    let p = null;
+    let p = null, mmE = null;
     if (members.length) {
       const eh = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= a && +t.slice(11, 13) < b).map(([, i]) => i);
-      if (eh.length) p = members.filter(m => eh.reduce((s, i) => s + (e.hourly[m][i] || 0), 0) >= 1).length / members.length;
+      if (eh.length) {
+        const sums = members.map(m => eh.reduce((s, i) => s + (e.hourly[m][i] || 0), 0));
+        p = sums.filter(v => v >= 1).length / sums.length;
+        mmE = sums.reduce((s, v) => s + v, 0) / sums.length;   // average over the runs: matches the chance
+      }
     }
     const code = Math.max(...hrs.map(i => h.weather_code[i] ?? 0)), cape = Math.max(...hrs.map(i => h.cape?.[i] ?? 0));
     const pp = p ?? Math.max(...hrs.map(i => h.precipitation_probability[i] ?? 0)) / 100;
     const thunder = code >= 95 && pp >= 0.5 ? "likely" : (code >= 95 || (cape >= 1000 && pp >= 0.3)) ? "possible" : null;
-    return { name, icon, past, p, mm, thunder };
+    return { name, icon, past, p, mm: mmE ?? mm, thunder };
   };
   const grid = days.map(d => ({ d, cells: BLOCKS.map(B => cell(d, B)) }));
   const anyThunder = grid.flatMap(g => g.cells).some(c => c.thunder && !c.past);
@@ -270,7 +274,7 @@ function renderTimes(f, e) {
         <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
         ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⚡ Lightning ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
     (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)">${tr("lightning", `<b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.`)}</p>` : "") +
-    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the main forecast's total for the block. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
+    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the average over those runs. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
 }
 
 function renderHourly(f) {
@@ -321,7 +325,7 @@ function renderFarm(f) {
   const spells = [];
   for (let i = 0; i < n;) { if (!dry(i)) { i++; continue; } let j = i; while (j + 1 < n && dry(j + 1)) j++; if (j > i) spells.push([i, j]); i = j + 1; }
   const heavy = d.time.map((_, i) => i).filter(i => (d.precipitation_sum[i] ?? 0) >= 25);
-  const m = new Date().toLocaleDateString((window.LOC || "en-GB"), { timeZone: TZ, month: "numeric" }) - 1;
+  const m = +new Date().toLocaleDateString("en-GB", { timeZone: TZ, month: "numeric" }) - 1;   // fixed format: read as a number
   const season = m >= 8 || m <= 2
     ? ["Maha", "The main season, with the northeast monsoon. Paddy is usually sown in September–October and harvested from January to March."]
     : ["Yala", "The minor season, with the southwest monsoon. Paddy is usually sown in April–May and harvested in August–September."];

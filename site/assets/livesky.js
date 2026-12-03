@@ -381,7 +381,7 @@ async function rebuild(keepPlaying = true) {
          : "Not enough cloud to check it against the last hour.");
   } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "The satellite nowcast couldn't be made just now.";
   else if (nowcast && rain === "imerg") ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "No nowcast with NASA rain: its pictures are hours old.";
-  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with forecast cloud and rain from a weather model for up to 12 hours (Open-Meteo, ~30 km grid). Forecast frames show the model's rain only (its cloud is too coarse to draw like a satellite picture), and are less certain than the satellite frames before them.`;
+  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with a weather model's forecast rain for up to 12 hours (Open-Meteo, ~30 km grid). It shows rain only, because the model's cloud is too coarse to draw like a satellite picture, and it's less certain than the satellite frames before it.`;
   const nowIdx = frames.filter(f => !f.fc).length - 1;
   show(Math.max(0, nowIdx));
   if (keepPlaying) play(true);
