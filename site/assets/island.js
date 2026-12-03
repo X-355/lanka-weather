@@ -45,10 +45,10 @@ const q = (url, params) => fetch(`${url}?${new URLSearchParams(params)}`, { sign
   .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => Array.isArray(j) ? j : [j]);
 
 // ---------------------------------------------------------------- where's good this week
-// A "good day": under 2 mm of rain and at most 2 hours with rain. Beaches also need waves under 1.5 m to count as
+// A "good day": under 5 mm of rain (a short shower doesn't spoil a day). Beaches also need waves under 1.5 m to count as
 // good for swimming. Hill places: mornings with visibility under 1 km count as misty.
 function goodDay(f, i, sea) {
-  const d = f.daily, wet = (d.precipitation_sum[i] ?? 0) >= 2 || (d.precipitation_hours?.[i] ?? 0) > 2;
+  const d = f.daily, wet = (d.precipitation_sum[i] ?? 0) >= 5;
   const rough = sea && (sea.daily.wave_height_max?.[i] ?? 0) >= 1.5;
   return { wet, rough, good: !wet && !rough, sun: (d.sunshine_duration?.[i] ?? 0) / 3600, mm: d.precipitation_sum[i] ?? 0 };
 }
@@ -88,7 +88,7 @@ async function renderGood() {
         <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td>
         <td class="small">${[r.misty ? `misty mornings on ${r.misty} day${r.misty > 1 ? "s" : ""}` : "", r.sea && r.days.some(d => d.rough) ? "rough sea some days" : ""].filter(Boolean).join("; ")}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="muted small" style="margin:8px 0 0">☀ good day: under 2 mm of rain and at most 2 rainy hours (beaches: also waves under 1.5 m). ☂ rain. 🌊 dry but rough sea. Misty: a morning (06–09) with visibility under 1 km, which matters on hill-country roads. A simple rule on Open-Meteo's forecasts (ECMWF and other models), not tested here; days 5–7 are much less certain than the first few. Broadly, the west and south coasts have their fine season from December to April, the east coast from May to September.</p>`;
+    <p class="muted small" style="margin:8px 0 0">☀ good day: under 5 mm of rain, so at most a short shower (beaches: also waves under 1.5 m). ☂ rain. 🌊 dry but rough sea. Misty: a morning (06–09) with visibility under 1 km, which matters on hill-country roads. A simple rule on Open-Meteo's forecasts (ECMWF and other models), not tested here; days 5–7 are much less certain than the first few. Broadly, the west and south coasts have their fine season from December to April, the east coast from May to September.</p>`;
 }
 
 // ---------------------------------------------------------------- sea for fishermen
