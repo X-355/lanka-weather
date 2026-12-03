@@ -174,7 +174,15 @@ def run(offline: bool = False, force: bool = False) -> dict:
         **{f"run_{k}": ((runs or {}).get(k) or {}).get("run") for k in ("ecmwf", "gfs", "icon")},
         "run_lead_ecmwf_h": ((runs or {}).get("ecmwf") or {}).get("lead_to_midday_h"),
     })
-    append_ledger(new)
+    saved = append_ledger(new)
+    # The site must show the forecast that is saved and scored. A later run for the same evening adds nothing to
+    # the record, so it must not replace what the site shows either; an off-schedule run only shows when no
+    # evening forecast exists for that day.
+    has_evening = (read_ledger().pipe(lambda L: ((L["target_date"] == new["target_date"].iloc[0]) &
+                                                 (L["issue_slot"].fillna("evening") == "evening")).any()))
+    if not (offline or synthetic) and ("evening" not in saved) and (not saved or has_evening):
+        log.info("forecast for %s already saved; keeping the saved one on the site", new["target_date"].iloc[0])
+        return {}
 
     names = {t.key: t.name for t in towns()}
     target = today["target_date"].iloc[0]
@@ -226,7 +234,7 @@ def read_ledger() -> pd.DataFrame:
     return led
 
 
-def append_ledger(new: pd.DataFrame) -> None:
+def append_ledger(new: pd.DataFrame) -> list[str]:
     """Add forecasts; never change or replace a saved one.
 
     Each issue is kept and scored on its own. Within one slot only the first is kept, so backup runs in the
@@ -243,6 +251,7 @@ def append_ledger(new: pd.DataFrame) -> None:
     led = pd.concat([led, fresh.reindex(columns=LEDGER_COLS)], ignore_index=True)
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     led.to_csv(LEDGER, index=False)
+    return sorted(set(fresh["issue_slot"]))   # the slots this issue was saved under (empty: nothing new)
 
 
 def score_ledger() -> dict:
