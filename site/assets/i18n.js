@@ -1,16 +1,65 @@
 // Sinhala and Tamil. Labels (tabs, headings, buttons, table headers, statuses, weather words) are translated wherever
 // they appear, by matching whole text pieces against the table below, so live content is covered without changing
 // each page. Safety messages are translated in full where they are written (tr()). Long technical explanations are
-// still in English. Dates follow the chosen language through window.LOC.
+// translated via i18n-text.json templates. Dates follow the chosen language through window.LOC.
 // Translations were written for this site and should be checked by native speakers; corrections are welcome.
 
 export const LANGS = { en: "English", si: "සිංහල", ta: "தமிழ்" };
 export const LANG = (() => { try { const l = localStorage.getItem("lw-lang"); return LANGS[l] ? l : "en"; } catch { return "en"; } })();
-window.LOC = LANG === "si" ? "si-LK" : LANG === "ta" ? "ta-LK" : "en-GB";
+// Dates are written in English underneath and translated with the sentence around them (day and month names below),
+// so sentences match their templates whatever the browser knows about Sinhala or Tamil dates.
+window.LOC = "en-GB";
 document.documentElement.lang = LANG === "en" ? "en" : LANG;
 
 // English → [Sinhala, Tamil]
 const D = {
+  // day, month and province names (also used inside translated sentences)
+  "Monday": ["සඳුදා", "திங்கள்"],
+  "Tuesday": ["අඟහරුවාදා", "செவ்வாய்"],
+  "Wednesday": ["බදාදා", "புதன்"],
+  "Thursday": ["බ්‍රහස්පතින්දා", "வியாழன்"],
+  "Friday": ["සිකුරාදා", "வெள்ளி"],
+  "Saturday": ["සෙනසුරාදා", "சனி"],
+  "Sunday": ["ඉරිදා", "ஞாயிறு"],
+  "Mon": ["සඳු", "திங்."],
+  "Tue": ["අඟ", "செவ்."],
+  "Wed": ["බදා", "புத."],
+  "Thu": ["බ්‍රහ", "வியா."],
+  "Fri": ["සිකු", "வெள்."],
+  "Sat": ["සෙන", "சனி"],
+  "Sun": ["ඉරි", "ஞாயி."],
+  "January": ["ජනවාරි", "ஜனவரி"],
+  "February": ["පෙබරවාරි", "பிப்ரவரி"],
+  "March": ["මාර්තු", "மார்ச்"],
+  "April": ["අප්‍රේල්", "ஏப்ரல்"],
+  "June": ["ජූනි", "ஜூன்"],
+  "July": ["ජූලි", "ஜூலை"],
+  "August": ["අගෝස්තු", "ஆகஸ்ட்"],
+  "September": ["සැප්තැම්බර්", "செப்டம்பர்"],
+  "October": ["ඔක්තෝබර්", "அக்டோபர்"],
+  "November": ["නොවැම්බර්", "நவம்பர்"],
+  "December": ["දෙසැම්බර්", "டிசம்பர்"],
+  "Jan": ["ජන", "ஜன."],
+  "Feb": ["පෙබ", "பிப்."],
+  "Mar": ["මාර්", "மார்."],
+  "Apr": ["අප්‍රේ", "ஏப்."],
+  "Jun": ["ජූනි", "ஜூன்"],
+  "Jul": ["ජූලි", "ஜூலை"],
+  "Aug": ["අගෝ", "ஆக."],
+  "Sep": ["සැප්", "செப்."],
+  "Sept": ["සැප්", "செப்."],
+  "Oct": ["ඔක්", "அக்."],
+  "Nov": ["නොවැ", "நவ."],
+  "Dec": ["දෙසැ", "டிச."],
+  "Western Province": ["බස්නාහිර පළාත", "மேல் மாகாணம்"],
+  "Central Province": ["මධ්‍යම පළාත", "மத்திய மாகாணம்"],
+  "Southern Province": ["දකුණු පළාත", "தென் மாகாணம்"],
+  "Northern Province": ["උතුරු පළාත", "வட மாகாணம்"],
+  "Eastern Province": ["නැගෙනහිර පළාත", "கிழக்கு மாகாணம்"],
+  "North Western Province": ["වයඹ පළාත", "வடமேல் மாகாணம்"],
+  "North Central Province": ["උතුරු මැද පළාත", "வடமத்திய மாகாணம்"],
+  "Uva Province": ["ඌව පළාත", "ஊவா மாகாணம்"],
+  "Sabaragamuwa Province": ["සබරගමුව පළාත", "சப்ரகமுவ மாகாணம்"],
   // shell
   "Sri Lanka Weather Lab": ["ශ්‍රී ලංකා කාලගුණ විද්‍යාගාරය", "இலங்கை வானிலை ஆய்வகம்"],
   "experimental": ["පරීක්ෂණාත්මක", "சோதனை நிலை"],
@@ -211,6 +260,96 @@ function walk(root) {
   const it = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = it.nextNode(); n; n = it.nextNode()) text(n);
 }
+// ---------------------------------------------------------------- whole sentences
+// A sentence on the page becomes a template: numbers and known names become {0}, {1}…, tags become ⟦0⟧…⟦/0⟧. The same
+// function makes the keys of the translation table (i18n-text.json, collected from every tab) and reads the live page,
+// so one translated template covers every day's numbers. A block with an id'd element inside is never rewritten as a
+// whole (code updates that element later), and nothing is translated in English.
+const INLINE = new Set(["B", "I", "EM", "STRONG", "A", "SPAN", "CODE", "BR", "SMALL", "SUP", "SUB", "ABBR", "TIME", "KBD", "MARK", "U", "S", "WBR", "Q"]);
+const VOID = new Set(["BR", "WBR"]);
+let NAMES = [], NAME_RE = null, P = {};
+export function addNames(list) {
+  const set = new Set(NAMES);
+  for (const n of list) if (n && n.length > 2 && !set.has(n)) { set.add(n); NAMES.push(n); }
+  NAMES.sort((a, b) => b.length - a.length);
+  const esc = NAMES.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  NAME_RE = NAMES.length ? new RegExp(`(?<![\\p{L}\\d])(?:${esc.join("|")})(?![\\p{L}])|\\d+(?:[.,:]\\d+)*`, "gu") : null;
+}
+const isInline = el => INLINE.has(el.tagName) && !el.id && [...el.children].every(isInline);
+const inlineOnly = el => [...el.children].every(isInline);
+/** The template key of an element (null if it has no words), with its values and tags. */
+export function templ(el) {
+  const vals = [], tags = [];
+  let key = "";
+  const gen = t => t.replace(/\s+/g, " ").replace(NAME_RE || /\d+(?:[.,:]\d+)*/gu, m => { vals.push(m); return `{${vals.length - 1}}`; });
+  const rec = node => {
+    for (const c of node.childNodes) {
+      if (c.nodeType === 3) key += gen(c.nodeValue);
+      else if (c.nodeType === 1) {
+        const k = tags.length, h = c.cloneNode(false).outerHTML;
+        tags.push(VOID.has(c.tagName) ? h : h.slice(0, h.lastIndexOf("</")));
+        key += `⟦${k}⟧`;
+        if (!VOID.has(c.tagName)) { rec(c); key += `⟦/${k}⟧`; }
+      }
+    }
+  };
+  rec(el);
+  key = key.replace(/\s+/g, " ").trim();
+  return /\p{L}{2}/u.test(key.replace(/⟦\/?\d+⟧|\{\d+\}/g, "")) ? { key, vals, tags } : null;
+}
+// Candidates: the largest elements whose content is only text and inline tags.
+const SKIP = "script,style,textarea,input,select,option,svg,canvas,.lang-switch,.lang-note,[data-tr]";
+function candidates(root) {
+  const out = [];
+  const visit = el => {
+    if (el.matches?.(SKIP)) return;
+    if (inlineOnly(el) && /\p{L}/u.test(el.textContent)) { out.push(el); return; }
+    for (const c of el.children) visit(c);
+  };
+  if (root.nodeType === 1) {
+    let top = root;   // climb to the largest inline-only ancestor, so a re-rendered part is read as a whole
+    while (top.parentElement && top.parentElement !== document.body && inlineOnly(top.parentElement) && !top.parentElement.matches(SKIP)) top = top.parentElement;
+    visit(top);
+  }
+  return out;
+}
+const done = new WeakMap();
+function sentence(el) {
+  if (done.get(el) === el.innerHTML) return true;
+  const t = templ(el);
+  if (!t && NAME_RE) {   // only numbers and names (a date such as "Thu 24 Dec"): translate the names in place
+    const it = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = it.nextNode(); n; n = it.nextNode()) {
+      const v = n.nodeValue.replace(NAME_RE, m => D[m] ? D[m][col] : m);
+      if (v !== n.nodeValue) n.nodeValue = v;
+    }
+    done.set(el, el.innerHTML);
+    return true;
+  }
+  const hit = t && P[t.key];
+  if (!hit || !hit[col]) return false;
+  const html = hit[col]
+    .replace(/\{(\d+)\}/g, (_, i) => { const v = t.vals[+i] ?? ""; return D[v] ? D[v][col] : v; })
+    .replace(/⟦\/(\d+)⟧/g, (_, i) => { const m = t.tags[+i]?.match(/^<([a-zA-Z0-9]+)/); return m ? `</${m[1]}>` : ""; })
+    .replace(/⟦(\d+)⟧/g, (_, i) => t.tags[+i] ?? "");
+  el.innerHTML = html;
+  done.set(el, el.innerHTML);
+  return true;
+}
+function translate(root) {
+  if (root.nodeType === 3) { if (root.parentElement) translate(root.parentElement); return; }
+  if (root.nodeType !== 1 || root.closest?.(SKIP)) return;
+  for (const el of candidates(root)) {
+    if (sentence(el)) continue;
+    for (const c of el.querySelectorAll("*")) if (c.isConnected && el.contains(c)) sentence(c);   // whole block unknown: try its parts
+    walk(el);
+  }
+  if (!inlineOnly(root)) walk(root);   // leftover words in mixed blocks
+}
+
+// For building the translation table (run in English by the collector script).
+window.__lwI18n = { templ, addNames, candidates: () => candidates(document.body) };
+
 export function startTranslator() {
   // the switch
   const box = document.querySelector(".lang-switch");
@@ -225,18 +364,25 @@ export function startTranslator() {
     });
   }
   if (col < 0) return;
-  // Until the full translation: say plainly that the longer explanations are still in English.
+  // Invite native speakers to report wording that reads wrong.
   const note = document.createElement("div");
   note.className = "lang-note";
-  note.textContent = ["මෙම වෙබ් අඩවියේ ප්‍රධාන කොටස් සිංහලෙන් ඇත; දීර්ඝ පැහැදිලි කිරීම් තවමත් ඉංග්‍රීසියෙන් ඇත. සම්පූර්ණ පරිවර්තනය ළඟදීම.",
-    "இந்தத் தளத்தின் முக்கிய பகுதிகள் தமிழில் உள்ளன; விரிவான விளக்கங்கள் இன்னும் ஆங்கிலத்தில் உள்ளன. முழு மொழிபெயர்ப்பு விரைவில்."][col];
+  const issue = "https://github.com/X-355/lanka-weather/issues/new?title=" + encodeURIComponent(["Sinhala wording", "Tamil wording"][col]);
+  note.innerHTML = ["මෙම වෙබ් අඩවිය සිංහලට පරිවර්තනය කර ඇත්තේ මෑතකදීය. යමක් වැරදියට හෝ අමුතු ලෙස කියවෙන්නේ නම් කරුණාකර අපට දන්වන්න: ",
+    "இந்தத் தளம் அண்மையில் தமிழில் மொழிபெயர்க்கப்பட்டது. ஏதேனும் தவறாகவோ விசித்திரமாகவோ இருந்தால் எங்களுக்குத் தெரிவியுங்கள்: "][col]
+    + `<a href="${issue}" target="_blank" rel="noopener">${["නිවැරදි කිරීමක් යෝජනා කරන්න", "திருத்தம் ஒன்றைப் பரிந்துரையுங்கள்"][col]}</a>`;
   document.querySelector("header.top")?.after(note);
   document.querySelectorAll("[data-tr]").forEach(el => { const k = el.dataset.tr; if (T[k]) el.innerHTML = T[k][col]; });
-  walk(document.body);
-  new MutationObserver(ms => {
-    for (const m of ms) {
-      if (m.type === "characterData") text(m.target);
-      else m.addedNodes.forEach(walk);
-    }
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  const run = () => {
+    translate(document.body);
+    new MutationObserver(ms => {
+      const seen = new Set();
+      for (const m of ms) {
+        const el = m.type === "characterData" ? m.target.parentElement : m.target;
+        if (el && !seen.has(el)) { seen.add(el); translate(el); }
+      }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  fetch(new URL("i18n-text.json", import.meta.url), { cache: "no-cache" }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+    .then(j => { P = j.text || {}; addNames(j.names || []); run(); });
 }

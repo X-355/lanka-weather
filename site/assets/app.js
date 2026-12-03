@@ -289,7 +289,7 @@ function renderForecastCards() {
   }
   const rel = relDay(f.target_date);
   $("fc-h1").textContent = `Will it rain ${rel ?? "on " + wkd(f.target_date)}?`;
-  $("fc-lede").innerHTML = `Chance of at least ${state.meta.targets.rain_mm} mm of rain on <b>${fmtDate(f.target_date)}</b>, ${f.season}. Issued ${new Date(f.issued_at).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" })} Sri Lanka time.` +
+  $("fc-lede").innerHTML = `<span>Chance of at least ${state.meta.targets.rain_mm} mm of rain on <b>${fmtDate(f.target_date)}</b>, ${f.season}. Issued ${new Date(f.issued_at).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" })} Sri Lanka time.</span>` +
     methodNote(f.towns) + runNote(f);
   renderRank();
 }
@@ -667,7 +667,7 @@ function renderLandslide() {
       ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]} of ${r.vals.length}</b>` : `<span class="muted">0</span>` })),
       ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
     ], "compact")}</div>
-    <p class="sub small" style="margin:8px 0 0">These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division. ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `No tested chance is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.`}</p>`;
+    <p class="sub small" style="margin:8px 0 0"><span>These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division.</span> ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `<span>No tested chance is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.</span>`}</p>`;
 }
 const badgeLS = ([, lvl, colour, css]) => `<span class="status"><span class="dot" style="background:${css}"></span>${lvl} (${colour})</span>`;
 

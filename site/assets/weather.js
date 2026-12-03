@@ -1,6 +1,6 @@
 // Weather tab: the full picture for any district capital, town, or the visitor's own location.
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { tr } from "./i18n.js?v=dev";
+import { tr, addNames } from "./i18n.js?v=dev";
 // Everything is fetched live in the browser from free, keyless services, and each card names its source:
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
@@ -165,6 +165,7 @@ function ourForecast(place) {
 }
 
 async function load(place) {
+  addNames([place.name, place.name?.split(" · ")[0], place.name?.split(",")[0]]);   // so sentences naming this place still match their translation
   current = place;
   const panels = ["wx-now", "wx-times", "wx-farm", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
   panels.forEach(id => $(id).innerHTML = `<p class="muted small">Loading…</p>`);
@@ -231,8 +232,8 @@ function renderNow(place, f, ens) {
     </div>
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
       <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
-      our model's chance of at least ${mm} mm over the day is <b>${pct(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""};
-      the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.
+      <span>our model's chance of at least ${mm} mm over the day is <b>${pct(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
+      <span>the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.</span>
       <div class="muted small" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
       <span class="muted small">Ours is for ${ours.label}; see the Forecast checker tab for how each is tested.</span></div>` : ""}
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p>`;

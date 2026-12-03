@@ -80,7 +80,7 @@ async function renderGood() {
   const dates = F[0].daily.time;
   const chip = d => `<span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span>`;
   const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
-  box.innerHTML = `<p style="margin:0 0 10px">Best this week: <b>${best.slice(0, 4).join(", ")}</b> (${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</p>
+  box.innerHTML = `<p style="margin:0 0 10px"><span>Best this week:</span> <b>${best.slice(0, 4).join(", ")}</b> <span>(${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</span></p>
     <div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
       <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "narrow" })}</span>`).join("")}</th>
       <th class="num">Sun a day</th><th class="num">Rain, week</th><th>Notes</th></tr></thead><tbody>
@@ -119,7 +119,7 @@ async function renderSea() {
   const worst = rows.flatMap(r => dates.map((_, j) => ({ r, j, lvl: seaLevel(r.w.wind_gusts_10m_max[j], r.m.wave_height_max?.[j]) })))
     .filter(x => x.lvl[0] === "critical");
   box.innerHTML = (worst.length
-      ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--critical)"><b>Rough sea expected</b> off ${[...new Set(worst.map(x => x.r.name))].join(", ")}. Check the Department of Meteorology's sea area forecast before going out.</p>`
+      ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--critical)"><b>Rough sea expected:</b> ${[...new Set(worst.map(x => x.r.name))].join(", ")}. <span>Check the Department of Meteorology's sea area forecast before going out.</span></p>`
       : `<p style="margin:0 0 10px">${badge("good", "No very rough sea")} expected around the coast in the next three days by this rule.</p>`) +
     `<div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Coast</th>${dates.map((t, j) => `<th>${dayName(t, j)}</th>`).join("")}</tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td>${dates.map((_, j) => {
