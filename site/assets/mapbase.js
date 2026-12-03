@@ -33,7 +33,7 @@ async function STYLE(dark) {
     sources: {
       omt: { type: "vector", url },
       relief: { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-                tileSize: 256, maxzoom: 12, encoding: "terrarium", attribution: "Relief: Mapzen Terrain Tiles" },
+                tileSize: 256, maxzoom: 12, encoding: "terrarium", attribution: "Relief: Mapzen" },
     },
     layers: [
       { id: "land", type: "background", paint: { "background-color": c.land } },

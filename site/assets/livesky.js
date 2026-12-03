@@ -64,12 +64,12 @@ const wms = (layer, time, px = 256) => `${EUM}/wms?service=WMS&version=1.3.0&req
   `&transparent=true&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=${px}&height=${px}&time=${iso(time)}`;
 
 function eumLayer(layer, time, opacity) {
-  return addFrameLayer({ type: "raster", tiles: [wms(layer, time)], tileSize: 256, attribution: "Meteosat imagery © EUMETSAT" }, opacity);
+  return addFrameLayer({ type: "raster", tiles: [wms(layer, time)], tileSize: 256, attribution: "© EUMETSAT" }, opacity);
 }
 
 function imergLayer(time) {
   return addFrameLayer({ type: "raster", tiles: [`${GIBS}/${IMERG}/default/${iso(time)}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`],
-    tileSize: 256, maxzoom: 6, attribution: 'Rain: NASA GPM IMERG via <a href="https://earthdata.nasa.gov/gibs">GIBS</a>' }, 0.85);
+    tileSize: 256, maxzoom: 6, attribution: '<a href="https://earthdata.nasa.gov/gibs">NASA IMERG</a>' }, 0.85);
 }
 
 // Colour table for the enhanced infrared picture. EUMETView's IR10.8 greyscale is brighter for colder cloud tops,
@@ -98,16 +98,23 @@ export const CLOUD_LEGEND = [["Low / thin", "rgb(244,246,250)"], ["Raised", "rgb
 function registerIR() {
   ml.addProtocol("lwir", async (params, abort) => {
     const [, mode, time, bbox] = params.url.match(/^lwir:\/\/(\w+)\/([^/]+)\/(.+)$/);
-    const [x0, , x1] = bbox.split(",").map(Number);
+    const [x0, y0, x1, y1] = bbox.split(",").map(Number);
     // Ask for about one pixel per satellite pixel (~4 km over Sri Lanka) and let the browser smooth the upscale;
     // asking for more makes the server repeat pixels, which shows up as hard square blocks.
     const px = Math.max(24, Math.min(256, Math.round((x1 - x0) / 1000 / 4)));
-    const r = await fetch(wms("msg_iodc:ir108", new Date(time), px).replace("{bbox-epsg-3857}", bbox), { signal: abort.signal });
+    // Fetch a margin of PAD/256 of the tile on every side, so the softening blur has real data at the edges
+    // (no seams between tiles); the extra is cropped off exactly when drawing below.
+    const PAD = 16, m = ((x1 - x0) * PAD) / 256, pp = Math.round((px * (256 + 2 * PAD)) / 256);
+    const wide = [x0 - m, y0 - m, x1 + m, y1 + m].join(",");
+    const r = await fetch(wms("msg_iodc:ir108", new Date(time), pp).replace("{bbox-epsg-3857}", wide), { signal: abort.signal });
     if (!r.ok) throw new Error(`EUMETSAT ${r.status}`);
     const bmp = await createImageBitmap(await r.blob());
     const c = new OffscreenCanvas(256, 256), ctx = c.getContext("2d", { willReadFrequently: true });
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(bmp, 0, 0, 256, 256);
+    // soften the ~4 km satellite pixels so clouds read as clouds, not squares
+    ctx.filter = `blur(${Math.min(4, Math.max(1, 256 / px / 2.5)).toFixed(1)}px)`;
+    ctx.drawImage(bmp, -PAD, -PAD, 256 + 2 * PAD, 256 + 2 * PAD);
+    ctx.filter = "none";
     const im = ctx.getImageData(0, 0, 256, 256), d = im.data;
     for (let i = 0; i < d.length; i += 4) {
       if (!d[i + 3]) continue;
@@ -121,7 +128,7 @@ function registerIR() {
 
 function irLayer(mode, time, opacity) {
   return addFrameLayer({ type: "raster", tiles: [`lwir://${mode}/${iso(time)}/{bbox-epsg-3857}`], tileSize: 256,
-    attribution: "Meteosat imagery © EUMETSAT" }, opacity);
+    attribution: "© EUMETSAT" }, opacity);
 }
 
 // ---- "future" frames: next 12 h of model cloud and rain on a coarse grid, smoothed by the browser when scaled up.
@@ -412,7 +419,7 @@ export async function renderLiveSky(appState) {
          note: document.getElementById("ls-note"), legend: document.getElementById("ls-legend") };
   // Always the dark basemap here: white clouds and coloured rain need a dark background to show up.
   map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: "dark",
-    attribution: ["Districts: MapSVG / svg-maps (CC BY 4.0)", "Forecast: Open-Meteo"] });
+    attribution: ["Districts: MapSVG (CC BY 4.0)", "Open-Meteo"] });
   [districts] = await Promise.all([fetch("assets/districts.geojson").then(r => r.json()), whenLoaded(map)]);
   // Our layers go above the whole basemap (roads included); only the place names are moved back on top of them.
   map.addSource("lw-dist", { type: "geojson", data: districtData() });
