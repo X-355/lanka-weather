@@ -136,7 +136,17 @@ async function loadReservoirs() {
     sums[k].next.push(p.slice(at, at + 3).reduce((a, v) => a + (v || 0), 0));
   });
   const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
-  return list.map((r, k) => { const past = avg(sums[k].past), next = avg(sums[k].next); return { ...r, past, next, status: reservoirStatus(past, next) }; });
+  // Day-by-day rain averaged over the catchment points (for the chart in the detail panel).
+  const series = list.map(() => null);
+  daily.forEach(dd => {
+    const s = series[dd.k] ??= { time: dd.time, sum: dd.time.map(() => 0), n: dd.time.map(() => 0) };
+    dd.precipitation_sum.forEach((v, i) => { if (v != null) { s.sum[i] += v; s.n[i]++; } });
+  });
+  return list.map((r, k) => {
+    const past = avg(sums[k].past), next = avg(sums[k].next), sr = series[k];
+    return { ...r, past, next, status: reservoirStatus(past, next),
+      days: sr ? { time: sr.time, rain: sr.sum.map((v, i) => (sr.n[i] ? v / sr.n[i] : null)) } : null };
+  });
 }
 
 const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim() || "#888";
@@ -171,6 +181,7 @@ async function drawMap() {
   ready ??= buildMap();
   await ready;
   map.getSource("lw-st")?.setData(stationData());
+  resMarkers.forEach(m => m.getElement().classList.toggle("on", m.getElement()._res === selected));
   // Reservoirs: small diamonds (HTML markers, so they keep their shape and stay above the stations' layer).
   if (!resMarkers.length) {
     for (const r of reservoirs) {
@@ -184,6 +195,8 @@ async function drawMap() {
       const m = new ml.Marker({ element: el }).setLngLat([r.lon, r.lat]).setPopup(pop).addTo(map);
       el.addEventListener("mouseenter", () => { if (!pop.isOpen()) m.togglePopup(); });
       el.addEventListener("mouseleave", () => { if (pop.isOpen()) m.togglePopup(); });
+      el.addEventListener("click", e => { e.stopPropagation(); selectRes(r); });
+      el._res = r;
       resMarkers.push(m);
     }
   }
@@ -207,6 +220,25 @@ function select(s) {
   $("rv-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
+function selectRes(r) {
+  selected = r;
+  if (map) drawMap();
+  const t = today(), d = r.days;
+  $("rv-detail").innerHTML = `<h2 style="margin:0 0 4px">${r.name} reservoir</h2>
+    <p class="sub" style="margin:0 0 8px">${badge(...r.status)} Rain over its catchment: <b>${Math.round(r.past)} mm</b> in the past 3 days,
+      <b>${Math.round(r.next)} mm</b> expected in the next 3 days. ${r.river} · operated by ${r.by}.</p>
+    <div id="rv-chart"></div>
+    <p class="muted small" style="margin:8px 0 0">Daily rain averaged over ${r.catch.length} points in the catchment upstream (Open-Meteo: recent days from
+      weather-model analysis, then the forecast). This is rain, not the water level: reservoir levels and spill-gate openings are announced by
+      the ${r.by.includes("Mahaweli") ? "Mahaweli Authority" : "Irrigation Department"}. The status is a rule of thumb on catchment rain, not a release warning.</p>`;
+  if (d) fill($("rv-chart"), h => bars($("rv-chart"), { categories: d.time.map(x => x.slice(5)), height: h, min: 0, fmt: v => v.toFixed(0), yTitle: "mm",
+      tipTitle: i => fmtD(d.time[i]) + (d.time[i] < t ? " (past)" : d.time[i] === t ? " (today)" : " (forecast)"),
+      series: [{ name: "Rain over the catchment (past days, then forecast)", color: "var(--series-1)", values: d.rain }] }), { base: 280, max: 620 });
+  else $("rv-chart").innerHTML = `<p class="muted small">Day-by-day rain isn't available right now.</p>`;
+  fitSoon();
+  $("rv-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 function tables() {
   const order = { critical: 0, serious: 1, warning: 2, good: 3, neutral: 4 };
   const rs = [...rivers].sort((a, b) => order[a.status[0]] - order[b.status[0]] || (b.ratio ?? 0) - (a.ratio ?? 0));
@@ -219,8 +251,9 @@ function tables() {
   const ro = [...reservoirs].sort((a, b) => order[a.status[0]] - order[b.status[0]] || b.next - a.next);
   $("rv-res").innerHTML = `<div class="table-scroll"><table class="data"><thead><tr><th>Reservoir</th><th>River</th><th>Upstream rain</th>
     <th class="num">Past 3 days</th><th class="num">Next 3 days</th><th>Operated by</th></tr></thead><tbody>
-    ${ro.map(r => `<tr><td>${r.name}</td><td>${r.river}</td><td>${badge(...r.status)}</td><td class="num">${Math.round(r.past)} mm</td><td class="num">${Math.round(r.next)} mm</td><td class="small">${r.by}</td></tr>`).join("")}
-    </tbody></table></div>`;
+    ${ro.map(r => `<tr data-r="${reservoirs.indexOf(r)}" style="cursor:pointer"><td>${r.name}</td><td>${r.river}</td><td>${badge(...r.status)}</td><td class="num">${Math.round(r.past)} mm</td><td class="num">${Math.round(r.next)} mm</td><td class="small">${r.by}</td></tr>`).join("")}
+    </tbody></table></div><p class="sub small" style="margin:8px 0 0">Click a reservoir, here or on the map, for its day-by-day catchment rain.</p>`;
+  $("rv-res").querySelectorAll("tr[data-r]").forEach(tr => tr.addEventListener("click", () => selectRes(reservoirs[+tr.dataset.r])));
 }
 
 export async function renderRivers() {
