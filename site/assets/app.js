@@ -637,6 +637,8 @@ renderers.forecast = () => { renderForecastCards(); renderLandslide(); renderLed
 // appears only for levels that passed their test fixed in advance (forecast.landslide.show).
 const LS = [["75", "Level 1", "yellow", "var(--warning)"], ["100", "Level 2", "amber", "var(--serious)"], ["150", "Level 3", "red", "var(--critical)"]];
 const LS_NAMES = { ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ecmwf_aifs025_single: "ECMWF AI", gem_global: "GEM" };
+const LS_FULL = { ecmwf_ifs025: "ECMWF IFS: the European centre's main model", gfs_seamless: "GFS: the US National Weather Service's model",
+  icon_seamless: "ICON: the German weather service's model", ecmwf_aifs025_single: "ECMWF AIFS: the European centre's AI model", gem_global: "GEM: Environment Canada's model" };
 function renderLandslide() {
   const f = state.forecast, L = f?.landslide, card = $("fc-landslide");
   if (!L || !f.towns.some(t => t.nwp_mm)) { card.hidden = true; return; }
@@ -654,14 +656,16 @@ function renderLandslide() {
   card.innerHTML = `<h2 style="margin:0 0 4px">Landslide rain watch</h2>
     <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
     ${head}
+    <p class="sub small" style="margin:0 0 6px"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The last three columns count how many of the five reach each NBRO warning level.</p>
     <div class="table-scroll">${scoreTable(rows, [
       { label: "District", get: r => r.name, cls: "sticky" },
-      { label: "Forecasts (mm)", get: r => Object.entries(r.nwp_mm || {}).map(([k, v]) => `<span class="ls-mm${v >= 75 ? " hi" : ""}" title="${LS_NAMES[k] || k}">${v == null ? "–" : Math.round(v)}</span>`).join("") },
+      ...Object.keys(rows[0]?.nwp_mm || {}).map(k => ({ label: LS_NAMES[k] || k, num: true, title: LS_FULL[k] || k,
+        get: r => { const v = r.nwp_mm?.[k]; return v == null ? `<span class="muted">–</span>` : `<span class="ls-mm${v >= 75 ? " hi" : ""}">${Math.round(v)}</span>`; } })),
       { label: "Highest", num: true, get: r => r.max == null ? "–" : `<b>${Math.round(r.max)} mm</b>` },
       ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]} of ${r.vals.length}</b>` : `<span class="muted">0</span>` })),
       ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
     ], "compact")}</div>
-    <p class="sub small" style="margin:8px 0 0">Order of forecasts: ${Object.keys(rows[0]?.nwp_mm || {}).map(k => LS_NAMES[k] || k).join(", ")}. These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division. ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `No tested chance is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.`}</p>`;
+    <p class="sub small" style="margin:8px 0 0">These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division. ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `No tested chance is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.`}</p>`;
 }
 const badgeLS = ([, lvl, colour, css]) => `<span class="status"><span class="dot" style="background:${css}"></span>${lvl} (${colour})</span>`;
 
