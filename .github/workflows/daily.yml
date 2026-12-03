@@ -49,9 +49,13 @@ jobs:
           git add data predictions site/data
           git diff --cached --quiet && exit 0
           # Name the commit after what happened: a new forecast only if the ledger gained rows.
-          if git diff --cached --quiet -- predictions/ledger.csv; then
+          # (Filling in observed rainfall changes existing rows without adding any, and is not a forecast.)
+          before=$(git show HEAD:predictions/ledger.csv 2>/dev/null | wc -l)
+          after=$(git show :predictions/ledger.csv 2>/dev/null | wc -l)
+          if [ "$after" -le "$before" ]; then
             h=$(TZ=Asia/Colombo date +%H)
             if [ "$h" -ge 18 ] && [ "$h" -lt 22 ]; then why="tonight's forecast already issued"; else why="outside the 18:00–22:00 window"; fi
+            git diff --cached --quiet -- predictions/ledger.csv || why="$why; observed rainfall filled in"
             msg="daily: data refresh (no new forecast: $why) $(TZ=Asia/Colombo date '+%F %H:%M') SLT"
           else
             msg="daily: forecast for $(python -c 'import json;print(json.load(open("site/data/forecast.json"))["target_date"])'), issued $(TZ=Asia/Colombo date '+%F %H:%M') SLT"
