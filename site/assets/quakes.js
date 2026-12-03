@@ -4,7 +4,7 @@
 // Data: USGS real-time GeoJSON feeds (free, no key, updated about every minute).
 
 const USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary";
-const BASEMAP = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
+import { loadMapLibre, makeMap, whenLoaded, tooltip, resolveColour } from "./mapbase.js?v=dev";
 const TZ = "Asia/Colombo";
 const $ = id => document.getElementById(id);
 
@@ -59,15 +59,7 @@ export function checkBanner(hits) {
     If you are at the coast and feel strong shaking, or see the sea suddenly fall or rise, go to high ground now. Don't wait for a warning.</div>`;
 }
 
-let map, L, timer = null, built = false, qs = [];
-
-async function loadLeaflet() {
-  if (window.L) return window.L;
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
-  await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "assets/vendor/leaflet/leaflet.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-  return window.L;
-}
-
+let map, ml, timer = null, built = false, qs = [], ready = null;
 async function fetchQuakes() {
   // M4.5+ for the whole region over a week, plus smaller ones (M2.5+) for anything near Sri Lanka.
   const [big, small] = await Promise.all(["4.5_week", "2.5_week"].map(f =>
@@ -81,26 +73,35 @@ async function fetchQuakes() {
 const colourOf = q => (Date.now() - q.time < 24 * 3600e3 ? "var(--critical)" : Date.now() - q.time < 3 * 86400e3 ? "var(--warning)" : "var(--neutral)");
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim() || "#888";
 
-function drawMap() {
-  if (!map) {
-    map = L.map("eq-map", { minZoom: 3, maxZoom: 9, scrollWheelZoom: false, zoomSnap: 0.25 });
-    map.fitBounds([[REGION.lat0, REGION.lon0], [REGION.lat1, REGION.lon1]], { padding: [4, 4] });
-    L.tileLayer(`${BASEMAP}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`,
-      { maxNativeZoom: 8, attribution: 'Basemap: NASA Blue Marble via <a href="https://earthdata.nasa.gov/gibs">GIBS</a>' }).addTo(map);
-    map.attributionControl.addAttribution('Earthquakes: <a href="https://earthquake.usgs.gov">USGS</a>');
-    for (const z of ZONES) {
-      L.rectangle([[z.lat0, z.lon0], [z.lat1, z.lon1]], { color: "#fff", weight: 1, dashArray: "4 4", fill: false, interactive: false }).addTo(map)
-        .bindTooltip(z.name, { permanent: false });
-    }
-    L.circleMarker([7.87, 80.77], { radius: 4, color: "#fff", weight: 2, fillOpacity: 0 }).addTo(map).bindTooltip("Sri Lanka");
-  }
-  map.eachLayer(l => { if (l.options?.eq) map.removeLayer(l); });
-  for (const q of [...qs].reverse()) {
-    L.circleMarker([q.lat, q.lon], { eq: 1, radius: Math.max(4, (q.mag - 2) * 3.2), color: "#fff", weight: 1.5,
-      fillColor: css(colourOf(q)), fillOpacity: 0.9 })
-      .bindTooltip(`<b>M${q.mag.toFixed(1)}</b> ${q.place}<br>${fmtT(q.time)} (${ago(q.time)})<br>${Math.round(q.depth)} km deep · ${Math.round(q.dist).toLocaleString()} km from Sri Lanka`)
-      .addTo(map);
-  }
+const box = z => [[[z.lon0, z.lat0], [z.lon1, z.lat0], [z.lon1, z.lat1], [z.lon0, z.lat1], [z.lon0, z.lat0]]];
+const quakeData = () => ({ type: "FeatureCollection", features: [...qs].reverse().map(q => ({ type: "Feature",
+  geometry: { type: "Point", coordinates: [q.lon, q.lat] },
+  properties: { r: Math.max(4, (q.mag - 2) * 3.2), colour: resolveColour(colourOf(q)),
+    tip: `<b>M${q.mag.toFixed(1)}</b> ${q.place}<br>${fmtT(q.time)} (${ago(q.time)})<br>${Math.round(q.depth)} km deep · ${Math.round(q.dist).toLocaleString()} km from Sri Lanka` } })) });
+
+async function buildMap() {
+  ml = await loadMapLibre();
+  map = makeMap(ml, "eq-map", { bounds: [[REGION.lon0, REGION.lat0], [REGION.lon1, REGION.lat1]], minZoom: 2, maxZoom: 9,
+    attribution: ['Earthquakes: <a href="https://earthquake.usgs.gov">USGS</a>'] });
+  await whenLoaded(map);
+  map.addSource("lw-zones", { type: "geojson", data: { type: "FeatureCollection",
+    features: ZONES.map(z => ({ type: "Feature", properties: { name: z.name }, geometry: { type: "Polygon", coordinates: box(z) } })) } });
+  map.addLayer({ id: "lw-zones-fill", type: "fill", source: "lw-zones", paint: { "fill-color": "#e0644f", "fill-opacity": 0.06 } });
+  map.addLayer({ id: "lw-zones-line", type: "line", source: "lw-zones", paint: { "line-color": "#e0644f", "line-width": 1.2, "line-dasharray": [3, 3], "line-opacity": 0.8 } });
+  map.addSource("lw-sl", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [80.77, 7.87] } } });
+  map.addLayer({ id: "lw-sl", type: "circle", source: "lw-sl", paint: { "circle-radius": 5, "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": "#2f80ed", "circle-stroke-width": 2.5 } });
+  map.addSource("lw-eq", { type: "geojson", data: quakeData() });
+  map.addLayer({ id: "lw-eq", type: "circle", source: "lw-eq", paint: {
+    "circle-radius": ["get", "r"], "circle-color": ["get", "colour"], "circle-opacity": 0.9,
+    "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 } });
+  tooltip(ml, map, "lw-eq", f => f.properties.tip);
+  tooltip(ml, map, "lw-sl", () => "Sri Lanka");
+}
+
+async function drawMap() {
+  ready ??= buildMap();
+  await ready;
+  map.getSource("lw-eq")?.setData(quakeData());
 }
 
 function render() {
@@ -130,9 +131,8 @@ async function refresh() {
 }
 
 export async function renderQuakes() {
-  if (built) { map?.invalidateSize(); return; }
+  if (built) { map?.resize(); return; }
   built = true;
-  L = await loadLeaflet();
   await refresh();
   clearInterval(timer);
   timer = setInterval(() => { if (location.hash.replace("#", "") === "quakes" && !document.hidden) refresh(); }, 120e3);

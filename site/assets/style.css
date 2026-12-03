@@ -195,7 +195,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: s
 .suggest button[aria-selected="true"], .suggest button:hover { background: var(--surface-2); }
 
 /* keep Leaflet maps beneath the sticky header */
-.leaflet-container { z-index: 0; isolation: isolate; }
+.maplibregl-map { z-index: 0; isolation: isolate; font: inherit; }
 
 /* Live sky: live/forecast tags, legend, timeline with a "now" marker, smoothed forecast grid */
 .tag { display: inline-block; font-size: 11px; font-weight: 650; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; vertical-align: 1px; }
@@ -283,3 +283,16 @@ table.data tr.hl td.sticky { background: color-mix(in srgb, var(--series-1) 8%, 
 table.data.compact td.sticky .small { display: block; }
 /* Calibration chart: keep it close to square now that it has the full width */
 #fc-reliability { max-width: 640px; margin: 0 auto; }
+
+/* MapLibre maps: tooltips, reservoir markers, controls that match the site */
+.lw-tip .maplibregl-popup-content { background: var(--surface-1); color: var(--text-primary, inherit); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.lw-tip.maplibregl-popup-anchor-top .maplibregl-popup-tip, .lw-tip.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.lw-tip.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--surface-1); }
+.lw-tip.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .lw-tip.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.lw-tip.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--surface-1); }
+.lw-tip.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface-1); }
+.lw-tip.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface-1); }
+.lw-res { width: 14px; height: 14px; display: grid; place-items: center; cursor: pointer; }
+.lw-diamond { width: 9px; height: 9px; transform: rotate(45deg); outline: 1.5px solid rgba(255,255,255,.95); }
+.maplibregl-ctrl-attrib { font-size: 11px; }

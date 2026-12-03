@@ -3,8 +3,8 @@
 //   EUMETSAT EUMETView WMS — Meteosat IODC (Indian Ocean) imagery and H SAF rain rate, every 15 min
 //   NASA GIBS WMTS — GPM IMERG Early 30-min precipitation (≈5 h behind, but better calibrated)
 //   Open-Meteo Forecast — next 12 hours of model cloud cover and rain on a 0.3° grid ("future" frames)
-import { DISTRICTS, VIEWBOX } from "./sri-lanka-districts.js?v=dev";
 import { snapshot } from "./snapshot.js?v=dev";
+import { loadMapLibre, makeMap, whenLoaded, firstLabel, tooltip, cssVar } from "./mapbase.js?v=dev";
 
 const EUM = "https://view.eumetsat.int/geoserver";
 const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
@@ -21,41 +21,16 @@ const RAIN_EUM = "msg_iodc:h63";
 const IMERG = "IMERG_Precipitation_Rate_30min";
 const FRAMES = 12;
 
-// Geo-reference of the district SVG (fitted so all 25 district capitals fall in their own district).
-const FIT = { lon0: 79.65, lon1: 81.88, lat0: 5.9, lat1: 9.83, xmin: 0.25713, xmax: 449.41727, ymin: 0.26075, ymax: 792.26105 };
-const merc = l => Math.log(Math.tan(Math.PI / 4 + (l * Math.PI) / 360));
-const unmerc = m => ((2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180) / Math.PI;
-function svgToLatLng(x, y) {
-  const lon = FIT.lon0 + ((x - FIT.xmin) / (FIT.xmax - FIT.xmin)) * (FIT.lon1 - FIT.lon0);
-  const m = merc(FIT.lat1) - ((y - FIT.ymin) / (FIT.ymax - FIT.ymin)) * (merc(FIT.lat1) - merc(FIT.lat0));
-  return [unmerc(m), lon];
-}
-
 const FC_HOURS = 12;
 const FC_GRID = { lat0: 4.9, lat1: 10.9, lon0: 78.4, lon1: 83.2, step: 0.4 }; // must match lankaweather/snapshots.py
 
-// frames: [{ t: Date, fc: bool, layers: [Leaflet layers] }] — past satellite frames, then forecast hours.
+// frames: [{ t: Date, fc: bool, layers: [{ id, max }] }] — past satellite frames, then forecast hours.
 // "today"/"tomorrow" for the forecast's day, by the clock in Sri Lanka.
 const dayWord = () => { const t = state?.forecast?.target_date; if (!t) return "tomorrow";
   const d = k => new Date(Date.now() + k * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
   return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
-let map, L, state, ui = {}, frames = [], idx = 0, timer = null, base = "enhanced", rain = "none", tint = true, future = true, built = false;
+let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "enhanced", rain = "none", tint = true, future = true, built = false;
 let fcCache = null, liveTimer = null, lastObs = 0;
-
-async function loadLeaflet() {
-  if (window.L) return window.L;
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = "assets/vendor/leaflet/leaflet.css";
-  document.head.appendChild(css);
-  await new Promise((res, rej) => {
-    const s = document.createElement("script");
-    s.src = "assets/vendor/leaflet/leaflet.js";
-    s.onload = res; s.onerror = rej;
-    document.head.appendChild(s);
-  });
-  return window.L;
-}
 
 async function eumTimes(layer) {
   const [ws, name] = layer.split(":");
@@ -75,21 +50,24 @@ async function imergTimes() {
 
 const iso = d => d.toISOString().slice(0, 19) + "Z";
 
-function eumLayer(layer, time, opacity, pane = "rain") {
-  const l = L.tileLayer.wms(`${EUM}/wms`, {
-    layers: layer, styles: "", format: "image/png", transparent: true, version: "1.3.0", time: iso(time),
-    opacity: 0, pane, attribution: "Meteosat imagery © EUMETSAT",
-  });
-  l.maxOpacity = opacity;
-  return l;
+// Each frame layer is a MapLibre source + raster layer with id "lw-f<n>-<k>", inserted under the district outlines.
+let seq = 0;
+function addFrameLayer(source, max) {
+  const id = `lw-f${seq++}`;
+  map.addSource(id, source);
+  map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": 0, "raster-fade-duration": 0 } }, "lw-dist-fill");
+  return { id, max };
+}
+const wms = (layer, time, px = 256) => `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png` +
+  `&transparent=true&crs=EPSG:3857&bbox={bbox-epsg-3857}&width=${px}&height=${px}&time=${iso(time)}`;
+
+function eumLayer(layer, time, opacity) {
+  return addFrameLayer({ type: "raster", tiles: [wms(layer, time)], tileSize: 256, attribution: "Meteosat imagery © EUMETSAT" }, opacity);
 }
 
 function imergLayer(time) {
-  const l = L.tileLayer(`${GIBS}/${IMERG}/default/${iso(time)}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`, {
-    maxNativeZoom: 6, opacity: 0, pane: "rain", attribution: 'Rain: NASA GPM IMERG via <a href="https://earthdata.nasa.gov/gibs">GIBS</a>',
-  });
-  l.maxOpacity = 0.85;
-  return l;
+  return addFrameLayer({ type: "raster", tiles: [`${GIBS}/${IMERG}/default/${iso(time)}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`],
+    tileSize: 256, maxzoom: 6, attribution: 'Rain: NASA GPM IMERG via <a href="https://earthdata.nasa.gov/gibs">GIBS</a>' }, 0.85);
 }
 
 // Colour table for the enhanced infrared picture. EUMETView's IR10.8 greyscale is brighter for colder cloud tops,
@@ -112,41 +90,36 @@ const LUT = (() => {
 })();
 export const CLOUD_LEGEND = [["Low / thin", "rgb(225,230,238)"], ["Raised", "rgb(60,140,230)"], ["Tall", "rgb(255,220,20)"], ["Storm tops", "rgb(240,50,40)"], ["Severe", "rgb(215,60,240)"]];
 
-function enhancedLayer(time, opacity) {
-  const Grid = L.GridLayer.extend({
-    createTile(coords, done) {
-      const tile = document.createElement("canvas");
-      tile.width = tile.height = 256;
-      const b = this._tileCoordsToBounds(coords);
-      const sw = L.CRS.EPSG3857.project(b.getSouthWest()), ne = L.CRS.EPSG3857.project(b.getNorthEast());
-      // Ask for about one pixel per satellite pixel (~4 km over Sri Lanka) and let the browser smooth the upscale;
-      // asking for more makes the server repeat pixels, which shows up as hard square blocks.
-      const px = Math.max(24, Math.min(256, Math.round((ne.x - sw.x) / 1000 / 4)));
-      const url = `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=msg_iodc:ir108&styles=&format=image/png&transparent=true` +
-        `&crs=EPSG:3857&bbox=${sw.x},${sw.y},${ne.x},${ne.y}&width=${px}&height=${px}&time=${iso(time)}`;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        const ctx = tile.getContext("2d", { willReadFrequently: true });
-        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, 256, 256);
-        const im = ctx.getImageData(0, 0, 256, 256), d = im.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (!d[i + 3]) continue;
-          const o = d[i] * 4;
-          d[i] = LUT[o]; d[i + 1] = LUT[o + 1]; d[i + 2] = LUT[o + 2]; d[i + 3] = LUT[o + 3];
-        }
-        ctx.putImageData(im, 0, 0);
-        done(null, tile);
-      };
-      img.onerror = () => done(null, tile);
-      img.src = url;
-      return tile;
-    },
+// Infrared tiles recoloured in the browser, through a custom "lwir://" tile protocol:
+//   enh — the storm-colour table above;  ir — grey clouds whose darkness turns transparent (the same result as
+//   "screen"-blending the greyscale picture onto the map: white at alpha = brightness).
+function registerIR() {
+  ml.addProtocol("lwir", async (params, abort) => {
+    const [, mode, time, bbox] = params.url.match(/^lwir:\/\/(\w+)\/([^/]+)\/(.+)$/);
+    const [x0, , x1] = bbox.split(",").map(Number);
+    // Ask for about one pixel per satellite pixel (~4 km over Sri Lanka) and let the browser smooth the upscale;
+    // asking for more makes the server repeat pixels, which shows up as hard square blocks.
+    const px = Math.max(24, Math.min(256, Math.round((x1 - x0) / 1000 / 4)));
+    const r = await fetch(wms("msg_iodc:ir108", new Date(time), px).replace("{bbox-epsg-3857}", bbox), { signal: abort.signal });
+    if (!r.ok) throw new Error(`EUMETSAT ${r.status}`);
+    const bmp = await createImageBitmap(await r.blob());
+    const c = new OffscreenCanvas(256, 256), ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bmp, 0, 0, 256, 256);
+    const im = ctx.getImageData(0, 0, 256, 256), d = im.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (!d[i + 3]) continue;
+      if (mode === "enh") { const o = d[i] * 4; d[i] = LUT[o]; d[i + 1] = LUT[o + 1]; d[i + 2] = LUT[o + 2]; d[i + 3] = LUT[o + 3]; }
+      else { const v = d[i]; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = v; }
+    }
+    ctx.putImageData(im, 0, 0);
+    return { data: await (await c.convertToBlob({ type: "image/png" })).arrayBuffer() };
   });
-  const l = new Grid({ opacity: 0, pane: "cloudsColor", attribution: "Meteosat imagery © EUMETSAT" });
-  l.maxOpacity = opacity;
-  return l;
+}
+
+function irLayer(mode, time, opacity) {
+  return addFrameLayer({ type: "raster", tiles: [`lwir://${mode}/${iso(time)}/{bbox-epsg-3857}`], tileSize: 256,
+    attribution: "Meteosat imagery © EUMETSAT" }, opacity);
 }
 
 // ---- "future" frames: next 12 h of model cloud and rain on a coarse grid, smoothed by the browser when scaled up.
@@ -204,18 +177,15 @@ function forecastLayer(fc, h) {
     gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.14, "rgba(0,0,0,1)"); gr.addColorStop(0.86, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = gr; g.fillRect(0, 0, big.width, big.height);
   }
-  const s = FC_GRID.step / 2;
-  const l = L.imageOverlay(big.toDataURL(), [[fc.lats[0] - s, fc.lons[0] - s], [fc.lats.at(-1) + s, fc.lons.at(-1) + s]],
-    { opacity: 0, pane: "forecast", className: "fc-smooth", attribution: "Forecast: Open-Meteo" });
-  l.maxOpacity = 0.85;
-  return l;
+  const s = FC_GRID.step / 2, w = fc.lons[0] - s, e = fc.lons.at(-1) + s, so = fc.lats[0] - s, n = fc.lats.at(-1) + s;
+  return addFrameLayer({ type: "image", url: big.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.85);
 }
 
 const fmtT = t => t.toLocaleString("en-GB", { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" });
 
 function show(i) {
   idx = i;
-  frames.forEach((f, j) => f.layers.forEach(l => l.setOpacity(j === i ? l.maxOpacity : 0)));
+  frames.forEach((f, j) => f.layers.forEach(l => map.setPaintProperty(l.id, "raster-opacity", j === i ? l.max : 0)));
   const f = frames[i];
   if (!f) return;
   const mins = Math.round((Date.now() - f.t) / 60e3);
@@ -251,7 +221,7 @@ function play(on) {
 
 async function rebuild(keepPlaying = true) {
   play(false);
-  frames.forEach(f => f.layers.forEach(l => map.removeLayer(l)));
+  frames.forEach(f => f.layers.forEach(l => { map.removeLayer(l.id); map.removeSource(l.id); }));
   frames = [];
   ui.time.textContent = "Loading imagery…";
   let times = [];
@@ -263,10 +233,10 @@ async function rebuild(keepPlaying = true) {
   lastObs = times.length ? +times.at(-1) : 0;
   frames = times.map(t => {
     const ls = [];
-    if (BASES[base]) ls.push(BASES[base].colour ? enhancedLayer(t, BASES[base].opacity) : eumLayer(BASES[base].layer, t, BASES[base].opacity, BASES[base].pane));
+    const B = BASES[base];
+    if (B) ls.push(B.colour ? irLayer("enh", t, B.opacity) : B.pane === "clouds" ? irLayer("ir", t, B.opacity) : eumLayer(B.layer, t, B.opacity));
     if (rain === "eum") ls.push(eumLayer(RAIN_EUM, t, 0.9));
     if (rain === "imerg") ls.push(imergLayer(t));
-    ls.forEach(l => l.addTo(map));
     return { t, fc: false, layers: ls };
   });
   if (future) {
@@ -274,22 +244,23 @@ async function rebuild(keepPlaying = true) {
       const fc = await loadForecast();
       fc.times.forEach((t, h) => {
         if (t <= Date.now() + 20 * 60e3 || t > Date.now() + (FC_HOURS + 0.5) * 3600e3) return; // next 12 hours only
-        frames.push({ t, fc: true, layers: [forecastLayer(fc, h).addTo(map)] });
+        frames.push({ t, fc: true, layers: [forecastLayer(fc, h)] });
       });
     } catch (e) { /* forecast frames are optional */ }
   }
   if (!frames.length) return;
   // Wait until every frame's pictures have downloaded, so the first loop doesn't flash empty frames.
-  const tiled = frames.flatMap(f => f.layers).filter(l => l.isLoading);
-  let done = 0;
-  const progress = () => { ui.time.textContent = `Loading pictures… ${done} of ${tiled.length}`; };
-  progress();
-  await Promise.all(tiled.map(l => new Promise(res => {
-    const fin = () => { done++; progress(); res(); };
-    if (!l.isLoading()) return fin();
-    const t = setTimeout(fin, 15000);
-    l.once("load", () => { clearTimeout(t); fin(); });
-  })));
+  const ids = frames.flatMap(f => f.layers.map(l => l.id));
+  const t0 = Date.now();
+  await new Promise(res => {
+    const tick = () => {
+      const done = ids.filter(id => map.getSource(id) && map.isSourceLoaded(id)).length;
+      ui.time.textContent = `Loading pictures… ${done} of ${ids.length}`;
+      if (done >= ids.length || Date.now() - t0 > 15000) return res();
+      setTimeout(tick, 300);
+    };
+    tick();
+  });
   ui.slider.max = frames.length - 1;
   ui.legend.innerHTML = legendHTML();
   ui.note.innerHTML = rain === "imerg"
@@ -327,59 +298,41 @@ function startLive() {
   }, 5 * 60e3);
 }
 
-function districtsOverlay() {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", VIEWBOX);
+let districts = null;
+function districtData() {
   const f = state.forecast, byTown = Object.fromEntries((f?.towns || []).map(t => [t.key ?? t.town, t]));
-  for (const [key, d] of Object.entries(DISTRICTS)) {
-    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    const r = byTown[key];
-    p.setAttribute("d", d);
-    p.setAttribute("fill", tint && r ? `color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, transparent)` : "transparent");
-    p.setAttribute("fill-opacity", tint && r ? 0.45 : 0);
-    p.setAttribute("stroke", "#ffffff");
-    p.setAttribute("stroke-opacity", 0.85);
-    p.setAttribute("stroke-width", 1.2);
-    const name = state.meta.towns.find(t => t.key === key)?.name ?? key;
-    const title = document.createElementNS("http://www.w3.org/2000/svg", "title");
-    title.textContent = r ? `${name}: ${Math.round(100 * r.p_rain)}% chance of rain ${dayWord()}` : name;
-    p.appendChild(title);
-    svg.appendChild(p);
-  }
-  const [vx, vy, vw, vh] = VIEWBOX.split(" ").map(Number);
-  const sw = svgToLatLng(vx, vy + vh), ne = svgToLatLng(vx + vw, vy);
-  return L.svgOverlay(svg, [sw, ne], { interactive: true, attribution: "Districts: MapSVG / svg-maps (CC BY 4.0)" });
+  return { ...districts, features: districts.features.map(ft => {
+    const key = ft.properties.key, r = byTown[key], name = state.meta.towns.find(t => t.key === key)?.name ?? key;
+    return { ...ft, properties: { key, p: r ? r.p_rain : -1,
+      tip: r ? `<b>${name}</b>: ${Math.round(100 * r.p_rain)}% chance of rain ${dayWord()}` : `<b>${name}</b>` } };
+  }) };
 }
-
-let districtLayer = null;
 function refreshDistricts() {
-  if (districtLayer) map.removeLayer(districtLayer);
-  districtLayer = districtsOverlay().addTo(map);
+  if (!districts || !map.getSource("lw-dist")) return;
+  map.getSource("lw-dist").setData(districtData());
+  map.setPaintProperty("lw-dist-fill", "fill-opacity",
+    tint ? ["case", ["<", ["get", "p"], 0], 0, ["*", 0.5, ["+", 0.12, ["*", 0.88, ["get", "p"]]]]] : 0);
 }
 
 export async function renderLiveSky(appState) {
   state = appState;
   const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
-  if (built) { map.invalidateSize(); return; }
+  if (built) { map.resize(); refreshDistricts(); return; }
   built = true;
-  L = await loadLeaflet();
+  ml = await loadMapLibre();
+  registerIR();
   ui = { time: document.getElementById("ls-time"), slider: document.getElementById("ls-slider"), play: document.getElementById("ls-play"),
          note: document.getElementById("ls-note"), legend: document.getElementById("ls-legend") };
-  // Scroll wheel scrolls the page, not the map; zoom with the +/− buttons or a pinch.
-  map = L.map("ls-map", { zoomControl: true, minZoom: 5, maxZoom: 10, scrollWheelZoom: false }).setView([7.85, 80.7], 7);
-  // Keyless, public-domain basemap from NASA GIBS: Blue Marble relief + coastlines on top of everything.
-  L.tileLayer(`${GIBS}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`, {
-    maxNativeZoom: 8, maxZoom: 10, attribution: 'Basemap: NASA Blue Marble via <a href="https://earthdata.nasa.gov/gibs">GIBS</a>',
-  }).addTo(map);
-  map.createPane("imagery").style.zIndex = 250;
-  const clouds = map.createPane("clouds");
-  clouds.style.zIndex = 300;
-  clouds.style.mixBlendMode = "screen";
-  map.createPane("cloudsColor").style.zIndex = 300;
-  map.createPane("forecast").style.zIndex = 340;
-  map.createPane("rain").style.zIndex = 350;
-  map.createPane("coast").style.zIndex = 450;
-  L.tileLayer(`${GIBS}/Coastlines_15m/default/GoogleMapsCompatible_Level13/{z}/{y}/{x}.png`, { pane: "coast", maxZoom: 10 }).addTo(map);
+  // Always the dark basemap here: white clouds and coloured rain need a dark background to show up.
+  map = makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: "dark",
+    attribution: ["Districts: MapSVG / svg-maps (CC BY 4.0)", "Forecast: Open-Meteo"] });
+  [districts] = await Promise.all([fetch("assets/districts.geojson").then(r => r.json()), whenLoaded(map)]);
+  // Our layers go under the basemap's place names, so towns stay readable over the clouds.
+  const label = firstLabel(map);
+  map.addSource("lw-dist", { type: "geojson", data: districtData() });
+  map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } }, label);
+  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": 1.1 } }, label);
+  tooltip(ml, map, "lw-dist-fill", f => f.properties.tip);
   refreshDistricts();
 
   const seg = (id, val, set) => document.getElementById(id).addEventListener("click", e => {

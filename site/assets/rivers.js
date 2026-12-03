@@ -7,10 +7,10 @@
 import { bars } from "./charts.js?v=dev";
 import { snapshot } from "./snapshot.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
+import { loadMapLibre, makeMap, whenLoaded, tooltip, resolveColour } from "./mapbase.js?v=dev";
 
 const FLOOD = "https://flood-api.open-meteo.com/v1/flood";
 const OM = "https://api.open-meteo.com/v1/forecast";
-const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
 const $ = id => document.getElementById(id);
 
 // Main gauging stations. lat/lon = the GloFAS river cell chosen as the main channel: the cell with the largest
@@ -141,38 +141,51 @@ async function loadReservoirs() {
 
 const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v.slice(4, -1)).trim() || "#888";
 
-let map, L, rivers = [], reservoirs = [], built = false, selected = null;
+let map, ml, rivers = [], reservoirs = [], built = false, selected = null, ready = null, moved = false, resMarkers = [];
+const LK = [[79.62, 5.88], [81.92, 9.86]];
 
-async function loadLeaflet() {
-  if (window.L) return window.L;
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
-  await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "assets/vendor/leaflet/leaflet.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-  return window.L;
+const stationData = () => ({ type: "FeatureCollection", features: rivers.map((s, i) => ({ type: "Feature",
+  geometry: { type: "Point", coordinates: [s.lon, s.lat] },
+  properties: { i, on: s === selected ? 1 : 0, colour: resolveColour(STATUS[s.status[0]]),
+    tip: `<b>${s.river}</b> at ${s.name}<br>${s.status[1]}<br>Peak ${r0(s.peak)} m³/s ${fmtD(s.peakDate)}` } })) });
+
+async function buildMap() {
+  ml = await loadMapLibre();
+  map = makeMap(ml, "rv-map", { bounds: LK, minZoom: 6.5, maxZoom: 12, maxBounds: [[78.6, 4.8], [82.9, 10.9]],
+    attribution: ["Rivers: Copernicus GloFAS via Open-Meteo"] });
+  // Re-fit Sri Lanka when the box changes size, until the visitor pans or zooms themselves.
+  map.on("dragstart", () => { moved = true; });
+  map.on("zoomstart", e => { if (e.originalEvent) moved = true; });
+  new ResizeObserver(() => { if (!moved) map.fitBounds(LK, { padding: 6, animate: false }); }).observe($("rv-map"));
+  await whenLoaded(map);
+  map.addSource("lw-st", { type: "geojson", data: stationData() });
+  map.addLayer({ id: "lw-st", type: "circle", source: "lw-st", paint: {
+    "circle-radius": ["case", ["==", ["get", "on"], 1], 8, 5.5],
+    "circle-color": ["get", "colour"],
+    "circle-stroke-color": ["case", ["==", ["get", "on"], 1], "#111111", "#ffffff"],
+    "circle-stroke-width": ["case", ["==", ["get", "on"], 1], 2.5, 1.5] } });
+  tooltip(ml, map, "lw-st", f => f.properties.tip, { onClick: f => select(rivers[f.properties.i]) });
 }
 
-function drawMap() {
-  if (!map) {
-    const LK = [[5.88, 79.62], [9.86, 81.92]];
-    map = L.map("rv-map", { minZoom: 7, maxZoom: 11, zoomSnap: 0.25, scrollWheelZoom: false, maxBounds: [[4.8, 78.6], [10.9, 82.9]] });
-    map.fitBounds(LK, { padding: [6, 6] });
-    new ResizeObserver(() => { map.invalidateSize(); if (!map._lwMoved) map.fitBounds(LK, { padding: [6, 6] }); }).observe($("rv-map"));
-    map.on("dragstart", () => { map._lwMoved = true; });
-    map.getContainer().querySelector(".leaflet-control-zoom").addEventListener("click", () => { map._lwMoved = true; });
-    L.tileLayer(`${GIBS}/BlueMarble_ShadedRelief_Bathymetry/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`,
-      { maxNativeZoom: 8, attribution: 'Basemap: NASA Blue Marble via <a href="https://earthdata.nasa.gov/gibs">GIBS</a>' }).addTo(map);
-    L.tileLayer(`${GIBS}/Coastlines_15m/default/GoogleMapsCompatible_Level13/{z}/{y}/{x}.png`, { maxNativeZoom: 9 }).addTo(map);
-    map.attributionControl.addAttribution('Rivers: Copernicus GloFAS via Open-Meteo');
-  }
-  map.eachLayer(l => { if (l.options?.lw) map.removeLayer(l); });
-  for (const r of reservoirs) {
-    const col = cssVar(STATUS[r.status[0]]);
-    L.marker([r.lat, r.lon], { lw: 1, icon: L.divIcon({ className: "", iconSize: [12, 12], iconAnchor: [6, 6], html: `<div style="width:8px;height:8px;margin:2px;background:${col};outline:1.5px solid rgba(255,255,255,.9);transform:rotate(45deg)"></div>` }) })
-      .bindTooltip(`<b>${r.name} reservoir</b><br>${r.status[1]}<br>Rain upstream: ${Math.round(r.past)} mm past 3 days, ${Math.round(r.next)} mm next 3 days`).addTo(map);
-  }
-  for (const s of rivers) {
-    const on = s === selected;
-    L.circleMarker([s.lat, s.lon], { lw: 1, radius: on ? 7.5 : 5, weight: on ? 2.5 : 1.5, color: on ? "#111" : "rgba(255,255,255,.9)", fillColor: cssVar(STATUS[s.status[0]]), fillOpacity: 1 })
-      .bindTooltip(`<b>${s.river}</b> at ${s.name}<br>${s.status[1]}<br>Peak ${r0(s.peak)} m³/s ${fmtD(s.peakDate)}`).on("click", () => select(s)).addTo(map);
+async function drawMap() {
+  ready ??= buildMap();
+  await ready;
+  map.getSource("lw-st")?.setData(stationData());
+  // Reservoirs: small diamonds (HTML markers, so they keep their shape and stay above the stations' layer).
+  if (!resMarkers.length) {
+    for (const r of reservoirs) {
+      // MapLibre positions the marker element with its own transform, so the rotated diamond is a child of it.
+      const el = document.createElement("div"), dia = document.createElement("div");
+      el.className = "lw-res"; dia.className = "lw-diamond";
+      dia.style.background = resolveColour(STATUS[r.status[0]]);
+      el.appendChild(dia);
+      const pop = new ml.Popup({ closeButton: false, offset: 10, className: "lw-tip" })
+        .setHTML(`<b>${r.name} reservoir</b><br>${r.status[1]}<br>Rain upstream: ${Math.round(r.past)} mm past 3 days, ${Math.round(r.next)} mm next 3 days`);
+      const m = new ml.Marker({ element: el }).setLngLat([r.lon, r.lat]).setPopup(pop).addTo(map);
+      el.addEventListener("mouseenter", () => { if (!pop.isOpen()) m.togglePopup(); });
+      el.addEventListener("mouseleave", () => { if (pop.isOpen()) m.togglePopup(); });
+      resMarkers.push(m);
+    }
   }
 }
 
@@ -211,9 +224,8 @@ function tables() {
 }
 
 export async function renderRivers() {
-  if (built) { map?.invalidateSize(); return; }
+  if (built) { map?.resize(); return; }
   built = true;
-  L = await loadLeaflet();
   $("rv-status").textContent = "Loading river and rain data…";
   const [rv, rs] = await Promise.allSettled([loadRivers(), loadReservoirs()]);
   rivers = rv.status === "fulfilled" ? rv.value : [];
