@@ -656,12 +656,14 @@ function renderLandslide() {
   card.innerHTML = `<h2 style="margin:0 0 4px">Landslide rain watch</h2>
     <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
     ${head}
-    <p class="sub small" style="margin:0 0 6px"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The last three columns count how many of the five reach each NBRO warning level.</p>
+    <p class="sub small" style="margin:0 0 6px"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level.</p>
     <div class="table-scroll">${scoreTable(rows, [
       { label: "District", get: r => r.name, cls: "sticky" },
       ...Object.keys(rows[0]?.nwp_mm || {}).map(k => ({ label: LS_NAMES[k] || k, num: true, title: LS_FULL[k] || k,
         get: r => { const v = r.nwp_mm?.[k]; return v == null ? `<span class="muted">–</span>` : `<span class="ls-mm${v >= 75 ? " hi" : ""}">${Math.round(v)}</span>`; } })),
       { label: "Highest", num: true, get: r => r.max == null ? "–" : `<b>${Math.round(r.max)} mm</b>` },
+      { label: "Weather Lab: chance ≥ 50 mm", num: true, title: "The Weather Lab's own tested forecast of 50 mm or more (the same as the Heavy-rain risk tab), with the normal chance for the date",
+        get: r => r.p_heavy == null ? "–" : `<b>${pct(r.p_heavy, 1)}</b>${r.p_clim_heavy != null ? `<div class="muted small">normal ${pct(r.p_clim_heavy, 1)}</div>` : ""}` },
       ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]} of ${r.vals.length}</b>` : `<span class="muted">0</span>` })),
       ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
     ], "compact")}</div>
