@@ -372,3 +372,6 @@ path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }
 /* language switch */
 .top-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .lang-switch button { font-size: 13px; padding: 4px 9px; }
+
+.lang-note { max-width: 1120px; margin: 10px auto 0; padding: 8px 14px; border-radius: 10px; font-size: 13.5px;
+  background: color-mix(in oklab, var(--series-1) 12%, var(--surface-1)); color: var(--text-secondary); }

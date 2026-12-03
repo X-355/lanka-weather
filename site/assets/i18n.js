@@ -48,6 +48,11 @@ const D = {
   "How much": ["කොපමණ", "எவ்வளவு"],
   "Elevation": ["උන්නතාංශය", "உயரம்"],
   "district point": ["දිස්ත්‍රික් ලක්ෂ්‍යය", "மாவட்டப் புள்ளி"],
+  "Rain ≥ 1 mm": ["වැසි ≥ මි.මී. 1", "மழை ≥ 1 மி.மீ."], "Heavy ≥ 50 mm": ["තද වැසි ≥ මි.මී. 50", "கனமழை ≥ 50 மி.மீ."],
+  "Chance ≥ 1 mm": ["සම්භාවිතාව ≥ මි.මී. 1", "வாய்ப்பு ≥ 1 மி.மீ."], "Chance ≥ 50 mm": ["සම්භාවිතාව ≥ මි.මී. 50", "வாய்ப்பு ≥ 50 மி.மீ."],
+  "Chance": ["සම්භාවිතාව", "வாய்ப்பு"], "vs normal": ["සාමාන්‍යයට සාපේක්ෂව", "வழக்கத்துடன் ஒப்பிட"], "Rain today": ["අද වැසි", "இன்றைய மழை"],
+  "Tested skill": ["පරීක්ෂිත කුසලතාව", "சோதித்த திறன்"], "Status": ["තත්ත්වය", "நிலை"], "Normal for date": ["දිනයට සාමාන්‍ය", "அந்நாளுக்கு வழக்கம்"],
+  "× normal": ["× සාමාන්‍ය", "× வழக்கம்"], "Heavy days / yr": ["තද වැසි දින / වසර", "கனமழை நாட்கள் / ஆண்டு"],
   "Dry (under 1 mm)": ["වියළි (මි.මී. 1 ට අඩු)", "வறண்டது (1 மி.மீ.க்கும் குறைவு)"],
   "Landslide rain watch": ["නායයෑම් වැසි නිරීක්ෂණය", "நிலச்சரிவு மழைக் கண்காணிப்பு"],
   "Forecasts (mm)": ["අනාවැකි (මි.මී.)", "முன்னறிவிப்புகள் (மி.மீ.)"],
@@ -220,6 +225,12 @@ export function startTranslator() {
     });
   }
   if (col < 0) return;
+  // Until the full translation: say plainly that the longer explanations are still in English.
+  const note = document.createElement("div");
+  note.className = "lang-note";
+  note.textContent = ["මෙම වෙබ් අඩවියේ ප්‍රධාන කොටස් සිංහලෙන් ඇත; දීර්ඝ පැහැදිලි කිරීම් තවමත් ඉංග්‍රීසියෙන් ඇත. සම්පූර්ණ පරිවර්තනය ළඟදීම.",
+    "இந்தத் தளத்தின் முக்கிய பகுதிகள் தமிழில் உள்ளன; விரிவான விளக்கங்கள் இன்னும் ஆங்கிலத்தில் உள்ளன. முழு மொழிபெயர்ப்பு விரைவில்."][col];
+  document.querySelector("header.top")?.after(note);
   document.querySelectorAll("[data-tr]").forEach(el => { const k = el.dataset.tr; if (T[k]) el.innerHTML = T[k][col]; });
   walk(document.body);
   new MutationObserver(ms => {

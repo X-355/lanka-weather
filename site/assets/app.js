@@ -1,4 +1,4 @@
-import { startTranslator, tr } from "./i18n.js?v=dev";
+import { startTranslator, tr, LANG } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
 
@@ -19,7 +19,12 @@ const wkd = iso => new Date(iso + "T00:00:00").toLocaleDateString((window.LOC ||
 const relDay = iso => iso === slISO(0) ? "today" : iso === slISO(1) ? "tomorrow" : iso === slISO(-1) ? "yesterday" : null;
 const forDay = () => { const t = state.forecast?.target_date; return t ? (relDay(t) ?? `on ${wkd(t)}`) : "tomorrow"; };
 // Rain on the day the forecast was made (the day before the target), named by weekday so it never goes stale.
-const obsLabel = () => { const t = state.forecast?.target_date; return t ? `${new Date(shiftISO(t, -1) + "T00:00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long" })}'s rain` : "Rain today"; };
+const obsLabel = () => { const t = state.forecast?.target_date; if (!t) return "Rain today";
+  const d = new Date(shiftISO(t, -1) + "T00:00:00"), w = d.getDay();
+  // own day names, so this works even where the browser lacks Sinhala or Tamil date names
+  if (LANG === "si") return `${["ඉරිදා", "සඳුදා", "අඟහරුවාදා", "බදාදා", "බ්‍රහස්පතින්දා", "සිකුරාදා", "සෙනසුරාදා"][w]} වැසි`;
+  if (LANG === "ta") return `${["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"][w]} மழை`;
+  return `${d.toLocaleDateString("en-GB", { weekday: "long" })}'s rain`; };
 const $ = id => document.getElementById(id);
 
 async function get(name) {
