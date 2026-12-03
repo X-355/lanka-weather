@@ -1,0 +1,414 @@
+{
+ "rule": "(same as the rain amounts): a level is shown only if, on the later half of\nthe professional-forecast period (days the fit never saw),\n  1. its Brier skill against the calendar odds has a 95% range above 0 (whole days resampled), and\n  2. it ranks days with that much NASA IMERG satellite rain better than chance (AUC 95% range above 0.5), and\n  3. the test half has at least 20 such days in ERA5 (fewer is too few to judge).\nA level that fails is not shown as a chance; the site then says how many of the five professional forecasts\nreach that amount, as plain information.",
+ "generated_at": "2026-12-03T16:22:31Z",
+ "fit_period": [
+  "2025-02-18",
+  "2026-01-05"
+ ],
+ "test_period": [
+  "2026-01-06",
+  "2026-11-27"
+ ],
+ "levels": {
+  "75": {
+   "name": "Level 1 (yellow)",
+   "events_fit": 67,
+   "events_test": 20,
+   "events_test_prone": 16,
+   "scores": {
+    "hybrid": {
+     "n": 8050,
+     "base_rate": 0.002484472049689441,
+     "brier": 0.002309944123906152,
+     "bss": 0.05978899405732374,
+     "log_loss": 0.0105169248339111,
+     "auc": 0.9774595267745952,
+     "avg_precision": 0.13171120401541278,
+     "accuracy": 0.9975155279503105,
+     "pod": 0.0,
+     "far": null,
+     "csi": 0.0,
+     "freq_bias": 0.0
+    },
+    "nwp_share": {
+     "n": 8050,
+     "base_rate": 0.002484472049689441,
+     "brier": 0.002817391304347827,
+     "bss": -0.1467560123989562,
+     "log_loss": 0.02048036120161089,
+     "auc": 0.6431382316313824,
+     "avg_precision": 0.017391304347826084,
+     "accuracy": 0.9975155279503105,
+     "pod": 0.0,
+     "far": null,
+     "csi": 0.0,
+     "freq_bias": 0.0
+    }
+   },
+   "bootstrap": {
+    "n_days": 322,
+    "n": 8050,
+    "B": 1000,
+    "skill": {
+     "hybrid": {
+      "bss": 0.0598,
+      "lo": -0.0245,
+      "hi": 0.1103
+     },
+     "nwp_share": {
+      "bss": -0.1468,
+      "lo": -0.5709,
+      "hi": -0.0221
+     }
+    },
+    "diff": {
+     "hybrid - nwp_share": {
+      "est": 0.2065,
+      "lo": 0.0889,
+      "hi": 0.5893,
+      "share_positive": 1.0
+     }
+    }
+   },
+   "reliability": [
+    {
+     "bin_lo": 0.0,
+     "bin_hi": 0.2,
+     "n": 8045,
+     "mean_p": 0.0023097340657401433,
+     "obs_freq": 0.0023617153511497823
+    },
+    {
+     "bin_lo": 0.2,
+     "bin_hi": 0.4,
+     "n": 5,
+     "mean_p": 0.21292079677914746,
+     "obs_freq": 0.2
+    }
+   ],
+   "imerg": {
+    "label": "NASA IMERG \u2265 75 mm",
+    "period": [
+     "2026-01-06",
+     "2026-11-27"
+    ],
+    "n": 8050,
+    "n_days": 322,
+    "towns": 25,
+    "wet_freq_truth": 0.002,
+    "wet_freq_era5": 0.541,
+    "mean_forecast": {
+     "hybrid": 0.002,
+     "nwp_share": 0.003
+    },
+    "agreement_with_era5": 0.461,
+    "ranking": {
+     "auc": {
+      "hybrid": {
+       "auc": 0.9415,
+       "lo": 0.9052,
+       "hi": 0.9706
+      },
+      "nwp_share": {
+       "auc": 0.618,
+       "lo": 0.4941,
+       "hi": 0.7433
+      }
+     },
+     "diff": {
+      "hybrid - nwp_share": {
+       "est": 0.3235,
+       "lo": 0.1966,
+       "hi": 0.4275,
+       "share_positive": 1.0
+      }
+     }
+    },
+    "adjusted": {
+     "fit_period": [
+      "2026-01-06",
+      "2026-06-19"
+     ],
+     "test_period": [
+      "2026-06-20",
+      "2026-11-27"
+     ],
+     "n_days": 161,
+     "n": 4025,
+     "B": 1000,
+     "skill": {
+      "hybrid": {
+       "bss": -0.0878,
+       "lo": -0.5235,
+       "hi": -0.0064
+      },
+      "nwp_share": {
+       "bss": 0.0079,
+       "lo": -0.0313,
+       "hi": 0.0532
+      }
+     },
+     "diff": {
+      "hybrid - nwp_share": {
+       "est": -0.0957,
+       "lo": -0.5661,
+       "hi": -0.011,
+       "share_positive": 0.01
+      }
+     }
+    }
+   },
+   "at_30pct": {
+    "warned_days": 0,
+    "came_true": 0,
+    "caught": 0,
+    "events": 20
+   },
+   "decision": {
+    "skill_ok": false,
+    "imerg_ok": true,
+    "enough_events": true,
+    "show": false
+   }
+  },
+  "100": {
+   "name": "Level 2 (amber)",
+   "events_fit": 44,
+   "events_test": 7,
+   "events_test_prone": 7,
+   "scores": {
+    "hybrid": {
+     "n": 8050,
+     "base_rate": 0.0008695652173913044,
+     "brier": 0.0008744052963529374,
+     "bss": -0.009214293104182314,
+     "log_loss": 0.00519270170286772,
+     "auc": 0.969769631090034,
+     "avg_precision": 0.015748607536330138,
+     "accuracy": 0.9991304347826087,
+     "pod": 0.0,
+     "far": null,
+     "csi": 0.0,
+     "freq_bias": 0.0
+    },
+    "nwp_share": {
+     "n": 8050,
+     "base_rate": 0.0008695652173913044,
+     "brier": 0.0010732919254658386,
+     "bss": -0.2387637133161038,
+     "log_loss": 0.00850267690822066,
+     "auc": 0.5684978952416475,
+     "avg_precision": 0.0037215320910973086,
+     "accuracy": 0.9991304347826087,
+     "pod": 0.0,
+     "far": null,
+     "csi": 0.0,
+     "freq_bias": 0.0
+    }
+   },
+   "bootstrap": {
+    "n_days": 322,
+    "n": 8050,
+    "B": 1000,
+    "skill": {
+     "hybrid": {
+      "bss": -0.0092,
+      "lo": -0.1863,
+      "hi": 0.0074
+     },
+     "nwp_share": {
+      "bss": -0.2388,
+      "lo": -2.4462,
+      "hi": -0.0496
+     }
+    },
+    "diff": {
+     "hybrid - nwp_share": {
+      "est": 0.2295,
+      "lo": 0.0501,
+      "hi": 2.3034,
+      "share_positive": 1.0
+     }
+    }
+   },
+   "reliability": [
+    {
+     "bin_lo": 0.0,
+     "bin_hi": 0.2,
+     "n": 8050,
+     "mean_p": 0.0010153141325583864,
+     "obs_freq": 0.0008695652173913044
+    }
+   ],
+   "imerg": {
+    "label": "NASA IMERG \u2265 100 mm",
+    "period": [
+     "2026-01-06",
+     "2026-11-27"
+    ],
+    "n": 8050,
+    "n_days": 322,
+    "towns": 25,
+    "wet_freq_truth": 0.0,
+    "wet_freq_era5": 0.541,
+    "mean_forecast": {
+     "hybrid": 0.001,
+     "nwp_share": 0.001
+    },
+    "agreement_with_era5": 0.459,
+    "ranking": {
+     "auc": {
+      "hybrid": {
+       "auc": 0.9597,
+       "lo": 0.9173,
+       "hi": 0.9917
+      },
+      "nwp_share": {
+       "auc": 0.6637,
+       "lo": 0.4961,
+       "hi": 0.9975
+      }
+     },
+     "diff": {
+      "hybrid - nwp_share": {
+       "est": 0.296,
+       "lo": -0.0072,
+       "hi": 0.4763,
+       "share_positive": 0.892
+      }
+     }
+    },
+    "adjusted": {
+     "fit_period": [
+      "2026-01-06",
+      "2026-06-19"
+     ],
+     "test_period": [
+      "2026-06-20",
+      "2026-11-27"
+     ],
+     "n_days": 161,
+     "n": 4025,
+     "B": 1000,
+     "skill": {
+      "hybrid": {
+       "bss": -0.0101,
+       "lo": -5.9362,
+       "hi": 0.0122
+      },
+      "nwp_share": {
+       "bss": 0.0058,
+       "lo": 0.0026,
+       "hi": 0.9715
+      }
+     },
+     "diff": {
+      "hybrid - nwp_share": {
+       "est": -0.0159,
+       "lo": -6.9042,
+       "hi": 0.0073,
+       "share_positive": 0.119
+      }
+     }
+    }
+   },
+   "at_30pct": {
+    "warned_days": 0,
+    "came_true": 0,
+    "caught": 0,
+    "events": 7
+   },
+   "decision": {
+    "skill_ok": false,
+    "imerg_ok": true,
+    "enough_events": false,
+    "show": false
+   }
+  },
+  "150": {
+   "name": "Level 3 (red)",
+   "events_fit": 12,
+   "events_test": 0,
+   "events_test_prone": 0,
+   "scores": {
+    "hybrid": {
+     "n": 8050,
+     "base_rate": 0.0,
+     "brier": 3.732069196185951e-07,
+     "bss": -0.9585776626902416,
+     "log_loss": 0.00018125146442080932,
+     "auc": null,
+     "avg_precision": null,
+     "accuracy": 1.0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "freq_bias": null
+    },
+    "nwp_share": {
+     "n": 8050,
+     "base_rate": 0.0,
+     "brier": 2.4844720496894414e-05,
+     "bss": -129.38427757644206,
+     "log_loss": 0.0002385413645034569,
+     "auc": null,
+     "avg_precision": null,
+     "accuracy": 1.0,
+     "pod": null,
+     "far": null,
+     "csi": null,
+     "freq_bias": null
+    }
+   },
+   "bootstrap": {
+    "n_days": 322,
+    "n": 8050,
+    "B": 1000,
+    "skill": {
+     "hybrid": {
+      "bss": -0.9586,
+      "lo": -3.5773,
+      "hi": 0.4989
+     },
+     "nwp_share": {
+      "bss": -129.3843,
+      "lo": -249.6683,
+      "hi": -28.0403
+     }
+    },
+    "diff": {
+     "hybrid - nwp_share": {
+      "est": 128.4257,
+      "lo": 26.4848,
+      "hi": 249.8669,
+      "share_positive": 0.993
+     }
+    }
+   },
+   "reliability": [
+    {
+     "bin_lo": 0.0,
+     "bin_hi": 0.2,
+     "n": 8050,
+     "mean_p": 0.00010103484700256002,
+     "obs_freq": 0.0
+    }
+   ],
+   "imerg": {
+    "error": "too few satellite days at this amount to check"
+   },
+   "at_30pct": {
+    "warned_days": 0,
+    "came_true": 0,
+    "caught": 0,
+    "events": 0
+   },
+   "decision": {
+    "skill_ok": false,
+    "imerg_ok": false,
+    "enough_events": false,
+    "show": false
+   }
+  }
+ }
+}

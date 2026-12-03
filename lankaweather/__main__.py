@@ -66,6 +66,10 @@ def main(argv=None) -> int:
         from .amounts import run
         out = run()
         print(json.dumps({k: v["decision"] for k, v in out["thresholds"].items()}, indent=1))
+    elif c == "landslide":
+        from .landslide import run
+        out = run()
+        print(json.dumps({k: {"events_test": v["events_test"], **v["decision"]} for k, v in out["levels"].items()}, indent=1))
     elif c == "amounts-tonight":
         from .predict import amounts_tonight
         amounts_tonight()

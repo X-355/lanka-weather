@@ -613,9 +613,43 @@ function renderChecker() {
   });
 }
 
-renderers.forecast = () => { renderForecastCards(); renderLedger(); renderScoreboards(); renderChecker(); };
+renderers.forecast = () => { renderForecastCards(); renderLandslide(); renderLedger(); renderScoreboards(); renderChecker(); };
 // Pages left open past midnight: redraw the day words ("tomorrow" becomes "today") when the date changes.
 { let day = slISO(0); setInterval(() => { if (slISO(0) !== day) { day = slISO(0); if (state.forecast) { renderForecastCards(); renderMap(); renderDistrictPanel(); } } }, 60e3); }
+
+// ------------------------------------------------------------------ landslide rain watch
+// NBRO issues landslide warnings when rain in the past 24 hours passes 75 / 100 / 150 mm. For the landslide-prone
+// districts: how much rain each professional forecast gives tomorrow, and how many reach each level. A tested chance
+// appears only for levels that passed their test fixed in advance (forecast.landslide.show).
+const LS = [["75", "Level 1", "yellow", "var(--warning)"], ["100", "Level 2", "amber", "var(--serious)"], ["150", "Level 3", "red", "var(--critical)"]];
+const LS_NAMES = { ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ecmwf_aifs025_single: "ECMWF AI", gem_global: "GEM" };
+function renderLandslide() {
+  const f = state.forecast, L = f?.landslide, card = $("fc-landslide");
+  if (!L || !f.towns.some(t => t.nwp_mm)) { card.hidden = true; return; }
+  card.hidden = false;
+  const rows = f.towns.filter(t => L.prone.includes(t.town)).map(t => {
+    const vals = Object.values(t.nwp_mm || {}).filter(v => v != null);
+    const top = LS.filter(([T]) => (t[`nwp_n_${T}`] ?? 0) >= 1).at(-1);
+    return { ...t, vals, max: vals.length ? Math.max(...vals) : null, top };
+  }).sort((a, b) => (b.max ?? -1) - (a.max ?? -1));
+  const any = rows.filter(r => r.top);
+  const head = any.length
+    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least one professional forecast reaching NBRO warning amounts ${forDay()}: ${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}.</p>`
+    : `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`;
+  const tested = LS.filter(([T]) => L.show?.[T]);
+  card.innerHTML = `<h2 style="margin:0 0 4px">Landslide rain watch</h2>
+    <p class="sub" style="margin:0 0 10px">NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: ${forDay()}'s rain in the landslide-prone districts from five professional forecasts.</p>
+    ${head}
+    <div class="table-scroll">${scoreTable(rows, [
+      { label: "District", get: r => r.name, cls: "sticky" },
+      { label: "Forecasts (mm)", get: r => Object.entries(r.nwp_mm || {}).map(([k, v]) => `<span class="ls-mm${v >= 75 ? " hi" : ""}" title="${LS_NAMES[k] || k}">${v == null ? "–" : Math.round(v)}</span>`).join("") },
+      { label: "Highest", num: true, get: r => r.max == null ? "–" : `<b>${Math.round(r.max)} mm</b>` },
+      ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]} of ${r.vals.length}</b>` : `<span class="muted">0</span>` })),
+      ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
+    ], "compact")}</div>
+    <p class="sub small" style="margin:8px 0 0">Order of forecasts: ${Object.keys(rows[0]?.nwp_mm || {}).map(k => LS_NAMES[k] || k).join(", ")}. These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division. <b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b> ${tested.length ? "" : `A tested chance isn't shown yet: on ${L.test_period ? `${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)}` : "recent"} days the models never saw, such heavy days were too few to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs monthly as more heavy days build up.`}</p>`;
+}
+const badgeLS = ([, lvl, colour, css]) => `<span class="status"><span class="dot" style="background:${css}"></span>${lvl} (${colour})</span>`;
 
 // ------------------------------------------------------------------ monsoon
 const SEASON_ORDER = ["NEM", "FIM", "SWM", "SIM"];

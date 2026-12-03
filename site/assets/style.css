@@ -339,3 +339,6 @@ table.data.compact td.sticky .small { display: block; }
 path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }
 
 .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+.ls-mm { display: inline-block; min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+.ls-mm.hi { color: var(--critical); font-weight: 650; }

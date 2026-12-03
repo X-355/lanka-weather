@@ -1,0 +1,81 @@
+{
+ "specs": {
+  "75": {
+   "inputs": [
+    "logit_p_heavy",
+    "log1p_ecmwf_ifs025",
+    "log1p_gfs_seamless",
+    "log1p_icon_seamless",
+    "log1p_ecmwf_aifs025_single",
+    "log1p_gem_global"
+   ],
+   "coef": [
+    0.587482,
+    -0.27252,
+    0.464144,
+    0.010123,
+    1.969721,
+    0.038653
+   ],
+   "intercept": -8.729549
+  },
+  "100": {
+   "inputs": [
+    "logit_p_heavy",
+    "log1p_ecmwf_ifs025",
+    "log1p_gfs_seamless",
+    "log1p_icon_seamless",
+    "log1p_ecmwf_aifs025_single",
+    "log1p_gem_global"
+   ],
+   "coef": [
+    0.379639,
+    -0.085484,
+    0.331115,
+    -0.145105,
+    2.672075,
+    -0.106783
+   ],
+   "intercept": -12.038104
+  },
+  "150": {
+   "inputs": [
+    "logit_p_heavy",
+    "log1p_ecmwf_ifs025",
+    "log1p_gfs_seamless",
+    "log1p_icon_seamless",
+    "log1p_ecmwf_aifs025_single",
+    "log1p_gem_global"
+   ],
+   "coef": [
+    0.176998,
+    1.23264,
+    0.016185,
+    1.13939,
+    0.842234,
+    -0.089732
+   ],
+   "intercept": -16.504508
+  }
+ },
+ "prone": [
+  "badulla",
+  "colombo",
+  "galle",
+  "gampaha",
+  "kalutara",
+  "kandy",
+  "kegalle",
+  "kurunegala",
+  "matale",
+  "matara",
+  "monaragala",
+  "nuwara_eliya",
+  "ratnapura"
+ ],
+ "show": {
+  "75": false,
+  "100": false,
+  "150": false
+ }
+}

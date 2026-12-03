@@ -20,7 +20,7 @@ from .features import SEASON_NAMES, SEASON_OF_MONTH, build, build_points
 from .fetch import fetch_live, fetch_live_places, load_history, load_places
 from .http import Client
 from .metrics import scores
-from . import amounts, hybrid, livenwp
+from . import amounts, hybrid, landslide, livenwp
 
 log = logging.getLogger(__name__)
 
@@ -150,6 +150,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
     today = add_hybrid(today.assign(key=today["town"]), nwp)
     A = amounts.load()
     today = amounts.add(today, today, A)
+    today = landslide.add(today, landslide.load())
     for T in amounts.THRESHOLDS:   # normal chance of ≥ T mm for the date (training years), for the map's amount bands
         today[f"p_clim_{T}"] = np.nan
         if A is not None:
@@ -208,6 +209,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
         "archive_lead_h": list(livenwp.ARCHIVE_LEAD_HOURS),
         # which professional models the saved hybrid actually uses (its inputs after the Weather Lab probability)
         "amounts": amounts_meta(A),
+        "landslide": landslide_meta(),
         "hybrid_models": [hybrid.LEGACY.get(n, "nwp_" + n.removeprefix("log1p_"))[4:]
                           for n in (hybrid.load_spec() or {}).get("rain", {}).get("inputs", [])[1:]],
         "towns": [
@@ -218,7 +220,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
              "method": r.method, "p_base": round(float(r.p_base), 3),
              "ecmwf_mm": None if pd.isna(r.nwp_ecmwf_ifs025) else round(float(r.nwp_ecmwf_ifs025), 1),
              "p_ecmwf_ens": None if pd.isna(r.p_ecmwf_ens) else round(float(r.p_ecmwf_ens), 3),
-             **amount_fields(r),
+             **amount_fields(r), **landslide_fields(r),
              **{f"p_clim_{T}": None if pd.isna(getattr(r, f"p_clim_{T}")) else round(float(getattr(r, f"p_clim_{T}")), 4)
                 for T in amounts.THRESHOLDS}}
             for r in today.itertuples()
@@ -422,11 +424,42 @@ def amounts_tonight() -> dict:
                 p["p_10"], p["p_25"] = q["p_10"], q["p_25"]
     except Exception as e:
         log.warning("town amounts failed: %s", e)
+    lt = landslide.add(today.assign(p_base_heavy=today["town"].map(L["p_base_heavy"]).astype(float)), landslide.load()).set_index("town")
+    for t in f["towns"]:
+        if t["town"] in lt.index:
+            t.update(landslide_fields(lt.loc[t["town"]]))
+    f["landslide"] = landslide_meta()
     f["amounts"] = amounts_meta(A)
     f["amounts_added_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (SITE_DATA / "forecast.json").write_text(json.dumps(f, indent=1))
     log.info("amounts added to the forecast for %s", f["target_date"])
     return f
+
+
+def landslide_fields(r) -> dict:
+    """Landslide rain watch per district: the five professional forecasts' rain (mm), how many reach each NBRO
+    amount, and the tested chance where a level passed its test."""
+    g = lambda c: None if pd.isna(getattr(r, c, np.nan)) else float(getattr(r, c))
+    out = {"nwp_mm": {c[4:]: (None if g(c) is None else round(g(c), 1)) for c in hybrid.NWP}}
+    for T in landslide.LEVELS:
+        n, p = g(f"nwp_n_{T}"), g(f"p_{T}")
+        out[f"nwp_n_{T}"] = None if n is None else int(n)
+        out[f"p_{T}"] = None if p is None else round(p, 4)
+    return out
+
+
+def landslide_meta() -> dict | None:
+    L = landslide.load()
+    if L is None:
+        return None
+    rep = {}
+    try:
+        rep = json.loads((REPORTS / "landslide.json").read_text())
+    except Exception:
+        pass
+    return {"prone": L["prone"], "show": L["show"], "test_period": rep.get("test_period"),
+            "levels": {k: {"name": v["name"], "events_test": v["events_test"], "decision": v["decision"]}
+                       for k, v in (rep.get("levels") or {}).items()}}
 
 
 def amount_fields(r) -> dict:
