@@ -521,6 +521,14 @@ function renderScoreboards() {
     ] });
     // Beside the chart, the same thing in words for the published forecast.
     const rows = FR.hybrid.filter(b => b.n >= 20);
+    // Say it plainly when most groups lean the same way (3 points or more).
+    const lean = rs => {
+      const d = rs.map(b => 100 * (b.obs_freq - b.mean_p)), lo = d.filter(x => x <= -3).length, hi = d.filter(x => x >= 3).length;
+      if (Math.max(lo, hi) < rs.length / 2) return "";
+      const sel = d.filter(x => lo > hi ? x <= -3 : x >= 3).map(Math.abs);
+      return lo > hi ? ` Here it does: in ${lo} of the ${rs.length} groups it rained ${Math.round(Math.min(...sel))}–${Math.round(Math.max(...sel))} points less often than said, so the middle chances run a little high.`
+        : ` Here it does: in ${hi} of the ${rs.length} groups it rained ${Math.round(Math.min(...sel))}–${Math.round(Math.max(...sel))} points more often than said, so the middle chances run a little low.`;
+    };
     const gap = b => { const d = b.obs_freq - b.mean_p; return Math.abs(d) < 0.03 ? `<span class="muted">about right</span>` : d < 0 ? `${Math.round(-100 * d)} pts less` : `${Math.round(100 * d)} pts more`; };
     $("fc-reliability-table").innerHTML = `<h3 style="margin:0 0 6px;font-size:15px">The published forecast, in plain numbers</h3>` +
       scoreTable(rows, [
@@ -529,7 +537,7 @@ function renderScoreboards() {
         { label: "Gap", num: true, get: gap },
         { label: "Days", num: true, get: b => b.n.toLocaleString((window.LOC || "en-GB")), title: "District-days in this group" },
       ], "compact") +
-      `<p class="sub small" style="margin:8px 0 0">“Days” counts district-days on the later test period. A gap of a few points is normal; a steady lean one way means the percentages run a little high or low.</p>`;
+      `<p class="sub small" style="margin:8px 0 0">“Days” counts district-days on the later test period. A gap of a few points is normal; a steady lean one way means the percentages run a little high or low.${lean(rows)}</p>`;
   } else {
     $("fc-reliability-table").innerHTML = "";
     reliability($("fc-reliability"), { series: [

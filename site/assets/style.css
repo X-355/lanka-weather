@@ -390,3 +390,8 @@ details.explain { border: 1px solid var(--border); border-radius: 12px; padding:
 details.explain summary { cursor: pointer; font-weight: 600; }
 details.explain ul { margin: 8px 0 2px; padding-left: 20px; color: var(--text-2, inherit); }
 details.explain li { margin: 6px 0; line-height: 1.5; }
+
+/* phones: nothing may push the page sideways */
+.grid > * { min-width: 0; }
+.controls label { min-width: 0; max-width: 100%; }
+#ck-result, #wx-health { overflow-x: auto; }
