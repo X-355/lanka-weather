@@ -1,0 +1,20 @@
+name: Check - live forecasts available for the hybrid's models
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: |
+          python - <<'PY'
+          import pandas as pd
+          from lankaweather import livenwp
+          from lankaweather.http import Client
+          livenwp.MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless", "ecmwf_aifs025_single", "gem_global"]
+          pts = pd.DataFrame({"key": ["colombo", "jaffna", "ratnapura"], "lat": [6.93, 9.66, 6.68], "lon": [79.85, 80.02, 80.40]})
+          tgt = pd.Timestamp.now(tz="Asia/Colombo").normalize().tz_localize(None) + pd.Timedelta(days=1)
+          print(livenwp.deterministic(Client(budget=50), pts, tgt).to_string())
+          PY
