@@ -58,6 +58,7 @@ function addFrameLayer(source, max) {
   const id = `lw-f${seq++}`;
   map.addSource(id, source);
   map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": 0, "raster-fade-duration": 0 } }, "lw-dist-fill");
+  liveIds.add(id);
   return { id, max };
 }
 const wms = (layer, time, px = 256) => `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png` +
@@ -297,9 +298,15 @@ async function buildNowcast(times) {
   return { frames: out, check, speed, dir, until: out.at(-1).t };
 }
 
+// Every frame layer this page has added, so a newer load can sweep away anything an older one left behind.
+const liveIds = new Set();
+function dropLayer(id) { if (map.getLayer(id)) map.removeLayer(id); if (map.getSource(id)) map.removeSource(id); liveIds.delete(id); }
+let buildGen = 0;
 async function rebuild(keepPlaying = true) {
+  // Only the newest load may add frames: an older one that is still downloading gives up at its next step.
+  const gen = ++buildGen, stale = () => gen !== buildGen;
   play(false);
-  frames.forEach(f => f.layers.forEach(l => { map.removeLayer(l.id); map.removeSource(l.id); }));
+  [...liveIds].forEach(dropLayer);
   frames = [];
   ui.time.textContent = "Loading imagery…";
   let times = [];
@@ -308,6 +315,7 @@ async function rebuild(keepPlaying = true) {
   } catch (e) {
     ui.time.textContent = "Couldn't reach the satellite service. Try again in a few minutes.";
   }
+  if (stale()) return;
   lastObs = times.length ? +times.at(-1) : 0;
   frames = times.map(t => {
     const ls = [];
@@ -320,12 +328,13 @@ async function rebuild(keepPlaying = true) {
   ncInfo = null;
   if (nowcast && times.length) {
     ui.time.textContent = "Measuring cloud motion…";
-    try { ncInfo = await buildNowcast(times); if (ncInfo) frames.push(...ncInfo.frames); }
-    catch (e) { ncInfo = { error: true }; }
+    try { const nc = await buildNowcast(times); if (stale()) return; ncInfo = nc; if (ncInfo) frames.push(...ncInfo.frames); }
+    catch (e) { if (stale()) return; ncInfo = { error: true }; }
   }
   if (future) {
     try {
       const fc = await loadForecast();
+      if (stale()) return;
       const after = ncInfo?.until ? +ncInfo.until + 30 * 60e3 : Date.now() + 20 * 60e3;   // the model takes over after the nowcast
       fc.times.forEach((t, h) => {
         if (t <= after || t > Date.now() + (FC_HOURS + 0.5) * 3600e3) return; // next 12 hours only
@@ -339,6 +348,7 @@ async function rebuild(keepPlaying = true) {
   const t0 = Date.now();
   await new Promise(res => {
     const tick = () => {
+      if (stale()) return res();
       const done = ids.filter(id => map.getSource(id) && map.isSourceLoaded(id)).length;
       ui.time.textContent = `Loading pictures… ${done} of ${ids.length}`;
       if (done >= ids.length || Date.now() - t0 > 15000) return res();
@@ -346,6 +356,9 @@ async function rebuild(keepPlaying = true) {
     };
     tick();
   });
+  if (stale()) return;
+  const keep = new Set(frames.flatMap(f => f.layers.map(l => l.id)));
+  [...liveIds].filter(id => !keep.has(id)).forEach(dropLayer);   // anything an older, slower load added late
   ui.slider.max = frames.length - 1;
   ui.legend.innerHTML = legendHTML();
   ui.note.innerHTML = rain === "imerg"
