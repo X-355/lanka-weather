@@ -126,10 +126,27 @@ def fit_production(test: pd.DataFrame) -> dict | None:
         return None
     out = {"rain": to_dict(fit(d, "p_rain", "y_rain"), "p_rain"),
            "heavy": to_dict(fit(d, "p_heavy", "y_heavy"), "p_heavy"),
+           **fallback3(test),
            "ecmwf_cal_rain": to_dict(fit(d, None, "y_rain"), None),
            "fit_period": [str(d["target_date"].min().date()), str(d["target_date"].max().date())], "n": int(len(d))}
     MODELS.mkdir(exist_ok=True)
     (MODELS / "hybrid.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
+def fallback3(test: pd.DataFrame) -> dict:
+    """The earlier 3-model hybrid (ECMWF, GFS, ICON), kept for nights when a newer model (AIFS, GEM) doesn't arrive
+    for a district: losing one model then costs only that model, not all five. Fitted on every day with the three."""
+    d = test.dropna(subset=BASE3).copy()
+    if len(d) < 2000:
+        return {}
+    X = lambda df, pcol: np.c_[_logit(df[pcol]), *[_lg(df[c]) for c in BASE3]]
+    out = {}
+    for key, pcol, y in (("rain3", "p_rain", "y_rain"), ("heavy3", "p_heavy", "y_heavy")):
+        m = LogisticRegression(C=1.0, max_iter=1000).fit(X(d, pcol), d[y].astype(int))
+        out[key] = {"inputs": ["logit_p"] + [f"log1p_{c[4:]}" for c in BASE3],
+                    "coef": [round(float(c), 6) for c in m.coef_[0]], "intercept": round(float(m.intercept_[0]), 6),
+                    "fit_period": [str(d["target_date"].min().date()), str(d["target_date"].max().date())]}
     return out
 
 

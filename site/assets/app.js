@@ -259,12 +259,19 @@ function runNote(f) {
 const NWP_NAMES = { ecmwf_ifs025: "ECMWF", ecmwf_aifs025_single: "ECMWF's AI model AIFS", gfs_seamless: "GFS", icon_seamless: "ICON", gem_global: "Canada's GEM" };
 function methodNote(towns) {
   if (!towns.some(t => t.method)) return "";
-  const hy = towns.filter(t => t.method === "hybrid").length;
+  const hy = towns.filter(t => t.method === "hybrid").length, h3 = towns.filter(t => t.method === "hybrid3").length;
   const ms = (state.forecast?.hybrid_models?.length ? state.forecast.hybrid_models : ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"]).map(m => NWP_NAMES[m] || m);
   const list = ms.length > 1 ? ms.slice(0, -1).join(", ") + " and " + ms.at(-1) : ms[0];
+  // Which professional forecasts didn't arrive tonight, said in words (the record keeps the method per district).
+  const miss = Object.entries(state.forecast?.nwp_missing || {}).map(([m, ts]) => `${NWP_NAMES[m] || m} (${ts.length === towns.length ? "all districts" : `${ts.length} district${ts.length > 1 ? "s" : ""}`})`);
+  const missText = miss.length ? ` Didn't arrive tonight: ${miss.join(", ")}.` : "";
   if (hy === towns.length) return ` <span class="muted">Method: hybrid, the Weather Lab model corrected with ${ms.length} professional rain forecasts for the same day (${list}).</span>`;
-  if (hy === 0) return ` <span class="status"><span class="dot" style="background:var(--warning)"></span><b>Tonight: Weather Lab alone.</b></span> <span class="muted">The professional forecasts the hybrid needs weren't available when this was issued, so these are the model's own probabilities. The record shows which method made each forecast.</span>`;
-  return ` <span class="muted">Method: hybrid for ${hy} of ${towns.length} districts; the rest (marked) are Weather Lab alone because a professional forecast was missing.</span>`;
+  if (hy + h3 === 0) return ` <span class="status"><span class="dot" style="background:var(--warning)"></span><b>Tonight: Weather Lab alone.</b></span> <span class="muted">The professional forecasts the hybrid needs weren't available when this was issued, so these are the model's own probabilities.${missText} The record shows which method made each forecast.</span>`;
+  const parts = [`the full hybrid (${ms.length} forecasts) for ${hy} of ${towns.length} districts`];
+  if (h3) parts.push(`the earlier 3-model hybrid (ECMWF, GFS and ICON) for ${h3}`);
+  const wl = towns.length - hy - h3;
+  if (wl) parts.push(`Weather Lab alone for ${wl}`);
+  return ` <span class="status"><span class="dot" style="background:var(--warning)"></span><b>Not every professional forecast arrived.</b></span> <span class="muted">Method tonight: ${parts.join("; ")} (marked in the list).${missText}</span>`;
 }
 
 function renderForecastCards() {
@@ -304,7 +311,7 @@ function renderRank() {
     const vs = heavy ? `${d >= 0 ? "+" : "−"}${(100 * Math.abs(d)).toFixed(1)}` : `${Math.abs(d) < 0.005 ? "±" : d > 0 ? "+" : "−"}${Math.round(100 * Math.abs(d))}`;
     return `<button class="rank-row${selectedDistrict === t.town ? " sel" : ""}" data-k="${t.town}" role="listitem"
       aria-label="${t.name}: ${pct(v, heavy ? 1 : 0)} chance, normal ${pct(n, heavy ? 1 : 0)}">
-      <span class="nm">${t.name}${t.method === "model" && f.towns.some(x => x.method === "hybrid") ? ' <span class="muted" title="Weather Lab alone: no professional forecast">*</span>' : ""}</span>
+      <span class="nm">${t.name}${t.method === "model" && f.towns.some(x => x.method !== "model") ? ' <span class="muted" title="Weather Lab alone: no professional forecast">*</span>' : t.method === "hybrid3" ? ' <span class="muted" title="Earlier 3-model hybrid: a newer professional forecast was missing">†</span>' : ""}</span>
       <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${st ? `background:${st.color}` : B ? `background:${B.colour}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
       <span class="num pc">${pct(v, heavy ? 1 : 0)}</span>
       <span class="num vs ${d > (heavy ? 0.005 : 0.08) ? "up" : d < -(heavy ? 0.005 : 0.08) ? "down" : ""}">${vs} pts</span>
@@ -337,7 +344,8 @@ function renderRank() {
     $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
   $("fc-rank-note").innerHTML = `Bar: the forecast's chance for ${wkd(f.target_date)}${heavy ? ", on its own scale because heavy-rain chances are small" : ""}. Tick: what's normal for this date. “vs normal” is the difference in percentage points.` +
-    (f.towns.some(t => t.method === "model") && f.towns.some(t => t.method === "hybrid") ? " * Weather Lab alone: the professional forecast was missing." : "");
+    (f.towns.some(t => t.method === "model") && f.towns.some(t => t.method !== "model") ? " * Weather Lab alone: the professional forecast was missing." : "") +
+    (f.towns.some(t => t.method === "hybrid3") ? " † Earlier 3-model hybrid: AIFS or GEM was missing." : "");
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("#fc-sort button");

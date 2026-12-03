@@ -7,6 +7,7 @@ out-of-sample track record that cannot be tuned after the fact.
 from __future__ import annotations
 
 import json
+import os
 import logging
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -68,7 +69,23 @@ def add_hybrid(df: pd.DataFrame, nwp: pd.DataFrame | None) -> pd.DataFrame:
     hh = hybrid.apply(spec["heavy"], df["p_base_heavy"], *args)
     ok = ~np.isnan(hr)
     df.loc[ok, "p_rain"], df.loc[ok, "p_heavy"], df.loc[ok, "method"] = hr[ok], hh[ok], "hybrid"
+    # A newer model (AIFS, GEM) missing for a district: use the earlier 3-model hybrid there, not Weather Lab alone.
+    if "rain3" in spec and (~ok).any():
+        r3 = hybrid.apply(spec["rain3"], df["p_base"], *args)
+        h3 = hybrid.apply(spec["heavy3"], df["p_base_heavy"], *args)
+        k = ~ok & ~np.isnan(r3)
+        df.loc[k, "p_rain"], df.loc[k, "p_heavy"], df.loc[k, "method"] = r3[k], h3[k], "hybrid3"
     return df
+
+
+def nwp_missing(df: pd.DataFrame) -> dict:
+    """Which professional models didn't arrive, and for which districts (for the site and the run log)."""
+    out = {}
+    for c in hybrid.NWP:
+        miss = df["town"][df[c].isna()].tolist() if c in df else df["town"].tolist()
+        if miss:
+            out[c[4:]] = miss
+    return out
 
 
 def load_models():
@@ -122,6 +139,12 @@ def run(offline: bool = False, force: bool = False) -> dict:
         now = datetime.now(tz)
         # A forecast for tomorrow should use an (almost) complete "today". GitHub sometimes starts scheduled
         # jobs hours late; a run that slips past midnight would then be forecasting a day already under way.
+        # A run started by hand after the evening window would only add an "off-schedule" set that scores nothing
+        # in the headline; data still refreshes, but no forecast is saved unless forced (--force).
+        if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and now.hour >= LATEST_HOUR and not force:
+            log.warning("manual run at %s, after the %02d:00 window: refreshing data only, no forecast saved "
+                        "(re-run before %02d:00, or use the one-off amounts job)", now.strftime("%H:%M"), LATEST_HOUR, LATEST_HOUR)
+            return {}
         if not (EARLIEST_HOUR <= now.hour) and not force:
             log.warning("local time %s is outside the issuing window (from %02d:00); not issuing a forecast",
                         now.strftime("%H:%M"), EARLIEST_HOUR)
@@ -208,6 +231,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
         "nwp_runs": runs,
         "archive_lead_h": list(livenwp.ARCHIVE_LEAD_HOURS),
         # which professional models the saved hybrid actually uses (its inputs after the Weather Lab probability)
+        "nwp_missing": nwp_missing(today),
         "amounts": amounts_meta(A),
         "landslide": landslide_meta(),
         "hybrid_models": [hybrid.LEGACY.get(n, "nwp_" + n.removeprefix("log1p_"))[4:]
@@ -234,6 +258,8 @@ def run(offline: bool = False, force: bool = False) -> dict:
     SITE_DATA.mkdir(parents=True, exist_ok=True)
     (SITE_DATA / "forecast.json").write_text(json.dumps(out, indent=1))
     log.info("forecast for %s issued (%d towns)", out["target_date"], len(out["towns"]))
+    if out["nwp_missing"]:
+        log.warning("professional forecasts missing tonight: %s", {k: len(v) for k, v in out["nwp_missing"].items()})
     return out
 
 

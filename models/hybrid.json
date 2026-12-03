@@ -50,5 +50,43 @@
   "2025-02-18",
   "2026-11-27"
  ],
- "n": 16200
+ "n": 16200,
+ "rain3": {
+  "inputs": [
+   "logit_p",
+   "log1p_ecmwf_ifs025",
+   "log1p_gfs_seamless",
+   "log1p_icon_seamless"
+  ],
+  "coef": [
+   0.56338,
+   1.286685,
+   0.506903,
+   0.35946
+  ],
+  "intercept": -1.991516,
+  "fit_period": [
+   "2024-02-05",
+   "2026-11-27"
+  ]
+ },
+ "heavy3": {
+  "inputs": [
+   "logit_p",
+   "log1p_ecmwf_ifs025",
+   "log1p_gfs_seamless",
+   "log1p_icon_seamless"
+  ],
+  "coef": [
+   0.640831,
+   1.063433,
+   0.281584,
+   0.20737
+  ],
+  "intercept": -4.787197,
+  "fit_period": [
+   "2024-02-05",
+   "2026-11-27"
+  ]
+ }
 }
