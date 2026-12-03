@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0+20261202",
-  "trained_at": "2026-12-02T17:05:31Z",
+  "version": "0.1.0+20261203",
+  "trained_at": "2026-12-03T12:54:09Z",
   "data_source": "Open-Meteo ERA5 reanalysis",
   "features": [
     "precip",
@@ -100,7 +100,7 @@
   },
   "data_range": [
     "1980-01-01",
-    "2026-11-26"
+    "2026-11-27"
   ],
   "split": {
     "train": [
@@ -113,13 +113,13 @@
     ],
     "test": [
       "2022-01-01",
-      "2026-11-26"
+      "2026-11-27"
     ]
   },
   "rows": {
     "train": 356100,
     "valid": 27400,
-    "test": 44775
+    "test": 44800
   },
   "best_iteration": {
     "y_rain": 963,
@@ -160,46 +160,54 @@
     "rain": {
       "inputs": [
         "logit_p",
-        "log1p_ecmwf",
-        "log1p_gfs",
-        "log1p_icon"
+        "log1p_ecmwf_ifs025",
+        "log1p_gfs_seamless",
+        "log1p_icon_seamless",
+        "log1p_ecmwf_aifs025_single",
+        "log1p_gem_global"
       ],
       "coef": [
-        0.562966,
-        1.285509,
-        0.508489,
-        0.367645
+        0.421832,
+        0.298363,
+        0.166868,
+        0.114862,
+        2.386056,
+        -0.174911
       ],
-      "intercept": -1.99337
+      "intercept": -3.057773
     },
     "heavy": {
       "inputs": [
         "logit_p",
-        "log1p_ecmwf",
-        "log1p_gfs",
-        "log1p_icon"
+        "log1p_ecmwf_ifs025",
+        "log1p_gfs_seamless",
+        "log1p_icon_seamless",
+        "log1p_ecmwf_aifs025_single",
+        "log1p_gem_global"
       ],
       "coef": [
-        0.640652,
-        1.057963,
-        0.281303,
-        0.208338
+        0.495418,
+        0.102363,
+        0.041482,
+        -0.004092,
+        1.898188,
+        0.023965
       ],
-      "intercept": -4.772444
+      "intercept": -7.27844
     },
     "ecmwf_cal_rain": {
       "inputs": [
         "log1p_ecmwf"
       ],
       "coef": [
-        2.307241
+        2.245589
       ],
-      "intercept": -2.295855
+      "intercept": -2.344893
     },
     "fit_period": [
-      "2024-02-05",
-      "2026-11-26"
+      "2025-02-18",
+      "2026-11-27"
     ],
-    "n": 25650
+    "n": 16200
   }
 }
