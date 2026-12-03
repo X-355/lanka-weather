@@ -20,6 +20,7 @@
       <button role="tab" data-tab="island" aria-selected="false">Around the island</button>
       <button role="tab" data-tab="quakes" aria-selected="false">Earthquakes &amp; tsunami</button>
       <button role="tab" data-tab="monsoon" aria-selected="false">Monsoon &amp; rainfall</button>
+      <button role="tab" data-tab="landslide" aria-selected="false">Landslide watch</button>
       <button role="tab" data-tab="heavy" aria-selected="false">Heavy-rain risk</button>
     </nav>
     <div class="top-right"><div class="seg lang-switch" aria-label="Language"></div>
@@ -51,7 +52,7 @@
       </div>
       <div class="card panel-fill" id="district-panel"></div>
     </div>
-    <div class="card" id="fc-landslide" style="margin-top:16px" hidden></div>
+    <div id="fc-ls-alert" hidden></div>
     <div class="card" id="fc-rank-card" style="margin-top:16px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
         <h2 style="margin:0" id="fc-rank-title">All districts</h2>
@@ -255,6 +256,13 @@
         <div id="mo-recent"></div>
       </div>
     </div>
+  </section>
+
+  <!-- ======================================================= LANDSLIDE -->
+  <section id="landslide">
+    <h1>Landslide watch</h1>
+    <p class="lede">Rain in Sri Lanka's landslide-prone districts against the amounts at which NBRO issues landslide warnings, from five professional forecasts and our own model.</p>
+    <div class="card" id="fc-landslide" hidden></div>
   </section>
 
   <!-- ======================================================= HEAVY -->

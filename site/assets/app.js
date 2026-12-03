@@ -627,7 +627,7 @@ function renderChecker() {
   });
 }
 
-renderers.forecast = () => { renderForecastCards(); renderLandslide(); renderLedger(); renderScoreboards(); renderChecker(); };
+renderers.forecast = () => { renderForecastCards(); renderLsAlert(); renderLedger(); renderScoreboards(); renderChecker(); };
 // Pages left open past midnight: redraw the day words ("tomorrow" becomes "today") when the date changes.
 { let day = slISO(0); setInterval(() => { if (slISO(0) !== day) { day = slISO(0); if (state.forecast) { renderForecastCards(); renderMap(); renderDistrictPanel(); } } }, 60e3); }
 
@@ -639,18 +639,32 @@ const LS = [["75", "Level 1", "yellow", "var(--warning)"], ["100", "Level 2", "a
 const LS_NAMES = { ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ecmwf_aifs025_single: "ECMWF AI", gem_global: "GEM" };
 const LS_FULL = { ecmwf_ifs025: "ECMWF IFS: the European centre's main model", gfs_seamless: "GFS: the US National Weather Service's model",
   icon_seamless: "ICON: the German weather service's model", ecmwf_aifs025_single: "ECMWF AIFS: the European centre's AI model", gem_global: "GEM: Environment Canada's model" };
-function renderLandslide() {
-  const f = state.forecast, L = f?.landslide, card = $("fc-landslide");
-  if (!L || !f.towns.some(t => t.nwp_mm)) { card.hidden = true; return; }
-  card.hidden = false;
-  const rows = f.towns.filter(t => L.prone.includes(t.town)).map(t => {
+// On the forecast page, only a one-line pointer when a model reaches a warning amount; the full watch has its own tab.
+function renderLsAlert() {
+  const box = $("fc-ls-alert"), r = lsRows();
+  const any = r ? r.rows.filter(x => x.top) : [];
+  box.hidden = !any.length;
+  if (!any.length) return;
+  box.innerHTML = `<div class="notice" style="margin-top:16px;border-left-color:var(--serious)"><p style="margin:0">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least one professional forecast reaching NBRO warning amounts ${forDay()}:</span> ${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}.</p>
+    <p style="margin:4px 0 0"><a href="#landslide">See the landslide watch →</a></p></div>`;
+}
+function lsRows() {
+  const f = state.forecast, L = f?.landslide;
+  if (!L || !f.towns.some(t => t.nwp_mm)) return null;
+  return { L, rows: f.towns.filter(t => L.prone.includes(t.town)).map(t => {
     const vals = Object.values(t.nwp_mm || {}).filter(v => v != null);
     const top = LS.filter(([T]) => (t[`nwp_n_${T}`] ?? 0) >= 1).at(-1);
     return { ...t, vals, max: vals.length ? Math.max(...vals) : null, top };
-  }).sort((a, b) => (b.max ?? -1) - (a.max ?? -1));
+  }).sort((a, b) => (b.max ?? -1) - (a.max ?? -1)) };
+}
+function renderLandslide() {
+  const f = state.forecast, card = $("fc-landslide"), r = lsRows();
+  if (!r) { card.hidden = true; return; }
+  card.hidden = false;
+  const { L, rows } = r;
   const any = rows.filter(r => r.top);
   const head = any.length
-    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least one professional forecast reaching NBRO warning amounts ${forDay()}: ${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}.</p>`
+    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least one professional forecast reaching NBRO warning amounts ${forDay()}:</span> ${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}.</p>`
     : `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`;
   const tested = LS.filter(([T]) => L.show?.[T]);
   card.innerHTML = `<h2 style="margin:0 0 4px">Landslide rain watch</h2>
@@ -775,6 +789,7 @@ function setupHeavy() {
   $("hv-town").addEventListener("change", () => renderers.heavy());
 }
 
+renderers.landslide = () => renderLandslide();
 renderers.heavy = () => {
   const H = state.heavy, f = state.forecast, thr = state.meta.targets.heavy_mm;
   if (f) {
