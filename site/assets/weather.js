@@ -268,9 +268,9 @@ function renderTimes(f, e) {
         <div class="tod-name">${c.icon} ${c.name}</div>
         <div class="tod-p">${c.past ? "–" : c.p == null ? "–" : pct(c.p)}</div>
         <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
-        ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⛈ Thunder ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
+        ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⚡ Lightning ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
     (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)">${tr("lightning", `<b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.`)}</p>` : "") +
-    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the main forecast's total for the block. Thunder: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
+    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the main forecast's total for the block. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
 }
 
 function renderHourly(f) {
