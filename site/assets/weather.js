@@ -242,18 +242,21 @@ function renderNow(place, f, ens) {
 // Today and tomorrow in four blocks. Rain chance: share of the 51 ECMWF ensemble runs with ≥ 1 mm in the block.
 // Thunderstorms: the forecast's own thunderstorm code (95–99) or high storm energy (CAPE) with rain likely.
 // There is no free lightning record over Sri Lanka to test this against, so it is labelled as model guidance.
-const BLOCKS = [["Night", 0, 6, "🌙"], ["Morning", 6, 12, "🌅"], ["Afternoon", 12, 18, "☀️"], ["Evening", 18, 24, "🌇"]];
+// Hours from the start of the day; the night is the one that follows the evening (00–06 of the next date).
+const BLOCKS = [["Morning", 6, 12, "🌅"], ["Afternoon", 12, 18, "☀️"], ["Evening", 18, 24, "🌇"], ["Night", 24, 30, "🌙"]];
+const hourOf = (t, day) => (Date.parse(t.slice(0, 16) + ":00Z") - Date.parse(day + "T00:00:00Z")) / 3600e3;
 function renderTimes(f, e) {
   if (!f) return fail("wx-times", "the forecast by time of day");
   const h = f.hourly, days = f.daily.time.slice(0, 2), now = Date.now();
   const members = e ? Object.keys(e.hourly).filter(k => k.startsWith("precipitation")) : [];
   const cell = (day, [name, a, b, icon]) => {
-    const hrs = h.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= a && +t.slice(11, 13) < b).map(([, i]) => i);
+    const inBlock = t => { const x = hourOf(t, day); return x >= a && x < b; };
+    const hrs = h.time.map((t, i) => [t, i]).filter(([t]) => inBlock(t)).map(([, i]) => i);
     const past = Date.parse(`${day}T00:00:00+05:30`) + b * 3600e3 <= now;   // block already over
     const mm = hrs.reduce((s, i) => s + (h.precipitation[i] || 0), 0);
     let p = null, mmE = null;
     if (members.length) {
-      const eh = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= a && +t.slice(11, 13) < b).map(([, i]) => i);
+      const eh = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => inBlock(t)).map(([, i]) => i);
       if (eh.length) {
         const sums = members.map(m => eh.reduce((s, i) => s + (e.hourly[m][i] || 0), 0));
         p = sums.filter(v => v >= 1).length / sums.length;
@@ -275,7 +278,7 @@ function renderTimes(f, e) {
         <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
         ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⚡ Lightning ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
     (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)">${tr("lightning", `<b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.`)}</p>` : "") +
-    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the average over those runs. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
+    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the average over those runs. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Morning is 06:00–12:00, afternoon 12–18, evening 18–24, and night the 00–06 hours that follow.</p>`;
 }
 
 function renderHourly(f) {
