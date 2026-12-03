@@ -172,7 +172,7 @@ async function buildMap() {
   map.addLayer({ id: "lw-st", type: "circle", source: "lw-st", paint: {
     "circle-radius": ["case", ["==", ["get", "on"], 1], 8, 5.5],
     "circle-color": ["get", "colour"],
-    "circle-stroke-color": ["case", ["==", ["get", "on"], 1], "#111111", "#ffffff"],
+    "circle-stroke-color": ["case", ["==", ["get", "on"], 1], "#ffd24a", "#ffffff"],
     "circle-stroke-width": ["case", ["==", ["get", "on"], 1], 2.5, 1.5] } });
   tooltip(ml, map, "lw-st", f => f.properties.tip, { onClick: f => select(rivers[f.properties.i]) });
 }

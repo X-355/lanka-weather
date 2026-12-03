@@ -15,12 +15,12 @@ async function ofmSources() {
   return ofm;
 }
 const PAL = {
-  light: { land: "#f2f1ed", water: "#bcd8ee", wood: "#e5eadf", park: "#e3eadb", coast: "#9fbfd8", border: "#b8b3aa",
-           road: "#ffffff", roadCase: "#e2dfd8", text: "#3a3a3c", textSoft: "#8a8a8e", halo: "rgba(242,241,237,0.9)",
+  light: { land: "#f3f5f2", water: "#b5d6f2", wood: "#e2ecdf", park: "#e0ebda", coast: "#94bde0", border: "#b3bccb",
+           road: "#ffffff", roadCase: "#dfe5ee", text: "#23324a", textSoft: "#7d8aa0", halo: "rgba(243,245,242,0.9)",
            shadow: "#5f5a52", highlight: "#ffffff", shade: 0.22 },
-  dark:  { land: "#1d1f22", water: "#0d1823", wood: "#1f2420", park: "#1f2420", coast: "#2b4256", border: "#4a4d52",
-           road: "#33363b", roadCase: "#1d1f22", text: "#d8d8dc", textSoft: "#8e8e93", halo: "rgba(29,31,34,0.85)",
-           shadow: "#000000", highlight: "#4a4e55", shade: 0.35 },
+  dark:  { land: "#1b2a42", water: "#0c1628", wood: "#1c2d40", park: "#1c2d40", coast: "#3a5c86", border: "#4d6a92",
+           road: "#2a3d5c", roadCase: "#1b2a42", text: "#e3ecf8", textSoft: "#93a6c4", halo: "rgba(17,30,52,0.85)",
+           shadow: "#050b16", highlight: "#3d5680", shade: 0.35 },
 };
 const NAME = ["coalesce", ["get", "name_en"], ["get", "name:en"], ["get", "name:latin"], ["get", "name"]];
 async function STYLE(dark) {
