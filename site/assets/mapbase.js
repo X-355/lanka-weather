@@ -39,6 +39,10 @@ export function makeMap(ml, container, { bounds, minZoom = 3, maxZoom = 11, maxB
   map.keyboard.disableRotation();
   map.addControl(new ml.NavigationControl({ showCompass: false }), "top-left");
   map.addControl(new ml.AttributionControl({ compact: true, customAttribution: attribution }), "bottom-right");
+  // Start the credits collapsed to the small "i" button (MapLibre opens them on first load).
+  const collapse = () => { const a = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+    if (a) { a.classList.remove("maplibregl-compact-show"); a.removeAttribute("open"); } };
+  map.once("load", collapse); map.once("idle", collapse);
   // Keep the canvas sized to its box (tabs start hidden, panels resize).
   new ResizeObserver(() => map.resize()).observe(typeof container === "string" ? document.getElementById(container) : container);
   if (theme === "auto") followTheme(map);
@@ -66,8 +70,11 @@ function followTheme(map) {
 
 export const whenLoaded = map => new Promise(res => (map.loaded() && map.isStyleLoaded() ? res() : map.once("load", res)));
 
-// Id of the basemap's first label layer: our layers go under it, so place names stay readable on top.
-export const firstLabel = map => map.getStyle().layers.find(l => l.type === "symbol")?.id;
+// Put the basemap's place names (cities, towns, countries) back on top of our layers, so they stay readable.
+// Roads, railways and other labels stay underneath.
+export function placeLabelsOnTop(map) {
+  for (const l of map.getStyle().layers) if (l.type === "symbol" && /place/.test(l["source-layer"] || l.id)) map.moveLayer(l.id);
+}
 
 // Hover (and tap) tooltip for a layer. html(feature) returns the tooltip's HTML.
 export function tooltip(ml, map, layerId, html, { onClick } = {}) {

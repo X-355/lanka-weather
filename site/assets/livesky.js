@@ -4,7 +4,7 @@
 //   NASA GIBS WMTS — GPM IMERG Early 30-min precipitation (≈5 h behind, but better calibrated)
 //   Open-Meteo Forecast — next 12 hours of model cloud cover and rain on a 0.3° grid ("future" frames)
 import { snapshot } from "./snapshot.js?v=dev";
-import { loadMapLibre, makeMap, whenLoaded, firstLabel, tooltip, cssVar } from "./mapbase.js?v=dev";
+import { loadMapLibre, makeMap, whenLoaded, placeLabelsOnTop, tooltip, cssVar } from "./mapbase.js?v=dev";
 
 const EUM = "https://view.eumetsat.int/geoserver";
 const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
@@ -327,11 +327,11 @@ export async function renderLiveSky(appState) {
   map = makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: "dark",
     attribution: ["Districts: MapSVG / svg-maps (CC BY 4.0)", "Forecast: Open-Meteo"] });
   [districts] = await Promise.all([fetch("assets/districts.geojson").then(r => r.json()), whenLoaded(map)]);
-  // Our layers go under the basemap's place names, so towns stay readable over the clouds.
-  const label = firstLabel(map);
+  // Our layers go above the whole basemap (roads included); only the place names are moved back on top of them.
   map.addSource("lw-dist", { type: "geojson", data: districtData() });
-  map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } }, label);
-  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": 1.1 } }, label);
+  map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } });
+  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.75, "line-width": 1.1 } });
+  placeLabelsOnTop(map);
   tooltip(ml, map, "lw-dist-fill", f => f.properties.tip);
   refreshDistricts();
 
