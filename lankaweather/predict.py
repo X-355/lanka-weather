@@ -386,6 +386,49 @@ def amounts_record(led: pd.DataFrame) -> dict | None:
     return out
 
 
+def amounts_tonight() -> dict:
+    """One-off for the evening the amounts went live: add ≥ 10 / ≥ 25 mm chances to the forecast already on the
+    site, using the professional forecasts saved with it, without changing the saved (scored) forecast."""
+    f = json.loads((SITE_DATA / "forecast.json").read_text())
+    A = amounts.load()
+    if A is None:
+        raise RuntimeError("amounts models not trained")
+    L = read_ledger()
+    L = L[(L["target_date"] == f["target_date"]) & (L["issue_slot"].fillna("evening") == "evening")]
+    if not len(L):
+        raise RuntimeError(f"no saved evening forecast for {f['target_date']}")
+    L = L.sort_values("issued_at").groupby("town").tail(1).set_index("town")
+    live = fetch_live(Client(budget=1000))
+    meta, today = predict_frame(live, pd.Timestamp(f["issue_date"]))
+    today = today[today["town"].isin(L.index)].copy()
+    for c in ("p_rain", "p_heavy", *hybrid.NWP):   # the published chances and the saved professional forecasts
+        today[c] = today["town"].map(L[c]).astype(float) if c in L else np.nan
+    today = amounts.add(today, today, A)
+    doy = pd.Timestamp(f["target_date"]).dayofyear
+    clim = {T: A["clim"][T][A["clim"][T]["doy"] == doy].set_index("town")["p"] for T in amounts.THRESHOLDS}
+    by = today.set_index("town")
+    for t in f["towns"]:
+        if t["town"] in by.index:
+            r = by.loc[t["town"]]
+            t["p_10"], t["p_25"] = round(float(r.p_10), 3), round(float(r.p_25), 3)
+            for T in amounts.THRESHOLDS:
+                v = clim[T].get(t["town"])
+                t[f"p_clim_{T}"] = None if v is None or pd.isna(v) else round(float(v), 4)
+    try:   # towns inside districts: their own models with the same inputs
+        pl = {p["name"]: p for p in predict_places(live, pd.Timestamp(f["issue_date"]), meta)}
+        for p in f.get("places", []):
+            q = pl.get(p["name"])
+            if q and q.get("p_10") is not None:
+                p["p_10"], p["p_25"] = q["p_10"], q["p_25"]
+    except Exception as e:
+        log.warning("town amounts failed: %s", e)
+    f["amounts"] = amounts_meta(A)
+    f["amounts_added_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    (SITE_DATA / "forecast.json").write_text(json.dumps(f, indent=1))
+    log.info("amounts added to the forecast for %s", f["target_date"])
+    return f
+
+
 def amount_fields(r) -> dict:
     """Chances of ≥ 10 and ≥ 25 mm for forecast.json (None before the amounts models exist)."""
     g = lambda c: None if pd.isna(getattr(r, c, np.nan)) else round(float(getattr(r, c)), 3)

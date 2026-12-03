@@ -66,6 +66,9 @@ def main(argv=None) -> int:
         from .amounts import run
         out = run()
         print(json.dumps({k: v["decision"] for k, v in out["thresholds"].items()}, indent=1))
+    elif c == "amounts-tonight":
+        from .predict import amounts_tonight
+        amounts_tonight()
     elif c == "predict":
         from .predict import run
         run(offline=a.offline, force=a.force)
