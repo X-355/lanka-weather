@@ -19,7 +19,6 @@
       <button role="tab" data-tab="rivers" aria-selected="false">Rivers &amp; reservoirs</button>
       <button role="tab" data-tab="quakes" aria-selected="false">Earthquakes &amp; tsunami</button>
       <button role="tab" data-tab="monsoon" aria-selected="false">Monsoon &amp; rainfall</button>
-      <button role="tab" data-tab="solar" aria-selected="false">Rooftop solar</button>
       <button role="tab" data-tab="heavy" aria-selected="false">Heavy-rain risk</button>
     </nav>
     <button class="theme-switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -237,39 +236,6 @@
         <div id="mo-recent"></div>
       </div>
     </div>
-  </section>
-
-  <!-- ======================================================= SOLAR -->
-  <section id="solar">
-    <h1>Rooftop solar estimator</h1>
-    <p class="lede">A rough yearly and monthly output estimate for a rooftop system, from satellite-derived sunlight records. Use it to get a feel for the numbers. A proper site survey should come first.</p>
-    <div class="controls form">
-      <label>District <select id="so-town"></select></label>
-      <label>System size (kWp) <input type="number" id="so-kwp" value="5" min="0.5" max="100" step="0.5"></label>
-      <label>Roof faces
-        <select id="so-orient">
-          <option value="1.00">Flat / gentle tilt (≤10°)</option>
-          <option value="0.98">South, 10–25°</option>
-          <option value="0.97">North, 10–25°</option>
-          <option value="0.93">East or west, 10–25°</option>
-          <option value="0.85">East or west, steep (&gt;30°)</option>
-        </select>
-      </label>
-      <label>Shading
-        <select id="so-shade"><option value="1">None</option><option value="0.95">Light</option><option value="0.85">Moderate</option><option value="0.7">Heavy</option></select>
-      </label>
-      <label>Performance ratio <input type="number" id="so-pr" step="0.01" min="0.5" max="0.9"></label>
-      <label>Value per kWh (LKR) <input type="number" id="so-tariff" step="1" min="0"></label>
-      <label>Cost per kWp (LKR) <input type="number" id="so-cost" step="5000" min="0"></label>
-    </div>
-    <div class="grid kpis" id="so-kpis"></div>
-    <div class="card" style="margin-top:12px">
-      <h2 style="margin-top:0">Expected output by month</h2>
-      <p class="sub" id="so-sub"></p>
-      <div id="so-chart"></div>
-    </div>
-    <p class="sub small" id="so-rate-note" style="margin-top:12px"></p>
-    <p class="sub small" style="margin-top:6px">Output ≈ kWp × daily sunlight (kWh/m²) × performance ratio × orientation × shading. Tariffs and net-metering rules change, so enter the rate you're actually paid or charged. Cost and payback ignore financing, panel degradation (~0.5%/yr) and inverter replacement.</p>
   </section>
 
   <!-- ======================================================= HEAVY -->

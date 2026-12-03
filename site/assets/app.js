@@ -705,45 +705,6 @@ renderers.monsoon = () => {
   });
 };
 
-// ------------------------------------------------------------------ solar
-function setupSolar() {
-  if (!state.solar) return;
-  townOptions($("so-town"), "colombo");
-  const s = state.meta.solar;
-  $("so-pr").value = s.performance_ratio;
-  $("so-tariff").value = s.default_tariff_lkr;
-  $("so-cost").value = s.default_cost_lkr_per_kwp;
-  const expired = s.tariff_valid_until && slISO(0) > s.tariff_valid_until;
-  $("so-rate-note").innerHTML = `<b>Default rate: LKR ${s.default_tariff_lkr}/kWh</b>, the ${s.tariff_source ? `<a href="${s.tariff_url}" rel="noopener">${s.tariff_source}</a>` : "assumed rate"}${expired ? ` <b>(this period has ended; check <a href="https://www.pucsl.gov.lk" rel="noopener">pucsl.gov.lk</a> for the current rate)</b>` : ""}.
-    New systems are paid this for what they export; net metering is closed to new systems, and a solar-plus-battery system is paid a different rate. Power you use yourself is worth your own bill rate instead, which for many homes is higher, so change the value if most of your solar is used at home. The cost per kWp (LKR ${s.default_cost_lkr_per_kwp.toLocaleString()}) is a rough assumption; use your installer's quote.`;
-  ["so-town", "so-kwp", "so-orient", "so-shade", "so-pr", "so-tariff", "so-cost"].forEach(id => $(id).addEventListener("input", () => renderers.solar()));
-}
-
-renderers.solar = () => {
-  const S = state.solar?.[$("so-town").value];
-  if (!S) return;
-  const kwp = +$("so-kwp").value || 0, pr = +$("so-pr").value || 0.78;
-  const f = (+$("so-orient").value) * (+$("so-shade").value);
-  const tariff = +$("so-tariff").value || 0, cost = (+$("so-cost").value || 0) * kwp;
-  const monthly = S.ghi_month.map((g, i) => kwp * g * pr * f * DAYS_IN[i]);
-  const annual = monthly.reduce((a, v) => a + v, 0);
-  const lo = S.annual_p10 ? annual * S.annual_p10 / S.annual_mean : null, hi = S.annual_p90 ? annual * S.annual_p90 / S.annual_mean : null;
-  const savings = annual * tariff, payback = savings > 0 ? cost / savings : null;
-  const best = monthly.indexOf(Math.max(...monthly)), worst = monthly.indexOf(Math.min(...monthly));
-  $("so-kpis").innerHTML = `
-    <div class="card kpi"><div class="label">Yearly output</div><div class="value">${Math.round(annual).toLocaleString()} kWh</div><div class="note">${lo ? `typical range ${Math.round(lo).toLocaleString()}–${Math.round(hi).toLocaleString()}` : ""}</div></div>
-    <div class="card kpi"><div class="label">Per kWp</div><div class="value">${kwp ? Math.round(annual / kwp).toLocaleString() : "–"} kWh</div><div class="note">${(annual / 365).toFixed(1)} kWh a day on average</div></div>
-    <div class="card kpi"><div class="label">Value per year</div><div class="value">LKR ${Math.round(savings / 1000).toLocaleString()}k</div><div class="note">at LKR ${tariff}/kWh</div></div>
-    <div class="card kpi"><div class="label">Simple payback</div><div class="value">${payback ? payback.toFixed(1) + " yrs" : "–"}</div><div class="note">on LKR ${(cost / 1e6).toFixed(2)}M upfront</div></div>`;
-  $("so-sub").textContent = `Best month ${MONTHS[best]}, weakest ${MONTHS[worst]}: the cloudiest month makes ${Math.round(100 * (1 - monthly[worst] / monthly[best]))}% less than the best. Sunlight data: ${S.source}, ${S.years[0]}–${S.years[1]}.`;
-  $("so-chart").innerHTML = "";
-  bars($("so-chart"), {
-    categories: MONTHS,
-    series: [{ name: "Expected output", color: C.model, values: monthly }],
-    fmt: v => `${Math.round(v)}`, yTitle: "kWh",
-  });
-};
-
 // ------------------------------------------------------------------ heavy rain
 function heavyStatus(p, clim) {
   const ratio = clim > 0 ? p / clim : 0;
@@ -893,7 +854,7 @@ renderers.about = () => {
   Object.assign(state, { meta, forecast, metrics, backtest, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
   $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString("en-GB")}` : "";
-  setupChecker(); setupMonsoon(); setupSolar(); setupHeavy();
+  setupChecker(); setupMonsoon(); setupHeavy();
   if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
   $("map-mode").addEventListener("click", e => {
     const m = e.target.dataset.m; if (!m) return;

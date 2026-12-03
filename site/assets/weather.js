@@ -172,7 +172,7 @@ async function load(place) {
     q(OM, { ...common, forecast_days: 7,
       current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
       hourly: "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index",
-      daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,uv_index_max,sunrise,sunset,daylight_duration,wind_speed_10m_max" }),
+      daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,uv_index_max,sunrise,sunset,daylight_duration,sunshine_duration,shortwave_radiation_sum,wind_speed_10m_max" }),
     q(AQ, { ...common, forecast_days: 4, current: "us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,dust", hourly: "us_aqi" }),
     q(FLOOD, { latitude: place.lat, longitude: place.lon, forecast_days: 10, past_days: 7,
       daily: "river_discharge,river_discharge_mean,river_discharge_p75,river_discharge_max" }),
@@ -186,7 +186,7 @@ async function load(place) {
   renderDaily(fc.value);
   renderAir(aq.value);
   renderHealth(fc.value, aq.value);
-  renderSun(fc.value);
+  renderSun(fc.value, place);
   renderSea(mr.value);
   renderRiver(fl.value, place);
   renderCyclones();
@@ -316,11 +316,27 @@ function renderHealth(f, a) {
     <p class="muted small" style="margin:8px 0 0">Today. These are rules of thumb from the forecast (US NWS heat bands, WHO UV bands, US EPA AQI), not medical advice.</p>`;
 }
 
-function renderSun(f) {
+// Sunlight on a flat surface tomorrow against a normal day this month (NASA POWER, 2000→, nearest district point):
+// the same ratio applies to rooftop solar panels.
+function solarVsNormal(f, place) {
+  const S = state?.solar, towns = state?.meta?.towns, mj = f?.daily?.shortwave_radiation_sum?.[1];
+  if (!S || !towns || mj == null) return null;
+  let best = null, bd = 1e9;
+  for (const t of towns) { if (!S[t.key]) continue; const d = (t.lat - place.lat) ** 2 + ((t.lon - place.lon) * Math.cos(place.lat * Math.PI / 180)) ** 2; if (d < bd) { bd = d; best = t; } }
+  if (!best) return null;
+  const month = new Date(f.daily.time[1] + "T00:00").getMonth(), normal = S[best.key].ghi_month[month];
+  return { ratio: mj / 3.6 / normal, kwh: mj / 3.6, normal, district: best.name };
+}
+function renderSun(f, place) {
   const m = moon();
   const d = f?.daily;
   const dl = d ? d.daylight_duration[0] : null;
+  const sun = d?.sunshine_duration?.[1], uv = d?.uv_index_max?.[1] == null ? null : Math.round(d.uv_index_max[1]), [uvk, uvl, uvadv] = uvLevel(uv), sv = solarVsNormal(f, place);
+  const solarWord = r => r >= 1.05 ? "a sunnier day than normal" : r >= 0.9 ? "about a normal day" : r >= 0.6 ? "a duller day than normal" : "a very dull day";
   $("wx-sun").innerHTML = `<div class="grid kpis">
+    <div class="kpi"><div class="label">Sunshine tomorrow</div><div class="value" style="font-size:22px">${sun == null ? "–" : `${(sun / 3600).toFixed(1)} h`}</div><div class="note">${sun == null || !d.daylight_duration?.[1] ? "" : `of ${(d.daylight_duration[1] / 3600).toFixed(1)} h daylight`}</div></div>
+    <div class="kpi"><div class="label">UV tomorrow</div><div class="value" style="font-size:22px">${uv == null ? "–" : `${Math.round(uv)}`}</div><div class="note">${uv == null ? "" : `${badge(uvk, uvl)} ${uvadv}`}</div></div>
+    <div class="kpi"><div class="label">Solar panels tomorrow</div><div class="value" style="font-size:22px">${sv ? `${Math.round(100 * sv.ratio)}%` : "–"}</div><div class="note">${sv ? `of a normal ${new Date(d.time[1] + "T00:00").toLocaleDateString("en-GB", { month: "long" })} day: ${solarWord(sv.ratio)} (${sv.kwh.toFixed(1)} vs ${sv.normal.toFixed(1)} kWh/m² sunlight)` : ""}</div></div>
     <div class="kpi"><div class="label">Sunrise</div><div class="value" style="font-size:22px">${d ? fmtTime(d.sunrise[0]) : "–"}</div></div>
     <div class="kpi"><div class="label">Sunset</div><div class="value" style="font-size:22px">${d ? fmtTime(d.sunset[0]) : "–"}</div><div class="note">${dl ? `${Math.floor(dl / 3600)} h ${Math.round(dl % 3600 / 60)} min of daylight` : ""}</div></div>
     <div class="kpi"><div class="label">Moon</div><div class="value" style="font-size:22px">${m.icon} ${m.name}</div><div class="note">${Math.round(m.illum * 100)}% lit</div></div>
