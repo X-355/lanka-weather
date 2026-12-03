@@ -37,7 +37,7 @@ has "too late for today" "$(icp canister call record add "(\"$TODAY\", \"$BODY\"
 has "too early for 5 days ahead" "$(icp canister call record add "(\"$FAR\", \"$BODY\")" --identity writer 2>&1)" "too early"
 has "bad date" "$(icp canister call record add "(\"2026-02-30\", \"$BODY\")" --identity writer 2>&1)" "real date"
 has "bad format" "$(icp canister call record add "(\"5/12/2026\", \"$BODY\")" --identity writer 2>&1)" "real date"
-has "empty" "$(icp canister call record add "(\"$TOMORROW\", \"\")" --identity writer 2>&1)" "already recorded"
+has "empty" "$(icp canister call record add "(\"$TOMORROW\", \"\")" --identity writer 2>&1)" "empty or too long"
 has "get returns entry" "$(icp canister call record getConfirmed "(\"$TOMORROW\")")" "colombo"
 has "days lists it" "$(icp canister call record days '()' --query)" "$TOMORROW"
 
@@ -60,9 +60,11 @@ has "asset stamped" "$(curl -s -H "Host: $WEB.localhost" "$GW/")" 'app.js?v='
 icp identity new uploader --storage plaintext >/dev/null 2>&1 || true
 UP=$(icp identity principal --identity uploader)
 icp canister call website authorize "(principal \"$UP\")" >/dev/null
-echo "<!-- sync test -->" >> dist/index.html || true
-has "uploader can sync" "$(icp sync website --identity uploader 2>&1 | tail -3)" ""
-has "uploader can't reinstall code" "$(icp canister install website --mode upgrade --identity uploader --yes 2>&1 | tail -3)" "rror"
+echo "<!-- sync test $$ -->" >> dist/index.html
+icp sync website --identity uploader 2>&1 | tail -5
+has "uploader's sync is live" "$(curl -s -H "Host: $WEB.localhost" "$GW/")" "sync test $$"
+has "uploader can't install code" "$(icp canister install website --mode upgrade --identity uploader --yes 2>&1 | tail -3)" "not allowed\|rejected\|rror"
+has "uploader can't change the record" "$(icp canister call record setWriter "(principal \"$UP\")" --identity uploader 2>&1)" "only a controller"
 
 echo "== $pass passed, $fail failed"
 icp network stop || true
