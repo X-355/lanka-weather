@@ -19,7 +19,7 @@ from .http import Client
 log = logging.getLogger(__name__)
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble"
-MODELS = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless"]
+MODELS = list(load_config()["nwp"]["models"])   # same list the hybrid was trained on
 
 
 def _chunks(df, n):

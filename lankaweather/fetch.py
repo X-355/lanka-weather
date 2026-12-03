@@ -148,7 +148,7 @@ def fetch_nwp(client: Client) -> dict:
             path = NWP_DIR / f"{town.key}.parquet"
             old = pd.read_parquet(path) if path.exists() else None
             s = start
-            if old is not None and len(old):
+            if old is not None and len(old) and all(m in old.columns for m in models):
                 s = max(start, old["date"].max().date() - timedelta(days=3))
             if s > end:
                 continue

@@ -33,7 +33,8 @@ LEDGER_COLS = ["issued_at", "issue_date", "target_date", "town", "p_rain", "p_he
                # added 29 Nov 2026: every issue is kept and scored separately; the headline uses the evening slot
                "issue_slot", "lead_hours",
                # added 29 Nov 2026: which model run fed the hybrid (start time, UTC) and its lead to midday
-               "run_ecmwf", "run_gfs", "run_icon", "run_lead_ecmwf_h"]
+               "run_ecmwf", "run_gfs", "run_icon", "run_lead_ecmwf_h"] + \
+              [c for c in hybrid.EXTRA]   # added Dec 2026: further professional models fed to the hybrid
 TEXT_COLS = ["issued_at", "issue_date", "target_date", "town", "model_version", "input_source", "scored_at", "method",
              "imerg_product", "issue_slot", "run_ecmwf", "run_gfs", "run_icon"]
 

@@ -1,7 +1,9 @@
 """Hybrid forecast: the Weather Lab model's probability corrected with professional forecast rain.
 
 Model output statistics (MOS), the way forecast offices post-process physics models: a small logistic regression
-on [logit(Weather Lab probability), log1p(ECMWF rain), log1p(GFS rain), log1p(ICON rain)].
+on [logit(Weather Lab probability), log1p(rain) of each professional model in config.yaml nwp.models].
+ECMWF IFS is always first; GFS and ICON are the original pair; any further models (added Dec 2026 after
+experiments/more_models.py) only enter the fit on days where they have a forecast.
 
 Honesty rules:
 - The Weather Lab probabilities used to fit the hybrid come from the *evaluation* model (trained on data up to
@@ -21,11 +23,16 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
-from .config import MODELS
+from .config import MODELS, load_config
 
 log = logging.getLogger(__name__)
 
-NWP = ["nwp_ecmwf_ifs025", "nwp_gfs_seamless", "nwp_icon_seamless"]
+NWP = [f"nwp_{m}" for m in load_config()["nwp"]["models"]]
+ECMWF = "nwp_ecmwf_ifs025"
+BASE3 = ["nwp_ecmwf_ifs025", "nwp_gfs_seamless", "nwp_icon_seamless"]
+EXTRA = [c for c in NWP if c not in BASE3]   # models that must be present for a row to be used (no fallback)
+# Saved hybrids from before Dec 2026 name their inputs by short names.
+LEGACY = {"log1p_ecmwf": "nwp_ecmwf_ifs025", "log1p_gfs": "nwp_gfs_seamless", "log1p_icon": "nwp_icon_seamless"}
 EPS = 1e-4
 
 
@@ -41,12 +48,10 @@ def _lg(x):
 def design(df: pd.DataFrame, pcol: str | None) -> np.ndarray:
     """Feature matrix. pcol=None gives the ECMWF-only calibration (no Weather Lab input)."""
     if pcol is None:
-        return np.c_[_lg(df["nwp_ecmwf_ifs025"])]
-    e = df["nwp_ecmwf_ifs025"]
+        return np.c_[_lg(df[ECMWF])]
+    e = df[ECMWF]
     # A missing GFS/ICON value falls back to ECMWF's, so one late model never blocks the hybrid.
-    g = df["nwp_gfs_seamless"].fillna(e)
-    i = df["nwp_icon_seamless"].fillna(e)
-    return np.c_[_logit(df[pcol]), _lg(e), _lg(g), _lg(i)]
+    return np.c_[_logit(df[pcol]), *[_lg(df[c].fillna(e)) for c in NWP]]
 
 
 def fit(df: pd.DataFrame, pcol: str | None, target: str) -> LogisticRegression:
@@ -54,26 +59,38 @@ def fit(df: pd.DataFrame, pcol: str | None, target: str) -> LogisticRegression:
 
 
 def to_dict(m: LogisticRegression, pcol: str | None) -> dict:
-    return {"inputs": ["logit_p", "log1p_ecmwf", "log1p_gfs", "log1p_icon"] if pcol else ["log1p_ecmwf"],
+    return {"inputs": ["logit_p"] + [f"log1p_{c[4:]}" for c in NWP] if pcol else ["log1p_ecmwf"],
             "coef": [round(float(c), 6) for c in m.coef_[0]], "intercept": round(float(m.intercept_[0]), 6)}
 
 
-def apply(spec: dict, p_base, ecmwf, gfs=None, icon=None) -> np.ndarray:
-    """Use a saved hybrid with plain arrays (live forecasts). NaN ECMWF → NaN result (caller falls back)."""
-    e = np.asarray(ecmwf, dtype=float)
-    g = e if gfs is None else np.where(np.isnan(np.asarray(gfs, dtype=float)), e, gfs)
-    i = e if icon is None else np.where(np.isnan(np.asarray(icon, dtype=float)), e, icon)
+def apply(spec: dict, p_base, *nwp) -> np.ndarray:
+    """Use a saved hybrid with plain arrays (live forecasts); nwp arrays in hybrid.NWP order.
+    NaN ECMWF → NaN result (caller falls back to Weather Lab alone). A missing GFS/ICON falls back to ECMWF;
+    a missing newer model (EXTRA) also gives NaN, because the hybrid was never fitted without it."""
+    vals = {c: (None if v is None else np.asarray(v, dtype=float)) for c, v in zip(NWP, nwp)}
+    e = vals[ECMWF]
     if len(spec["coef"]) == 1:
         z = spec["intercept"] + spec["coef"][0] * _lg(e)
+        bad = np.isnan(e)
     else:
-        X = np.c_[_logit(p_base), _lg(e), _lg(g), _lg(i)]
-        z = spec["intercept"] + X @ np.asarray(spec["coef"])
+        cols, bad = [_logit(p_base)], np.isnan(e)
+        for name in spec["inputs"][1:]:
+            c = LEGACY.get(name, "nwp_" + name.removeprefix("log1p_"))
+            v = vals.get(c)
+            if c in BASE3:
+                v = e if v is None else np.where(np.isnan(v), e, v)
+            else:
+                v = np.full_like(e, np.nan) if v is None else v
+                bad = bad | np.isnan(v)
+            cols.append(_lg(v))
+        z = spec["intercept"] + np.c_[tuple(cols)] @ np.asarray(spec["coef"])
     out = 1 / (1 + np.exp(-z))
-    return np.where(np.isnan(e), np.nan, out)
+    return np.where(bad, np.nan, out)
 
 
 def nwp_era(test: pd.DataFrame) -> pd.DataFrame:
-    return test.dropna(subset=["nwp_ecmwf_ifs025"]).copy()
+    """Rows the hybrid can learn from: ECMWF present, and every newer model present (they have no fallback)."""
+    return test.dropna(subset=[ECMWF] + [c for c in EXTRA if c in test]).copy()
 
 
 def evaluate(test: pd.DataFrame) -> tuple[dict | None, pd.DataFrame | None]:
