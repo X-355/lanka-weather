@@ -17,6 +17,7 @@
       <button role="tab" data-tab="weather" aria-selected="false">Weather</button>
       <button role="tab" data-tab="live" aria-selected="false">Live sky</button>
       <button role="tab" data-tab="rivers" aria-selected="false">Rivers &amp; reservoirs</button>
+      <button role="tab" data-tab="island" aria-selected="false">Around the island</button>
       <button role="tab" data-tab="quakes" aria-selected="false">Earthquakes &amp; tsunami</button>
       <button role="tab" data-tab="monsoon" aria-selected="false">Monsoon &amp; rainfall</button>
       <button role="tab" data-tab="heavy" aria-selected="false">Heavy-rain risk</button>
@@ -113,11 +114,13 @@
     </div>
     <p class="notice" id="wx-locate-msg" role="status" style="display:none;border-left-color:var(--warning)"></p>
     <div class="card" id="wx-now"></div>
+    <div class="card" style="margin-top:12px"><h2 style="margin-top:0">Rain and thunder by time of day</h2><div id="wx-times"></div></div>
     <div class="grid two" style="margin-top:12px">
       <div class="card"><h2 style="margin-top:0">Next 48 hours</h2><div id="wx-hourly"></div></div>
       <div class="card"><h2 style="margin-top:0">Air quality</h2><div id="wx-air"></div></div>
     </div>
     <div class="card" style="margin-top:12px"><h2 style="margin-top:0">7-day forecast</h2><div id="wx-daily"></div></div>
+    <div class="card" style="margin-top:12px"><h2 style="margin-top:0">Farming this week</h2><div id="wx-farm"></div></div>
     <div class="grid two" style="margin-top:12px">
       <div class="card fill-table"><h2 style="margin-top:0">Health &amp; activities</h2><div id="wx-health"></div></div>
       <div class="stack">
@@ -188,6 +191,13 @@
   </section>
 
   <!-- ======================================================= EARTHQUAKES & TSUNAMI -->
+  <section id="island">
+    <h1>Around the island</h1>
+    <p class="lede">Where the weather is good this week, and the sea for fishermen around the coast, from professional forecasts.</p>
+    <div class="card"><h2 style="margin-top:0">Where's good this week</h2><div id="is-good"></div></div>
+    <div class="card" style="margin-top:12px"><h2 style="margin-top:0">Sea for fishermen, next 3 days</h2><div id="is-sea"></div></div>
+  </section>
+
   <section id="quakes">
     <h1>Earthquakes &amp; tsunami</h1>
     <p class="lede">Live earthquakes around Sri Lanka and the Indian Ocean, and what to do about tsunamis. This page watches earthquakes; it does not issue tsunami warnings.</p>

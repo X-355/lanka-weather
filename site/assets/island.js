@@ -1,0 +1,136 @@
+// Around the island: where the weather is good this week, and the sea for fishermen along each stretch of coast.
+// Fetched live in the browser from Open-Meteo (forecast + marine), many places per request. Both views are simple,
+// stated rules on professional forecasts; neither is tested here, and each says so.
+
+const OM = "https://api.open-meteo.com/v1/forecast";
+const MARINE = "https://marine-api.open-meteo.com/v1/marine";
+const TZ = "Asia/Colombo";
+const $ = id => document.getElementById(id);
+const r0 = x => (x == null ? "–" : Math.round(x));
+const r1 = x => (x == null ? "–" : (Math.round(x * 10) / 10).toString());
+const STATUS = { good: "var(--good)", warning: "var(--warning)", serious: "var(--serious)", critical: "var(--critical)", neutral: "var(--neutral)" };
+const badge = (l, t) => `<span class="status"><span class="dot" style="background:${STATUS[l]}"></span>${t}</span>`;
+const dayName = (iso, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(iso + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
+
+// Destinations, grouped by area. sea: a point just offshore for the marine forecast (beach places only).
+const PLACES = [
+  { name: "Negombo", area: "West coast", lat: 7.21, lon: 79.84, sea: [7.21, 79.74] },
+  { name: "Colombo", area: "West coast", lat: 6.93, lon: 79.85, sea: [6.93, 79.75] },
+  { name: "Bentota", area: "West coast", lat: 6.42, lon: 80.00, sea: [6.42, 79.90] },
+  { name: "Galle & Unawatuna", area: "South coast", lat: 6.03, lon: 80.22, sea: [5.95, 80.22] },
+  { name: "Mirissa", area: "South coast", lat: 5.95, lon: 80.46, sea: [5.87, 80.46] },
+  { name: "Tangalle", area: "South coast", lat: 6.02, lon: 80.79, sea: [5.94, 80.79] },
+  { name: "Arugam Bay", area: "East coast", lat: 6.84, lon: 81.83, sea: [6.84, 81.93] },
+  { name: "Pasikudah", area: "East coast", lat: 7.93, lon: 81.56, sea: [7.93, 81.66] },
+  { name: "Trincomalee & Nilaveli", area: "East coast", lat: 8.65, lon: 81.20, sea: [8.65, 81.30] },
+  { name: "Jaffna", area: "North", lat: 9.66, lon: 80.02, sea: null },
+  { name: "Kandy", area: "Hill country", lat: 7.29, lon: 80.63, sea: null, hill: true },
+  { name: "Nuwara Eliya", area: "Hill country", lat: 6.97, lon: 80.78, sea: null, hill: true },
+  { name: "Ella", area: "Hill country", lat: 6.87, lon: 81.05, sea: null, hill: true },
+  { name: "Sigiriya & Dambulla", area: "Cultural triangle", lat: 7.96, lon: 80.76, sea: null },
+  { name: "Anuradhapura", area: "Cultural triangle", lat: 8.31, lon: 80.40, sea: null },
+  { name: "Yala", area: "Wildlife", lat: 6.37, lon: 81.52, sea: null },
+];
+
+// Fishing coast: points a few km offshore, roughly a stretch each.
+const COAST = [
+  ["Kalpitiya", 8.23, 79.62], ["Chilaw", 7.58, 79.70], ["Negombo", 7.21, 79.74], ["Colombo", 6.93, 79.75],
+  ["Beruwala", 6.47, 79.88], ["Galle", 5.95, 80.20], ["Matara", 5.87, 80.55], ["Hambantota", 6.05, 81.15],
+  ["Arugam Bay", 6.84, 81.93], ["Batticaloa", 7.72, 81.82], ["Trincomalee", 8.58, 81.33], ["Mullaitivu", 9.27, 80.95],
+  ["Point Pedro", 9.87, 80.25], ["Mannar", 8.98, 79.80],
+];
+
+const q = (url, params) => fetch(`${url}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(25000) })
+  .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => Array.isArray(j) ? j : [j]);
+
+// ---------------------------------------------------------------- where's good this week
+// A "good day": under 2 mm of rain and at most 2 hours with rain. Beaches also need waves under 1.5 m to count as
+// good for swimming. Hill places: mornings with visibility under 1 km count as misty.
+function goodDay(f, i, sea) {
+  const d = f.daily, wet = (d.precipitation_sum[i] ?? 0) >= 2 || (d.precipitation_hours?.[i] ?? 0) > 2;
+  const rough = sea && (sea.daily.wave_height_max?.[i] ?? 0) >= 1.5;
+  return { wet, rough, good: !wet && !rough, sun: (d.sunshine_duration?.[i] ?? 0) / 3600, mm: d.precipitation_sum[i] ?? 0 };
+}
+function mistyMornings(f) {
+  const h = f.hourly; if (!h?.visibility) return 0;
+  const days = new Set();
+  h.time.forEach((t, i) => { const hr = +t.slice(11, 13); if (hr >= 6 && hr <= 9 && h.visibility[i] != null && h.visibility[i] < 1000) days.add(t.slice(0, 10)); });
+  return days.size;
+}
+async function renderGood() {
+  const box = $("is-good");
+  box.innerHTML = `<p class="muted small">Loading…</p>`;
+  let F, M;
+  try {
+    [F, M] = await Promise.all([
+      q(OM, { latitude: PLACES.map(p => p.lat).join(","), longitude: PLACES.map(p => p.lon).join(","), timezone: TZ, forecast_days: 7,
+        daily: "weather_code,precipitation_sum,precipitation_hours,sunshine_duration,temperature_2m_max", hourly: "visibility" }),
+      q(MARINE, { latitude: PLACES.filter(p => p.sea).map(p => p.sea[0]).join(","), longitude: PLACES.filter(p => p.sea).map(p => p.sea[1]).join(","),
+        timezone: TZ, forecast_days: 7, daily: "wave_height_max" }).catch(() => null),
+    ]);
+  } catch (e) { box.innerHTML = `<p class="muted small">Couldn't load the week's forecast right now. Try again in a minute.</p>`; return; }
+  let k = 0;
+  const rows = PLACES.map((p, i) => {
+    const f = F[i], sea = p.sea && M ? M[k++] : null;
+    const days = f.daily.time.map((t, j) => goodDay(f, j, sea));
+    return { ...p, f, sea, days, good: days.filter(d => d.good).length, sun: days.reduce((s, d) => s + d.sun, 0) / days.length,
+             mm: days.reduce((s, d) => s + d.mm, 0), misty: p.hill ? mistyMornings(f) : 0 };
+  }).sort((a, b) => b.good - a.good || b.sun - a.sun);
+  const dates = F[0].daily.time;
+  const chip = d => `<span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span>`;
+  const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
+  box.innerHTML = `<p style="margin:0 0 10px">Best this week: <b>${best.slice(0, 4).join(", ")}</b> (${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</p>
+    <div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
+      <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString("en-GB", { weekday: "narrow" })}</span>`).join("")}</th>
+      <th class="num">Sun a day</th><th class="num">Rain, week</th><th>Notes</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td><td class="muted">${r.area}</td><td class="num"><b>${r.good}</b>/7</td>
+        <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td>
+        <td class="small">${[r.misty ? `misty mornings on ${r.misty} day${r.misty > 1 ? "s" : ""}` : "", r.sea && r.days.some(d => d.rough) ? "rough sea some days" : ""].filter(Boolean).join("; ")}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="muted small" style="margin:8px 0 0">☀ good day: under 2 mm of rain and at most 2 rainy hours (beaches: also waves under 1.5 m). ☂ rain. 🌊 dry but rough sea. Misty: a morning (06–09) with visibility under 1 km, which matters on hill-country roads. A simple rule on Open-Meteo's forecasts (ECMWF and other models), not tested here; days 5–7 are much less certain than the first few. Broadly, the west and south coasts have their fine season from December to April, the east coast from May to September.</p>`;
+}
+
+// ---------------------------------------------------------------- sea for fishermen
+// Rule (ours, stated; not the official forecast): the Department of Meteorology warns fishing and naval communities
+// when wind reaches about 50–60 km/h and the sea gets rough, and advises against going out above that.
+//   Don't go out: gusts ≥ 60 km/h or waves ≥ 2.5 m (very rough)
+//   Take care:   gusts ≥ 50 km/h or waves ≥ 1.5 m (rough)
+//   Fine:        otherwise
+function seaLevel(gust, wave) {
+  if (gust == null && wave == null) return ["neutral", "–"];
+  if ((gust ?? 0) >= 60 || (wave ?? 0) >= 2.5) return ["critical", "Don't go out"];
+  if ((gust ?? 0) >= 50 || (wave ?? 0) >= 1.5) return ["warning", "Take care"];
+  return ["good", "Fine"];
+}
+async function renderSea() {
+  const box = $("is-sea");
+  box.innerHTML = `<p class="muted small">Loading…</p>`;
+  const lat = COAST.map(c => c[1]).join(","), lon = COAST.map(c => c[2]).join(",");
+  let W, M;
+  try {
+    [W, M] = await Promise.all([
+      q(OM, { latitude: lat, longitude: lon, timezone: TZ, forecast_days: 3, daily: "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant" }),
+      q(MARINE, { latitude: lat, longitude: lon, timezone: TZ, forecast_days: 3, daily: "wave_height_max" }),
+    ]);
+  } catch (e) { box.innerHTML = `<p class="muted small">Couldn't load the sea forecast right now. Try again in a minute.</p>`; return; }
+  const dates = W[0].daily.time;
+  const rows = COAST.map(([name], i) => ({ name, w: W[i].daily, m: M[i].daily }));
+  const worst = rows.flatMap(r => dates.map((_, j) => ({ r, j, lvl: seaLevel(r.w.wind_gusts_10m_max[j], r.m.wave_height_max?.[j]) })))
+    .filter(x => x.lvl[0] === "critical");
+  box.innerHTML = (worst.length
+      ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--critical)"><b>Rough sea expected</b> off ${[...new Set(worst.map(x => x.r.name))].join(", ")}. Check the Department of Meteorology's sea area forecast before going out.</p>`
+      : `<p style="margin:0 0 10px">${badge("good", "No very rough sea")} expected around the coast in the next three days by this rule.</p>`) +
+    `<div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Coast</th>${dates.map((t, j) => `<th>${dayName(t, j)}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td>${dates.map((_, j) => {
+        const g = r.w.wind_gusts_10m_max[j], wv = r.m.wave_height_max?.[j], [l, t] = seaLevel(g, wv);
+        return `<td>${badge(l, t)}<div class="muted small">waves ${r1(wv)} m · gusts ${r0(g)} km/h</div></td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>
+    <p class="muted small" style="margin:8px 0 0"><b>Don't go out:</b> gusts of 60 km/h or more, or waves of 2.5 m or more. <b>Take care:</b> gusts of 50 km/h or more, or waves of 1.5 m or more. Our simple rule on Open-Meteo's wind and wave forecasts (a few km offshore), roughly matching the wind speeds at which the Department of Meteorology warns fishing communities; not tested here. Storms can build within hours: <b>the Department of Meteorology's sea area forecasts and warnings are the official ones</b> (<a href="https://www.meteo.gov.lk">meteo.gov.lk</a>).</p>`;
+}
+
+let built = false;
+export async function renderIsland() {
+  if (built) return;
+  built = true;
+  await Promise.all([renderGood(), renderSea()]);
+}

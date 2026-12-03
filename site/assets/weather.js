@@ -165,13 +165,13 @@ function ourForecast(place) {
 
 async function load(place) {
   current = place;
-  const panels = ["wx-now", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
+  const panels = ["wx-now", "wx-times", "wx-farm", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
   panels.forEach(id => $(id).innerHTML = `<p class="muted small">Loading…</p>`);
   const common = { latitude: place.lat, longitude: place.lon, timezone: TZ };
   const [fc, aq, fl, mr, en] = await Promise.allSettled([
     q(OM, { ...common, forecast_days: 7,
       current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
-      hourly: "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index",
+      hourly: "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index,cape",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,uv_index_max,sunrise,sunset,daylight_duration,sunshine_duration,shortwave_radiation_sum,wind_speed_10m_max" }),
     q(AQ, { ...common, forecast_days: 4, current: "us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,dust", hourly: "us_aqi" }),
     q(FLOOD, { latitude: place.lat, longitude: place.lon, forecast_days: 10, past_days: 7,
@@ -182,8 +182,10 @@ async function load(place) {
   ]);
   if (current !== place) return;  // the visitor picked another place meanwhile
   renderNow(place, fc.value, en.value);
+  renderTimes(fc.value, en.value);
   renderHourly(fc.value);
   renderDaily(fc.value);
+  renderFarm(fc.value);
   renderAir(aq.value);
   renderHealth(fc.value, aq.value);
   renderSun(fc.value, place);
@@ -235,6 +237,41 @@ function renderNow(place, f, ens) {
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p>`;
 }
 
+// Today and tomorrow in four blocks. Rain chance: share of the 51 ECMWF ensemble runs with ≥ 1 mm in the block.
+// Thunderstorms: the forecast's own thunderstorm code (95–99) or high storm energy (CAPE) with rain likely.
+// There is no free lightning record over Sri Lanka to test this against, so it is labelled as model guidance.
+const BLOCKS = [["Night", 0, 6, "🌙"], ["Morning", 6, 12, "🌅"], ["Afternoon", 12, 18, "☀️"], ["Evening", 18, 24, "🌇"]];
+function renderTimes(f, e) {
+  if (!f) return fail("wx-times", "the forecast by time of day");
+  const h = f.hourly, days = f.daily.time.slice(0, 2), now = Date.now();
+  const members = e ? Object.keys(e.hourly).filter(k => k.startsWith("precipitation")) : [];
+  const cell = (day, [name, a, b, icon]) => {
+    const hrs = h.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= a && +t.slice(11, 13) < b).map(([, i]) => i);
+    const past = Date.parse(`${day}T00:00:00+05:30`) + b * 3600e3 <= now;   // block already over
+    const mm = hrs.reduce((s, i) => s + (h.precipitation[i] || 0), 0);
+    let p = null;
+    if (members.length) {
+      const eh = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => t.slice(0, 10) === day && +t.slice(11, 13) >= a && +t.slice(11, 13) < b).map(([, i]) => i);
+      if (eh.length) p = members.filter(m => eh.reduce((s, i) => s + (e.hourly[m][i] || 0), 0) >= 1).length / members.length;
+    }
+    const code = Math.max(...hrs.map(i => h.weather_code[i] ?? 0)), cape = Math.max(...hrs.map(i => h.cape?.[i] ?? 0));
+    const pp = p ?? Math.max(...hrs.map(i => h.precipitation_probability[i] ?? 0)) / 100;
+    const thunder = code >= 95 && pp >= 0.5 ? "likely" : (code >= 95 || (cape >= 1000 && pp >= 0.3)) ? "possible" : null;
+    return { name, icon, past, p, mm, thunder };
+  };
+  const grid = days.map(d => ({ d, cells: BLOCKS.map(B => cell(d, B)) }));
+  const anyThunder = grid.flatMap(g => g.cells).some(c => c.thunder && !c.past);
+  const col = p => p == null ? "var(--surface-2)" : `color-mix(in oklab, var(--series-1) ${Math.round(8 + 70 * p)}%, var(--surface-2))`;
+  $("wx-times").innerHTML = grid.map((g, k) => `<div class="tod-row"><div class="tod-day">${k === 0 ? "Today" : "Tomorrow"}<span class="muted small">${new Date(g.d + "T00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span></div>
+      ${g.cells.map(c => `<div class="tod-cell${c.past ? " past" : ""}" style="background:${c.past ? "transparent" : col(c.p)}">
+        <div class="tod-name">${c.icon} ${c.name}</div>
+        <div class="tod-p">${c.past ? "–" : c.p == null ? "–" : pct(c.p)}</div>
+        <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
+        ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⛈ Thunder ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
+    (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)"><b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.</p>` : "") +
+    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the main forecast's total for the block. Thunder: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against. Night is 00:00–06:00, morning 06–12, afternoon 12–18, evening 18–24.</p>`;
+}
+
 function renderHourly(f) {
   if (!f) return fail("wx-hourly", "the hourly forecast");
   const now = Date.now(), h = f.hourly;
@@ -267,6 +304,39 @@ function renderDaily(f) {
       <td class="num">${d.precipitation_probability_max[i] ?? "–"}%</td><td class="num">${r1(d.precipitation_sum[i])} mm</td>
       <td class="num">${r0(d.wind_speed_10m_max[i])} km/h</td><td class="num">${r1(d.uv_index_max[i])}</td></tr>`).join("")}
     </tbody></table></div><p class="muted small" style="margin:8px 0 0">Source: Open-Meteo (ECMWF and other national weather models). “Chance of rain” is the highest hourly chance of any rain (0.1 mm or more) during the day, not the chance of a wet day.</p>`;
+}
+
+// Farming: the week's dry spells (harvesting, drying paddy), calm dry days (spraying) and heavy rain to plan around
+// (fertiliser washes off). Simple stated rules on the 7-day forecast, not tested here.
+// Seasons: Maha, the main season, with the northeast monsoon (sown about Sept–Oct, harvested Jan–Mar);
+// Yala, the minor season, with the southwest monsoon (sown about Apr–May, harvested Aug–Sept).
+function renderFarm(f) {
+  if (!f) return fail("wx-farm", "the farming outlook");
+  const d = f.daily, n = d.time.length;
+  const day = i => fmtDay(d.time[i], i);
+  const dry = i => (d.precipitation_sum[i] ?? 0) < 1 && (d.precipitation_probability_max[i] ?? 0) < 50;
+  const spray = i => dry(i) && (d.wind_speed_10m_max[i] ?? 99) < 15;
+  // dry spells of 2+ days
+  const spells = [];
+  for (let i = 0; i < n;) { if (!dry(i)) { i++; continue; } let j = i; while (j + 1 < n && dry(j + 1)) j++; if (j > i) spells.push([i, j]); i = j + 1; }
+  const heavy = d.time.map((_, i) => i).filter(i => (d.precipitation_sum[i] ?? 0) >= 25);
+  const m = new Date().toLocaleDateString("en-GB", { timeZone: TZ, month: "numeric" }) - 1;
+  const season = m >= 8 || m <= 2
+    ? ["Maha", "The main season, with the northeast monsoon. Paddy is usually sown in September–October and harvested from January to March."]
+    : ["Yala", "The minor season, with the southwest monsoon. Paddy is usually sown in April–May and harvested in August–September."];
+  const line = (icon, title, body) => `<div class="farm-line"><span class="farm-ic" aria-hidden="true">${icon}</span><div><b>${title}</b><div>${body}</div></div></div>`;
+  $("wx-farm").innerHTML =
+    line("🌾", "Harvesting and drying paddy", spells.length
+      ? `Dry spell${spells.length > 1 ? "s" : ""}: ${spells.map(([a, b]) => `<b>${day(a)} – ${day(b)}</b> (${b - a + 1} days)`).join(", ")}.`
+      : "No run of two or more dry days in the next week. Keep cut paddy covered.") +
+    line("💨", "Spraying", d.time.some((_, i) => spray(i))
+      ? `Calm, dry days: <b>${d.time.map((_, i) => i).filter(spray).map(day).join(", ")}</b>. Spray early morning, when winds are lightest.`
+      : "No day that's both dry and calm (wind under 15 km/h) in the next week. Spray drift and wash-off are likely.") +
+    line("🌧️", "Heavy rain to plan around", heavy.length
+      ? `<b>${heavy.map(i => `${day(i)} (${r0(d.precipitation_sum[i])} mm)`).join(", ")}</b>. Avoid applying fertiliser or pesticide in the day or two before; check field drainage.`
+      : "No day with 25 mm or more in the next week.") +
+    line("📅", `${season[0]} season`, season[1]) +
+    `<p class="muted small" style="margin:8px 0 0">Dry day: under 1 mm forecast and under 50% chance of rain in any hour. Calm: maximum wind under 15 km/h. Simple rules on Open-Meteo's 7-day forecast, not tested here; days 5–7 are much less certain. For crop advice, the Department of Agriculture's local officers know your area.</p>`;
 }
 
 function renderAir(a) {

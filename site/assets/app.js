@@ -836,6 +836,12 @@ renderers.rivers = async () => {
   renderRivers();
 };
 
+// ------------------------------------------------------------------ around the island (loaded on first visit)
+renderers.island = async () => {
+  const { renderIsland } = await import("./island.js?v=dev");
+  await renderIsland();
+};
+
 // ------------------------------------------------------------------ earthquakes & tsunami (loaded on first visit)
 renderers.quakes = async () => {
   const { renderQuakes } = await import("./quakes.js?v=dev");

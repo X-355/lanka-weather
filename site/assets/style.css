@@ -342,3 +342,28 @@ path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }
 
 .ls-mm { display: inline-block; min-width: 30px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
 .ls-mm.hi { color: var(--critical); font-weight: 650; }
+
+/* rain by time of day */
+.tod-row { display: grid; grid-template-columns: 110px repeat(4, 1fr); gap: 8px; margin-bottom: 8px; align-items: stretch; }
+.tod-day { display: flex; flex-direction: column; justify-content: center; font-weight: 600; }
+.tod-cell { border-radius: 10px; padding: 8px 10px; border: 1px solid var(--border); }
+.tod-cell.past { opacity: 0.45; }
+.tod-mm { color: inherit !important; opacity: .75; }
+.tod-name { font-size: 13px; color: var(--text-secondary); }
+.tod-p { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+.tod-th { margin-top: 4px; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 6px; display: inline-block; }
+.tod-th.possible { background: color-mix(in oklab, var(--warning) 30%, transparent); }
+.tod-th.likely { background: color-mix(in oklab, var(--critical) 35%, transparent); }
+@media (max-width: 640px) { .tod-row { grid-template-columns: repeat(2, 1fr); } .tod-day { grid-column: 1 / -1; flex-direction: row; gap: 8px; } }
+
+/* where's good this week */
+.wk-h { display: inline-block; width: 24px; text-align: center; font-size: 12px; color: var(--text-secondary); }
+.wk-d { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 6px; margin-right: 2px; font-size: 13px; }
+.wk-d.good { background: color-mix(in oklab, var(--good) 28%, transparent); }
+.wk-d.wet { background: color-mix(in oklab, var(--series-1) 28%, transparent); }
+.wk-d.rough { background: color-mix(in oklab, var(--warning) 30%, transparent); }
+.wk-h { width: 22px; margin-right: 2px; }
+
+.farm-line { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.farm-line:last-of-type { border-bottom: 0; }
+.farm-ic { font-size: 22px; line-height: 1.2; }
