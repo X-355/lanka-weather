@@ -19,7 +19,8 @@ export function motionField(a, b, W, H, { block = 16, step = 8, search = 6, minT
       }
       const n = block * block, sd = Math.sqrt(Math.max(0, sum2 / n - (sum / n) ** 2));
       if (sd < minTexture || cloudy < n * 0.1) continue;
-      let best = Infinity, bu = 0, bv = 0, zero = 0;
+      const S = 2 * search + 1, surf = new Float32Array(S * S).fill(Infinity);
+      let best = Infinity, bu = 0, bv = 0;
       for (let dy = -search; dy <= search; dy++) {
         for (let dx = -search; dx <= search; dx++) {
           if (x0 + dx < 0 || y0 + dy < 0 || x0 + dx + block > W || y0 + dy + block > H) continue;
@@ -27,14 +28,20 @@ export function motionField(a, b, W, H, { block = 16, step = 8, search = 6, minT
           for (let y = 0; y < block; y++) {
             const ra = (y0 + y) * W + x0, rb = (y0 + dy + y) * W + x0 + dx;
             for (let x = 0; x < block; x++) sad += Math.abs(a[ra + x] - b[rb + x]);
-            if (sad >= best) break;
           }
-          if (dx === 0 && dy === 0) zero = sad;
+          surf[(dy + search) * S + dx + search] = sad;
           if (sad < best) { best = sad; bu = dx; bv = dy; }
         }
       }
+      const zero = surf[search * S + search];
       // keep a move only if it clearly beats "no move" (otherwise noise picks random vectors)
-      if (best < zero * 0.97 || (bu === 0 && bv === 0)) { u[gy * gw + gx] = bu; v[gy * gw + gx] = bv; }
+      if (!(best < zero * 0.97 || (bu === 0 && bv === 0))) continue;
+      // sub-pixel: fit a parabola through the best match and its neighbours on each axis
+      const at = (dx, dy) => surf[(dy + search) * S + dx + search];
+      const sub = (m, c, p) => (Number.isFinite(m) && Number.isFinite(p) && m + p - 2 * c > 0 ? Math.max(-0.5, Math.min(0.5, (m - p) / (2 * (m + p - 2 * c)))) : 0);
+      const fu = Math.abs(bu) < search ? sub(at(bu - 1, bv), best, at(bu + 1, bv)) : 0;
+      const fv = Math.abs(bv) < search ? sub(at(bu, bv - 1), best, at(bu, bv + 1)) : 0;
+      u[gy * gw + gx] = bu + fu; v[gy * gw + gx] = bv + fv;
     }
   }
   return smooth({ gw, gh, step, block, u, v });
@@ -61,7 +68,42 @@ function smooth(f) {
     }
     return dst;
   };
-  return { ...f, u: out("u"), v: out("v"), median: all };
+  return { ...f, u: blur(out("u"), gw, gh, 3), v: blur(out("v"), gw, gh, 3), median: all };
+}
+
+// Gaussian blur of a grid (sigma in grid cells). Weather systems move together over ~100 km, so a smooth
+// field slides the cloud picture as a whole instead of tearing it into swirls.
+function blur(g, gw, gh, sigma) {
+  const r = Math.ceil(2.5 * sigma), w = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-((i - r) ** 2) / (2 * sigma * sigma)));
+  const pass = (src, horiz) => {
+    const dst = new Float32Array(src.length);
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+      let s = 0, ws = 0;
+      for (let k = -r; k <= r; k++) {
+        const xx = horiz ? x + k : x, yy = horiz ? y : y + k;
+        if (xx < 0 || yy < 0 || xx >= gw || yy >= gh) continue;
+        s += src[yy * gw + xx] * w[k + r]; ws += w[k + r];
+      }
+      dst[y * gw + x] = s / ws;
+    }
+    return dst;
+  };
+  return pass(pass(g, true), false);
+}
+
+/** Half-size greyscale copy (2×2 average), for measuring motion on a coarser, less noisy picture. */
+export function half(g, W, H) {
+  const w = W >> 1, h = H >> 1, o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = 2 * y * W + 2 * x;
+    o[y * w + x] = (g[i] + g[i + 1] + g[i + W] + g[i + W + 1]) / 4;
+  }
+  return o;
+}
+
+/** A motion field measured on a picture `k` times smaller, expressed in full-size pixels. */
+export function scaleField(f, k) {
+  return { ...f, step: f.step * k, block: f.block * k, u: f.u.map(x => x * k), v: f.v.map(x => x * k), median: f.median.map(x => x * k) };
 }
 
 // Displacement at any pixel (bilinear between grid cells, cell centres at step*i + block/2).

@@ -5,7 +5,7 @@
 //   Open-Meteo Forecast — next 12 hours of model cloud cover and rain on a 0.3° grid ("future" frames)
 import { snapshot } from "./snapshot.js?v=dev";
 import { loadMapLibre, makeMap, whenLoaded, placeLabelsOnTop, tooltip, cssVar } from "./mapbase.js?v=dev";
-import { motionField, advectRGBA, greyOf, hindcastSkill } from "./nowcast.js?v=dev";
+import { motionField, advectRGBA, greyOf, hindcastSkill, half, scaleField } from "./nowcast.js?v=dev";
 
 const EUM = "https://view.eumetsat.int/geoserver";
 const GIBS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best";
@@ -233,10 +233,10 @@ function play(on) {
 }
 
 // ---- satellite nowcast: the latest pictures slid forward along the cloud motion of the last 30 minutes.
-const NC = { lon0: 76.4, lon1: 85.2, lat0: 3.2, lat1: 12.6, W: 320, STEPS: 12, MIN: 15 };
+const NC = { lon0: 76.4, lon1: 85.2, lat0: 3.2, lat1: 12.6, W: 480, STEPS: 12, MIN: 15 };
 const mx = lon => (lon * 20037508.34) / 180, my = lat => Math.log(Math.tan(((90 + lat) * Math.PI) / 360)) * 6378137;
 NC.H = Math.round((NC.W * (my(NC.lat1) - my(NC.lat0))) / (mx(NC.lon1) - mx(NC.lon0)));
-NC.kmPerPx = ((NC.lon1 - NC.lon0) * 111.3 * Math.cos((7.9 * Math.PI) / 180)) / NC.W;   // ≈ 3 km
+NC.kmPerPx = ((NC.lon1 - NC.lon0) * 111.3 * Math.cos((7.9 * Math.PI) / 180)) / NC.W;   // ≈ 2 km
 
 async function grab(layer, time) {
   const url = `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true` +
@@ -274,25 +274,27 @@ const imageLayer = (url, max) => addFrameLayer({ type: "image", url,
   coordinates: [[NC.lon0, NC.lat1], [NC.lon1, NC.lat1], [NC.lon1, NC.lat0], [NC.lon0, NC.lat0]] }, max);
 
 async function buildNowcast(times) {
-  if (times.length < 7 || rain === "imerg") return null;
-  const t = i => times.at(i), half = 30 / NC.MIN;  // motion is measured over 30 min = 2 frames
-  const ir = await Promise.all([-7, -5, -3, -1].map(i => grab("msg_iodc:ir108", t(i))));
-  const [g90, g60, g30, g0] = ir.map(greyOf);
-  const f = motionField(g30, g0, NC.W, NC.H);
-  // Live check: the same method run an hour ago (motion from −90 → −60 min, slid forward 60 min) vs what happened.
-  const fh = motionField(g90, g60, NC.W, NC.H);
-  const check = hindcastSkill(greyOf(advectRGBA(ir[1], NC.W, NC.H, fh, 2)), g60, g0);
+  if (times.length < 9 || rain === "imerg") return null;
+  // Motion is measured over 60 minutes (4 frames) on a half-size copy: long enough for clouds to move several
+  // pixels, coarse enough to ignore speckle. Then it is expressed back in full-size pixels.
+  const t = i => times.at(i), per = 60 / NC.MIN, hw = NC.W >> 1, hh = NC.H >> 1;
+  const ir = await Promise.all([-9, -5, -1].map(i => grab("msg_iodc:ir108", t(i))));
+  const [g120, g60, g0] = ir.map(greyOf);
+  const motion = (a, b) => scaleField(motionField(half(a, NC.W, NC.H), half(b, NC.W, NC.H), hw, hh, { block: 16, step: 8, search: 10 }), 2);
+  const f = motion(g60, g0);
+  // Live check: the same method run an hour ago (motion from −120 → −60 min, slid forward 60 min) vs what happened.
+  const check = hindcastSkill(greyOf(advectRGBA(ir[1], NC.W, NC.H, motion(g120, g60), 1)), g60, g0);
   const B = BASES[base], specs = [];
-  if (B) specs.push(B.colour ? { img: ir[3], mode: "enh", max: B.opacity } : B.pane === "clouds" ? { img: ir[3], mode: "ir", max: B.opacity }
+  if (B) specs.push(B.colour ? { img: ir[2], mode: "enh", max: B.opacity } : B.pane === "clouds" ? { img: ir[2], mode: "ir", max: B.opacity }
     : { img: await grab(B.layer, t(-1)), mode: "raw", max: B.opacity });
   if (rain === "eum") specs.push({ img: await grab(RAIN_EUM, t(-1)), mode: "raw", max: 0.9 });
   const out = [];
   for (let k = 1; k <= NC.STEPS; k++) {
     const fade = 1 - (0.45 * k) / NC.STEPS;   // less certain further ahead: drawn fainter
     out.push({ t: new Date(+t(-1) + k * NC.MIN * 60e3), fc: "nc",
-      layers: specs.map(sp => imageLayer(paint(advectRGBA(sp.img, NC.W, NC.H, f, k / half), sp.mode), sp.max * fade)) });
+      layers: specs.map(sp => imageLayer(paint(advectRGBA(sp.img, NC.W, NC.H, f, k / per), sp.mode), sp.max * fade)) });
   }
-  const speed = Math.hypot(...f.median) * NC.kmPerPx * 2;   // px per 30 min → km/h
+  const speed = Math.hypot(...f.median) * NC.kmPerPx;   // px per 60 min → km/h
   const dir = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][
     Math.round(((Math.atan2(f.median[0], -f.median[1]) * 180) / Math.PI + 360) % 360 / 45) % 8];
   return { frames: out, check, speed, dir, until: out.at(-1).t };
@@ -368,7 +370,7 @@ async function rebuild(keepPlaying = true) {
     : "";
   if (ncInfo?.frames) {
     const c = ncInfo.check;
-    ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `<b>Nowcast (next ${NC.STEPS * NC.MIN / 60} hours):</b> the latest satellite picture slid forward along the clouds' motion over the last 30 minutes` +
+    ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `<b>Nowcast (next ${NC.STEPS * NC.MIN / 60} hours):</b> the latest satellite picture slid forward along the clouds' motion over the last hour` +
       (ncInfo.speed > 3 ? ` (mostly towards the ${ncInfo.dir}, about ${Math.round(ncInfo.speed)} km/h)` : " (they've barely moved)") +
       `. It can't see storms forming or fading, so it's drawn fainter further ahead. ` +
       (c ? `<b>Checked just now:</b> the same method, run an hour ago, predicted “now” with ${c.skill >= 0 ? `${Math.round(100 * c.skill)}% less error than assuming nothing moves` : `${Math.round(-100 * c.skill)}% more error than assuming nothing moves, so treat it with care today`}.`
@@ -439,6 +441,13 @@ export async function renderLiveSky(appState) {
   map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } });
   map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.22, "line-width": 0.7 } });
   placeLabelsOnTop(map);
+  // Over white cloud the basemap's soft grey names look smudged: crisp white with a firm dark outline instead.
+  for (const l of map.getStyle().layers) if (l.type === "symbol" && !l.id.startsWith("lw-")) {
+    map.setPaintProperty(l.id, "text-color", l.id === "countries" || l.id === "sea-names" ? "rgba(255,255,255,0.75)" : "#ffffff");
+    map.setPaintProperty(l.id, "text-halo-color", "rgba(0,0,0,0.8)");
+    map.setPaintProperty(l.id, "text-halo-width", 1.4);
+    map.setPaintProperty(l.id, "text-halo-blur", 0);
+  }
   tooltip(ml, map, "lw-dist-fill", f => f.properties.tip);
   refreshDistricts();
 
