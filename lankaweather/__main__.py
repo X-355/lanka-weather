@@ -2,6 +2,7 @@
 
   fetch        ERA5 history + NWP day-ahead archive + NASA POWER (resumable)
   synthetic    write synthetic data with the real schema (CI / offline only)
+  amounts      train and test the ≥ 10 mm and ≥ 25 mm forecasts (light / moderate / heavy rain)
   train        train, evaluate on unseen years, refit production model
   predict      issue tomorrow's forecast and lock it into the ledger
   score        fill observations into matured ledger rows
@@ -61,6 +62,10 @@ def main(argv=None) -> int:
         from .train import run
         full = run()
         print(json.dumps(full["metrics"]["rain"], indent=1))
+    elif c == "amounts":
+        from .amounts import run
+        out = run()
+        print(json.dumps({k: v["decision"] for k, v in out["thresholds"].items()}, indent=1))
     elif c == "predict":
         from .predict import run
         run(offline=a.offline, force=a.force)

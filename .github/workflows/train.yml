@@ -52,6 +52,7 @@ jobs:
         if: steps.check.outputs.complete == 'true'
         run: |
           python -m lankaweather train
+          python -m lankaweather amounts || echo "amounts failed (main model unaffected)"
           python -m lankaweather score
           python -m lankaweather site
           cat reports/REPORT.md >> "$GITHUB_STEP_SUMMARY"

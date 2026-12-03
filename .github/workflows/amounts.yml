@@ -1,0 +1,50 @@
+name: Rain amounts (≥ 10 mm, ≥ 25 mm)
+
+# Trains and tests the "how much rain" forecasts (lankaweather/amounts.py) on the committed history,
+# without touching the main ≥ 1 mm model. The pass/fail rule is written in amounts.py and was fixed
+# before the first run. The monthly retrain (train.yml) also runs this step.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-writes
+  cancel-in-progress: false
+
+jobs:
+  amounts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Train and test
+        run: |
+          python -m lankaweather amounts | tee amounts_out.txt
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r = json.load(open("reports/amounts.json"))
+          print("## Rain amounts: result against the rule fixed in advance\n")
+          for T, v in r["thresholds"].items():
+              f = v.get("fair") or {}
+              b = (f.get("bootstrap") or {}).get("skill", {})
+              im = ((f.get("imerg") or {}).get("ranking") or {}).get("auc", {})
+              print(f"### ≥ {T} mm (happens on {v['base_rate_test']:.1%} of test days)")
+              for n in ("hybrid", "model", "ecmwf_cal"):
+                  if n in b: print(f"- skill vs calendar odds, {n}: {b[n]['bss']:.3f} (95% range {b[n]['lo']:.3f} to {b[n]['hi']:.3f})")
+              if im: print(f"- IMERG ranking (AUC): {json.dumps(im)}")
+              print(f"- decision: {v['decision']}\n")
+          PY
+      - name: Commit models and report
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models reports/amounts.json
+          git diff --cached --quiet && exit 0
+          git commit -m "amounts: train and test ≥10 mm / ≥25 mm forecasts $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
