@@ -164,31 +164,35 @@ async function loadForecast() {
   return fcCache;
 }
 
+// Forecast hour → picture. The model grid is coarse (0.4° ≈ 40 km), so values are interpolated smoothly onto a fine
+// grid, then drawn like the satellite frames: cloud as white cloud, rain fading in from 0.2 mm/h instead of a solid
+// colour, and a soft rounded edge instead of a box.
 function forecastLayer(fc, h) {
-  const W = fc.lons.length, H = fc.lats.length, c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const ctx = c.getContext("2d"), im = ctx.createImageData(W, H);
-  for (let k = 0; k < W * H; k++) {
-    const row = Math.floor(k / W), col = k % W, y = H - 1 - row, o = (y * W + col) * 4;
-    const mm = fc.P(h, k) ?? 0, cc = fc.C(h, k) ?? 0, rc = rainColour(mm);
-    if (rc) im.data.set([...rc, 185], o);
-    else im.data.set([244, 246, 250, cc < 30 ? 0 : Math.round(((cc - 30) / 70) * 95)], o);
+  const gw = fc.lons.length, gh = fc.lats.length, K = 24, W = (gw - 1) * K + 1, H = (gh - 1) * K + 1;
+  const val = (get, gx, gy) => {   // bilinear, with a smoothstep weight so cell borders don't show
+    const x0 = Math.min(gw - 2, Math.floor(gx)), y0 = Math.min(gh - 2, Math.floor(gy));
+    const sm = t => t * t * (3 - 2 * t), fx = sm(gx - x0), fy = sm(gy - y0), at = (x, y) => get(h, y * gw + x) ?? 0;
+    return (at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx) * (1 - fy) + (at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx) * fy;
+  };
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const ctx = c.getContext("2d"), im = ctx.createImageData(W, H), d = im.data;
+  const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const gx = x / K, gy = (H - 1 - y) / K;   // grid rows run south → north
+    const mm = val(fc.P, gx, gy), cc = val(fc.C, gx, gy), o = (y * W + x) * 4;
+    // soft oval edge: full strength in the middle, fading out over the outer fifth
+    const ex = (2 * x) / (W - 1) - 1, ey = (2 * y) / (H - 1) - 1, edge = 1 - ramp(Math.hypot(ex, ey), 0.8, 1.15);
+    const cloudA = 0.7 * ramp(cc, 25, 100) ** 1.3, rc = rainColour(Math.max(mm, 0.2));
+    const rainA = mm >= 0.1 ? 0.25 + 0.65 * ramp(Math.log(mm), Math.log(0.1), Math.log(8)) : 0;
+    // rain over cloud ("source-over" of a colour on white)
+    const a = rainA + cloudA * (1 - rainA);
+    if (a <= 0.004 || edge <= 0) continue;
+    for (let k = 0; k < 3; k++) d[o + k] = ((rc ? rc[k] : 255) * rainA + 246 * cloudA * (1 - rainA)) / a;
+    d[o + 3] = Math.round(255 * a * edge);
   }
   ctx.putImageData(im, 0, 0);
-  // Scale up smoothly, then fade the edges so the forecast blends into the map instead of ending in a hard box.
-  const K = 12, big = document.createElement("canvas");
-  big.width = W * K; big.height = H * K;
-  const g = big.getContext("2d");
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-  g.drawImage(c, 0, 0, big.width, big.height);
-  g.globalCompositeOperation = "destination-in";
-  for (const horiz of [true, false]) {
-    const len = horiz ? big.width : big.height, gr = horiz ? g.createLinearGradient(0, 0, len, 0) : g.createLinearGradient(0, 0, 0, len);
-    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.14, "rgba(0,0,0,1)"); gr.addColorStop(0.86, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, big.width, big.height);
-  }
-  const s = FC_GRID.step / 2, w = fc.lons[0] - s, e = fc.lons.at(-1) + s, so = fc.lats[0] - s, n = fc.lats.at(-1) + s;
-  return addFrameLayer({ type: "image", url: big.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.85);
+  const w = fc.lons[0], e = fc.lons.at(-1), so = fc.lats[0], n = fc.lats.at(-1);
+  return addFrameLayer({ type: "image", url: c.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.9);
 }
 
 const fmtT = t => t.toLocaleString("en-GB", { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" });
