@@ -260,7 +260,7 @@ export function reliability(container, opts) {
     el("text", { x: -8, y: y(t) + 4, "text-anchor": "end" }, g).textContent = `${t * 100}%`;
     el("text", { x: x(t), y: ih + 16, "text-anchor": "middle" }, g).textContent = `${t * 100}%`;
   });
-  el("text", { x: iw / 2, y: ih + 34, "text-anchor": "middle" }, g).textContent = "Forecast probability";
+  el("text", { x: iw / 2, y: ih + 34, "text-anchor": "middle" }, g).textContent = t("Forecast probability");
   el("line", { x1: 0, y1: ih, x2: iw, y2: 0, stroke: "var(--neutral)", "stroke-width": 2, "stroke-dasharray": "4 4" }, g);
   opts.series.forEach(s => {
     const d = s.points.map((p, i) => `${i ? "L" : "M"}${x(p.mean_p)},${y(p.obs_freq)}`).join("");
@@ -316,6 +316,7 @@ export function timeline(container, opts) {
 }
 
 import { DISTRICTS, VIEWBOX } from "./sri-lanka-districts.js?v=dev";
+import { t } from "./i18n.js?v=dev";
 
 /**
  * District choropleth. opts: {areas: {key: {fill, label, tip, muted}}, labelNudge: {key: [dx, dy]}}

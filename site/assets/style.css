@@ -287,9 +287,12 @@ table.data tr.hl td.sticky { background: color-mix(in srgb, var(--series-1) 8%, 
 table.data.compact td.sticky .small { display: block; }
 /* Calibration chart: keep it close to square now that it has the full width */
 #fc-reliability { max-width: 640px; }
-.rel-wrap { display: grid; grid-template-columns: minmax(0, 640px) minmax(260px, 1fr); gap: 28px; align-items: center; }
+.rel-wrap { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 1fr); gap: 28px; align-items: center; }
+#fc-reliability-table { min-width: 0; overflow-x: auto; }
+#fc-reliability-table table { width: 100%; }
+#fc-reliability-table th { white-space: normal; }
 .rel-wrap #fc-reliability-table:empty { display: none; }
-@media (max-width: 900px) { .rel-wrap { grid-template-columns: 1fr; } #fc-reliability { margin: 0 auto; } }
+@media (max-width: 1100px) { .rel-wrap { grid-template-columns: 1fr; } #fc-reliability { margin: 0 auto; } }
 
 /* MapLibre maps: tooltips, reservoir markers, controls that match the site */
 .lw-tip .maplibregl-popup-content { background: var(--surface-1); color: var(--text-primary, inherit); border: 1px solid var(--border);
