@@ -505,7 +505,19 @@ function renderScoreboards() {
       { name: "ECMWF, calibrated", color: C.nwp, points: FR.ecmwf_cal },
       { name: "Weather Lab alone", color: C.model, points: FR.model },
     ] });
+    // Beside the chart, the same thing in words for the published forecast.
+    const rows = FR.hybrid.filter(b => b.n >= 20);
+    const gap = b => { const d = b.obs_freq - b.mean_p; return Math.abs(d) < 0.03 ? `<span class="muted">about right</span>` : d < 0 ? `${Math.round(-100 * d)} pts less` : `${Math.round(100 * d)} pts more`; };
+    $("fc-reliability-table").innerHTML = `<h3 style="margin:0 0 6px;font-size:15px">The published forecast, in plain numbers</h3>` +
+      scoreTable(rows, [
+        { label: "When it said", get: b => `${Math.round(100 * b.bin_lo)}–${Math.round(100 * b.bin_hi)}%` },
+        { label: "It rained", num: true, get: b => `<b>${pct(b.obs_freq)}</b>` },
+        { label: "Gap", num: true, get: gap },
+        { label: "Days", num: true, get: b => b.n.toLocaleString("en-GB"), title: "District-days in this group" },
+      ], "compact") +
+      `<p class="sub small" style="margin:8px 0 0">“Days” counts district-days on the later test period. A gap of a few points is normal; a steady lean one way means the percentages run a little high or low.</p>`;
   } else {
+    $("fc-reliability-table").innerHTML = "";
     reliability($("fc-reliability"), { series: [
       { name: "Weather Lab model", color: C.model, points: M.reliability.model },
       { name: "Markov baseline", color: C.markov, points: M.reliability.markov },
