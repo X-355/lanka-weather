@@ -34,8 +34,8 @@ jobs:
       - name: Test (rules in experiments/landslide_soil_RULES.md)
         if: inputs.step == 'test'
         run: |
-          cd experiments && python landslide_soil.py test
-          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat ../reports/experiments/landslide_soil.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python experiments/landslide_soil.py test
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat reports/experiments/landslide_soil.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Commit
         if: inputs.step != 'probe'
         run: |

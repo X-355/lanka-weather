@@ -29,7 +29,8 @@ from lankaweather.http import BudgetExhausted, Client, RateLimited, openmeteo_we
 from lankaweather.landslide import PRONE  # noqa: E402
 
 log = logging.getLogger("landslide_soil")
-OUT = Path("data/experiments/landslide")
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "data/experiments/landslide"
 SOIL = OUT / "soil"
 UA = {"User-Agent": "lanka-weather/0.1 (+https://github.com/X-355/lanka-weather)"}
 TYPES = {"LANDSLIDE", "CUTTING FAILURE", "ROCK FALL", "EARTH SLIP"}
@@ -160,6 +161,7 @@ if __name__ == "__main__":
     elif cmd == "soil":
         print(json.dumps(soil(float(sys.argv[2]) if len(sys.argv) > 2 else 4500)))
     elif cmd == "test":
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
         from landslide_soil_test import main  # noqa: E402  (written separately, after the rules)
         main()
     else:
