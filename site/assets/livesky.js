@@ -164,9 +164,9 @@ async function loadForecast() {
   return fcCache;
 }
 
-// Forecast hour → picture. The model grid is coarse (0.4° ≈ 40 km), so values are interpolated smoothly onto a fine
-// grid, then drawn like the satellite frames: cloud as white cloud, rain fading in from 0.2 mm/h instead of a solid
-// colour, and a soft rounded edge instead of a box.
+// Forecast hour → picture. The model grid is coarse (0.4° ≈ 40 km) and covers only the area around the island, so its
+// cloud cover can't look like a satellite picture; forecast hours show the model's rain only, interpolated smoothly,
+// fading in from 0.2 mm/h, and softened so the 40 km grid doesn't show as square patches.
 function forecastLayer(fc, h) {
   const gw = fc.lons.length, gh = fc.lats.length, K = 24, W = (gw - 1) * K + 1, H = (gh - 1) * K + 1;
   const val = (get, gx, gy) => {   // bilinear, with a smoothstep weight so cell borders don't show
@@ -179,20 +179,19 @@ function forecastLayer(fc, h) {
   const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const gx = x / K, gy = (H - 1 - y) / K;   // grid rows run south → north
-    const mm = val(fc.P, gx, gy), cc = val(fc.C, gx, gy), o = (y * W + x) * 4;
+    const mm = val(fc.P, gx, gy), o = (y * W + x) * 4;
     // soft oval edge: full strength in the middle, fading out over the outer fifth
     const ex = (2 * x) / (W - 1) - 1, ey = (2 * y) / (H - 1) - 1, edge = 1 - ramp(Math.hypot(ex, ey), 0.8, 1.15);
-    const cloudA = 0.7 * ramp(cc, 25, 100) ** 1.3, rc = rainColour(Math.max(mm, 0.2));
-    const rainA = mm >= 0.1 ? 0.25 + 0.65 * ramp(Math.log(mm), Math.log(0.1), Math.log(8)) : 0;
-    // rain over cloud ("source-over" of a colour on white)
-    const a = rainA + cloudA * (1 - rainA);
+    const rc = rainColour(Math.max(mm, 0.2));
+    const a = mm >= 0.2 ? 0.25 + 0.65 * ramp(Math.log(mm), Math.log(0.2), Math.log(8)) : 0;
     if (a <= 0.004 || edge <= 0) continue;
-    for (let k = 0; k < 3; k++) d[o + k] = ((rc ? rc[k] : 255) * rainA + 246 * cloudA * (1 - rainA)) / a;
-    d[o + 3] = Math.round(255 * a * edge);
+    d[o] = rc[0]; d[o + 1] = rc[1]; d[o + 2] = rc[2]; d[o + 3] = Math.round(255 * a * edge);
   }
   ctx.putImageData(im, 0, 0);
+  const soft = document.createElement("canvas"); soft.width = W; soft.height = H;
+  const sg = soft.getContext("2d"); sg.filter = `blur(${Math.round(K * 0.45)}px)`; sg.drawImage(c, 0, 0);
   const w = fc.lons[0], e = fc.lons.at(-1), so = fc.lats[0], n = fc.lats.at(-1);
-  return addFrameLayer({ type: "image", url: c.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.9);
+  return addFrameLayer({ type: "image", url: soft.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.9);
 }
 
 const fmtT = t => t.toLocaleString("en-GB", { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -381,7 +380,7 @@ async function rebuild(keepPlaying = true) {
          : "Not enough cloud to check it against the last hour.");
   } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "The satellite nowcast couldn't be made just now.";
   else if (nowcast && rain === "imerg") ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "No nowcast with NASA rain: its pictures are hours old.";
-  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with forecast cloud and rain from a weather model for up to 12 hours (Open-Meteo, ~30 km grid). Forecast frames are smoother and less certain than the satellite frames before them.`;
+  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with forecast cloud and rain from a weather model for up to 12 hours (Open-Meteo, ~30 km grid). Forecast frames show the model's rain only (its cloud is too coarse to draw like a satellite picture), and are less certain than the satellite frames before them.`;
   const nowIdx = frames.filter(f => !f.fc).length - 1;
   show(Math.max(0, nowIdx));
   if (keepPlaying) play(true);
