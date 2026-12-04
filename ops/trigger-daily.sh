@@ -8,6 +8,7 @@
 #   5 13 * * *  GH_TOKEN=$(cat /etc/lanka-weather/gh_token) /opt/lanka-weather/trigger-daily.sh >> /var/log/lanka-weather-trigger.log 2>&1
 # = 18:05 and 18:35 Sri Lanka time. The 18:35 backup is harmless: a second run in the window keeps only the first forecast.
 # Installed on the Lightsail server "polybot" (Mumbai) on 30 Nov 2026; token at /etc/lanka-weather/gh_token (root, 600).
+# The token ("lanka-weather trigger") expires on 30 Nov 2027: regenerate it on GitHub and replace the file before then.
 set -eu
 code=$(curl -sS -o /tmp/lw-trigger.out -w '%{http_code}' -X POST \
   -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
