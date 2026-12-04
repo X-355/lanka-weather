@@ -353,22 +353,24 @@ async function grab(layer, time) {
 
 // Same colouring as the live tiles: storm colours, grey clouds (white at alpha = brightness), or as delivered.
 function paint(rgba, mode) {
+  // Rain map: decoded and smoothed at the picture's size, coloured at double size so band edges come out smooth.
+  const k = mode === "rain" ? 2 : 1, W = NC.W * k, H = NC.H * k;
   let d = new Uint8ClampedArray(rgba);
-  if (mode === "rain") d = paintRain(smooth(decodeRain(rgba, NC.W, NC.H), NC.W, NC.H, 7), NC.W, NC.H, NC.W, NC.H);
+  if (mode === "rain") d = paintRain(smooth(decodeRain(rgba, NC.W, NC.H), NC.W, NC.H, 7), NC.W, NC.H, W, H, -0.25, 0.5);
   else if (mode !== "raw") for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
     if (mode === "enh") { const o = d[i] * 4; d[i] = LUT[o]; d[i + 1] = LUT[o + 1]; d[i + 2] = LUT[o + 2]; d[i + 3] = LUT[o + 3]; }
     else { const v = d[i]; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = v; }
   }
-  const c = document.createElement("canvas"); c.width = NC.W; c.height = NC.H;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
-  g.putImageData(new ImageData(d, NC.W, NC.H), 0, 0);
-  // fade the edges so the nowcast blends into the map instead of ending in a hard box
+  g.putImageData(new ImageData(d, W, H), 0, 0);
+  // fade the edges so the picture blends into the map instead of ending in a hard box
   g.globalCompositeOperation = "destination-in";
   for (const horiz of [true, false]) {
-    const len = horiz ? NC.W : NC.H, gr = horiz ? g.createLinearGradient(0, 0, len, 0) : g.createLinearGradient(0, 0, 0, len);
+    const len = horiz ? W : H, gr = horiz ? g.createLinearGradient(0, 0, len, 0) : g.createLinearGradient(0, 0, 0, len);
     gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(0.12, "rgba(0,0,0,1)"); gr.addColorStop(0.88, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, NC.W, NC.H);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
   }
   return c.toDataURL();
 }
