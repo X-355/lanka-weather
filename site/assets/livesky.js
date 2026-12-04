@@ -539,8 +539,10 @@ async function buildMap() {
   el.classList.toggle("ls-rainview", view === "rain");
   map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: view === "rain" ? "auto" : "dark",
     attribution: ["Districts: MapSVG (CC BY 4.0)", "Open-Meteo"] });
+  // Listen for "load" straight away: waiting for the outlines first could miss it.
+  const loaded = whenLoaded(map);
   if (!districts) districts = await fetch("assets/districts.geojson").then(r => r.json());
-  await whenLoaded(map);
+  await loaded;
   // Our layers go above the whole basemap (roads included); only the place names are moved back on top of them.
   map.addSource("lw-dist", { type: "geojson", data: districtData() });
   map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } });
