@@ -430,7 +430,7 @@ function refreshDistricts() {
 export async function renderLiveSky(appState) {
   state = appState;
   const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
-  if (built) { map.resize(); refreshDistricts(); return; }
+  if (built) { if (map?.getSource?.("lw-dist")) { map.resize(); refreshDistricts(); } return; }   // still building: nothing to refresh yet
   built = true;
   ml = await loadMapLibre();
   registerIR();

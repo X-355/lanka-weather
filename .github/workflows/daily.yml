@@ -72,6 +72,8 @@ jobs:
         with: { node-version: "22" }
       - name: Write tonight's forecast to the Internet Computer record
         if: env.IC_ON == 'true'
+        # A failed record write must not stop tonight's forecast reaching the website (the pages job needs this one).
+        continue-on-error: true
         env:
           IC_CI_PEM: ${{ secrets.IC_CI_PEM }}
           DO_NOT_TRACK: "1"

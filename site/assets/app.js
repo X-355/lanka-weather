@@ -9,6 +9,9 @@ const C = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS_IN = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const pct = (x, d = 0) => (x == null ? "–" : `${(100 * x).toFixed(d)}%`);
+// A forecast chance. Never "100%" or "0%": even at the top the hybrid was wrong on 3 of 1,306 test days, so
+// near-certain chances read "99%+" (and near-zero ones "<1%"). Scores and shares keep pct().
+const chance = (x, d = 0) => x == null ? "–" : (d === 0 && x >= 0.995) ? "99%+" : (d === 0 && x > 0 && x < 0.005) ? "<1%" : pct(x, d);
 const num = (x, d = 3) => (x == null ? "–" : x.toFixed(d));
 const fmtDate = s => new Date(s + "T00:00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 // Day words follow the clock in Sri Lanka, not the time the forecast was issued: after midnight the forecast
@@ -139,7 +142,7 @@ function amountBar(r, wide = false) {
   if (!k) return "–";
   const tip = AMT.map(([key, label]) => `${label}: ${pct(k[key], k[key] < 0.1 ? 1 : 0)}`).join("\n");
   const segs = AMT.map(([key, , col]) => k[key] > 0.002 ? `<i style="flex:${k[key]};background:${col}"></i>` : "").join("");
-  return `<span class="amt${wide ? " wide" : ""}" title="${tip}"><span class="amt-bar">${segs}</span><span class="amt-n">10 mm + ${pct(r.p_10)}</span></span>`;
+  return `<span class="amt${wide ? " wide" : ""}" title="${tip}"><span class="amt-bar">${segs}</span><span class="amt-n">10 mm + ${chance(r.p_10)}</span></span>`;
 }
 function amountSummary(d, name) {
   const k = amountCats(d);
@@ -186,7 +189,7 @@ function renderDistrictPanel() {
     ${amountSummary(d, `the ${t.name} district point`)}
     <div class="table-scroll" style="margin-top:8px">${scoreTable(rows, [
       { label: "Town", get: r => r.name, cls: "sticky" },
-      { label: `Rain ≥ ${thr.rain_mm} mm`, num: true, get: r => `<span class="swatch" style="background:color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))"></span>${pct(r.p_rain)}` },
+      { label: `Rain ≥ ${thr.rain_mm} mm`, num: true, get: r => `<span class="swatch" style="background:color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))"></span>${chance(r.p_rain)}` },
       ...(amountsOn() ? [{ label: "How much", get: r => amountBar(r), title: "Chance of each daily total: dry, 1–10 mm, 10–50 mm, 50 mm or more (hover a bar for the numbers)" }] : []),
       { label: `Heavy ≥ ${thr.heavy_mm} mm`, num: true, get: r => pct(r.p_heavy, 1) },
       { label: obsLabel(), num: true, get: r => r.today_precip == null ? "–" : `${r.today_precip} mm` },
@@ -234,7 +237,7 @@ function renderMap() {
         tip: `<b>${t.name}</b><div class="row"><span>Chance ≥ ${state.meta.targets.heavy_mm} mm</span><b>${pct(r.p_heavy, 1)}</b></div><div class="row"><span>Normal</span><b>${pct(r.p_clim_heavy, 1)}</b></div><div>${st.icon ? st.icon + " " : ""}${st.label} (research only)</div>` };
     } else {
       areas[t.key] = { label: t.name, fill: `color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))`,
-        tip: `<b>${t.name}</b><div class="row"><span>Chance of rain</span><b>${pct(r.p_rain)}</b></div><div class="row"><span>Normal for date</span><b>${pct(r.p_clim)}</b></div>` };
+        tip: `<b>${t.name}</b><div class="row"><span>Chance of rain</span><b>${chance(r.p_rain)}</b></div><div class="row"><span>Normal for date</span><b>${pct(r.p_clim)}</b></div>` };
     }
   }
   districtMap($("fc-map"), { areas, labelNudge: NUDGE, selected: selectedDistrict,
@@ -315,10 +318,10 @@ function renderRank() {
     const st = heavy ? heavyStatus(t.p_heavy, t.p_clim_heavy) : null;
     const vs = heavy ? `${d >= 0 ? "+" : "−"}${(100 * Math.abs(d)).toFixed(1)}` : `${Math.abs(d) < 0.005 ? "±" : d > 0 ? "+" : "−"}${Math.round(100 * Math.abs(d))}`;
     return `<button class="rank-row${selectedDistrict === t.town ? " sel" : ""}" data-k="${t.town}" role="listitem"
-      aria-label="${t.name}: ${pct(v, heavy ? 1 : 0)} chance, normal ${pct(n, heavy ? 1 : 0)}">
+      aria-label="${t.name}: ${chance(v, heavy ? 1 : 0)} chance, normal ${pct(n, heavy ? 1 : 0)}">
       <span class="nm">${t.name}${t.method === "model" && f.towns.some(x => x.method !== "model") ? ' <span class="muted" title="Weather Lab alone: no professional forecast">*</span>' : t.method === "hybrid3" ? ' <span class="muted" title="Earlier 3-model hybrid: a newer professional forecast was missing">†</span>' : ""}</span>
       <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${st ? `background:${st.color}` : B ? `background:${B.colour}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
-      <span class="num pc">${pct(v, heavy ? 1 : 0)}</span>
+      <span class="num pc">${chance(v, heavy ? 1 : 0)}</span>
       <span class="num vs ${d > (heavy ? 0.005 : 0.08) ? "up" : d < -(heavy ? 0.005 : 0.08) ? "down" : ""}">${vs} pts</span>
       <span class="num td">${t.today_precip == null ? "–" : `${t.today_precip} mm`}</span></button>`;
   };
@@ -983,6 +986,15 @@ renderers.island = async () => {
   await renderIsland();
 };
 
+// ------------------------------------------------------------------ header: tabs get their own row when they don't fit
+function fitHeader() {
+  const h = document.querySelector("header.top"), n = h?.querySelector("nav.tabs");
+  if (!h || !n || innerWidth <= 640) return h?.classList.remove("stacked");
+  h.classList.remove("stacked");
+  if (n.scrollWidth > n.clientWidth + 1) h.classList.add("stacked");
+}
+fitHeader(); addEventListener("resize", fitHeader); document.fonts?.ready.then(fitHeader);
+
 // ------------------------------------------------------------------ earthquakes & tsunami (loaded on first visit)
 renderers.quakes = async () => {
   const { renderQuakes } = await import("./quakes.js?v=dev");
@@ -1079,7 +1091,7 @@ renderers.about = () => {
 
 // ------------------------------------------------------------------ boot
 (async () => {
-  startTranslator();
+  startTranslator(); fitHeader();
   const [meta, forecast, metrics, backtest, ledger, climate, solar, heavy, placesBacktest] = await Promise.all(
     ["meta.json", "forecast.json", "metrics.json", "backtest.json", "ledger.json", "climate.json", "solar.json", "heavy.json",
      "places_backtest.json"].map(get));
