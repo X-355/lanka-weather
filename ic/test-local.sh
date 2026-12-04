@@ -31,7 +31,18 @@ has "writer is set" "$(icp canister call record writerKey '()' --query)" "$WP"
 
 BODY='{\"target_date\":\"'$TOMORROW'\",\"districts\":[{\"town\":\"colombo\",\"p_rain\":\"0.71\"}]}'
 has "stranger can't add" "$(icp canister call record add "(\"$TOMORROW\", \"$BODY\")" --identity stranger 2>&1)" "not the writer"
-has "writer adds tomorrow" "$(icp canister call record add "(\"$TOMORROW\", \"$BODY\")" --identity writer 2>&1)" "ok"
+# The real nightly path: a ledger entry made by forecast_record.py, passed as a Candid args file
+python3 - "$TOMORROW" <<'PY'
+import json, sys
+sys.path.insert(0, ".")
+import forecast_record as f
+day = sys.argv[1]
+e = f.entry(sorted({r["target_date"] for r in __import__("csv").DictReader(f.LEDGER.open()) if r["issue_slot"] == "evening"})[-1])
+e["target_date"] = day
+t = json.dumps(e, separators=(",", ":"), sort_keys=True).replace("\\", "\\\\").replace('"', '\\"')
+open("/tmp/args", "w").write(f'("{day}", "{t}")')
+PY
+has "writer adds tomorrow (real entry, args file)" "$(icp canister call record add --args-file /tmp/args --identity writer 2>&1)" "ok"
 has "can't replace" "$(icp canister call record add "(\"$TOMORROW\", \"{\\\"x\\\":1}\")" --identity writer 2>&1)" "already recorded"
 has "too late for today" "$(icp canister call record add "(\"$TODAY\", \"$BODY\")" --identity writer 2>&1)" "too late"
 has "too early for 5 days ahead" "$(icp canister call record add "(\"$FAR\", \"$BODY\")" --identity writer 2>&1)" "too early"
@@ -39,12 +50,13 @@ has "bad date" "$(icp canister call record add "(\"2026-02-30\", \"$BODY\")" --i
 has "bad format" "$(icp canister call record add "(\"5/12/2026\", \"$BODY\")" --identity writer 2>&1)" "real date"
 has "empty" "$(icp canister call record add "(\"$TOMORROW\", \"\")" --identity writer 2>&1)" "empty or too long"
 has "get returns entry" "$(icp canister call record getConfirmed "(\"$TOMORROW\")")" "colombo"
+has "entry has all districts" "$(icp canister call record get "(\"$TOMORROW\")" --query)" "ratnapura"
 has "days lists it" "$(icp canister call record days '()' --query)" "$TOMORROW"
 
 # Web reads of the record (raw gateway)
 J=$(curl -s -H "Host: $REC.raw.localhost" "$GW/$TOMORROW" || true)
-has "record over http" "$J" "\"forecast\":{\"target_date\""
-python3 -c "import json,sys; d=json.loads(sys.argv[1]); assert d['day']=='$TOMORROW'; print('PASS record JSON parses')" "$J" && pass=$((pass+1)) || { echo "FAIL record JSON"; fail=$((fail+1)); }
+has "record over http" "$J" "\"forecast\":{\"districts\""
+python3 -c "import json,sys; d=json.loads(sys.argv[1]); assert d['day']=='$TOMORROW' and len(d['forecast']['districts'])==25; print('PASS record JSON parses, 25 districts')" "$J" && pass=$((pass+1)) || { echo "FAIL record JSON"; fail=$((fail+1)); }
 has "record list over http" "$(curl -s -H "Host: $REC.raw.localhost" "$GW/")" "$TOMORROW"
 has "cors header" "$(curl -s -D - -o /dev/null -H "Host: $REC.raw.localhost" "$GW/")" "access-control-allow-origin: \*"
 
