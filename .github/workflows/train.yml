@@ -83,6 +83,7 @@ jobs:
     needs: train
     if: needs.train.outputs.trained == 'true'
     uses: ./.github/workflows/pages.yml
+    secrets: inherit
     permissions:
       contents: read
       pages: write

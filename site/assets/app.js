@@ -374,6 +374,41 @@ const SCORE_COLS = [
   { label: "False alarms (FAR)", num: true, get: r => pct(r.far, 0) },
 ];
 
+// ------------------------------------------------------------------ the Internet Computer forecast record
+// Each evening forecast is also added to a record on the Internet Computer (ic/src/record/main.mo) whose code
+// accepts one entry per day, only before that day starts, and never changes or deletes one. Here we read the
+// record and check it against the forecasts this page shows. (A stronger, independent check is in ic/README.md.)
+let icDone = false;
+async function renderIcRecord() {
+  const box = $("fc-ic");
+  if (icDone) return;
+  const ic = await get("ic.json");
+  if (!ic?.record_url) { box.innerHTML = ""; return; }
+  icDone = true;
+  const base = ic.record_url.replace(/\/$/, "");
+  const ours = {};
+  for (const r of state.ledger?.recent || []) if (r.issue_slot === "evening") (ours[r.target_date] ||= {})[r.town] = r;
+  let days = [];
+  try { days = await (await fetch(base + "/", { cache: "no-cache" })).json(); } catch { days = null; }
+  if (!days) { box.innerHTML = `<div class="card ledger-box" style="margin-top:12px"><p class="sub small" style="margin:0">Couldn't reach the Internet Computer forecast record just now.</p></div>`; return; }
+  let match = 0, differ = [], lastAt = null, lastDay = null;
+  for (const d of days) {
+    let e;
+    try { e = await (await fetch(`${base}/${d}`, { cache: "no-cache" })).json(); } catch { continue; }
+    const mine = ours[d] || {};
+    const ok = (e.forecast?.districts || []).every(x => {
+      const m = mine[x.town];
+      return m && ["p_rain", "p_heavy"].every(f => x[f] == null || Math.abs(+x[f] - +m[f]) < 1e-9);
+    });
+    ok ? match++ : differ.push(d);
+    if (!lastDay || d > lastDay) { lastDay = d; lastAt = e.recordedAtNanos; }
+  }
+  const at = lastAt ? new Date(lastAt / 1e6) : null;
+  const before = at ? (Date.parse(`${lastDay}T00:00:00+05:30`) - at) / 3600e3 : null;
+  box.innerHTML = `<div class="card ledger-box" style="margin-top:12px">
+    <p style="margin:0 0 6px"><b>🔒 Locked on the Internet Computer.</b> Each evening's forecast is also written to a record on the Internet Computer blockchain before the day starts. The record's own code refuses changes, deletions and late entries, and stamps the time itself, so nobody, including us, can quietly edit a forecast after the rain is known.</p>
+    <p class="sub small" style="margin:0">${days.length ? `<span>Checked just now: <b>${match} of ${days.length}</b> recorded days match the forecasts on this page.</span>` : `<span>The record starts with the next evening forecast.</span>`}${differ.length ? ` <span style="color:var(--critical);font-weight:600">Different: ${differ.map(fmtDate).join("; ")}.</span>` : ""}${at ? ` <span>The latest (${fmtDate(lastDay)}) was recorded ${at.toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} Sri Lanka time, ${before.toFixed(1)} h before the day began.</span>` : ""} <a href="${base}/" rel="noopener">The record</a> · <a href="https://github.com/X-355/lanka-weather/blob/main/ic/README.md" rel="noopener">How it works and how to check it yourself</a></p></div>`;
+}
 function renderLedger() {
   const L = state.ledger;
   const s = L?.summary;
@@ -635,7 +670,7 @@ function renderChecker() {
   });
 }
 
-renderers.forecast = () => { renderForecastCards(); renderLsAlert(); renderLedger(); renderScoreboards(); renderChecker(); };
+renderers.forecast = () => { renderForecastCards(); renderLsAlert(); renderLedger(); renderIcRecord(); renderScoreboards(); renderChecker(); };
 // Pages left open past midnight: redraw the day words ("tomorrow" becomes "today") when the date changes.
 { let day = slISO(0); setInterval(() => { if (slISO(0) !== day) { day = slISO(0); if (state.forecast) { renderForecastCards(); renderMap(); renderDistrictPanel(); } } }, 60e3); }
 

@@ -25,6 +25,8 @@ jobs:
   # GitHub's artifact store ("No artifacts named github-pages were found").
   build:
     runs-on: ubuntu-latest
+    env:
+      IC_ON: ${{ secrets.IC_CI_PEM != '' }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }   # pick up the commit the calling workflow just pushed
@@ -45,6 +47,16 @@ jobs:
           ls -la site/data/live || true
       - name: Stamp asset URLs with this commit (so browsers never mix old and new code)
         run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" site/index.html site/assets/*.js
+      # The same files also go to the Internet Computer website (ic/), once it exists and the CI key is a secret.
+      - uses: actions/setup-node@v4
+        if: env.IC_ON == 'true'
+        with: { node-version: "22" }
+      - name: Upload to the Internet Computer
+        if: env.IC_ON == 'true'
+        env:
+          IC_CI_PEM: ${{ secrets.IC_CI_PEM }}
+          DO_NOT_TRACK: "1"
+        run: bash ic/ci-identity.sh && bash ic/sync-website.sh || echo "::warning::Internet Computer upload failed (GitHub Pages is unaffected)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }

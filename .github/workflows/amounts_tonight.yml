@@ -36,6 +36,7 @@ jobs:
   pages:
     needs: add
     uses: ./.github/workflows/pages.yml
+    secrets: inherit
     permissions:
       contents: read
       pages: write

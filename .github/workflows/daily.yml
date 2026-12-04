@@ -26,6 +26,8 @@ jobs:
   forecast:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      IC_ON: ${{ secrets.IC_CI_PEM != '' }}
     outputs:
       has_model: ${{ steps.m.outputs.has_model }}
     steps:
@@ -63,10 +65,23 @@ jobs:
           git commit -m "$msg"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
 
+      # The Internet Computer forecast record (ic/): tonight's forecast for tomorrow, before the day starts.
+      # It can never be changed afterwards. Runs only once the canisters exist and the CI key is a secret.
+      - uses: actions/setup-node@v4
+        if: env.IC_ON == 'true'
+        with: { node-version: "22" }
+      - name: Write tonight's forecast to the Internet Computer record
+        if: env.IC_ON == 'true'
+        env:
+          IC_CI_PEM: ${{ secrets.IC_CI_PEM }}
+          DO_NOT_TRACK: "1"
+        run: bash ic/ci-identity.sh && bash ic/write-record.sh
+
   pages:
     needs: forecast
     if: needs.forecast.outputs.has_model == 'true'
     uses: ./.github/workflows/pages.yml
+    secrets: inherit
     permissions:
       contents: read
       pages: write
