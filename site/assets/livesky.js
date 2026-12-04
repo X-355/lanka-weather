@@ -189,11 +189,11 @@ function greenRGBA(mm) {
   const [, c, a] = GREEN[k];
   return [c[0], c[1], c[2], Math.round(255 * a * Math.min(1, (mm - 0.12) / 0.08))];   // soft outer edge
 }
-// mm grid (w×h) → coloured RGBA (W×H), sampling the grid bilinearly; crop = [x0, y0, x1, y1] of the grid to show.
-function paintRain(mm, w, h, W, H, crop = [0, 0, w - 1, h - 1]) {
-  const out = new Uint8ClampedArray(W * H * 4), [cx0, cy0, cx1, cy1] = crop;
+// mm grid (w×h) → coloured RGBA (W×H), sampling the grid bilinearly at grid position off + x·scale (pixel centres).
+function paintRain(mm, w, h, W, H, off = 0, scale = 1) {
+  const out = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const gx = cx0 + ((cx1 - cx0) * x) / (W - 1), gy = cy0 + ((cy1 - cy0) * y) / (H - 1);
+    const gx = Math.max(0, Math.min(w - 1, off + x * scale)), gy = Math.max(0, Math.min(h - 1, off + y * scale));
     const x0 = Math.min(w - 2, Math.floor(gx)), y0 = Math.min(h - 2, Math.floor(gy)), fx = gx - x0, fy = gy - y0;
     const v = (mm[y0 * w + x0] * (1 - fx) + mm[y0 * w + x0 + 1] * fx) * (1 - fy) + (mm[(y0 + 1) * w + x0] * (1 - fx) + mm[(y0 + 1) * w + x0 + 1] * fx) * fy;
     const c = greenRGBA(v);
@@ -214,8 +214,9 @@ function registerRain() {
     ctx.imageSmoothingEnabled = false;   // keep the colours exact for decoding
     ctx.drawImage(bmp, 0, 0, pp, pp);
     const mm = smooth(decodeRain(ctx.getImageData(0, 0, pp, pp).data, pp, pp), pp, pp);
-    const e = (PAD * pp) / (256 + 2 * PAD), out = new OffscreenCanvas(256, 256);
-    out.getContext("2d").putImageData(new ImageData(paintRain(mm, pp, pp, 256, 256, [e, e, pp - 1 - e, pp - 1 - e]), 256, 256), 0, 0);
+    // exact pixel-centre mapping from the 256-px tile into the padded picture, so neighbouring tiles line up
+    const sc = pp / (256 + 2 * PAD), out = new OffscreenCanvas(256, 256);
+    out.getContext("2d").putImageData(new ImageData(paintRain(mm, pp, pp, 256, 256, (PAD + 0.5) * sc - 0.5, sc), 256, 256), 0, 0);
     return { data: await (await out.convertToBlob({ type: "image/png" })).arrayBuffer() };
   });
 }
