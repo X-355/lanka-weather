@@ -404,3 +404,11 @@ details.explain li { margin: 6px 0; line-height: 1.5; }
 .grid > * { min-width: 0; }
 .controls label { min-width: 0; max-width: 100%; }
 #ck-result, #wx-health { overflow-x: auto; }
+
+/* Live sky timeline with clock labels underneath */
+.ls-track { flex: 1; min-width: 160px; position: relative; padding-bottom: 16px; }
+.ls-track input.timeline { width: 100%; margin: 0; display: block; }
+.ls-ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 14px; font-size: 11px; color: var(--text-tertiary); }
+.ls-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ls-ticks span::before { content: ""; position: absolute; left: 50%; top: -5px; height: 4px; border-left: 1px solid var(--axis); }
+#live [hidden] { display: none !important; }

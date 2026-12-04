@@ -151,9 +151,11 @@
     <h1>Live sky</h1>
     <p class="lede">Clouds and rain over Sri Lanka from the Meteosat satellite over the Indian Ocean: the last three hours, updated every 15 minutes (each picture usually arrives about an hour after it's taken), then a satellite nowcast for the next 3 hours, then up to 12 hours from a forecast model. The page checks for new pictures every 5 minutes.</p>
     <div class="controls">
-      <label>Imagery <div class="seg" id="ls-base">
+      <label>View <div class="seg" id="ls-view">
+        <button data-v="rain" aria-pressed="true">Rain map</button><button data-v="sky" aria-pressed="false">Satellite clouds</button></div></label>
+      <label class="sky-only" hidden>Imagery <div class="seg" id="ls-base">
         <button data-v="ir" aria-pressed="true">Clouds</button><button data-v="enhanced" aria-pressed="false">Storm tops</button><button data-v="natural" aria-pressed="false" title="Daytime only">True colour</button><button data-v="none" aria-pressed="false">Off</button></div></label>
-      <label>Rain <div class="seg" id="ls-rain">
+      <label class="sky-only" hidden>Rain <div class="seg" id="ls-rain">
         <button data-v="eum" aria-pressed="false" title="EUMETSAT estimate, every 15 minutes">Satellite</button><button data-v="imerg" aria-pressed="false" title="NASA IMERG, published about 5 hours late">NASA (5 h late)</button><button data-v="none" aria-pressed="true">Off</button></div></label>
       <label class="check"><input type="checkbox" id="ls-nowcast" checked> Next 3 hours (satellite nowcast)</label>
       <label class="check"><input type="checkbox" id="ls-future" checked> Then up to 12 hours (forecast model)</label>
@@ -163,7 +165,7 @@
       <div id="ls-map" style="height:min(70vh,620px);background:var(--surface-2)"></div>
       <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;flex-wrap:wrap">
         <button class="theme-btn" id="ls-play" aria-pressed="false">▶ Play</button>
-        <input type="range" id="ls-slider" class="timeline" min="0" max="11" value="11" style="flex:1;min-width:160px" aria-label="Time">
+        <div class="ls-track"><input type="range" id="ls-slider" class="timeline" min="0" max="11" value="11" aria-label="Time"><div id="ls-ticks" class="ls-ticks" aria-hidden="true"></div></div>
         <span id="ls-time" class="small">Loading imagery…</span>
       </div>
       <div id="ls-legend" class="map-legend"></div>

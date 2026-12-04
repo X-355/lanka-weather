@@ -30,7 +30,8 @@ const FC_GRID = { lat0: 4.9, lat1: 10.9, lon0: 78.4, lon1: 83.2, step: 0.4 }; //
 const dayWord = () => { const t = state?.forecast?.target_date; if (!t) return "tomorrow";
   const d = k => new Date(Date.now() + k * 864e5).toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
   return t === d(0) ? "today" : t === d(1) ? "tomorrow" : "on " + new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" }); };
-let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "ir", rain = "none", tint = false, future = true, nowcast = true, built = false;
+let view = "rain";   // "rain": rain map on a light basemap (default); "sky": satellite clouds on a dark one
+let map, ml, state, ui = {}, frames = [], idx = 0, timer = null, base = "none", rain = "green", tint = false, future = true, nowcast = true, built = false;
 let ncInfo = null;
 let fcCache = null, liveTimer = null, lastObs = 0;
 
@@ -57,7 +58,8 @@ let seq = 0;
 function addFrameLayer(source, max) {
   const id = `lw-f${seq++}`;
   map.addSource(id, source);
-  map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": 0, "raster-fade-duration": 0 } }, "lw-dist-fill");
+  map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": 0, "raster-fade-duration": 0,
+    "raster-opacity-transition": { duration: view === "rain" ? 420 : 0, delay: 0 } } }, "lw-dist-fill");
   liveIds.add(id);
   return { id, max };
 }
@@ -132,6 +134,94 @@ function irLayer(mode, time, opacity) {
     attribution: "© EUMETSAT" }, opacity);
 }
 
+// ---- Rain map: EUMETSAT's H SAF rain picture turned back into mm/h, smoothed, and redrawn in rain-map colours.
+// EUMView draws H63 in 12 colour steps; their lower edges (mm/h) were read off EUMETSAT's own legend image.
+const H63 = [[255, 255, 204, 0.1], [227, 244, 192, 0.25], [198, 232, 179, 1], [162, 218, 183, 2], [126, 204, 186, 3], [96, 194, 191, 5],
+  [65, 183, 196, 7], [47, 164, 194, 10], [29, 145, 191, 15], [32, 120, 180, 20], [34, 94, 168, 30], [12, 44, 133, 50]];
+const mmCache = new Map();
+// A pixel's colour → mm/h: the nearest point on the colour ramp (resampled pictures blend neighbouring steps).
+function h63mm(r, g, b) {
+  const k = (r << 16) | (g << 8) | b;
+  let v = mmCache.get(k);
+  if (v !== undefined) return v;
+  let best = Infinity; v = 0;
+  for (let i = 0; i < H63.length - 1; i++) {
+    const A = H63[i], B = H63[i + 1], dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], L = dx * dx + dy * dy + dz * dz;
+    const t = Math.max(0, Math.min(1, L ? ((r - A[0]) * dx + (g - A[1]) * dy + (b - A[2]) * dz) / L : 0));
+    const ex = A[0] + dx * t - r, ey = A[1] + dy * t - g, ez = A[2] + dz * t - b, e = ex * ex + ey * ey + ez * ez;
+    if (e < best) { best = e; v = A[3] + (B[3] - A[3]) * t; }
+  }
+  if (best > 1600) v = 0;   // not on the ramp: not rain
+  mmCache.set(k, v);
+  return v;
+}
+function decodeRain(rgba, w, h) {
+  const f = new Float32Array(w * h);
+  for (let i = 0, j = 0; j < f.length; i += 4, j++) f[j] = rgba[i + 3] >= 64 ? h63mm(rgba[i], rgba[i + 1], rgba[i + 2]) : 0;
+  return f;
+}
+// Two passes of a 3×3 box blur: ~4 km satellite pixels become smooth rain areas instead of squares.
+function smooth(f, w, h, passes = 2) {
+  let a = f, b = new Float32Array(f.length);
+  for (let p = 0; p < passes; p++) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0, n = 0;
+      for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx >= 0 && xx < w) { s += a[y * w + xx]; n++; } }
+      b[y * w + x] = s / n;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let s = 0, n = 0;
+      for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy >= 0 && yy < h) { s += b[yy * w + x]; n++; } }
+      a[y * w + x] = s / n;
+    }
+  }
+  return a;
+}
+// Rain-map colours: greens for light to moderate rain, then yellow, orange and red for heavy downpours.
+const GREEN = [[0.2, [176, 224, 150], 0.5], [0.5, [124, 200, 108], 0.66], [2, [62, 160, 76], 0.78], [5, [26, 116, 60], 0.85],
+  [10, [238, 202, 60], 0.9], [20, [238, 138, 46], 0.92], [40, [210, 56, 56], 0.95]];
+export const GREEN_LEGEND = [["0.2", "rgb(176,224,150)"], ["0.5", "rgb(124,200,108)"], ["2", "rgb(62,160,76)"], ["5", "rgb(26,116,60)"],
+  ["10", "rgb(238,202,60)"], ["20", "rgb(238,138,46)"], ["40+ mm/h", "rgb(210,56,56)"]];
+function greenRGBA(mm) {
+  if (!(mm >= 0.12)) return null;
+  let k = 0;
+  for (let i = 0; i < GREEN.length; i++) if (mm >= GREEN[i][0]) k = i;
+  const [, c, a] = GREEN[k];
+  return [c[0], c[1], c[2], Math.round(255 * a * Math.min(1, (mm - 0.12) / 0.08))];   // soft outer edge
+}
+// mm grid (w×h) → coloured RGBA (W×H), sampling the grid bilinearly; crop = [x0, y0, x1, y1] of the grid to show.
+function paintRain(mm, w, h, W, H, crop = [0, 0, w - 1, h - 1]) {
+  const out = new Uint8ClampedArray(W * H * 4), [cx0, cy0, cx1, cy1] = crop;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const gx = cx0 + ((cx1 - cx0) * x) / (W - 1), gy = cy0 + ((cy1 - cy0) * y) / (H - 1);
+    const x0 = Math.min(w - 2, Math.floor(gx)), y0 = Math.min(h - 2, Math.floor(gy)), fx = gx - x0, fy = gy - y0;
+    const v = (mm[y0 * w + x0] * (1 - fx) + mm[y0 * w + x0 + 1] * fx) * (1 - fy) + (mm[(y0 + 1) * w + x0] * (1 - fx) + mm[(y0 + 1) * w + x0 + 1] * fx) * fy;
+    const c = greenRGBA(v);
+    if (c) out.set(c, (y * W + x) * 4);
+  }
+  return out;
+}
+function registerRain() {
+  ml.addProtocol("lwrain", async (params, abort) => {
+    const [, time, bbox] = params.url.match(/^lwrain:\/\/([^/]+)\/(.+)$/);
+    const [x0, y0, x1, y1] = bbox.split(",").map(Number);
+    const px = Math.max(24, Math.min(256, Math.round((x1 - x0) / 1000 / 4)));   // ~1 pixel per satellite pixel
+    const PAD = 24, m = ((x1 - x0) * PAD) / 256, pp = Math.round((px * (256 + 2 * PAD)) / 256);
+    const r = await fetch(wms(RAIN_EUM, new Date(time), pp).replace("{bbox-epsg-3857}", [x0 - m, y0 - m, x1 + m, y1 + m].join(",")), { signal: abort.signal });
+    if (!r.ok) throw new Error(`EUMETSAT ${r.status}`);
+    const bmp = await createImageBitmap(await r.blob());
+    const c = new OffscreenCanvas(pp, pp), ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;   // keep the colours exact for decoding
+    ctx.drawImage(bmp, 0, 0, pp, pp);
+    const mm = smooth(decodeRain(ctx.getImageData(0, 0, pp, pp).data, pp, pp), pp, pp);
+    const e = (PAD * pp) / (256 + 2 * PAD), out = new OffscreenCanvas(256, 256);
+    out.getContext("2d").putImageData(new ImageData(paintRain(mm, pp, pp, 256, 256, [e, e, pp - 1 - e, pp - 1 - e]), 256, 256), 0, 0);
+    return { data: await (await out.convertToBlob({ type: "image/png" })).arrayBuffer() };
+  });
+}
+const rainLayer = time => addFrameLayer({ type: "raster", tiles: [`lwrain://${iso(time)}/{bbox-epsg-3857}`], tileSize: 256,
+  attribution: "© EUMETSAT H SAF" }, 1);
+
 // ---- "future" frames: next 12 h of model cloud and rain on a coarse grid, smoothed by the browser when scaled up.
 const RAIN_STOPS = [[0.2, [168, 208, 255]], [1, [96, 160, 246]], [4, [72, 196, 160]], [10, [246, 206, 92]], [25, [246, 146, 80]], [50, [232, 92, 104]]];
 export const RAIN_LEGEND = [["0.2", "rgb(168,208,255)"], ["1", "rgb(96,160,246)"], ["4", "rgb(72,196,160)"], ["10", "rgb(246,206,92)"], ["25", "rgb(246,146,80)"], ["50+ mm/h", "rgb(232,92,104)"]];
@@ -183,16 +273,22 @@ function forecastLayer(fc, h) {
     // soft edge: fades to nothing at every side of the model's area (the outer ~15% of each side)
     const sx = Math.min(x, W - 1 - x) / (W - 1), sy = Math.min(y, H - 1 - y) / (H - 1);
     const edge = (ramp(sx, 0.02, 0.16) * ramp(sy, 0.02, 0.16)) ** 0.8;
+    if (edge <= 0) continue;
+    if (view === "rain") {
+      const g = greenRGBA(mm);
+      if (g) { d[o] = g[0]; d[o + 1] = g[1]; d[o + 2] = g[2]; d[o + 3] = Math.round(g[3] * edge); }
+      continue;
+    }
     const rc = rainColour(Math.max(mm, 0.2));
     const a = mm >= 0.2 ? 0.25 + 0.65 * ramp(Math.log(mm), Math.log(0.2), Math.log(8)) : 0;
-    if (a <= 0.004 || edge <= 0) continue;
+    if (a <= 0.004) continue;
     d[o] = rc[0]; d[o + 1] = rc[1]; d[o + 2] = rc[2]; d[o + 3] = Math.round(255 * a * edge);
   }
   ctx.putImageData(im, 0, 0);
   const soft = document.createElement("canvas"); soft.width = W; soft.height = H;
-  const sg = soft.getContext("2d"); sg.filter = `blur(${Math.round(K * 0.45)}px)`; sg.drawImage(c, 0, 0);
+  const sg = soft.getContext("2d"); sg.filter = `blur(${Math.round(K * (view === "rain" ? 0.2 : 0.45))}px)`; sg.drawImage(c, 0, 0);
   const w = fc.lons[0], e = fc.lons.at(-1), so = fc.lats[0], n = fc.lats.at(-1);
-  return addFrameLayer({ type: "image", url: soft.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, 0.9);
+  return addFrameLayer({ type: "image", url: soft.toDataURL(), coordinates: [[w, n], [e, n], [e, so], [w, so]] }, view === "rain" ? 0.85 : 0.9);
 }
 
 const fmtT = t => t.toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", weekday: "short", hour: "2-digit", minute: "2-digit" });
@@ -228,7 +324,8 @@ function play(on) {
       show(next);
       // pause a moment on "now" and at the end of the loop, so the eye can catch up
       const nowFrame = frames[next] && !frames[next].fc && (!frames[next + 1] || frames[next + 1].fc);
-      timer = setTimeout(step, nowFrame || next === frames.length - 1 ? 1600 : frames[next]?.fc ? 850 : 600);
+      const pace = view === "rain" ? 700 : frames[next]?.fc ? 850 : 600;
+      timer = setTimeout(step, nowFrame || next === frames.length - 1 ? 1600 : pace);
     };
     timer = setTimeout(step, 600);
   }
@@ -255,8 +352,9 @@ async function grab(layer, time) {
 
 // Same colouring as the live tiles: storm colours, grey clouds (white at alpha = brightness), or as delivered.
 function paint(rgba, mode) {
-  const d = new Uint8ClampedArray(rgba);
-  if (mode !== "raw") for (let i = 0; i < d.length; i += 4) {
+  let d = new Uint8ClampedArray(rgba);
+  if (mode === "rain") d = paintRain(smooth(decodeRain(rgba, NC.W, NC.H), NC.W, NC.H), NC.W, NC.H, NC.W, NC.H);
+  else if (mode !== "raw") for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
     if (mode === "enh") { const o = d[i] * 4; d[i] = LUT[o]; d[i + 1] = LUT[o + 1]; d[i + 2] = LUT[o + 2]; d[i + 3] = LUT[o + 3]; }
     else { const v = d[i]; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = v; }
@@ -292,6 +390,7 @@ async function buildNowcast(times) {
   if (B) specs.push(B.colour ? { img: ir[2], mode: "enh", max: B.opacity } : B.pane === "clouds" ? { img: ir[2], mode: "ir", max: B.opacity }
     : { img: await grab(B.layer, t(-1)), mode: "raw", max: B.opacity });
   if (rain === "eum") specs.push({ img: await grab(RAIN_EUM, t(-1)), mode: "raw", max: 0.9 });
+  if (rain === "green") specs.push({ img: await grab(RAIN_EUM, t(-1)), mode: "rain", max: 1 });
   const out = [];
   for (let k = 1; k <= NC.STEPS; k++) {
     const fade = 1 - (0.45 * k) / NC.STEPS;   // less certain further ahead: drawn fainter
@@ -328,6 +427,7 @@ async function rebuild(keepPlaying = true) {
     const B = BASES[base];
     if (B) ls.push(B.colour ? irLayer("enh", t, B.opacity) : B.pane === "clouds" ? irLayer("ir", t, B.opacity) : eumLayer(B.layer, t, B.opacity));
     if (rain === "eum") ls.push(eumLayer(RAIN_EUM, t, 0.9));
+    if (rain === "green") ls.push(rainLayer(t));
     if (rain === "imerg") ls.push(imergLayer(t));
     return { t, fc: false, layers: ls };
   });
@@ -366,9 +466,12 @@ async function rebuild(keepPlaying = true) {
   const keep = new Set(frames.flatMap(f => f.layers.map(l => l.id)));
   [...liveIds].filter(id => !keep.has(id)).forEach(dropLayer);   // anything an older, slower load added late
   ui.slider.max = frames.length - 1;
+  drawTicks();
   ui.legend.innerHTML = legendHTML();
   ui.note.innerHTML = rain === "imerg"
     ? "Rain: NASA IMERG Early, a multi-satellite estimate calibrated with microwave sensors. More reliable than the 15-minute estimate, but published about 5 hours late, so these frames show the sky roughly 5–9 hours ago, not now."
+    : rain === "green"
+    ? "Rain: EUMETSAT H SAF satellite estimate every 15 minutes (infrared, adjusted with microwave passes), smoothed and drawn as a rain map. It's an estimate from space, not radar: light drizzle and small showers are often missed, and the edges of rain areas are approximate."
     : rain === "eum"
     ? "Rain: EUMETSAT H SAF satellite estimate (infrared, adjusted with microwave passes), every 15 minutes. It's an estimate from space, not radar. Light drizzle and small showers are often missed."
     : "";
@@ -391,7 +494,8 @@ function legendHTML() {
   const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
   let h = "";
   if (BASES[base]?.colour) h += `<div><b>Cloud tops</b> ${CLOUD_LEGEND.map(([t, c]) => sw(c, t)).join("")}</div>`;
-  if (future) h += `<div><b>Forecast rain</b> ${RAIN_LEGEND.map(([t, c]) => sw(c, t)).join("")}</div>`;
+  if (view === "rain") h += `<div><b>Rain</b> ${GREEN_LEGEND.map(([t, c]) => sw(c, t)).join("")}</div>`;
+  else if (future) h += `<div><b>Forecast rain</b> ${RAIN_LEGEND.map(([t, c]) => sw(c, t)).join("")}</div>`;
   return h;
 }
 
@@ -427,26 +531,25 @@ function refreshDistricts() {
     tint ? ["case", ["<", ["get", "p"], 0], 0, ["*", 0.32, ["+", 0.1, ["*", 0.9, ["get", "p"]]]]] : 0);
 }
 
-export async function renderLiveSky(appState) {
-  state = appState;
-  const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
-  if (built) { if (map?.getSource?.("lw-dist")) { map.resize(); refreshDistricts(); } return; }   // still building: nothing to refresh yet
-  built = true;
-  ml = await loadMapLibre();
-  registerIR();
-  ui = { time: document.getElementById("ls-time"), slider: document.getElementById("ls-slider"), play: document.getElementById("ls-play"),
-         note: document.getElementById("ls-note"), legend: document.getElementById("ls-legend") };
-  // Always the dark basemap here: white clouds and coloured rain need a dark background to show up.
-  map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: "dark",
+// The map for the current view: the rain map follows the site's light/dark theme (light like a weather site's
+// rain map); the satellite view is always dark, because white clouds need a dark background to show up.
+async function buildMap() {
+  if (map) { [...liveIds].forEach(id => liveIds.delete(id)); map.remove(); map = null; }
+  const el = document.getElementById("ls-map");
+  el.classList.toggle("ls-rainview", view === "rain");
+  map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: view === "rain" ? "auto" : "dark",
     attribution: ["Districts: MapSVG (CC BY 4.0)", "Open-Meteo"] });
-  [districts] = await Promise.all([fetch("assets/districts.geojson").then(r => r.json()), whenLoaded(map)]);
+  if (!districts) districts = await fetch("assets/districts.geojson").then(r => r.json());
+  await whenLoaded(map);
   // Our layers go above the whole basemap (roads included); only the place names are moved back on top of them.
   map.addSource("lw-dist", { type: "geojson", data: districtData() });
   map.addLayer({ id: "lw-dist-fill", type: "fill", source: "lw-dist", paint: { "fill-color": cssVar("--series-1"), "fill-opacity": 0 } });
-  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": "#ffffff", "line-opacity": 0.22, "line-width": 0.7 } });
+  const dark = el.classList.contains("lw-dark");
+  map.addLayer({ id: "lw-dist-line", type: "line", source: "lw-dist", paint: { "line-color": dark ? "#ffffff" : "#3c4656",
+    "line-opacity": dark ? 0.22 : 0.3, "line-width": 0.7 } });
   placeLabelsOnTop(map);
   // Over white cloud the basemap's soft grey names look smudged: crisp white with a firm dark outline instead.
-  for (const l of map.getStyle().layers) if (l.type === "symbol" && !l.id.startsWith("lw-")) {
+  if (view === "sky") for (const l of map.getStyle().layers) if (l.type === "symbol" && !l.id.startsWith("lw-")) {
     map.setPaintProperty(l.id, "text-color", l.id === "countries" || l.id === "sea-names" ? "rgba(255,255,255,0.75)" : "#ffffff");
     map.setPaintProperty(l.id, "text-halo-color", "rgba(0,0,0,0.8)");
     map.setPaintProperty(l.id, "text-halo-width", 1.4);
@@ -454,12 +557,59 @@ export async function renderLiveSky(appState) {
   }
   tooltip(ml, map, "lw-dist-fill", f => f.properties.tip);
   refreshDistricts();
+}
+
+function setView(v) {
+  view = v;
+  document.querySelectorAll("#live .sky-only").forEach(e => (e.hidden = v === "rain"));
+  if (v === "rain") { base = "none"; rain = "green"; }
+  else {
+    rain = "none"; base = "ir";
+    const sel = (id, val) => [...document.getElementById(id).children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === val));
+    sel("ls-base", base); sel("ls-rain", rain);
+  }
+}
+
+// Clock labels under the timeline: every hour (every 2 h when the run is long), placed by time between frames.
+function drawTicks() {
+  const box = document.getElementById("ls-ticks");
+  if (!box) return;
+  if (frames.length < 2) { box.innerHTML = ""; return; }
+  const t0 = +frames[0].t, t1 = +frames.at(-1).t, step = (t1 - t0) / 3600e3 > 8 ? 2 : 1;
+  const pos = t => {   // fractional frame index of time t, interpolating between frame times
+    for (let i = 0; i < frames.length - 1; i++) { const a = +frames[i].t, b = +frames[i + 1].t; if (t >= a && t <= b) return i + (t - a) / Math.max(1, b - a); }
+    return null;
+  };
+  const lab = t => new Date(t).toLocaleTimeString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hour12: true }).replace(" ", "").toLowerCase();
+  let h = "", first = Math.ceil(t0 / 3600e3) * 3600e3;
+  for (let t = first; t <= t1; t += 3600e3) {
+    const local = +new Date(t).toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hour12: false });
+    if (local % step) continue;
+    const i = pos(t); if (i == null) continue;
+    h += `<span style="left:${(100 * i) / (frames.length - 1)}%">${lab(t)}</span>`;
+  }
+  box.innerHTML = h;
+}
+
+export async function renderLiveSky(appState) {
+  state = appState;
+  const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
+  if (built) { if (map?.getSource?.("lw-dist")) { map.resize(); refreshDistricts(); } return; }   // still building: nothing to refresh yet
+  built = true;
+  ml = await loadMapLibre();
+  registerIR();
+  registerRain();
+  ui = { time: document.getElementById("ls-time"), slider: document.getElementById("ls-slider"), play: document.getElementById("ls-play"),
+         note: document.getElementById("ls-note"), legend: document.getElementById("ls-legend") };
+  setView(view);
+  await buildMap();
 
   const seg = (id, val, set) => document.getElementById(id).addEventListener("click", e => {
     const v = e.target.dataset.v; if (!v) return;
     set(v);
     [...document.getElementById(id).children].forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
   });
+  seg("ls-view", view, async v => { if (v === view) return; setView(v); play(false); await buildMap(); rebuild(); });
   seg("ls-base", base, v => { base = v; rebuild(); });
   seg("ls-rain", rain, v => { rain = v; rebuild(); });
   document.getElementById("ls-tint").addEventListener("change", e => { tint = e.target.checked; refreshDistricts(); });
