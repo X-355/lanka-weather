@@ -48,13 +48,19 @@ export function needsCheck(qs, now = Date.now()) {
 }
 
 const fmtT = t => new Date(t).toLocaleString((window.LOC || "en-GB"), { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+// In Sinhala and Tamil the safety banner uses numbers for the date (3/12 21:51) and translated "… ago", so no
+// English words sit inside a translated warning.
+const numT = t => new Date(t).toLocaleString("en-GB", { timeZone: TZ, day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
+const agoLocal = t => { const m = Math.round((Date.now() - t) / 60e3), si = LANG === "si";
+  const [n, u] = m < 60 ? [m, 0] : m < 48 * 60 ? [Math.round(m / 60), 1] : [Math.round(m / 1440), 2];
+  return si ? `${["මිනිත්තු", "පැය", "දින"][u]} ${n} කට පෙර` : `${n} ${["நிமிடங்களுக்கு", "மணி நேரத்துக்கு", "நாட்களுக்கு"][u]} முன்`; };
 const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
 
 export function checkBanner(hits) {
   if (!hits.length) return "";
   const q = hits.sort((a, b) => b.mag - a.mag)[0];
-  if (LANG !== "en") return `<div class="notice quake-alert" role="alert">${tr("tsunami_alert", "", { mag: q.mag.toFixed(1), place: q.place, when: fmtT(q.time),
-    ago: ago(q.time), dist: Math.round(q.dist).toLocaleString(), depth: Math.round(q.depth) })}</div>`;
+  if (LANG !== "en") return `<div class="notice quake-alert" role="alert">${tr("tsunami_alert", "", { mag: q.mag.toFixed(1), place: q.place, when: numT(q.time),
+    ago: agoLocal(q.time), dist: Math.round(q.dist).toLocaleString(), depth: Math.round(q.depth) })}</div>`;
   return `<div class="notice quake-alert" role="alert"><b>Large earthquake: magnitude ${q.mag.toFixed(1)}, ${q.place}</b>, ${fmtT(q.time)} Sri Lanka time
     (${ago(q.time)}), about ${Math.round(q.dist).toLocaleString()} km from Sri Lanka, ${Math.round(q.depth)} km deep${q.zone ? `, in the ${q.zone}` : ""}.
     <b>This site does not assess tsunami threat.</b> Check the official bulletin now: <a href="https://www.meteo.gov.lk" rel="noopener">Department of Meteorology</a>
