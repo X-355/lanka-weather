@@ -613,6 +613,18 @@ function renderScoreboards() {
   }
 }
 
+let btLoad = null;
+function loadBacktest() {
+  return btLoad ||= get("backtest.json").then(b => { state.backtest = b; setupChecker(); renderChecker(); });
+}
+function lazyBacktest() {
+  const el = $("ck-result");
+  if (el) el.innerHTML = "<p class='muted'>Loading the test results…</p>";
+  if (!el || !("IntersectionObserver" in window)) return loadBacktest();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadBacktest(); } }, { rootMargin: "800px" });
+  io.observe(el);
+}
+
 function setupChecker() {
   const B = state.backtest;
   if (!B) { $("ck-result").innerHTML = "<p class='muted'>No backtest data.</p>"; return; }
@@ -1092,14 +1104,16 @@ renderers.about = () => {
 // ------------------------------------------------------------------ boot
 (async () => {
   startTranslator(); fitHeader();
-  const [meta, forecast, metrics, backtest, ledger, climate, solar, heavy, placesBacktest] = await Promise.all(
-    ["meta.json", "forecast.json", "metrics.json", "backtest.json", "ledger.json", "climate.json", "solar.json", "heavy.json",
+  // backtest.json (~0.5 MB compressed, the "check any day" tool only) loads later, when that tool comes near the screen,
+  // so the first page doesn't wait for it on a slow rural connection.
+  const [meta, forecast, metrics, ledger, climate, solar, heavy, placesBacktest] = await Promise.all(
+    ["meta.json", "forecast.json", "metrics.json", "ledger.json", "climate.json", "solar.json", "heavy.json",
      "places_backtest.json"].map(get));
   if (!meta) { $("fc-lede").textContent = "Site data has not been built yet."; return; }
-  Object.assign(state, { meta, forecast, metrics, backtest, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
+  Object.assign(state, { meta, forecast, metrics, backtest: null, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
   $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString((window.LOC || "en-GB"))}` : "";
-  setupChecker(); setupMonsoon(); setupHeavy();
+  lazyBacktest(); setupMonsoon(); setupHeavy();
   if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
   $("map-mode").addEventListener("click", e => {
     const m = e.target.dataset.m; if (!m) return;
