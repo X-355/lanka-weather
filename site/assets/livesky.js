@@ -423,15 +423,21 @@ async function rebuild(keepPlaying = true) {
   }
   if (stale()) return;
   lastObs = times.length ? +times.at(-1) : 0;
-  frames = times.map(t => {
+  // Rain map: one picture of the whole area per time step (no tiles, so no seams), decoded, smoothed and redrawn.
+  let rainImgs = null;
+  if (rain === "green" && times.length) {
+    rainImgs = await Promise.all(times.map(t => grab(RAIN_EUM, t).catch(() => null)));
+    if (stale()) return;
+  }
+  frames = times.map((t, i) => {
     const ls = [];
     const B = BASES[base];
     if (B) ls.push(B.colour ? irLayer("enh", t, B.opacity) : B.pane === "clouds" ? irLayer("ir", t, B.opacity) : eumLayer(B.layer, t, B.opacity));
     if (rain === "eum") ls.push(eumLayer(RAIN_EUM, t, 0.9));
-    if (rain === "green") ls.push(rainLayer(t));
+    if (rain === "green" && rainImgs?.[i]) ls.push(imageLayer(paint(rainImgs[i], "rain"), 1));
     if (rain === "imerg") ls.push(imergLayer(t));
     return { t, fc: false, layers: ls };
-  });
+  }).filter(f => f.layers.length || rain !== "green");
   ncInfo = null;
   if (nowcast && times.length) {
     ui.time.textContent = "Measuring cloud motion…";
