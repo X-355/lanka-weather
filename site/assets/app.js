@@ -670,7 +670,7 @@ function renderChecker() {
   };
   $("ck-result").innerHTML = `<p style="margin:0 0 10px"><b>${P.town ? `${label} (${townName(town)} District)` : townName(town)}, ${fmtDate(b.dates[i])}</b>. Observed: <b>${obs == null ? "–" : obs.toFixed(1) + " mm"}</b> (${rained ? "a rain day" : "dry"}).</p>
     <table class="data"><thead><tr><th>Forecast</th><th class="num">Said</th><th>Call at 50% / 1 mm</th></tr></thead><tbody>
-    ${entries.map(([n, v, kind, hl]) => `<tr class="${hl ? "hl" : ""}"><td>${n}</td><td class="num">${v == null ? "–" : kind === "prob" ? pct(v) + " chance" : v.toFixed(1) + " mm"}</td><td>${verdict(v, kind)}</td></tr>`).join("")}
+    ${entries.map(([n, v, kind, hl]) => `<tr class="${hl ? "hl" : ""}"><td>${n}</td><td class="num">${v == null ? "–" : kind === "prob" ? chance(v) + " chance" : v.toFixed(1) + " mm"}</td><td>${verdict(v, kind)}</td></tr>`).join("")}
     </tbody></table>
     ${P.town ? `<p class="sub small" style="margin:10px 0 0">For towns, the test covers Weather Lab alone and the baselines: the archive of professional forecasts was only collected for the 25 district points. The town's calendar odds come from its own record before the test years.</p>` : ""}
     ${hasHy ? `<p class="sub small" style="margin:10px 0 0">The hybrid and calibrated ECMWF shown here come from a fit that didn't include this day: days before ${monthYear(state.metrics?.metrics?.fair?.test_period?.[0])} use a fit on later months, and later days use a fit on earlier ones.</p>` : b.hybrid ? `<p class="sub small" style="margin:10px 0 0">The hybrid starts in February 2024, when the archive of professional forecasts begins.</p>` : ""}
