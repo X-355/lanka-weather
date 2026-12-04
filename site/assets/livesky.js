@@ -477,23 +477,25 @@ async function rebuild(keepPlaying = true) {
   ui.slider.max = frames.length - 1;
   drawTicks();
   ui.legend.innerHTML = legendHTML();
-  ui.note.innerHTML = rain === "imerg"
+  // Each part in its own <span>: the parts vary independently, so they are translated one by one.
+  const part = s => s ? `<span>${s}</span>` : "";
+  ui.note.innerHTML = part(rain === "imerg"
     ? "Rain: NASA IMERG Early, a multi-satellite estimate calibrated with microwave sensors. More reliable than the 15-minute estimate, but published about 5 hours late, so these frames show the sky roughly 5–9 hours ago, not now."
     : rain === "green"
     ? "Rain: EUMETSAT H SAF satellite estimate every 15 minutes (infrared, adjusted with microwave passes), smoothed and drawn as a rain map. It's an estimate from space, not radar: light drizzle and small showers are often missed, and the edges of rain areas are approximate."
     : rain === "eum"
     ? "Rain: EUMETSAT H SAF satellite estimate (infrared, adjusted with microwave passes), every 15 minutes. It's an estimate from space, not radar. Light drizzle and small showers are often missed."
-    : "";
+    : "");
   if (ncInfo?.frames) {
     const c = ncInfo.check;
-    ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `<b>Nowcast (next ${NC.STEPS * NC.MIN / 60} hours):</b> the latest satellite picture slid forward along the clouds' motion over the last hour` +
+    ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part(`<b>Nowcast (next ${NC.STEPS * NC.MIN / 60} hours):</b> the latest satellite picture slid forward along the clouds' motion over the last hour` +
       (ncInfo.speed > 3 ? ` (mostly towards the ${ncInfo.dir}, about ${Math.round(ncInfo.speed)} km/h)` : " (they've barely moved)") +
-      `. It can't see storms forming or fading, so it's drawn fainter further ahead. ` +
-      (c ? `<b>Checked just now:</b> the same method, run an hour ago, predicted “now” with ${c.skill >= 0 ? `${Math.round(100 * c.skill)}% less error than assuming nothing moves` : `${Math.round(-100 * c.skill)}% more error than assuming nothing moves, so treat it with care today`}.`
+      `. It can't see storms forming or fading, so it's drawn fainter further ahead.`) + " " +
+      part(c ? `<b>Checked just now:</b> the same method, run an hour ago, predicted “now” with ${c.skill >= 0 ? `${Math.round(100 * c.skill)}% less error than assuming nothing moves` : `${Math.round(-100 * c.skill)}% more error than assuming nothing moves, so treat it with care today`}.`
          : "Not enough cloud to check it against the last hour.");
-  } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "The satellite nowcast couldn't be made just now.";
-  else if (nowcast && rain === "imerg") ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + "No nowcast with NASA rain: its pictures are hours old.";
-  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + `After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with a weather model's forecast rain for up to 12 hours (Open-Meteo, ~30 km grid). It shows rain only, because the model's cloud is too coarse to draw like a satellite picture, and it's less certain than the satellite frames before it.`;
+  } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part("The satellite nowcast couldn't be made just now.");
+  else if (nowcast && rain === "imerg") ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part("No nowcast with NASA rain: its pictures are hours old.");
+  if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part(`After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with a weather model's forecast rain for up to 12 hours (Open-Meteo, ~30 km grid). It shows rain only, because the model's cloud is too coarse to draw like a satellite picture, and it's less certain than the satellite frames before it.`);
   const nowIdx = frames.filter(f => !f.fc).length - 1;
   show(Math.max(0, nowIdx));
   if (keepPlaying) play(true);
