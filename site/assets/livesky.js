@@ -160,8 +160,8 @@ function decodeRain(rgba, w, h) {
   for (let i = 0, j = 0; j < f.length; i += 4, j++) f[j] = rgba[i + 3] >= 64 ? h63mm(rgba[i], rgba[i + 1], rgba[i + 2]) : 0;
   return f;
 }
-// Two passes of a 3×3 box blur: ~4 km satellite pixels become smooth rain areas instead of squares.
-function smooth(f, w, h, passes = 2) {
+// Four passes of a 3×3 box blur (close to a Gaussian): ~4 km satellite pixels become smooth rain areas instead of squares.
+function smooth(f, w, h, passes = 4) {
   let a = f, b = new Float32Array(f.length);
   for (let p = 0; p < passes; p++) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -353,7 +353,7 @@ async function grab(layer, time) {
 // Same colouring as the live tiles: storm colours, grey clouds (white at alpha = brightness), or as delivered.
 function paint(rgba, mode) {
   let d = new Uint8ClampedArray(rgba);
-  if (mode === "rain") d = paintRain(smooth(decodeRain(rgba, NC.W, NC.H), NC.W, NC.H), NC.W, NC.H, NC.W, NC.H);
+  if (mode === "rain") d = paintRain(smooth(decodeRain(rgba, NC.W, NC.H), NC.W, NC.H, 7), NC.W, NC.H, NC.W, NC.H);
   else if (mode !== "raw") for (let i = 0; i < d.length; i += 4) {
     if (!d[i + 3]) continue;
     if (mode === "enh") { const o = d[i] * 4; d[i] = LUT[o]; d[i + 1] = LUT[o + 1]; d[i + 2] = LUT[o + 2]; d[i + 3] = LUT[o + 3]; }
@@ -564,6 +564,9 @@ async function buildMap() {
 function setView(v) {
   view = v;
   document.querySelectorAll("#live .sky-only").forEach(e => (e.hidden = v === "rain"));
+  // Rain map: last 3 hours + 3-hour nowcast, evenly spaced like a weather site's rain map; the 12-hour model is a tick away.
+  const fut = document.getElementById("ls-future");
+  future = v !== "rain"; if (fut) fut.checked = future;
   if (v === "rain") { base = "none"; rain = "green"; }
   else {
     rain = "none"; base = "ir";
@@ -583,12 +586,14 @@ function drawTicks() {
     return null;
   };
   const lab = t => new Date(t).toLocaleTimeString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hour12: true }).replace(" ", "").toLowerCase();
-  let h = "", first = Math.ceil(t0 / 3600e3) * 3600e3;
+  let h = "", lastPos = -1, first = Math.ceil(t0 / 3600e3) * 3600e3;
   for (let t = first; t <= t1; t += 3600e3) {
     const local = +new Date(t).toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hour12: false });
     if (local % step) continue;
     const i = pos(t); if (i == null) continue;
-    h += `<span style="left:${(100 * i) / (frames.length - 1)}%">${lab(t)}</span>`;
+    const pc = (100 * i) / (frames.length - 1);
+    if (lastPos >= 0 && pc - lastPos < 9) continue;   // no crowding where hourly model frames follow 15-minute ones
+    h += `<span style="left:${pc}%">${lab(t)}</span>`; lastPos = pc;
   }
   box.innerHTML = h;
 }
