@@ -1058,7 +1058,7 @@ renderers.about = () => {
       tested("Professional forecasts, shown as they are", "neutral")],
     ["Farming week, where's good this week, sea for fishermen", "Simple rules on those forecasts, written on each card",
       tested("Not tested: rules of thumb", "warning")],
-    ["Live sky", "Meteosat satellite pictures (EUMETSAT); the next 3 hours slide the clouds along their recent motion",
+    ["Live sky", "Rain map: EUMETSAT's satellite rain estimate (H SAF), not radar; clouds: Meteosat pictures (EUMETSAT). The next 3 hours slide them along their recent motion",
       tested("The 3-hour nowcast is checked each time the page loads, against assuming nothing moves", "good")],
     ["Rivers & reservoirs", "Copernicus GloFAS river-flow model; rain over each reservoir's catchment",
       tested("Model outlook, not tested here. Official levels: rivernet.lk", "neutral")],
