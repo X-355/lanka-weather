@@ -31,6 +31,8 @@ const obsLabel = () => { const t = state.forecast?.target_date; if (!t) return "
 const $ = id => document.getElementById(id);
 
 async function get(name) {
+  // the first page's files were already requested by index.html as it loaded; use those
+  if (window.__early?.[name]) { const p = window.__early[name]; delete window.__early[name]; return p; }
   try {
     const r = await fetch(`data/${name}`, { cache: "no-cache" });  // revalidate data on every visit
     return r.ok ? r.json() : null;
@@ -1112,9 +1114,16 @@ renderers.about = () => {
   startTranslator(); fitHeader();
   // backtest.json (~0.5 MB compressed, the "check any day" tool only) loads later, when that tool comes near the screen,
   // so the first page doesn't wait for it on a slow rural connection.
-  const [meta, forecast, metrics, ledger, climate, solar, heavy, placesBacktest] = await Promise.all(
-    ["meta.json", "forecast.json", "metrics.json", "ledger.json", "climate.json", "solar.json", "heavy.json",
-     "places_backtest.json"].map(get));
+  const files = ["meta.json", "forecast.json", "metrics.json", "ledger.json", "climate.json", "solar.json", "heavy.json",
+     "places_backtest.json"].map(get);
+  // Draw tomorrow's forecast (heading, map, district chart) as soon as its own two files arrive; the score tables
+  // and history follow when the rest lands. Everything is drawn again below once all files are in.
+  Promise.all([files[0], files[1]]).then(([m, f]) => {
+    if (!m || !f || state.meta) return;
+    Object.assign(state, { meta: m, forecast: f, placesBacktest: {} });
+    try { renderForecastCards(); } catch (e) { /* drawn in full below */ }
+  });
+  const [meta, forecast, metrics, ledger, climate, solar, heavy, placesBacktest] = await Promise.all(files);
   if (!meta) { $("fc-lede").textContent = "Site data has not been built yet."; return; }
   Object.assign(state, { meta, forecast, metrics, backtest: null, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
