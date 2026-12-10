@@ -340,7 +340,18 @@ const mx = lon => (lon * 20037508.34) / 180, my = lat => Math.log(Math.tan(((90 
 NC.H = Math.round((NC.W * (my(NC.lat1) - my(NC.lat0))) / (mx(NC.lon1) - mx(NC.lon0)));
 NC.kmPerPx = ((NC.lon1 - NC.lon0) * 111.3 * Math.cos((7.9 * Math.PI) / 180)) / NC.W;   // ≈ 2 km
 
-async function grab(layer, time) {
+// A picture for a given layer and time never changes, so each is fetched once (the rain map, the nowcast and a
+// rebuild all reuse it). Failed fetches are forgotten so they can be retried.
+const grabCache = new Map();
+function grab(layer, time) {
+  const key = `${layer}|${iso(time)}`;
+  if (!grabCache.has(key)) {
+    if (grabCache.size > 80) grabCache.delete(grabCache.keys().next().value);
+    grabCache.set(key, grabNow(layer, time).catch(e => { grabCache.delete(key); throw e; }));
+  }
+  return grabCache.get(key);
+}
+async function grabNow(layer, time) {
   const url = `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true` +
     `&crs=EPSG:3857&bbox=${mx(NC.lon0)},${my(NC.lat0)},${mx(NC.lon1)},${my(NC.lat1)}&width=${NC.W}&height=${NC.H}&time=${iso(time)}`;
   const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
@@ -426,9 +437,23 @@ async function rebuild(keepPlaying = true) {
   if (stale()) return;
   lastObs = times.length ? +times.at(-1) : 0;
   // Rain map: one picture of the whole area per time step (no tiles, so no seams), decoded, smoothed and redrawn.
-  let rainImgs = null;
+  let rainImgs = null, early = false;
   if (rain === "green" && times.length) {
-    rainImgs = await Promise.all(times.map(t => grab(RAIN_EUM, t).catch(() => null)));
+    // EUMETSAT can take seconds per picture from Sri Lanka. Ask in order of need (the newest rain picture, then the
+    // three cloud pictures the nowcast measures motion from, then the older rain pictures), and show the newest
+    // picture as soon as it arrives instead of waiting for the whole three hours.
+    const first = grab(RAIN_EUM, times.at(-1)).catch(() => null);
+    if (nowcast && times.length >= 9) [-1, -5, -9].forEach(i => grab("msg_iodc:ir108", times.at(i)).catch(() => null));
+    const all = times.map(t => grab(RAIN_EUM, t).catch(() => null));
+    const img0 = await first;
+    if (stale()) return;
+    if (img0) {
+      frames = [{ t: times.at(-1), fc: false, layers: [imageLayer(paint(img0, "rain"), 1)] }];
+      ui.slider.max = 0; ui.slider.value = 0; show(0);
+      ui.time.insertAdjacentHTML("beforeend", ` · <span class="muted">loading the last 3 hours…</span>`);
+      early = true;
+    }
+    rainImgs = await Promise.all(all);
     if (stale()) return;
   }
   frames = times.map((t, i) => {
@@ -442,7 +467,7 @@ async function rebuild(keepPlaying = true) {
   }).filter(f => f.layers.length || rain !== "green");
   ncInfo = null;
   if (nowcast && times.length) {
-    ui.time.textContent = "Measuring cloud motion…";
+    if (!early) ui.time.textContent = "Measuring cloud motion…";
     try { const nc = await buildNowcast(times); if (stale()) return; ncInfo = nc; if (ncInfo) frames.push(...ncInfo.frames); }
     catch (e) { if (stale()) return; ncInfo = { error: true }; }
   }
@@ -465,7 +490,7 @@ async function rebuild(keepPlaying = true) {
     const tick = () => {
       if (stale()) return res();
       const done = ids.filter(id => map.getSource(id) && map.isSourceLoaded(id)).length;
-      ui.time.textContent = `Loading pictures… ${done} of ${ids.length}`;
+      if (!early) ui.time.textContent = `Loading pictures… ${done} of ${ids.length}`;
       if (done >= ids.length || Date.now() - t0 > 15000) return res();
       setTimeout(tick, 300);
     };

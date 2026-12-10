@@ -531,12 +531,16 @@ export async function renderWeather(appState) {
   state = appState;
   if (built) return;
   built = true;
-  let gaz = null, townList = null;
-  try { gaz = await fetch("data/gazetteer.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null); } catch {}
-  if (!gaz) { try { townList = await fetch("data/places.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null); } catch {} }
-  places = placeList(gaz, townList);
+  // Don't make the tab wait for the full place list (~0.35 MB): start with the 25 district capitals, show the
+  // weather straight away, and add every village and town for the search box when the list arrives.
+  const json = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const fullList = json("data/gazetteer.json").then(async gaz => gaz ? placeList(gaz, null) : placeList(null, await json("data/places.json")));
+  json("data/cyclones.json").then(c => { cyclones = c; if (current) renderCyclones(); });
+  places = placeList(null, []);
   populateSelect();
-  try { cyclones = await fetch("data/cyclones.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null); } catch { cyclones = null; }
+  let full = false;
+  const useFull = async () => { if (full) return; const ps = await fullList; if (ps?.length) { places = ps; populateSelect(); } full = true; };
+  useFull();
   const choose = p => {
     if (!p) return;
     $("wx-place").value = p.label;
@@ -561,7 +565,9 @@ export async function renderWeather(appState) {
   const last = recall();
   const geo = await navigator.permissions?.query({ name: "geolocation" }).then(p => p.state).catch(() => null);
   if (last === "here" && geo === "granted") return locate();
-  const start = byLabel(last) || places.find(p => p.id === "d:colombo");
+  let start = byLabel(last);
+  if (!start && last && last !== "here") { await useFull(); start = byLabel(last); }   // a village chosen last time
+  start ||= places.find(p => p.id === "d:colombo");
   $("wx-place").value = start.label;
   load(start);
 }
