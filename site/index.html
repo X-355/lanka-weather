@@ -6,6 +6,11 @@
 <title>Sri Lanka Weather Lab</title>
 <meta name="description" content="An open machine-learning experiment predicting next-day rain for all 25 districts of Sri Lanka, tested honestly against baselines and professional forecasts.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3C11 11 8 15 8 20a8 8 0 0 0 16 0c0-5-3-9-8-17z' fill='%23257de0'/></svg>">
+<script>
+  window.__early = {};
+  for (const n of ["meta.json", "forecast.json", "metrics.json", "ledger.json", "climate.json", "solar.json", "heavy.json", "places_backtest.json"])
+    window.__early[n] = fetch("data/" + n, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+</script>
 <link rel="stylesheet" href="assets/style.css?v=dev">
 <!-- Start everything the first page needs at once, instead of one step after another (slow mobile connections):
      the scripts app.js imports, and the data files it reads first. -->
@@ -14,11 +19,7 @@
 <link rel="modulepreload" href="assets/charts.js?v=dev">
 <link rel="modulepreload" href="assets/fit.js?v=dev">
 <link rel="modulepreload" href="assets/sri-lanka-districts.js?v=dev">
-<script>
-  window.__early = {};
-  for (const n of ["meta.json", "forecast.json", "metrics.json", "ledger.json", "climate.json", "solar.json", "heavy.json", "places_backtest.json"])
-    window.__early[n] = fetch("data/" + n, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-</script>
+
 </head>
 <body>
 <header class="top">
