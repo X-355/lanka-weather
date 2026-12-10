@@ -508,7 +508,9 @@ function renderScoreboards() {
   const M = state.metrics?.metrics;
   if (!M) { $("fc-scoreboard").innerHTML = "<p class='muted'>No evaluation yet.</p>"; return; }
   const sp = state.meta.model.split;
-  $("fc-test-lede").innerHTML = `The model was trained on ${sp.train[0].slice(0, 4)}–${sp.train[1].slice(0, 4)} and tuned on ${sp.valid[0].slice(0, 4)}–${sp.valid[1].slice(0, 4)}. It never saw <b>${sp.test[0]} → ${sp.test[1]}</b> (${M.rain.model.n.toLocaleString()} district-days). Every forecast below is scored on exactly those days.`;
+  // Two copies of the model: the test copy (graded on years it never saw) and the published one (retrained monthly on
+  // everything). Say so plainly, so nobody reads "never saw" as "the forecast ignores recent years".
+  $("fc-test-lede").innerHTML = `A fair exam: a copy of the model learned only from ${sp.train[0].slice(0, 4)}–${sp.train[1].slice(0, 4)} (tuned on ${sp.valid[0].slice(0, 4)}–${sp.valid[1].slice(0, 4)}), then was graded on <b>${sp.test[0]} → ${sp.test[1]}</b> (${M.rain.model.n.toLocaleString()} district-days), years it had never seen. Every forecast below is scored on exactly those days. <b>The forecast published each night is different:</b> it is retrained every month on all the years, these included, so it learns from the latest weather. The live track record above shows how it does.`;
   const names = { model: "Weather Lab model", markov: "Markov chain (yesterday + season)", climatology: "Climatology (calendar odds)", persistence: "Persistence (tomorrow = today)" };
   const rows = Object.entries(M.rain).map(([k, v]) => ({ ...v, name: names[k] || k, hl: k === "model" }));
   $("fc-scoreboard").innerHTML = scoreTable(rows, [{ label: "Forecast", get: r => r.name }, ...SCORE_COLS]);
