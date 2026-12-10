@@ -418,3 +418,8 @@ details.explain li { margin: 6px 0; line-height: 1.5; }
 .rank-key span { display: inline-flex; align-items: center; gap: 6px; }
 .rank-key .k-bar { width: 18px; height: 8px; border-radius: 4px; background: var(--series-1); display: inline-block; }
 .rank-key .k-tick { width: 2px; height: 12px; background: var(--text-primary); display: inline-block; }
+
+/* headings in the ranked chart may wrap (Sinhala/Tamil words are long); never overlap the next column */
+.rank-head { align-items: end; padding-bottom: 4px; }
+.rank-head span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; min-width: 0; }
+@media (max-width: 640px) { .rank-head { font-size: 10.5px; } }
