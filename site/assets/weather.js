@@ -339,7 +339,7 @@ function renderFarm(f) {
   const line = (icon, title, body) => `<div class="farm-line"><span class="farm-ic" aria-hidden="true">${icon}</span><div><b>${title}</b><div>${body}</div></div></div>`;
   $("wx-farm").innerHTML =
     line("🌾", "Harvesting and drying paddy", spells.length
-      ? `Dry spell${spells.length > 1 ? "s" : ""}: ${spells.map(([a, b]) => `<b>${day(a)} – ${day(b)}</b> (${b - a + 1} days)`).join(", ")}.`
+      ? `Dry spell${spells.length > 1 ? "s" : ""}: ${spells.map(([a, b]) => `<b>${day(a)} – ${day(b)}</b> <span>(${b - a + 1} days)</span>`).join(", ")}.`
       : "No run of two or more dry days in the next week. Keep cut paddy covered.") +
     line("💨", "Spraying", d.time.some((_, i) => spray(i))
       ? `Calm, dry days: <b>${d.time.map((_, i) => i).filter(spray).map(day).join(", ")}</b>. Spray early morning, when winds are lightest.`

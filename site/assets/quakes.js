@@ -122,7 +122,7 @@ function render() {
   $("eq-status").textContent = `Updated ${new Date().toLocaleTimeString((window.LOC || "en-GB"), { timeZone: TZ, hour: "2-digit", minute: "2-digit" })} Sri Lanka time from USGS; refreshes every 2 minutes while this page is open. ${qs.length} earthquakes in the region this week${near.length ? `, ${near.length} within 600 km of Sri Lanka` : ", none within 600 km of Sri Lanka"}.`;
   $("eq-list").innerHTML = qs.length ? `<div class="table-scroll"><table class="data"><thead><tr><th>When (Sri Lanka time)</th><th class="num">Magnitude</th><th class="num">Depth</th>
     <th>Where</th><th class="num">From Sri Lanka</th><th>Note</th></tr></thead><tbody>
-    ${qs.map(q => `<tr class="${needsCheck([q]).length ? "hl" : ""}"><td>${fmtT(q.time)}<div class="muted small">${ago(q.time)}</div></td>
+    ${qs.map(q => `<tr class="${needsCheck([q]).length ? "hl" : ""}"><td><span>${fmtT(q.time)}</span><div class="muted small">${ago(q.time)}</div></td>
       <td class="num"><b>${q.mag.toFixed(1)}</b></td><td class="num">${Math.round(q.depth)} km</td>
       <td><a href="${q.url}" rel="noopener">${q.place}</a></td><td class="num">${Math.round(q.dist).toLocaleString()} km</td>
       <td class="small">${[q.zone ? "Tsunami source zone" : "", q.tsunami ? "USGS: tsunami potential flagged" : "", q.status === "automatic" ? "automatic solution (may be revised)" : ""].filter(Boolean).join(" · ") || "–"}</td></tr>`).join("")}
