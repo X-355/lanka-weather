@@ -312,7 +312,7 @@ function renderRank() {
   const thr = state.meta.targets;
   const what = B ? `chance of ${B.label}` : heavy ? `chance of ≥ ${thr.heavy_mm} mm` : "chance of rain";
   $("fc-rank-title").textContent = `All ${rows.length} districts, ${what}`;
-  const head = second => `<div class="rank-row rank-head${second ? " second" : ""}" aria-hidden="true"><span>District</span><span>${B ? `Chance ${B.label}` : heavy ? `Chance ≥ ${thr.heavy_mm} mm` : `Chance ≥ ${thr.rain_mm} mm`}</span><span class="num">Chance</span><span class="num">vs normal</span><span class="num">${obsLabel()}</span></div>`;
+  const head = second => `<div class="rank-row rank-head${second ? " second" : ""}" aria-hidden="true"><span>District</span><span>${B ? `Chance of ${B.label}` : heavy ? `Chance of ${thr.heavy_mm} mm +` : "Chance of rain"}</span><span class="num">Chance</span><span class="num">Usually</span><span class="num">${obsLabel()}</span></div>`;
   const rowHTML = t => {
     const v = val(t), n = norm(t), d = v - n;
     const st = heavy ? heavyStatus(t.p_heavy, t.p_clim_heavy) : null;
@@ -322,7 +322,7 @@ function renderRank() {
       <span class="nm">${t.name}${t.method === "model" && f.towns.some(x => x.method !== "model") ? ' <span class="muted" title="Weather Lab alone: no professional forecast">*</span>' : t.method === "hybrid3" ? ' <span class="muted" title="Earlier 3-model hybrid: a newer professional forecast was missing">†</span>' : ""}</span>
       <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${st ? `background:${st.color}` : B ? `background:${B.colour}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
       <span class="num pc">${chance(v, heavy ? 1 : 0)}</span>
-      <span class="num vs ${d > (heavy ? 0.005 : 0.08) ? "up" : d < -(heavy ? 0.005 : 0.08) ? "down" : ""}">${vs} pts</span>
+      <span class="num vs ${d > (heavy ? 0.005 : 0.08) ? "up" : d < -(heavy ? 0.005 : 0.08) ? "down" : ""}" title="${vs} percentage points from the usual chance">${pct(n, heavy ? 1 : 0)}</span>
       <span class="num td">${t.today_precip == null ? "–" : `${t.today_precip} mm`}</span></button>`;
   };
   // Two columns on wide screens, each with its own header; province labels repeat at the top of the second.
@@ -351,7 +351,11 @@ function renderRank() {
     selectedDistrict = b.dataset.k; renderMap(); renderDistrictPanel(); renderRank();
     $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
-  $("fc-rank-note").innerHTML = `Bar: the forecast's chance for ${wkd(f.target_date)}${heavy ? ", on its own scale because heavy-rain chances are small" : ""}. Tick: what's normal for this date. “vs normal” is the difference in percentage points.` +
+  // A plain key above the chart (not below 25 rows): what the bar, the tick and "rain" mean.
+  $("fc-rank-key").innerHTML = `<span><i class="k-bar"${B ? ` style="background:${B.colour}"` : ""}></i>${B || heavy ? "Forecast chance" : "Chance of rain"}</span>` +
+    `<span><i class="k-tick"></i>Usual chance for this date</span>` +
+    `<span class="muted">${heavy ? "Heavy-rain chances are small, so the bars have their own scale." : B ? "" : "Rain means 1 mm or more in the day: enough to wet the ground."}</span>`;
+  $("fc-rank-note").innerHTML = "" +
     (f.towns.some(t => t.method === "model") && f.towns.some(t => t.method !== "model") ? " * Weather Lab alone: the professional forecast was missing." : "") +
     (f.towns.some(t => t.method === "hybrid3") ? " † Earlier 3-model hybrid: AIFS or GEM was missing." : "");
 }

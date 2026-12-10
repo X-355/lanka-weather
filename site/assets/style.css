@@ -412,3 +412,9 @@ details.explain li { margin: 6px 0; line-height: 1.5; }
 .ls-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ls-ticks span::before { content: ""; position: absolute; left: 50%; top: -5px; height: 4px; border-left: 1px solid var(--axis); }
 #live [hidden] { display: none !important; }
+
+/* key above the ranked district chart */
+.rank-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 12.5px; color: var(--text-secondary); margin: 0 0 10px; }
+.rank-key span { display: inline-flex; align-items: center; gap: 6px; }
+.rank-key .k-bar { width: 18px; height: 8px; border-radius: 4px; background: var(--series-1); display: inline-block; }
+.rank-key .k-tick { width: 2px; height: 12px; background: var(--text-primary); display: inline-block; }
