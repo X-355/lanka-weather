@@ -3,7 +3,7 @@
 The site's core forecast is the chance of ≥ 1 mm (a "rain day"); the research tracker has ≥ 50 mm. In the
 monsoon ≥ 1 mm is close to certain almost everywhere, so it says little. Two more thresholds fill the gap:
 
-    light       1–10 mm     = P(≥1)  − P(≥10)
+    light       1–9.9 mm     = P(≥1)  − P(≥10)
     moderate   10–25 mm     = P(≥10) − P(≥25)
     heavy      25–50 mm     = P(≥25) − P(≥50)
     very heavy  ≥ 50 mm     = P(≥50)

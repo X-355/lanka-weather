@@ -120,21 +120,21 @@ function hybridNote(k) {
   const per = F?.test_period ? ` (${F.test_period[0].slice(0, 7)} → ${F.test_period[1].slice(0, 7)})` : "";
   return ` <b>Published forecast = hybrid.</b> At the ${townName(k)} district point over the same later period${per}, the hybrid scored <b>${pct(bt.hybrid.bss, 0)}</b> and Weather Lab alone ${pct(bt.model.bss, 0)}, so the town numbers above are likely on the low side for what's published.`;
 }
-// How much rain: dry / 1–10 / 10–50 / 50 mm +, from the chances of ≥ 1, 10, 25 and 50 mm (≥ 25 keeps them consistent).
+// How much rain: dry / 1–9.9 / 10–49.9 / 50 mm +, from the chances of ≥ 1, 10, 25 and 50 mm (≥ 25 keeps them consistent).
 // Shown only for thresholds that passed their test fixed in advance (forecast.amounts[T].show).
-const AMT = [["dry", "Dry (under 1 mm)", "var(--axis)"], ["light", "1–10 mm", "#9cc8f0"],
-  ["mid", "10–50 mm", "#3d84d6"], ["very_heavy", "50 mm +", "#d9443a"]];
+const AMT = [["dry", "Dry (under 1 mm)", "var(--axis)"], ["light", "1–9.9 mm", "#9cc8f0"],
+  ["mid", "10–49.9 mm", "#3d84d6"], ["very_heavy", "50 mm +", "#d9443a"]];
 const amountsOn = () => { const a = state.forecast?.amounts; return !!(a?.["10"]?.show && a?.["25"]?.show); };
 function amountCats(r) {
   if (r?.p_10 == null || r?.p_25 == null) return null;
   const a = r.p_rain, b = Math.min(r.p_10, a), c = Math.min(r.p_25, b), d = Math.min(r.p_heavy, c);
   return { dry: 1 - a, light: a - b, moderate: b - c, heavy: c - d, mid: b - d, very_heavy: d };
 }
-// Map bands: chance that the day's total falls in 1–10 mm or 10–50 mm, and its normal for the date.
+// Map bands: chance that the day's total falls in 1–9.9 mm or 10–49.9 mm, and its normal for the date.
 const BANDS = {
-  b1: { label: "1–10 mm", colour: "#4f9be6", val: t => { const k = amountCats(t); return k ? k.light : null; },
+  b1: { label: "1–9.9 mm", colour: "#4f9be6", val: t => { const k = amountCats(t); return k ? k.light : null; },
         norm: t => t.p_clim_10 == null ? null : Math.max(0, t.p_clim - t.p_clim_10) },
-  b10: { label: "10–50 mm", colour: "#1f5fae", val: t => { const k = amountCats(t); return k ? k.mid : null; },
+  b10: { label: "10–49.9 mm", colour: "#1f5fae", val: t => { const k = amountCats(t); return k ? k.mid : null; },
          norm: t => t.p_clim_10 == null ? null : Math.max(0, t.p_clim_10 - t.p_clim_heavy) },
 };
 function amountBar(r, wide = false) {
@@ -190,7 +190,7 @@ function renderDistrictPanel() {
     <div class="table-scroll" style="margin-top:8px">${scoreTable(rows, [
       { label: "Town", get: r => r.name, cls: "sticky" },
       { label: `Rain ≥ ${thr.rain_mm} mm`, num: true, get: r => `<span class="swatch" style="background:color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))"></span>${chance(r.p_rain)}` },
-      ...(amountsOn() ? [{ label: "How much", get: r => amountBar(r), title: "Chance of each daily total: dry, 1–10 mm, 10–50 mm, 50 mm or more (hover a bar for the numbers)" }] : []),
+      ...(amountsOn() ? [{ label: "How much", get: r => amountBar(r), title: "Chance of each daily total: dry, 1–9.9 mm, 10–49.9 mm, 50 mm or more (hover a bar for the numbers)" }] : []),
       { label: `Heavy ≥ ${thr.heavy_mm} mm`, num: true, get: r => pct(r.p_heavy, 1) },
       { label: obsLabel(), num: true, get: r => r.today_precip == null ? "–" : `${r.today_precip} mm` },
       { label: "Elevation", num: true, get: r => r.elevation == null ? "–" : `${r.elevation} m` },
@@ -1046,7 +1046,7 @@ renderers.about = () => {
   const rows = [
     ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
       tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against NASA satellite rain and rain gauges, and scored every night`)],
-    ["How much rain (1–10, 10–50, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
+    ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
       tested("Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research, with low skill on such rare days", "good")],
     ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
       tested("The models' numbers are shown as they are. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
@@ -1082,7 +1082,7 @@ renderers.about = () => {
   <h2>How the rain forecast works</h2>
   <p>One model (a type called gradient-boosted trees, using LightGBM) is shared by all ${m.towns.length} districts. Each evening it looks at today's and recent weather at the district's main town: rain over the last 1–30 days, humidity, air pressure and how it's changing, cloud, the day's temperature range and the wind direction. It also uses today's rain across the whole island, the time of year and the town's geography. Everything it uses is known by the evening, and an automatic check makes sure no information from the future can leak in.${imp.length ? ` The inputs it leans on most: ${imp.map(([k, v]) => `${PLAIN[k] || k} (${(100 * v).toFixed(0)}%)`).join(", ")}.` : ""}</p>
   <p><b>Corrected with professional forecasts.</b> The published chance is a "hybrid": our model's chance, adjusted using five professional models' rain forecasts for tomorrow: ECMWF (Europe's main model), ECMWF's AI model AIFS, GFS (USA), ICON (Germany) and GEM (Canada). The adjustment was fitted on past days where every model had a forecast. AIFS and GEM were added in December 2026, and only after passing a test fixed in advance. If AIFS or GEM doesn't arrive on a night, those districts use the earlier, also tested, 3-model version (ECMWF, GFS and ICON); if ECMWF is missing, our model alone. The page says when that happens.</p>
-  <p><b>Rain amounts.</b> Separate models give the chance of 10 mm or more, 25 mm or more and 50 mm or more. Together with the 1 mm chance, they split tomorrow into dry, 1–10 mm, 10–50 mm and 50 mm or more.</p>
+  <p><b>Rain amounts.</b> Separate models give the chance of 10 mm or more, 25 mm or more and 50 mm or more. Together with the 1 mm chance, they split tomorrow into dry, 1–9.9 mm, 10–49.9 mm and 50 mm or more.</p>
 
   <h2>How it's tested</h2>
   <p><b>Never graded on days it learned from.</b> The records are split by date, never shuffled: the model learned from ${span(sp.train)}; ${span(sp.valid)} was used only to decide when to stop training; and it was graded on ${span(sp.test)}, which it never saw. Every comparison scores all the forecasts on exactly the same days.</p>
