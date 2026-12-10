@@ -1079,7 +1079,7 @@ renderers.about = () => {
   <ul class="about-list">
     <li>Every evening around 6 pm, the site gives each of Sri Lanka's ${m.towns.length} districts${nPlaces ? ` and ${nPlaces} towns` : ""} a chance of rain tomorrow, and how much.</li>
     <li>It's our own machine-learning model, trained on weather since 1980, then corrected with five professional weather models, the way forecast offices do.</li>
-    <li>It was tested on years it never saw, and every night's forecast is saved before the day starts and scored against the rain that actually fell. Nothing is changed afterwards.</li>
+    <li>It was tested fairly: a copy of the model was graded on years it had never seen, while the forecast you see is retrained every month on all the years. Every night's forecast is saved before the day starts and scored against the rain that actually fell. Nothing is changed afterwards.</li>
     <li><b>It's experimental, not an official forecast.</b> For warnings, follow the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>, the Disaster Management Centre (hotline 117) and, for landslides, NBRO.</li>
   </ul>
 
@@ -1091,6 +1091,7 @@ renderers.about = () => {
   <p>One model (a type called gradient-boosted trees, using LightGBM) is shared by all ${m.towns.length} districts. Each evening it looks at today's and recent weather at the district's main town: rain over the last 1–30 days, humidity, air pressure and how it's changing, cloud, the day's temperature range and the wind direction. It also uses today's rain across the whole island, the time of year and the town's geography. Everything it uses is known by the evening, and an automatic check makes sure no information from the future can leak in.${imp.length ? ` The inputs it leans on most: ${imp.map(([k, v]) => `${PLAIN[k] || k} (${(100 * v).toFixed(0)}%)`).join(", ")}.` : ""}</p>
   <p><b>Corrected with professional forecasts.</b> The published chance is a "hybrid": our model's chance, adjusted using five professional models' rain forecasts for tomorrow: ECMWF (Europe's main model), ECMWF's AI model AIFS, GFS (USA), ICON (Germany) and GEM (Canada). The adjustment was fitted on past days where every model had a forecast. AIFS and GEM were added in December 2026, and only after passing a test fixed in advance. If AIFS or GEM doesn't arrive on a night, those districts use the earlier, also tested, 3-model version (ECMWF, GFS and ICON); if ECMWF is missing, our model alone. The page says when that happens.</p>
   <p><b>Rain amounts.</b> Separate models give the chance of 10 mm or more, 25 mm or more and 50 mm or more. Together with the 1 mm chance, they split tomorrow into dry, 1–9.9 mm, 10–49.9 mm and 50 mm or more.</p>
+  <p><b>Never 100%.</b> A chance of 99.5% or more is shown as “99%+”: even at that level the forecast was wrong on a few test days (3 of 1,306).</p>
 
   <h2>How it's tested</h2>
   <p><b>Never graded on days it learned from.</b> The records are split by date, never shuffled: the model learned from ${span(sp.train)}; ${span(sp.valid)} was used only to decide when to stop training; and it was graded on ${span(sp.test)}, which it never saw. Every comparison scores all the forecasts on exactly the same days.</p>
@@ -1105,7 +1106,7 @@ renderers.about = () => {
 
   <h2>Limits</h2>
   <p>A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested here. And this is a research project, not a weather service.</p>
-  <p>The Sinhala and Tamil versions were translated by us and are being checked by native speakers. If anything reads wrong, use the link at the top of the page.</p>
+  <p>The Sinhala and Tamil versions were translated by us and are being checked by native speakers. Names of towns, rivers and places are still in English. If anything reads wrong, use the link at the top of the page.</p>
   <p class="muted small">Full evaluation report: <a href="data/REPORT.md">REPORT.md</a> · the models on Hugging Face: <a href="https://huggingface.co/xi1514r/lanka-weather">xi1514r/lanka-weather</a> · code: <a href="https://github.com/X-355/lanka-weather">github.com/X-355/lanka-weather</a></p>`;
 };
 
