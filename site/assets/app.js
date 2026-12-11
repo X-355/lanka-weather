@@ -519,7 +519,7 @@ function renderScoreboards() {
   const bm = M.bootstrap_main;
   if (bm?.skill?.model) {
     const d = bm.diff["model - markov"];
-    $("fc-scoreboard").insertAdjacentHTML("beforeend", `<p class="sub small" style="margin:10px 0 0"><b>Error bars.</b> On any day one weather system rains on many districts at once, so district-days aren't independent. Resampling whole days ${bm.B.toLocaleString()} times gives a 95% range for the model's skill of <b>${range(bm.skill.model)}</b>, and ${range(bm.skill.markov)} for Markov. The gap between them, ${pct(d.est, 1)} (${pct(d.lo, 1)} to ${pct(d.hi, 1)}), is ${d.lo > 0 ? "clearly above zero: a real difference" : "not clearly above zero"}.</p>`);
+    $("fc-scoreboard").insertAdjacentHTML("beforeend", `<p class="sub small" style="margin:10px 0 0"><b>Error bars.</b> On any day, one weather system can bring rain to many districts at once, so district-days aren't independent. Resampling whole days ${bm.B.toLocaleString()} times gives a 95% range for the model's skill of <b>${range(bm.skill.model)}</b>, and ${range(bm.skill.markov)} for Markov. The gap between them, ${pct(d.est, 1)} (${pct(d.lo, 1)} to ${pct(d.hi, 1)}), is ${d.lo > 0 ? "clearly above zero: a real difference" : "not clearly above zero"}.</p>`);
   }
   const ps = state.metrics?.places_summary?.unseen_cells;
   if (ps) $("fc-scoreboard").insertAdjacentHTML("beforeend", `<p class="sub small" style="margin:10px 0 0"><b>At places it never trained on</b>: ${ps.n_towns} towns in ${ps.n_cells} separate grid cells, same test years. The model's skill is <b>${pct(ps.model.bss, 1)}</b>, against ${pct(ps.markov.bss, 1)} for the Markov baseline (AUC ${num(ps.model.auc)}).</p>`);
@@ -669,7 +669,7 @@ function renderChecker() {
   const hasHy = b.hybrid && b.hybrid[i] != null;
   const entries = [...(hasHy ? [["Hybrid (published method)", b.hybrid[i], "prob", true], ["ECMWF, calibrated probability", b.ecmwf_cal[i], "prob"]] : []),
     ["Weather Lab alone", b.p[i], "prob"], ["Markov baseline", b.markov[i], "prob"], ["Climatology", b.clim[i], "prob"]];
-  for (const [k, label] of Object.entries(state.meta.nwp_models)) if (b[`nwp_${k}`]) entries.push([`${label} (rain amount)`, b[`nwp_${k}`][i], "mm"]);
+  for (const [k, label] of Object.entries(state.meta.nwp_models)) if (b[`nwp_${k}`]) entries.push([`${label.replace(/ \((AI model)\)$/, ", $1")} (rain amount)`, b[`nwp_${k}`][i], "mm"]);
   const verdict = (v, kind) => {
     if (v == null) return "<span class='muted'>no data</span>";
     const yes = kind === "prob" ? v >= 0.5 : v >= thr;

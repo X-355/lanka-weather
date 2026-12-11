@@ -67,7 +67,7 @@ const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Col
 
 // The label follows the "× average" number shown beside it (peak flow ÷ long-term average for that date).
 // GloFAS's 75th percentile can sit below the average for these flashy rivers, so it isn't used for the label.
-export const RIVER_RULE = "Labels follow the × average column: under 0.5× lower than usual, 0.5–1.5× usual, 1.5–3× higher than usual, over 3× much higher than usual; red if the peak tops the wettest year on record for the date.";
+export const RIVER_RULE = "Labels follow the × average column: below 0.5× is lower than usual, 0.5–1.5× is usual, 1.5–3× is higher than usual, above 3× is much higher than usual; red if the peak tops the wettest year on record for the date.";
 export function riverStatus(peak, mean, max) {
   if (peak == null) return ["good", "–"];
   if (max != null && peak > max) return ["critical", "Above the wettest year on record"];
@@ -232,7 +232,7 @@ function selectRes(r) {
   const t = today(), d = r.days;
   $("rv-detail").innerHTML = `<h2 style="margin:0 0 4px">${r.name} reservoir</h2>
     <p class="sub" style="margin:0 0 8px">${badge(...r.status)} Rain over its catchment: <b>${Math.round(r.past)} mm</b> in the past 3 days,
-      <b>${Math.round(r.next)} mm</b> expected in the next 3 days. ${r.river} · operated by ${r.by}.</p>
+      <b>${Math.round(r.next)} mm</b> expected in the next 3 days. ${r.river} · operated by the ${r.by}.</p>
     <div id="rv-chart"></div>
     <p class="muted small" style="margin:8px 0 0">Daily rain averaged over ${r.catch.length} points in the catchment upstream (Open-Meteo: recent days from
       weather-model analysis, then the forecast). This is rain, not the water level: reservoir levels and spill-gate openings are announced by

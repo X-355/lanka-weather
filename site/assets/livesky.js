@@ -622,7 +622,8 @@ function drawTicks() {
     return null;
   };
   const lab = t => new Date(t).toLocaleTimeString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hour12: true }).replace(" ", "").toLowerCase();
-  let h = "", lastPos = -1, first = Math.ceil(t0 / 3600e3) * 3600e3;
+  const SL = 5.5 * 3600e3;   // Sri Lanka is UTC+5:30 all year: put ticks on its whole hours, not UTC's
+  let h = "", lastPos = -1, first = Math.ceil((t0 + SL) / 3600e3) * 3600e3 - SL;
   for (let t = first; t <= t1; t += 3600e3) {
     const local = +new Date(t).toLocaleString("en-GB", { timeZone: "Asia/Colombo", hour: "numeric", hour12: false });
     if (local % step) continue;
