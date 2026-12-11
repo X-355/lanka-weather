@@ -13,7 +13,27 @@ export function fill(container, draw, opts = {}) {
   container.style.display = "";
   container.innerHTML = "";
   draw(f.h);
+  watchWidth(container);
   return f;
+}
+
+// Charts are drawn at their box's width at that moment. If the box later gets wider or narrower (a font or
+// layout settles, a scrollbar comes or goes, the box was drawn while hidden), the drawing would be stretched and
+// its text magnified or squashed. Redraw at the new width instead.
+const drawnWidth = new WeakMap();
+const ro = typeof ResizeObserver === "function" ? new ResizeObserver(entries => {
+  for (const e of entries) {
+    const w = Math.round(e.contentRect.width), was = drawnWidth.get(e.target);
+    drawnWidth.set(e.target, w);
+    if (!w || was === undefined || Math.abs(w - was) < 4) continue;
+    const f = [...fillers].find(g => g.container === e.target);
+    if (f && f.container.isConnected) redraw(f, f.h);
+  }
+}) : null;
+function watchWidth(container) {
+  if (!ro || drawnWidth.has(container)) return;
+  drawnWidth.set(container, Math.round(container.getBoundingClientRect().width));
+  ro.observe(container);
 }
 
 // Empty space at the bottom of a box: its inner bottom minus the lowest visible element inside it.
