@@ -1045,6 +1045,12 @@ renderers.island = async () => {
   await renderIsland();
 };
 
+// ------------------------------------------------------------------ cricket weather (loaded on first visit)
+renderers.cricket = async () => {
+  const { renderCricket } = await import("./cricket.js?v=dev");
+  await renderCricket();
+};
+
 // ------------------------------------------------------------------ header: tabs get their own row when they don't fit
 function fitHeader() {
   const h = document.querySelector("header.top"), n = h?.querySelector("nav.tabs");
