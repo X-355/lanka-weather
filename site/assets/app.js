@@ -40,6 +40,35 @@ async function get(name) {
 }
 
 const state = {};
+// English headings in Title Case (13 Dec). Display only: Sinhala and Tamil have no capitals, and their translations
+// key on the original sentence-case text, so this runs in English alone and leaves names, units and numbers as they are.
+const SMALL = new Set("a an and as at but by for from in into of on or per than the to vs via with up".split(" "));
+const UNITS = new Set("mm cm km m h hpa".split(" "));
+function titleWord(w, first) {
+  return w.replace(/[A-Za-z][A-Za-z']*/g, (t, i) => {
+    const lower = t.toLowerCase();
+    if (/[A-Z]/.test(t) || UNITS.has(lower) || (!first && i === 0 && SMALL.has(lower))) return t;
+    return t[0].toUpperCase() + t.slice(1);
+  });
+}
+function titleCase(root) {
+  root.querySelectorAll("h1, h2, h3").forEach(h => {
+    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement?.closest(".tag, .status, a.tag") ? 2 : 1 });
+    let first = true, n;
+    while ((n = walk.nextNode())) {
+      const parts = n.nodeValue.split(/(\s+)/);
+      const out = parts.map(w => { if (!w.trim()) return w; const r = titleWord(w, first); first = false; return r; }).join("");
+      if (out !== n.nodeValue) n.nodeValue = out;
+    }
+  });
+}
+if (LANG === "en") {
+  titleCase(document.body);
+  let busy = false;
+  new MutationObserver(() => { if (busy) return; busy = true; requestAnimationFrame(() => { titleCase(document.body); busy = false; }); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 const renderers = {};
 let active = "forecast";
 
