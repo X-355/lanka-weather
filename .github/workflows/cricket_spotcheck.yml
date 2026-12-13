@@ -1,0 +1,29 @@
+name: Cricket spot check (save forecast)
+# Saves the evening-before Dambulla forecast before each SL v AUS women's ODI (15, 18, 20 Dec 2026).
+# Runs on GitHub so it doesn't depend on anyone's computer. Rules: experiments/cricket_spotcheck/RULES.md
+on:
+  schedule:
+    - cron: "43 14 14,17,19 12 *"   # 20:13 Sri Lanka time, the evening before each match
+  workflow_dispatch:
+    inputs:
+      kind: { description: "label for the saved row", default: "manual" }
+permissions:
+  contents: write
+concurrency: { group: cricket-spotcheck, cancel-in-progress: false }
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save forecast
+        run: |
+          D=$(TZ=Asia/Colombo date +%d)
+          case "$D" in 14) K="evening-before 1st ODI";; 17) K="evening-before 2nd ODI";; 19) K="evening-before 3rd ODI";; *) K="${{ inputs.kind || 'manual' }}";; esac
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && K="${{ inputs.kind }}"
+          python3 experiments/cricket_spotcheck/save_forecast.py "$K"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add experiments/cricket_spotcheck/forecasts.jsonl
+          git commit -m "Cricket spot check: save Dambulla forecast" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q && break; sleep 5; done
