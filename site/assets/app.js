@@ -47,7 +47,7 @@ const UNITS = new Set("mm cm km m h hpa".split(" "));
 function titleWord(w, first) {
   return w.replace(/[A-Za-z][A-Za-z']*/g, (t, i) => {
     const lower = t.toLowerCase();
-    if (/[A-Z]/.test(t) || UNITS.has(lower) || (!first && i === 0 && SMALL.has(lower))) return t;
+    if (/[A-Z]/.test(t) || UNITS.has(lower) || (SMALL.has(lower) && !(first && i === 0))) return t;
     return t[0].toUpperCase() + t.slice(1);
   });
 }
