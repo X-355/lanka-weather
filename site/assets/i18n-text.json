@@ -2611,6 +2611,66 @@
 "Soil: ERA{0} through ⟦0⟧Open-Meteo⟦/0⟧, the same source as the record since {1} and the test, brought up to today with ECMWF IFS (⟦1⟧check⟦/1⟧). Rain: ECMWF IFS through Open-Meteo. Landslide records: DesInventar Sri Lanka (Disaster Management Centre) and NASA's Global Landslide Catalog.": [
 "පස: ⟦0⟧Open-Meteo⟦/0⟧ හරහා ERA{0}, {1} සිට වාර්තාවේ සහ පරීක්ෂණයේ මූලාශ්‍රයම, ECMWF IFS සමඟ අද දක්වා යාවත්කාලීන කර (⟦1⟧පරීක්ෂාව⟦/1⟧). වැසි: Open-Meteo හරහා ECMWF IFS. නායයෑම් වාර්තා: DesInventar Sri Lanka (ආපදා කළමනාකරණ මධ්‍යස්ථානය) සහ NASA හි ගෝලීය නායයෑම් නාමාවලිය.",
 "மண்: ⟦0⟧Open-Meteo⟦/0⟧ வழியாக ERA{0}, {1} முதல் பதிவு, சோதனை ஆகியவற்றின் அதே மூலம், ECMWF IFS மூலம் இன்று வரை புதுப்பிக்கப்பட்டது (⟦1⟧சரிபார்ப்பு⟦/1⟧). மழை: Open-Meteo வழியாக ECMWF IFS. நிலச்சரிவுப் பதிவுகள்: DesInventar Sri Lanka (அனர்த்த முகாமைத்துவ நிலையம்), NASA இன் உலகளாவிய நிலச்சரிவுப் பட்டியல்."
+],
+"⟦0⟧{0} districts⟦/0⟧ with at least two of the five professional forecasts reaching NBRO warning amounts today:": [
+"අද වෘත්තීය අනාවැකි පහෙන් අවම වශයෙන් දෙකක් NBRO අනතුරු ඇඟවීමේ ප්‍රමාණයට ළඟා වන ⟦0⟧දිස්ත්‍රික්ක {0}⟦/0⟧:",
+"இன்று ஐந்து தொழில்முறை முன்னறிவிப்புகளில் குறைந்தது இரண்டு NBRO எச்சரிக்கை அளவை அடையும் ⟦0⟧{0} மாவட்டங்கள்⟦/0⟧:"
+],
+"⟦0⟧{0} district⟦/0⟧ with at least two of the five professional forecasts reaching NBRO warning amounts today:": [
+"අද වෘත්තීය අනාවැකි පහෙන් අවම වශයෙන් දෙකක් NBRO අනතුරු ඇඟවීමේ ප්‍රමාණයට ළඟා වන ⟦0⟧දිස්ත්‍රික්ක {0}⟦/0⟧:",
+"இன்று ஐந்து தொழில்முறை முன்னறிவிப்புகளில் குறைந்தது இரண்டு NBRO எச்சரிக்கை அளவை அடையும் ⟦0⟧{0} மாவட்டம்⟦/0⟧:"
+],
+"No two of the five professional forecasts agree on NBRO's landslide-warning amount ({0} mm) in any landslide-prone district today.": [
+"අද කිසිදු නායයෑම් අවදානම් දිස්ත්‍රික්කයක NBRO හි නායයෑම් අනතුරු ඇඟවීමේ ප්‍රමාණය (මි.මී. {0}) ගැන වෘත්තීය අනාවැකි පහෙන් දෙකක්වත් එකඟ නොවේ.",
+"இன்று எந்த நிலச்சரிவு அபாய மாவட்டத்திலும் NBRO இன் நிலச்சரிவு எச்சரிக்கை அளவில் ({0} மி.மீ.) ஐந்து தொழில்முறை முன்னறிவிப்புகளில் இரண்டு கூட ஒத்துப்போகவில்லை."
+],
+"⟦0⟧How to read it:⟦/0⟧ each of the five middle columns is one professional weather model's forecast of today's rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at {0} mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The ⟦1⟧Weather Lab⟦/1⟧ column is our own forecast: it gives chances rather than millimetres, here the tested chance of {1} mm or more, next to what's normal for the date. A Weather Lab chance of {2} mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level; a level counts as a warning only when at least two models reach it.": [
+"⟦0⟧කියවන්නේ කෙසේද:⟦/0⟧ මැද තීරු පහෙන් සෑම එකක්ම එක් වෘත්තීය කාලගුණ ආකෘතියක අද වැසි අනාවැකිය, මිලිමීටර්වලින්: ECMWF (යුරෝපයේ ප්‍රධාන ආකෘතිය), GFS (ඇමරිකාව), ICON (ජර්මනිය), ECMWF AI (යුරෝපයේ AI ආකෘතිය) සහ GEM (කැනඩාව). මි.මී. {0} දී අංක රතු වේ. ආකෘති එකඟ වන විට අනාවැකිය වඩාත් නිශ්චිතය; එක් ආකෘතියක් පමණක් විශාල අංකයක් පෙන්වීම, පහම පෙන්වීමට වඩා දුර්වල අනතුරු ඇඟවීමකි. ⟦1⟧Weather Lab⟦/1⟧ තීරුව අපගේම අනාවැකියයි: එය මිලිමීටර් නොව සම්භාවිතා දෙයි, මෙහි මි.මී. {1} හෝ වැඩි පරීක්ෂිත සම්භාවිතාව, දිනයට සාමාන්‍ය අගය අසලින්. මි.මී. {2} හෝ වැඩි Weather Lab සම්භාවිතාව තවම එහි පරීක්ෂණය සමත් වී නැති බැවින් තවම පෙන්වන්නේ නැත (පහත බලන්න). අවසාන තීරු තුන ආකෘති පහෙන් කීයක් එක් එක් NBRO අනතුරු ඇඟවීමේ මට්ටමට ළඟා වේද යන්න ගණන් කරයි; ආකෘති දෙකක් හෝ වැඩි ගණනක් ළඟා වූ විට පමණක් මට්ටමක් අනතුරු ඇඟවීමක් ලෙස ගැනේ.",
+"⟦0⟧எப்படிப் படிப்பது:⟦/0⟧ நடுவில் உள்ள ஐந்து நெடுவரிசைகளில் ஒவ்வொன்றும் ஒரு தொழில்முறை வானிலை மாதிரியின் இன்றைய மழை முன்னறிவிப்பு, மில்லிமீட்டரில்: ECMWF (ஐரோப்பாவின் முக்கிய மாதிரி), GFS (அமெரிக்கா), ICON (ஜெர்மனி), ECMWF AI (ஐரோப்பாவின் AI மாதிரி), GEM (கனடா). {0} மி.மீ.யில் எண்கள் சிவப்பாகும். மாதிரிகள் ஒத்துப்போனால் முன்னறிவிப்பு அதிக உறுதியானது; ஒரு மாதிரி மட்டும் பெரிய எண்ணைக் காட்டுவது ஐந்தும் காட்டுவதைவிட பலவீனமான எச்சரிக்கை. ⟦1⟧Weather Lab⟦/1⟧ நெடுவரிசை எங்கள் சொந்த முன்னறிவிப்பு: மில்லிமீட்டருக்குப் பதிலாக வாய்ப்புகளைத் தருகிறது, இங்கே {1} மி.மீ. அல்லது அதற்கு மேலான சோதிக்கப்பட்ட வாய்ப்பு, அந்நாளுக்கு வழக்கமானதுடன். {2} மி.மீ. அல்லது அதற்கு மேலான Weather Lab வாய்ப்பு இன்னும் சோதனையில் தேறாததால் இன்னும் காட்டப்படவில்லை (கீழே பார்க்கவும்). கடைசி மூன்று நெடுவரிசைகள் ஐந்து மாதிரிகளில் எத்தனை ஒவ்வொரு NBRO எச்சரிக்கை நிலையையும் அடைகின்றன என்பதை எண்ணுகின்றன; குறைந்தது இரண்டு மாதிரிகள் அடைந்தால் மட்டுமே ஒரு நிலை எச்சரிக்கையாகக் கணக்கிடப்படும்."
+],
+"⟦0⟧{0} districts⟦/0⟧ with at least two of the five professional forecasts reaching NBRO warning amounts tomorrow:": [
+"හෙට වෘත්තීය අනාවැකි පහෙන් අවම වශයෙන් දෙකක් NBRO අනතුරු ඇඟවීමේ ප්‍රමාණයට ළඟා වන ⟦0⟧දිස්ත්‍රික්ක {0}⟦/0⟧:",
+"நாளை ஐந்து தொழில்முறை முன்னறிவிப்புகளில் குறைந்தது இரண்டு NBRO எச்சரிக்கை அளவை அடையும் ⟦0⟧{0} மாவட்டங்கள்⟦/0⟧:"
+],
+"⟦0⟧{0} district⟦/0⟧ with at least two of the five professional forecasts reaching NBRO warning amounts tomorrow:": [
+"හෙට වෘත්තීය අනාවැකි පහෙන් අවම වශයෙන් දෙකක් NBRO අනතුරු ඇඟවීමේ ප්‍රමාණයට ළඟා වන ⟦0⟧දිස්ත්‍රික්ක {0}⟦/0⟧:",
+"நாளை ஐந்து தொழில்முறை முன்னறிவிப்புகளில் குறைந்தது இரண்டு NBRO எச்சரிக்கை அளவை அடையும் ⟦0⟧{0} மாவட்டம்⟦/0⟧:"
+],
+"No two of the five professional forecasts agree on NBRO's landslide-warning amount ({0} mm) in any landslide-prone district tomorrow.": [
+"හෙට කිසිදු නායයෑම් අවදානම් දිස්ත්‍රික්කයක NBRO හි නායයෑම් අනතුරු ඇඟවීමේ ප්‍රමාණය (මි.මී. {0}) ගැන වෘත්තීය අනාවැකි පහෙන් දෙකක්වත් එකඟ නොවේ.",
+"நாளை எந்த நிலச்சரிவு அபாய மாவட்டத்திலும் NBRO இன் நிலச்சரிவு எச்சரிக்கை அளவில் ({0} மி.மீ.) ஐந்து தொழில்முறை முன்னறிவிப்புகளில் இரண்டு கூட ஒத்துப்போகவில்லை."
+],
+"⟦0⟧How to read it:⟦/0⟧ each of the five middle columns is one professional weather model's forecast of tomorrow's rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at {0} mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The ⟦1⟧Weather Lab⟦/1⟧ column is our own forecast: it gives chances rather than millimetres, here the tested chance of {1} mm or more, next to what's normal for the date. A Weather Lab chance of {2} mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level; a level counts as a warning only when at least two models reach it.": [
+"⟦0⟧කියවන්නේ කෙසේද:⟦/0⟧ මැද තීරු පහෙන් සෑම එකක්ම එක් වෘත්තීය කාලගුණ ආකෘතියක හෙට වැසි අනාවැකිය, මිලිමීටර්වලින්: ECMWF (යුරෝපයේ ප්‍රධාන ආකෘතිය), GFS (ඇමරිකාව), ICON (ජර්මනිය), ECMWF AI (යුරෝපයේ AI ආකෘතිය) සහ GEM (කැනඩාව). මි.මී. {0} දී අංක රතු වේ. ආකෘති එකඟ වන විට අනාවැකිය වඩාත් නිශ්චිතය; එක් ආකෘතියක් පමණක් විශාල අංකයක් පෙන්වීම, පහම පෙන්වීමට වඩා දුර්වල අනතුරු ඇඟවීමකි. ⟦1⟧Weather Lab⟦/1⟧ තීරුව අපගේම අනාවැකියයි: එය මිලිමීටර් නොව සම්භාවිතා දෙයි, මෙහි මි.මී. {1} හෝ වැඩි පරීක්ෂිත සම්භාවිතාව, දිනයට සාමාන්‍ය අගය අසලින්. මි.මී. {2} හෝ වැඩි Weather Lab සම්භාවිතාව තවම එහි පරීක්ෂණය සමත් වී නැති බැවින් තවම පෙන්වන්නේ නැත (පහත බලන්න). අවසාන තීරු තුන ආකෘති පහෙන් කීයක් එක් එක් NBRO අනතුරු ඇඟවීමේ මට්ටමට ළඟා වේද යන්න ගණන් කරයි; ආකෘති දෙකක් හෝ වැඩි ගණනක් ළඟා වූ විට පමණක් මට්ටමක් අනතුරු ඇඟවීමක් ලෙස ගැනේ.",
+"⟦0⟧எப்படிப் படிப்பது:⟦/0⟧ நடுவில் உள்ள ஐந்து நெடுவரிசைகளில் ஒவ்வொன்றும் ஒரு தொழில்முறை வானிலை மாதிரியின் நாளைய மழை முன்னறிவிப்பு, மில்லிமீட்டரில்: ECMWF (ஐரோப்பாவின் முக்கிய மாதிரி), GFS (அமெரிக்கா), ICON (ஜெர்மனி), ECMWF AI (ஐரோப்பாவின் AI மாதிரி), GEM (கனடா). {0} மி.மீ.யில் எண்கள் சிவப்பாகும். மாதிரிகள் ஒத்துப்போனால் முன்னறிவிப்பு அதிக உறுதியானது; ஒரு மாதிரி மட்டும் பெரிய எண்ணைக் காட்டுவது ஐந்தும் காட்டுவதைவிட பலவீனமான எச்சரிக்கை. ⟦1⟧Weather Lab⟦/1⟧ நெடுவரிசை எங்கள் சொந்த முன்னறிவிப்பு: மில்லிமீட்டருக்குப் பதிலாக வாய்ப்புகளைத் தருகிறது, இங்கே {1} மி.மீ. அல்லது அதற்கு மேலான சோதிக்கப்பட்ட வாய்ப்பு, அந்நாளுக்கு வழக்கமானதுடன். {2} மி.மீ. அல்லது அதற்கு மேலான Weather Lab வாய்ப்பு இன்னும் சோதனையில் தேறாததால் இன்னும் காட்டப்படவில்லை (கீழே பார்க்கவும்). கடைசி மூன்று நெடுவரிசைகள் ஐந்து மாதிரிகளில் எத்தனை ஒவ்வொரு NBRO எச்சரிக்கை நிலையையும் அடைகின்றன என்பதை எண்ணுகின்றன; குறைந்தது இரண்டு மாதிரிகள் அடைந்தால் மட்டுமே ஒரு நிலை எச்சரிக்கையாகக் கணக்கிடப்படும்."
+],
+"Travelling through the hills? Check NBRO's landslide warnings and road closures before you go, and avoid driving at night in heavy rain.": [
+"කඳුකරය හරහා ගමන් කරනවාද? යාමට පෙර NBRO නායයෑම් අනතුරු ඇඟවීම් සහ මාර්ග වසා දැමීම් පරීක්ෂා කරන්න, තද වැස්සේ රාත්‍රියේ රිය පැදවීමෙන් වළකින්න.",
+"மலைநாட்டின் வழியே பயணிக்கிறீர்களா? புறப்படும் முன் NBRO நிலச்சரிவு எச்சரிக்கைகளையும் வீதி மூடல்களையும் சரிபாருங்கள்; கனமழையில் இரவில் வாகனம் ஓட்டுவதைத் தவிருங்கள்."
+],
+"⚠️ Travelling through the hills?": [
+"⚠️ කඳුකරය හරහා ගමන් කරනවාද?",
+"⚠️ மலைநாட்டின் வழியே பயணிக்கிறீர்களா?"
+],
+"Heavy rain is forecast in these landslide-prone districts:": [
+"මෙම නායයෑම් අවදානම් දිස්ත්‍රික්කවලට තද වැසි අනාවැකි පළ වී ඇත:",
+"இந்த நிலச்சரிவு அபாய மாவட்டங்களில் கனமழை முன்னறிவிக்கப்பட்டுள்ளது:"
+],
+"Before you go, check NBRO's landslide warnings (⟦0⟧nbro.gov.lk⟦/0⟧) and road closures announced by the Police and the Road Development Authority. Avoid driving at night in heavy rain. Watch for warning signs: cracks in the road or ground, tilting trees or poles, muddy water or new springs on slopes, falling rocks. If you see them, move away and call {0}.": [
+"යාමට පෙර NBRO නායයෑම් අනතුරු ඇඟවීම් (⟦0⟧nbro.gov.lk⟦/0⟧) සහ පොලිසිය හා මාර්ග සංවර්ධන අධිකාරිය නිවේදනය කරන මාර්ග වසා දැමීම් පරීක්ෂා කරන්න. තද වැස්සේ රාත්‍රියේ රිය පැදවීමෙන් වළකින්න. අනතුරු ලකුණු ගැන සැලකිලිමත් වන්න: පාරේ හෝ බිමේ ඉරිතැලීම්, ඇල වන ගස් හෝ කණු, බෑවුම්වලින් බොර දිය හෝ අලුත් උල්පත්, ගල් පෙරළීම. ඒවා දුටුවහොත් ඉවතට ගොස් {0} අමතන්න.",
+"புறப்படும் முன் NBRO நிலச்சரிவு எச்சரிக்கைகளையும் (⟦0⟧nbro.gov.lk⟦/0⟧) பொலிஸும் வீதி அபிவிருத்தி அதிகாரசபையும் அறிவிக்கும் வீதி மூடல்களையும் சரிபாருங்கள். கனமழையில் இரவில் வாகனம் ஓட்டுவதைத் தவிருங்கள். எச்சரிக்கை அறிகுறிகளைக் கவனியுங்கள்: வீதியில் அல்லது நிலத்தில் வெடிப்புகள், சாயும் மரங்கள் அல்லது கம்பங்கள், சரிவுகளிலிருந்து கலங்கிய நீர் அல்லது புதிய ஊற்றுகள், விழும் கற்கள். அவற்றைக் கண்டால் விலகிச் சென்று {0} ஐ அழையுங்கள்."
+],
+"Only one of the five forecasts reaches {0} mm in these districts, so it isn't counted as a warning: one model alone has given false alarms before.": [
+"මෙම දිස්ත්‍රික්කවල මි.මී. {0} ට ළඟා වන්නේ අනාවැකි පහෙන් එකක් පමණි, එබැවින් එය අනතුරු ඇඟවීමක් ලෙස ගණන් නොගැනේ: එක් ආකෘතියක් පමණක් මීට පෙර වැරදි අනතුරු ඇඟවීම් දී ඇත.",
+"இந்த மாவட்டங்களில் ஐந்து முன்னறிவிப்புகளில் ஒன்று மட்டுமே {0} மி.மீ.யை அடைகிறது, எனவே அது எச்சரிக்கையாகக் கணக்கிடப்படவில்லை: ஒரு மாதிரி மட்டும் முன்பு தவறான எச்சரிக்கைகளைத் தந்துள்ளது."
+],
+"No warning": [
+"අනතුරු ඇඟවීමක් නැත",
+"எச்சரிக்கை இல்லை"
+],
+"See the landslide watch →": [
+"නායයෑම් නිරීක්ෂණය බලන්න →",
+"நிலச்சரிவுக் கண்காணிப்பைப் பாருங்கள் →"
 ]
 }
 }

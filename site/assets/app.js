@@ -705,22 +705,31 @@ const LS = [["75", "Level 1", "yellow", "var(--warning)"], ["100", "Level 2", "a
 const LS_NAMES = { ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ecmwf_aifs025_single: "ECMWF AI", gem_global: "GEM" };
 const LS_FULL = { ecmwf_ifs025: "ECMWF IFS: the European centre's main model", gfs_seamless: "GFS: the US National Weather Service's model",
   icon_seamless: "ICON: the German weather service's model", ecmwf_aifs025_single: "ECMWF AIFS: the European centre's AI model", gem_global: "GEM: Environment Canada's model" };
-// On the forecast page, only a one-line pointer when a model reaches a warning amount; the full watch has its own tab.
+// Travel safety: shown when at least two models reach NBRO's first warning amount in a landslide-prone district.
+// It points to the official sources and never suggests roads (we have no road-level data; route advice is NBRO's,
+// the Road Development Authority's and the Police's job).
+const lsTravel = any => `<div class="notice" style="margin:0 0 12px;border-left-color:var(--serious)">
+    <p style="margin:0 0 4px"><b>⚠️ Travelling through the hills?</b> <span>Heavy rain is forecast in these landslide-prone districts:</span> <b><span>${any.map(r => r.name).join(", ")}</span></b></p>
+    <p style="margin:0">Before you go, check NBRO's landslide warnings (<a href="https://www.nbro.gov.lk" rel="noopener">nbro.gov.lk</a>) and road closures announced by the Police and the Road Development Authority. Avoid driving at night in heavy rain. Watch for warning signs: cracks in the road or ground, tilting trees or poles, muddy water or new springs on slopes, falling rocks. If you see them, move away and call 117.</p></div>`;
+// On the forecast page, only a one-line pointer when models agree on a warning amount; the full watch has its own tab.
 function renderLsAlert() {
   const box = $("fc-ls-alert"), r = lsRows();
   const any = r ? r.rows.filter(x => x.top) : [];
   box.hidden = !any.length;
   if (!any.length) return;
-  box.innerHTML = `<div class="notice" style="margin-top:16px;border-left-color:var(--serious)"><p style="margin:0">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least one professional forecast reaching NBRO warning amounts ${forDay()}:</span> ${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}.</p>
-    <p style="margin:4px 0 0"><a href="#landslide">See the landslide watch →</a></p></div>`;
+  box.innerHTML = `<div class="notice" style="margin-top:16px;border-left-color:var(--serious)"><p style="margin:0">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRO warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>
+    <p style="margin:4px 0 0"><span>Travelling through the hills? Check NBRO's landslide warnings and road closures before you go, and avoid driving at night in heavy rain.</span> <a href="#landslide">See the landslide watch →</a></p></div>`;
 }
 function lsRows() {
   const f = state.forecast, L = f?.landslide;
   if (!L || !f.towns.some(t => t.nwp_mm)) return null;
   return { L, rows: f.towns.filter(t => L.prone.includes(t.town)).map(t => {
     const vals = Object.values(t.nwp_mm || {}).filter(v => v != null);
-    const top = LS.filter(([T]) => (t[`nwp_n_${T}`] ?? 0) >= 1).at(-1);
-    return { ...t, vals, max: vals.length ? Math.max(...vals) : null, top };
+    // A warning level counts only when at least two of the models reach it: one model alone has given false alarms
+    // (4–6 Dec 2026: Canada's GEM alone said 84–206 mm, the others 1–42 mm, and NASA's satellite rain showed 1–28 mm).
+    const top = LS.filter(([T]) => (t[`nwp_n_${T}`] ?? 0) >= 2).at(-1);
+    const lone = !top && (t.nwp_n_75 ?? 0) === 1 ? Object.entries(t.nwp_mm || {}).find(([, v]) => v != null && v >= 75)?.[0] : null;
+    return { ...t, vals, max: vals.length ? Math.max(...vals) : null, top, lone };
   }).sort((a, b) => (b.max ?? -1) - (a.max ?? -1)) };
 }
 function renderLandslide() {
@@ -729,14 +738,17 @@ function renderLandslide() {
   card.hidden = false;
   const { L, rows } = r;
   const any = rows.filter(r => r.top);
-  const head = any.length
-    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least one professional forecast reaching NBRO warning amounts ${forDay()}:</span> ${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}.</p>`
-    : `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`;
+  const lone = rows.filter(r => r.lone);
+  const loneP = lone.length ? `<p class="sub" style="margin:0 0 8px"><span>Only one of the five forecasts reaches 75 mm in these districts, so it isn't counted as a warning: one model alone has given false alarms before.</span> <span>${lone.map(r => `${r.name} (${LS_NAMES[r.lone] || r.lone})`).join(", ")}</span></p>` : "";
+  const head = (any.length
+    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRO warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>`
+    : lone.length ? `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>No warning</span> <span>No two of the five professional forecasts agree on NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</span></p>`
+    : `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`) + loneP;
   const tested = LS.filter(([T]) => L.show?.[T]);
-  card.innerHTML = `<h2 style="margin:0 0 4px">Landslide rain watch</h2>
+  card.innerHTML = `${any.length ? lsTravel(any) : ""}<h2 style="margin:0 0 4px">Landslide rain watch</h2>
     <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
     ${head}
-    <p class="sub small" style="margin:0 0 6px"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level.</p>
+    <p class="sub small" style="margin:0 0 6px"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level; a level counts as a warning only when at least two models reach it.</p>
     <div class="table-scroll">${scoreTable(rows, [
       { label: "District", get: r => r.name, cls: "sticky" },
       ...Object.keys(rows[0]?.nwp_mm || {}).map(k => ({ label: LS_NAMES[k] || k, num: true, title: LS_FULL[k] || k,
