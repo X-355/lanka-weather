@@ -1,0 +1,20 @@
+{
+ "soil_moisture_0_to_7cm": {
+  "median_gap_pct_points_mapped": 13.7,
+  "median_gap_pct_points_raw": 17.7,
+  "within_15_points_mapped": 0.54,
+  "n": 3276
+ },
+ "soil_moisture_7_to_28cm": {
+  "median_gap_pct_points_mapped": 14.5,
+  "median_gap_pct_points_raw": 17.5,
+  "within_15_points_mapped": 0.51,
+  "n": 3276
+ },
+ "soil_moisture_28_to_100cm": {
+  "median_gap_pct_points_mapped": 18.0,
+  "median_gap_pct_points_raw": 20.8,
+  "within_15_points_mapped": 0.44,
+  "n": 3276
+ }
+}
