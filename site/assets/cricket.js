@@ -9,8 +9,8 @@ const TZ = "Asia/Colombo";
 const $ = id => document.getElementById(id);
 
 export const GROUNDS = [
-  { name: "R. Premadasa Stadium", city: "Colombo", lat: 6.9397, lon: 79.8723 },
-  { name: "SSC Ground", city: "Colombo", lat: 6.9063, lon: 79.8678 },
+  // R. Premadasa and the SSC are 4 km apart, inside the same forecast-model cell, so they share one row.
+  { name: "R. Premadasa & SSC", city: "Colombo", lat: 6.92, lon: 79.87 },
   { name: "Pallekele", city: "Kandy", lat: 7.2805, lon: 80.7228 },
   { name: "Galle International Stadium", city: "Galle", lat: 6.0279, lon: 80.2168 },
   { name: "Rangiri Dambulla", city: "Dambulla", lat: 7.8573, lon: 80.6513 },
@@ -61,7 +61,7 @@ function cell(f, e, day, [a, b]) {
   if (ev.length) {
     const spread = Math.min(...ev.map(i => fh.temperature_2m[i] - fh.dew_point_2m[i]));
     const wind = ev.reduce((s, i) => s + fh.wind_speed_10m[i], 0) / ev.length;
-    dew = spread <= 2 && wind < 12 ? "heavy" : spread <= 4 ? "some" : "little";
+    dew = spread <= 1.5 && wind < 10 ? "heavy" : spread <= 3 ? "some" : "little";
   }
   const cloud = mean("cloud_cover"), rh = mean("relative_humidity_2m");
   return { p, p10, mm, dew, overcast: cloud != null && cloud >= 70, humid: rh != null && rh >= 80 };
@@ -78,8 +78,8 @@ function draw() {
   const rows = GROUNDS.map((g, k) => ({ g, c: days.map(d => cell(data.f[k], data.e[k], d, F.hours)) }));
   box.innerHTML = `<div class="table-scroll"><table class="data compact ck-table"><thead><tr><th class="sticky">Ground</th>${days.map((d, i) => `<th class="num">${dayName(d, i)}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(({ g, c }) => `<tr><td class="sticky"><b>${g.name}</b><div class="muted small">${g.city}</div></td>${c.map(x => x == null ? `<td class="num muted">–</td>`
-      : `<td class="num"><b style="color:${col(x.p)}">${pct(x.p)}</b>${x.p10 >= 0.1 ? `<div class="small" style="color:var(--critical)">10 mm+ ${pct(x.p10)}</div>` : ""}${x.dew && x.dew !== "little" ? `<div class="muted small">${DEW[x.dew]}</div>` : ""}${fmt === "day" && (x.overcast || x.humid) ? `<div class="muted small">${x.overcast && x.humid ? "overcast, humid" : x.overcast ? "overcast" : "humid"}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="sub small" style="margin:8px 0 0"><b>Chance of rain during play (${F.text} Sri Lanka time):</b> the share of ECMWF's 51 forecast runs with 1 mm or more in those hours, enough to bring the covers on. "10 mm+" is the share with 10 mm or more, enough for a long stoppage. ${fmt !== "day" ? "Dew is a simple rule on the evening hours: air within 2 °C of its dew point with little wind means heavy dew (a wet ball, harder for the side bowling second)." : "Overcast (cloud 70% or more) and humid (80% or more) air is often said to help swing bowling."} These are professional forecasts shown as they are, for the ground's ~25 km area; showers can miss one ground and hit the next. Not tested here yet.</p>`;
+      : `<td class="num"><b style="color:${col(x.p)}">${pct(x.p)}</b>${x.p10 >= 0.1 ? `<div class="small" style="color:var(--critical)">10 mm+ ${pct(x.p10)}</div>` : ""}${x.dew && x.dew !== "little" && (x.p ?? 1) < 0.5 ? `<div class="muted small">${DEW[x.dew]}</div>` : ""}${fmt === "day" && (x.overcast || x.humid) ? `<div class="muted small">${x.overcast && x.humid ? "overcast, humid" : x.overcast ? "overcast" : "humid"}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="sub small" style="margin:8px 0 0"><b>Chance of rain during play (${F.text} Sri Lanka time):</b> the share of ECMWF's 51 forecast runs with 1 mm or more in those hours, enough to bring the covers on. "10 mm+" is the share with 10 mm or more, enough for a long stoppage. ${fmt !== "day" ? "Dew is a simple rule on the evening hours, shown when rain is unlikely: air within 1.5 °C of its dew point with little wind means heavy dew (a wet ball, harder for the side bowling second); within 3 °C, some dew." : "Overcast (cloud 70% or more) and humid (80% or more) air is often said to help swing bowling."} These are professional forecasts shown as they are, for the ground's ~25 km area; showers can miss one ground and hit the next. Not tested here yet.</p>`;
 }
 
 export async function renderCricket() {
