@@ -1,0 +1,37 @@
+# CHIRPS as a third independent referee — rules fixed before the result
+
+Written 13 Dec 2026, before any CHIRPS data was downloaded or scored. Nothing below changes after the result.
+
+## Why
+The headline scores use ERA5, which the model learned from and which ECMWF makes. Two independent referees already
+exist: NOAA rain gauges (thin after 2025) and NASA IMERG (satellite). CHIRPS is a third: satellite infrared blended
+with rain-gauge records, on a 0.05° (~5 km) grid.
+
+## Data
+- CHIRPS v2.0 daily, final product (`chirps20GlobalDailyP05` on NOAA's ERDDAP mirror of the Climate Hazards Center
+  files). Not v3: v3's daily split comes from ERA5 ('rnl') or IMERG ('sat'), so its days would not be independent of
+  the other two referees. v2 is produced through 2026.
+- Per district: the mean of all CHIRPS cells within ±0.125° of the district point (a ~25 km box, the scale the model
+  and ERA5 work at). A rain day is ≥ 1 mm, as everywhere else.
+- Days: CHIRPS days, as published. Any offset from Sri Lanka's calendar day affects every forecast equally.
+
+## What is scored
+Exactly the rows and forecasts already used for the IMERG and gauge referees, through the same code
+(`lankaweather/verify.score_against`):
+1. **strict** — the later days of the professional-forecast era, predicted only by fits on the earlier days
+   (the same rows as the fair comparison): hybrid, Weather Lab alone, ECMWF as a calibrated probability, Markov.
+2. **nwp_era** — all professional-forecast days with out-of-fold hybrid and ECMWF.
+3. **all_years** — Weather Lab vs Markov on every test day (2022+) that CHIRPS covers.
+
+Measures: AUC (ranking of rain days) with 95% bootstrap intervals resampling whole days, and the "adjusted skill"
+(each forecast recalibrated the same way on the earlier half, scored on the later half).
+
+## Verdicts (strict rows; written in advance)
+For each pair — hybrid vs ECMWF, hybrid vs Weather Lab alone, Weather Lab alone vs ECMWF — on AUC:
+- **confirms**: the 95% interval of the difference is entirely above 0;
+- **no clear difference**: the interval includes 0;
+- **contradicts**: the interval is entirely below 0.
+If CHIRPS covers fewer than 400 strict rows or 60 days, the verdict is **not enough data** and nothing is claimed.
+
+Results are published as they come, including if they contradict the IMERG and gauge results. The site's claims
+change only if CHIRPS contradicts the hybrid's edge over ECMWF; then the site says so.
