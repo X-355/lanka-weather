@@ -46,7 +46,10 @@ function cell(f, e, day, [a, b]) {
   const fh = f.hourly, ix = fh.time.map((t, i) => [t, i]).filter(([t]) => inWin(t)).map(([, i]) => i);
   if (!ix.length) return null;
   const members = Object.keys(e.hourly).filter(k => k.startsWith("precipitation"));
-  const ex = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => inWin(t)).map(([, i]) => i);
+  // Rain is stamped at the END of its hour (Open-Meteo: "sum of the preceding hour"), so 11:00 holds 10:00–11:00.
+  // Take the hours whose rain falls inside play: stamps after the start, up to the hour that covers the close.
+  const inRain = t => { const x = hourOf(t, day); return x > a && x - 1 < b; };
+  const ex = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => inRain(t)).map(([, i]) => i);
   let p = null, p10 = null, mm = null;
   if (members.length && ex.length) {
     const sums = members.map(m => ex.reduce((s, i) => s + (e.hourly[m][i] || 0), 0));

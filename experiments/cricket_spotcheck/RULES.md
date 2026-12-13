@@ -19,3 +19,10 @@ stoppage, or overs lost to rain)? Yes or no. NASA IMERG daily rain at Dambulla i
 For each match, using the evening-before forecast: "right" if the chance of ≥ 1 mm was 50% or more and rain
 interrupted play, or under 50% and it didn't; otherwise "wrong". Also the Brier score over the three matches
 (lower is better). Reported as it comes, with the caveat above.
+
+## Amendment, 13 Dec 2026, before any match (method bug, not a change of rule)
+Open-Meteo stamps each hour's rain at the end of that hour ("sum of the preceding hour"). The first version took the
+stamps 10:00–17:00, i.e. rain from 09:00 to 17:00: an hour before the start and missing the last half hour of play.
+From the evening-before saves on, both the Cricket tab and `save_forecast.py` take the stamps 11:00–18:00 (rain from
+10:00 to 18:00). The two early saves of 13 Dec used the old window and are kept as they are; the judging uses the
+evening-before saves, which all use the corrected window.
