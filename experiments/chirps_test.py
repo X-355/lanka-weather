@@ -32,7 +32,7 @@ from lankaweather.fetch import load_history  # noqa: E402
 log = logging.getLogger("chirps")
 DIR = ROOT / "data/raw/chirps"
 OUT = ROOT / "reports/experiments/chirps.json"
-CHC = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/netcdf/p25"
+CHC_ROOT = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/netcdf"
 START = "2022-01-01"
 
 
@@ -45,8 +45,22 @@ def fetch() -> dict:
     s.headers["User-Agent"] = "lanka-weather/0.1 (+https://github.com/X-355/lanka-weather)"
     pts = [(t.key, t.lat, t.lon) for t in towns()]
     frames, tmp = [], Path("/tmp/chirps.nc")
-    for year in range(int(START[:4]), pd.Timestamp.utcnow().year + 1):
-        url = f"{CHC}/chirps-v2.0.{year}.days_p25.nc"
+    import re
+    names = {}
+    for sub in ("p25", "p05"):          # prefer the 0.25° files; the listing gives the exact names
+        ix = s.get(f"{CHC_ROOT}/{sub}/", timeout=120)
+        log.info("listing %s: HTTP %s", sub, ix.status_code)
+        if ix.ok:
+            for n in sorted(set(re.findall(r'href="([^"]+\.nc)"', ix.text))):
+                m = re.search(r"(20\d\d)", n)
+                if m and int(m.group(1)) >= int(START[:4]):
+                    names.setdefault(int(m.group(1)), f"{CHC_ROOT}/{sub}/{n}")
+            if names:
+                break
+    log.info("files: %s", names)
+    if not names:
+        raise RuntimeError("no CHIRPS daily NetCDF files found in the listing")
+    for year, url in sorted(names.items()):
         for attempt in range(4):
             r = s.get(url, stream=True, timeout=900)
             if r.ok:
@@ -57,9 +71,6 @@ def fetch() -> dict:
             log.warning("%s: HTTP %s, retrying", year, r.status_code)
             time.sleep(30 * (attempt + 1))
         if not r.ok:
-            if r.status_code == 404 and year == pd.Timestamp.utcnow().year:
-                log.warning("no %d file yet", year)
-                break
             r.raise_for_status()
         ds = xr.open_dataset(tmp)
         lat = "latitude" if "latitude" in ds.coords else "lat"
