@@ -40,3 +40,8 @@ change only if CHIRPS contradicts the hybrid's edge over ECMWF; then the site sa
 NOAA's ERDDAP mirror refused GitHub's runners (HTTP 403), so no data was downloaded and nothing was scored. The data
 now comes from the Climate Hazards Center's own CHIRPS v2.0 daily files at 0.25°: the 0.25° cell holding each
 district point, which is the same ~25 km scale as the ±0.125° box above. Everything else is unchanged.
+
+## Status, 13 Dec 2026 — paused, nothing scored
+No CHIRPS data could be obtained from GitHub's servers: NOAA's ERDDAP copy refused them (HTTP 403) and the Climate
+Hazards Center's server did not list the daily files where expected (HTTP 404). No data was downloaded and nothing was
+scored, so these rules still stand unchanged for when the data can be fetched (for example, downloaded by hand).
