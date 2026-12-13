@@ -167,7 +167,9 @@ def ifsmap(budget: float = 4500) -> dict:
     cfg = load_config()
     client = Client(budget=budget)
     qs = np.linspace(0, 1, 41)
-    out, check = {}, {L: {"mapped": [], "raw": []} for L in SM}
+    # mapped: today's IFS on ERA5's scale. anchored: ERA5 five days ago plus the change IFS shows since then (on ERA5's
+    # scale). old_era5: ERA5 five days ago as it is (what the page showed before). raw: IFS unmapped.
+    out, check = {}, {L: {"mapped": [], "anchored": [], "old_era5": [], "raw": []} for L in SM}
     for t in towns():
         if t.key not in PRONE:
             continue
@@ -196,10 +198,14 @@ def ifsmap(budget: float = 4500) -> dict:
                 truth = pct(row[f"{c}_00"])
                 check[c]["mapped"].append(abs(pct(np.interp(row[c], fq, eq)) - truth))
                 check[c]["raw"].append(abs(pct(row[c]) - truth))
+                d5 = d - pd.Timedelta(days=5)
+                if d5 in both.index:
+                    e5 = both.at[d5, f"{c}_00"]
+                    check[c]["old_era5"].append(abs(pct(e5) - truth))
+                    check[c]["anchored"].append(abs(pct(e5 + np.interp(row[c], fq, eq) - np.interp(both.at[d5, c], fq, eq)) - truth))
         log.info("ifs map %s: %d shared days", t.key, len(both))
-    rep = {L: {"median_gap_pct_points_mapped": round(float(np.median(v["mapped"])), 1),
-               "median_gap_pct_points_raw": round(float(np.median(v["raw"])), 1),
-               "within_15_points_mapped": round(float(np.mean(np.array(v["mapped"]) <= 15)), 2),
+    rep = {L: {**{f"median_gap_{k}": round(float(np.median(x)), 1) for k, x in v.items()},
+               **{f"within_10_{k}": round(float(np.mean(np.array(x) <= 10)), 2) for k, x in v.items()},
                "n": len(v["mapped"])} for L, v in check.items()}
     IFS_MAP.write_text(json.dumps({"from": "2024-02-03", "qmap": out, "check": rep}, separators=(",", ":")))
     (ROOT / "reports/experiments").mkdir(parents=True, exist_ok=True)
