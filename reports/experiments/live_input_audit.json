@@ -1,0 +1,42 @@
+{
+ "what": "Saved evening forecasts replayed with ERA5 inputs (what the tests used), same model version and same professional-forecast numbers. Live minus replay = what the live inputs change.",
+ "issue_days": [
+  "2026-11-28",
+  "2026-12-07"
+ ],
+ "n": 250,
+ "n_hybrid": 250,
+ "model_alone": {
+  "mean_abs_diff": 0.076,
+  "mean_diff_live_minus_replay": 0.034,
+  "share_diff_over_10pts": 0.25,
+  "share_diff_over_20pts": 0.1
+ },
+ "hybrid_published": {
+  "mean_abs_diff": 0.021,
+  "mean_diff_live_minus_replay": 0.006,
+  "share_diff_over_10pts": 0.07
+ },
+ "scored_imerg": {
+  "n": 250,
+  "rain_days": 180,
+  "brier_model_live": 0.1501,
+  "brier_model_replay": 0.1725,
+  "auc_model_live": 0.846,
+  "auc_model_replay": 0.784,
+  "brier_hybrid_live": 0.0894,
+  "brier_hybrid_replay": 0.0918,
+  "n_hybrid": 250
+ },
+ "scored_era5": {
+  "n": 225,
+  "rain_days": 162,
+  "brier_model_live": 0.1249,
+  "brier_model_replay": 0.1453,
+  "auc_model_live": 0.892,
+  "auc_model_replay": 0.858,
+  "brier_hybrid_live": 0.0608,
+  "brier_hybrid_replay": 0.0635,
+  "n_hybrid": 225
+ }
+}
