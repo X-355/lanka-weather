@@ -150,10 +150,11 @@ function amountSummary(d, name) {
   const k = amountCats(d);
   if (!k || !amountsOn()) return "";
   const A = state.forecast.amounts, sk = T => A[T]?.skill ? `${pct(A[T].skill.bss, 0)}` : "–";
+  const rg = T => A[T]?.skill?.lo != null ? ` (likely between ${pct(A[T].skill.lo, 0)} and ${pct(A[T].skill.hi, 0)})` : "";
   const per = A["10"]?.test_period ? ` (${A["10"].test_period[0].slice(0, 7)} → ${A["10"].test_period[1].slice(0, 7)})` : "";
   return `<div class="amt-sum"><b>How much rain at ${name}, ${forDay()}</b>${amountBar(d, true)}
     <div class="amt-key">${AMT.map(([key, label, col]) => `<span><i style="background:${col}"></i>${label} <b>${pct(k[key], k[key] < 0.1 && k[key] > 0 ? 1 : 0)}</b></span>`).join("")}</div>
-    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm and ${sk("25")} for ≥ 25 mm, and both picked out NASA's satellite-measured rain days well. 50 mm or more is rare, so its chance stays small even on stormy days.</p></div>`;
+    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm${rg("10")} and ${sk("25")} for ≥ 25 mm${rg("25")}. Both picked out NASA's satellite-measured rain days well, but 25 mm+ is weaker and less certain, so treat its chance as a rough guide. 50 mm or more is rare, so its chance stays small even on stormy days.</p></div>`;
 }
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
