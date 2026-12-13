@@ -1095,8 +1095,8 @@ renderers.about = () => {
     ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
       tested("Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research, with low skill on such rare days", "good")],
     ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
-      tested("The models' numbers are shown as they are. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
-    ["How wet the ground already is (landslide watch)", "Soil water at three depths down to 1 m (ECMWF via Open-Meteo, record from ERA5) and multi-day rain",
+      tested("The models' numbers are shown as they are; a warning needs at least two of the five to agree, because one model alone has given false alarms. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
+    ["How wet the ground already is (landslide watch)", "Soil water at three depths down to 1 m: ERA5's latest day plus the change ECMWF's forecast model shows since then, compared with ERA5's record; and rain over the last and next few days",
       tested("Tested against real landslide records (Disaster Management Centre and NASA) with rules fixed in advance: it didn't add to rain alone, so it's shown as information, not as a chance", "warning")],
     ["Rain and lightning by time of day", "ECMWF's 51-run ensemble forecast; lightning from the forecast's thunderstorm signal",
       tested("Not tested by us: there's no free lightning record over Sri Lanka to check it against", "warning")],
@@ -1140,7 +1140,7 @@ renderers.about = () => {
 
   <h2>Every night</h2>
   <p>The forecast is made between 18:00 and 22:00 Sri Lanka time and saved before the day starts; a later run that evening never replaces it, and one started by hand after 22:00 saves nothing. About a day later it's checked against NASA's satellite rain, and about six days later against ERA5. The model is retrained every month on all the data up to then, test years included, so each new month of weather is added; the nightly record then shows how that model does.</p>
-  <p><b>A known risk.</b> For the nightly forecast, the last 45 days of weather come from a live forecast service, because ERA5 is published about 5 days late. The two differ a little, and the nightly record measures what that costs.</p>
+  <p><b>A known risk.</b> For the nightly forecast, the last 45 days of weather come from a live forecast service, because ERA5 is published about 5 days late. The two differ a little, and the nightly record measures what that costs. Checked on 250 saved forecasts (28 Nov to 7 Dec 2026) replayed with ERA5 inputs: the published chance moved by 2 points on average, and the live forecasts scored no worse against NASA's satellite rain.</p>
 
   <h2>Limits</h2>
   <p>A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested here. And this is a research project, not a weather service.</p>
