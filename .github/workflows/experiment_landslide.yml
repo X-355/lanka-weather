@@ -5,7 +5,7 @@ name: Experiment - soil moisture landslide test
 on:
   workflow_dispatch:
     inputs:
-      step: { description: "probe | fetch | test", required: true, default: probe }
+      step: { description: "probe | fetch | test | live", required: true, default: probe }
 
 permissions:
   contents: write
@@ -36,12 +36,19 @@ jobs:
         run: |
           python experiments/landslide_soil.py test
           echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat reports/experiments/landslide_soil.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Live ground wetness (forecast model's soil on ERA5's scale)
+        if: inputs.step == 'live'
+        run: |
+          python experiments/landslide_soil.py soil 4500
+          python experiments/landslide_soil.py ifsmap 4500
+          python experiments/landslide_soil.py site
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat reports/experiments/soil_ifs_map.json >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
       - name: Commit
         if: inputs.step != 'probe'
         run: |
           git config user.name "lanka-weather-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/experiments/landslide reports/experiments || true
+          git add data/experiments/landslide reports/experiments site/data/landslide_soil.json || true
           git diff --cached --quiet && exit 0
           git commit -m "experiment: soil-moisture landslide test (${{ inputs.step }})"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done

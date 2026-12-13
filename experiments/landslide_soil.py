@@ -3,6 +3,8 @@
     python experiments/landslide_soil.py records   # landslide records -> data/experiments/landslide/records.csv
     python experiments/landslide_soil.py soil      # ERA5 soil moisture at the 13 district points (resumable)
     python experiments/landslide_soil.py test      # the test fixed in experiments/landslide_soil_RULES.md
+    python experiments/landslide_soil.py ifsmap    # put the forecast model's soil on ERA5's scale (live ground wetness)
+    python experiments/landslide_soil.py site      # site/data/landslide_soil.json
 
 Sources: DesInventar Sri Lanka (Disaster Management Centre's disaster records, desinventar.net export), NASA Global
 Landslide Catalog (COOLR reports layer), Open-Meteo ERA5 soil moisture (0-7, 7-28, 28-100 cm) and the site's ERA5
@@ -153,6 +155,58 @@ def soil(budget: float = 4500) -> dict:
     return stats
 
 
+IFS_MAP = OUT / "ifs_map.json"
+
+
+def ifsmap(budget: float = 4500) -> dict:
+    """Put the forecast model's soil moisture (ECMWF IFS, available today and for the next days) on ERA5's scale, so the
+    live page can say how wet the ground is now, not ~5 days ago. For each district point and layer: the 00:00 values
+    of IFS (Open-Meteo's archive of past forecasts) and ERA5 over the days both have, matched quantile to quantile.
+    Checked honestly: fitted on the first two thirds of the overlap, scored on the last third, against ERA5's own
+    percentile for the same day (how far apart the two percentiles are), next to the unmapped IFS value."""
+    cfg = load_config()
+    client = Client(budget=budget)
+    qs = np.linspace(0, 1, 41)
+    out, check = {}, {L: {"mapped": [], "raw": []} for L in SM}
+    for t in towns():
+        if t.key not in PRONE:
+            continue
+        era = pd.concat(pd.read_parquet(p) for p in sorted((SOIL / t.key).glob("*.parquet")))
+        era["date"] = pd.to_datetime(era["date"])
+        start, end = date(2024, 2, 3), era["date"].max().date()
+        j = client.get_json("https://historical-forecast-api.open-meteo.com/v1/forecast", {
+            "latitude": t.lat, "longitude": t.lon, "start_date": start.isoformat(), "end_date": end.isoformat(),
+            "hourly": ",".join(SM), "timezone": cfg["timezone"], "models": "ecmwf_ifs025"},
+            weight=openmeteo_weight(len(SM), (end - start).days + 1))
+        h = pd.DataFrame(j["hourly"]); h["time"] = pd.to_datetime(h["time"])
+        ifs = h[h["time"].dt.hour == 0].assign(date=lambda d: d["time"].dt.normalize()).set_index("date")[SM]
+        both = ifs.join(era.set_index("date")[[f"{c}_00" for c in SM]], how="inner").dropna()
+        out[t.key] = {}
+        cut = both.index[int(len(both) * 2 / 3)]
+        for c in SM:
+            a, b = both[c].to_numpy(), both[f"{c}_00"].to_numpy()
+            out[t.key][c] = {"ifs": [round(float(v), 4) for v in np.quantile(a, qs)], "era5": [round(float(v), 4) for v in np.quantile(b, qs)]}
+            fit, test = both[both.index < cut], both[both.index >= cut]
+            fq, eq = np.quantile(fit[c], qs), np.quantile(fit[f"{c}_00"], qs)
+            # ERA5 percentile within the same calendar month of the full record (what the page shows)
+            allera = era.assign(m=era["date"].dt.month)
+            for d, row in test.iterrows():
+                ref = allera.loc[allera["m"] == d.month, f"{c}_00"].dropna().to_numpy()
+                pct = lambda v: 100.0 * (ref < v).mean()
+                truth = pct(row[f"{c}_00"])
+                check[c]["mapped"].append(abs(pct(np.interp(row[c], fq, eq)) - truth))
+                check[c]["raw"].append(abs(pct(row[c]) - truth))
+        log.info("ifs map %s: %d shared days", t.key, len(both))
+    rep = {L: {"median_gap_pct_points_mapped": round(float(np.median(v["mapped"])), 1),
+               "median_gap_pct_points_raw": round(float(np.median(v["raw"])), 1),
+               "within_15_points_mapped": round(float(np.mean(np.array(v["mapped"]) <= 15)), 2),
+               "n": len(v["mapped"])} for L, v in check.items()}
+    IFS_MAP.write_text(json.dumps({"from": "2024-02-03", "qmap": out, "check": rep}, separators=(",", ":")))
+    (ROOT / "reports/experiments").mkdir(parents=True, exist_ok=True)
+    (ROOT / "reports/experiments/soil_ifs_map.json").write_text(json.dumps(rep, indent=1))
+    return rep
+
+
 def site() -> dict:
     """site/data/landslide_soil.json: the test result, each district's point, and its soil-moisture record (00:00 values,
     2000 to now) as 5%-step quantiles by month and layer, so the page can say how wet the ground is for the time of year."""
@@ -172,6 +226,8 @@ def site() -> dict:
                     "auc_soil_rain": round(m["auc_soil_rain"], 3), "auc_diff_95": [round(x, 3) for x in m["auc_diff_95"]],
                     "nbro_event_days_flagged": round(m["nbro_75mm"]["event_days_flagged"], 3), "generated_at": rep["generated_at"]},
            "since": SOIL_START.year, "layers": SM, "points": points, "clim": clim}
+    if IFS_MAP.exists():
+        out["ifs"] = json.loads(IFS_MAP.read_text())
     (ROOT / "site/data/landslide_soil.json").write_text(json.dumps(out, separators=(",", ":")))
     return out["test"]
 
@@ -183,6 +239,8 @@ if __name__ == "__main__":
         print(json.dumps(summary(records()), indent=1))
     elif cmd == "soil":
         print(json.dumps(soil(float(sys.argv[2]) if len(sys.argv) > 2 else 4500)))
+    elif cmd == "ifsmap":
+        print(json.dumps(ifsmap(float(sys.argv[2]) if len(sys.argv) > 2 else 4500), indent=1))
     elif cmd == "site":
         print(json.dumps(site()))
     elif cmd == "test":
