@@ -35,3 +35,8 @@ If CHIRPS covers fewer than 400 strict rows or 60 days, the verdict is **not eno
 
 Results are published as they come, including if they contradict the IMERG and gauge results. The site's claims
 change only if CHIRPS contradicts the hybrid's edge over ECMWF; then the site says so.
+
+## Amendment, 13 Dec 2026 — before any CHIRPS data was obtained
+NOAA's ERDDAP mirror refused GitHub's runners (HTTP 403), so no data was downloaded and nothing was scored. The data
+now comes from the Climate Hazards Center's own CHIRPS v2.0 daily files at 0.25°: the 0.25° cell holding each
+district point, which is the same ~25 km scale as the ±0.125° box above. Everything else is unchanged.

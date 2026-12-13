@@ -32,34 +32,47 @@ from lankaweather.fetch import load_history  # noqa: E402
 log = logging.getLogger("chirps")
 DIR = ROOT / "data/raw/chirps"
 OUT = ROOT / "reports/experiments/chirps.json"
-ERDDAP = "https://coastwatch.pfeg.noaa.gov/erddap/griddap/chirps20GlobalDailyP05.csv"
+CHC = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/netcdf/p25"
 START = "2022-01-01"
-HALF = 0.125
 
 
 def fetch() -> dict:
+    """CHIRPS v2.0 daily, the Climate Hazards Center's own 0.25° yearly files; the 0.25° cell holding each district
+    point (a ~25 km box, the scale the model works at). Each file is cut to Sri Lanka and deleted after use."""
+    import xarray as xr
     DIR.mkdir(parents=True, exist_ok=True)
     s = requests.Session()
     s.headers["User-Agent"] = "lanka-weather/0.1 (+https://github.com/X-355/lanka-weather)"
-    frames = []
-    for t in towns():
-        q = (f"precip[({START}T00:00:00Z):1:(last)]"
-             f"[({t.lat - HALF:.3f}):1:({t.lat + HALF:.3f})][({t.lon - HALF:.3f}):1:({t.lon + HALF:.3f})]")
+    pts = [(t.key, t.lat, t.lon) for t in towns()]
+    frames, tmp = [], Path("/tmp/chirps.nc")
+    for year in range(int(START[:4]), pd.Timestamp.utcnow().year + 1):
+        url = f"{CHC}/chirps-v2.0.{year}.days_p25.nc"
         for attempt in range(4):
-            r = s.get(f"{ERDDAP}?{q}", timeout=600)
+            r = s.get(url, stream=True, timeout=900)
             if r.ok:
+                with tmp.open("wb") as f:
+                    for chunk in r.iter_content(1 << 22):
+                        f.write(chunk)
                 break
-            log.warning("%s: HTTP %s, retrying", t.key, r.status_code)
-            time.sleep(20 * (attempt + 1))
-        r.raise_for_status()
-        d = pd.read_csv(io.StringIO(r.text), skiprows=[1])
-        d["time"] = pd.to_datetime(d["time"]).dt.tz_localize(None).dt.normalize()
-        day = d.groupby("time")["precip"].agg(["mean", "count"]).reset_index()
-        day = day.rename(columns={"time": "date", "mean": "chirps_mm", "count": "cells"})
-        day["town"] = t.key
-        frames.append(day)
-        log.info("%s: %d days, %d cells, to %s", t.key, len(day), int(day["cells"].median()), day["date"].max().date())
+            log.warning("%s: HTTP %s, retrying", year, r.status_code)
+            time.sleep(30 * (attempt + 1))
+        if not r.ok:
+            if r.status_code == 404 and year == pd.Timestamp.utcnow().year:
+                log.warning("no %d file yet", year)
+                break
+            r.raise_for_status()
+        ds = xr.open_dataset(tmp)
+        lat = "latitude" if "latitude" in ds.coords else "lat"
+        lon = "longitude" if "longitude" in ds.coords else "lon"
+        for key, la, lo in pts:
+            v = ds["precip"].sel({lat: la, lon: lo}, method="nearest")
+            frames.append(pd.DataFrame({"date": pd.to_datetime(v["time"].values).normalize(), "chirps_mm": v.values.astype(float),
+                                        "town": key, "cell_lat": float(v[lat]), "cell_lon": float(v[lon])}))
+        log.info("%d: %d days", year, ds.sizes["time"])
+        ds.close()
+        tmp.unlink()
     out = pd.concat(frames, ignore_index=True)
+    out = out[out["chirps_mm"] >= 0]   # missing values are negative in CHIRPS
     out.to_parquet(DIR / "daily.parquet", index=False)
     return {"rows": int(len(out)), "from": str(out["date"].min().date()), "to": str(out["date"].max().date())}
 
@@ -110,7 +123,7 @@ def test() -> dict:
         res = train.evaluate_extended(test_df, hist, cfg).get("imerg")
     finally:
         imerg.truth = real_imerg
-    out = {"rules": "experiments/chirps_RULES.md", "data": "CHIRPS v2.0 daily final, mean of cells within ±0.125° of each district point",
+    out = {"rules": "experiments/chirps_RULES.md", "data": "CHIRPS v2.0 daily (Climate Hazards Center 0.25° files), the 0.25° cell holding each district point",
            "chirps": res, "imerg_rebuilt_check": {k: (v or {}).get("ranking") for k, v in (check or {}).items() if isinstance(v, dict)}}
     strict = (res or {}).get("strict")
     if not strict or strict.get("n", 0) < 400 or strict.get("n_days", 0) < 60:
