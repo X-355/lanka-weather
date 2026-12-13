@@ -1,20 +1,35 @@
 {
  "soil_moisture_0_to_7cm": {
-  "median_gap_pct_points_mapped": 13.7,
-  "median_gap_pct_points_raw": 17.7,
-  "within_15_points_mapped": 0.54,
+  "median_gap_mapped": 13.7,
+  "median_gap_anchored": 11.7,
+  "median_gap_old_era5": 18.3,
+  "median_gap_raw": 17.7,
+  "within_10_mapped": 0.4,
+  "within_10_anchored": 0.46,
+  "within_10_old_era5": 0.32,
+  "within_10_raw": 0.33,
   "n": 3276
  },
  "soil_moisture_7_to_28cm": {
-  "median_gap_pct_points_mapped": 14.5,
-  "median_gap_pct_points_raw": 17.5,
-  "within_15_points_mapped": 0.51,
+  "median_gap_mapped": 14.5,
+  "median_gap_anchored": 8.9,
+  "median_gap_old_era5": 13.1,
+  "median_gap_raw": 17.5,
+  "within_10_mapped": 0.37,
+  "within_10_anchored": 0.53,
+  "within_10_old_era5": 0.41,
+  "within_10_raw": 0.34,
   "n": 3276
  },
  "soil_moisture_28_to_100cm": {
-  "median_gap_pct_points_mapped": 18.0,
-  "median_gap_pct_points_raw": 20.8,
-  "within_15_points_mapped": 0.44,
+  "median_gap_mapped": 18.0,
+  "median_gap_anchored": 6.2,
+  "median_gap_old_era5": 6.5,
+  "median_gap_raw": 20.8,
+  "within_10_mapped": 0.31,
+  "within_10_anchored": 0.64,
+  "within_10_old_era5": 0.63,
+  "within_10_raw": 0.27,
   "n": 3276
  }
 }
