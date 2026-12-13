@@ -63,6 +63,15 @@ const D = {
   // shell
   "Sri Lanka Weather Lab": ["ශ්‍රී ලංකා කාලගුණ විද්‍යාගාරය", "இலங்கை வானிலை ஆய்வகம்"],
   "experimental": ["පරීක්ෂණාත්මක", "சோதனை நிலை"],
+  // tab names in Title Case (13 Dec); the sentence-case forms above stay for headings and text
+  "Forecast Checker": ["අනාවැකි පරීක්ෂාව", "முன்னறிவிப்பு சரிபார்ப்பு"],
+  "Live Sky": ["සජීවී අහස", "நேரடி வானம்"],
+  "Rivers & Reservoirs": ["ගංගා සහ ජලාශ", "ஆறுகள் மற்றும் நீர்த்தேக்கங்கள்"],
+  "Around the Island": ["දිවයින පුරා", "தீவு முழுவதும்"],
+  "Earthquakes & Tsunami": ["භූමිකම්පා සහ සුනාමි", "நிலநடுக்கம் மற்றும் சுனாமி"],
+  "Monsoon & Rainfall": ["මෝසම් සහ වර්ෂාපතනය", "பருவமழை மற்றும் மழைப்பொழிவு"],
+  "Landslide Watch": ["නායයෑම් නිරීක්ෂණය", "நிலச்சரிவுக் கண்காணிப்பு"],
+  "Heavy-Rain Risk": ["අධික වැසි අවදානම", "கனமழை அபாயம்"],
   "Forecast checker": ["අනාවැකි පරීක්ෂාව", "முன்னறிவிப்பு சரிபார்ப்பு"],
   "Weather": ["කාලගුණය", "வானிலை"],
   "Live sky": ["සජීවී අහස", "நேரடி வானம்"],
