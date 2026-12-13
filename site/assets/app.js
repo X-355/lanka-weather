@@ -1160,6 +1160,7 @@ renderers.about = () => {
   </ul>
 
   <h2>What's tested and what isn't</h2>
+  <div class="dot-key small">${tested("Tested, and passed", "good")}${tested("Partly tested, failed its test, or not tested", "warning")}${tested("Shown as the source gives it", "neutral")}</div>
   <p class="small"><span class="tag untested">Untested</span> <span>This label means a card hasn't been checked against real weather yet. Treat it as a rough guide; the table below says why for each one.</span></p>
   <div class="table-scroll">${scoreTable(rows.map(([what, src, t]) => ({ what, src, t })), [
     { label: "What you see", get: r => `<b>${r.what}</b>` }, { label: "Where it comes from", get: r => r.src }, { label: "Tested?", get: r => r.t }])}</div>

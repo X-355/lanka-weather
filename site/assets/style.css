@@ -157,7 +157,8 @@ input.timeline { height: 28px; cursor: pointer; }
 
 .verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 560; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 560; }
-.status .dot { width: 9px; height: 9px; border-radius: 50%; }
+.status .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; align-self: flex-start; margin-top: 4px; }
+.dot-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; }
 .notice { border-left: 3px solid var(--critical); padding: 10px 14px; background: var(--surface-1); border-radius: 0 var(--radius) var(--radius) 0; margin: 0 0 18px; font-size: 14px; }
 .muted { color: var(--text-tertiary); }
 .small { font-size: 13px; }
