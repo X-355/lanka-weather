@@ -20,7 +20,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The Lightsail server starts this on time (GitHub's own schedule often runs hours or a day late). GitHub's schedule
+  # stays as a backup: a scheduled run skips itself if the model was already retrained this month.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: models/metadata.json, sparse-checkout-cone-mode: false }
+      - id: g
+        run: |
+          go=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            trained=$(python3 -c "import json;print(json.load(open('models/metadata.json')).get('trained_at','')[:7])")
+            if [ "$trained" = "$(date -u +%Y-%m)" ]; then go=false; echo "Model already retrained this month ($trained); skipping this late scheduled run."; fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   train:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
