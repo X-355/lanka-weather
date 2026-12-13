@@ -41,14 +41,16 @@ async function load() {
 }
 
 // One ground, one day, one format.
-function cell(f, e, day, [a, b]) {
-  const inWin = t => { const x = hourOf(t, day); return x >= Math.floor(a) && x < Math.ceil(b); };
+function cell(f, e, day, [a, b], now = -1) {
+  // Today: only the hours still to come (now = Sri Lanka hour of day, -1 on other days).
+  if (now >= b) return { over: true };
+  const inWin = t => { const x = hourOf(t, day); return x >= Math.floor(a) && x < Math.ceil(b) && x + 1 > now; };
   const fh = f.hourly, ix = fh.time.map((t, i) => [t, i]).filter(([t]) => inWin(t)).map(([, i]) => i);
   if (!ix.length) return null;
   const members = Object.keys(e.hourly).filter(k => k.startsWith("precipitation"));
   // Rain is stamped at the END of its hour (Open-Meteo: "sum of the preceding hour"), so 11:00 holds 10:00–11:00.
   // Take the hours whose rain falls inside play: stamps after the start, up to the hour that covers the close.
-  const inRain = t => { const x = hourOf(t, day); return x > a && x - 1 < b; };
+  const inRain = t => { const x = hourOf(t, day); return x > a && x - 1 < b && x > now; };
   const ex = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => inRain(t)).map(([, i]) => i);
   let p = null, p10 = null, mm = null;
   if (members.length && ex.length) {
@@ -67,22 +69,25 @@ function cell(f, e, day, [a, b]) {
     dew = spread <= 1.5 && wind < 10 ? "heavy" : spread <= 3 ? "some" : "little";
   }
   const cloud = mean("cloud_cover"), rh = mean("relative_humidity_2m");
-  return { p, p10, mm, dew, overcast: cloud != null && cloud >= 70, humid: rh != null && rh >= 80 };
+  return { p, p10, mm, dew, overcast: cloud != null && cloud >= 70, humid: rh != null && rh >= 80, rest: now > a };
 }
 
 const col = p => p == null ? "" : p >= 0.6 ? "var(--critical)" : p >= 0.35 ? "var(--serious)" : p >= 0.15 ? "var(--warning)" : "var(--good)";
 const pct = p => p == null ? "–" : p >= 0.995 ? "99%+" : p < 0.01 ? "<1%" : Math.round(p * 100) + "%";
 const DEW = { heavy: "heavy dew", some: "some dew", little: "little dew" };
+const DEW_BELOW = 0.5;   // dew is shown only when the chance of rain is under this
 
 function draw() {
   const box = $("ck-grounds");
   if (!data) return;
   const F = FORMATS[fmt], days = data.f[0].hourly.time.filter(t => t.endsWith("T00:00")).map(t => t.slice(0, 10)).slice(0, 7);
-  const rows = GROUNDS.map((g, k) => ({ g, c: days.map(d => cell(data.f[k], data.e[k], d, F.hours)) }));
+  const s = new Date(Date.now() + 5.5 * 3600e3), today = s.toISOString().slice(0, 10), nowH = s.getUTCHours() + s.getUTCMinutes() / 60;
+  const rows = GROUNDS.map((g, k) => ({ g, c: days.map(d => cell(data.f[k], data.e[k], d, F.hours, d === today ? nowH : -1)) }));
   box.innerHTML = `<div class="table-scroll"><table class="data compact ck-table"><thead><tr><th class="sticky">Ground</th>${days.map((d, i) => `<th class="num">${dayName(d, i)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(({ g, c }) => `<tr><td class="sticky"><b>${g.name}</b><div class="muted small">${g.city}</div></td>${c.map(x => x == null ? `<td class="num muted">–</td>`
-      : `<td class="num"><b style="color:${col(x.p)}">${pct(x.p)}</b>${x.p10 >= 0.1 ? `<div class="small" style="color:var(--critical)">10 mm+ ${pct(x.p10)}</div>` : ""}${x.dew && x.dew !== "little" && (x.p ?? 1) < 0.5 ? `<div class="muted small">${DEW[x.dew]}</div>` : ""}${fmt === "day" && (x.overcast || x.humid) ? `<div class="muted small">${x.overcast && x.humid ? "overcast, humid" : x.overcast ? "overcast" : "humid"}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="sub small" style="margin:8px 0 0"><b>Chance of rain during play (${F.text} Sri Lanka time):</b> the share of ECMWF's 51 forecast runs with 1 mm or more in those hours, enough to bring the covers on. "10 mm+" is the share with 10 mm or more, enough for a long stoppage. ${fmt !== "day" ? "Dew is a simple rule on the evening hours, shown when rain is unlikely: air within 1.5 °C of its dew point with little wind means heavy dew (a wet ball, harder for the side bowling second); within 3 °C, some dew." : "Overcast (cloud 70% or more) and humid (80% or more) air is often said to help swing bowling."} These are professional forecasts shown as they are, for the ground's ~25 km area; showers can miss one ground and hit the next. Not tested here yet.</p>`;
+    <tbody>${rows.map(({ g, c }) => `<tr><td class="sticky"><b>${g.name}</b><div class="muted small">${g.city}</div></td>${c.map(x => x == null ? `<td class="num muted">–</td>` : x.over ? `<td class="num muted small">play over</td>`
+      : `<td class="num"><b style="color:${col(x.p)}">${pct(x.p)}</b>${x.rest ? `<div class="muted small">rest of play</div>` : ""}${x.p10 >= 0.1 ? `<div class="small" style="color:var(--critical)">10 mm+ ${pct(x.p10)}</div>` : ""}${x.dew && x.dew !== "little" && (x.p ?? 1) < DEW_BELOW ? `<div class="muted small">${DEW[x.dew]}</div>` : ""}${fmt === "day" && (x.overcast || x.humid) ? `<div class="muted small">${x.overcast && x.humid ? "overcast, humid" : x.overcast ? "overcast" : "humid"}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="sub small" style="margin:8px 0 0"><b>Chance of rain during play (${F.text} Sri Lanka time):</b> the share of ECMWF's 51 forecast runs with 1 mm or more in those hours, enough to bring the covers on. "10 mm+" is the share with 10 mm or more, enough for a long stoppage. ${fmt !== "day" ? "Dew is a simple rule on the evening hours, shown when the chance of rain is under ${Math.round(DEW_BELOW * 100)}%: air within 1.5 °C of its dew point with little wind means heavy dew (a wet ball, harder for the side bowling second); within 3 °C, some dew." : "Overcast (cloud 70% or more) and humid (80% or more) air is often said to help swing bowling."} These are professional forecasts shown as they are, for the ground's ~25 km area; showers can miss one ground and hit the next. Not tested here yet.</p>
+    <p class="sub small" style="margin:4px 0 0">Today counts only the hours of play still to come.</p>`;
 }
 
 export async function renderCricket() {
