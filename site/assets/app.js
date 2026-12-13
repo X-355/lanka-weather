@@ -1160,6 +1160,7 @@ renderers.about = () => {
   </ul>
 
   <h2>What's tested and what isn't</h2>
+  <p class="small">Cards marked <span class="tag untested">Untested</span> haven't been checked against real weather yet. Treat them as a rough guide; the table below says why for each one.</p>
   <div class="table-scroll">${scoreTable(rows.map(([what, src, t]) => ({ what, src, t })), [
     { label: "What you see", get: r => `<b>${r.what}</b>` }, { label: "Where it comes from", get: r => r.src }, { label: "Tested?", get: r => r.t }])}</div>
 
