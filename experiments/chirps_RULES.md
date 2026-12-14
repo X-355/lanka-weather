@@ -45,3 +45,8 @@ district point, which is the same ~25 km scale as the ±0.125° box above. Every
 No CHIRPS data could be obtained from GitHub's servers: NOAA's ERDDAP copy refused them (HTTP 403) and the Climate
 Hazards Center's server did not list the daily files where expected (HTTP 404). No data was downloaded and nothing was
 scored, so these rules still stand unchanged for when the data can be fetched (for example, downloaded by hand).
+
+## Note, 14 Dec 2026 — download address only
+The Climate Hazards Center moved its files from `products/CHIRPS-2.0/` to `products/CHIRPS/v2.0/` (that was the 404).
+Same CHIRPS v2.0 daily 0.25° files (`chirps-v2.0.YYYY.days_p25.nc`); only the address in `chirps_test.py` changes.
+Nothing about the data, the rows or the scoring changes. The test is resumed with this fix, still unscored before it.

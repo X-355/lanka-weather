@@ -32,7 +32,7 @@ from lankaweather.fetch import load_history  # noqa: E402
 log = logging.getLogger("chirps")
 DIR = ROOT / "data/raw/chirps"
 OUT = ROOT / "reports/experiments/chirps.json"
-CHC_ROOT = "https://data.chc.ucsb.edu/products/CHIRPS-2.0/global_daily/netcdf"
+CHC_ROOT = "https://data.chc.ucsb.edu/products/CHIRPS/v2.0/global_daily/netcdf"
 START = "2022-01-01"
 
 
