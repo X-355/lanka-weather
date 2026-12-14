@@ -60,3 +60,10 @@ AUC: hybrid 0.854 (0.832–0.872), ECMWF calibrated 0.807 (0.782–0.828), Weath
 Adjusted skill (later half): hybrid 39% (33–44), ECMWF 28% (22–34). Rebuilt IMERG check matched the published numbers
 (hybrid 0.899 vs 0.894 published). Note: the section labels inside the JSON say "NASA IMERG" because the scoring code
 is shared; the truth used in the "chirps" block is CHIRPS.
+
+## Monthly reruns, from 14 Dec 2026
+The same test, unchanged, reruns automatically on the 22nd of each month (`.github/workflows/experiment_chirps.yml`),
+after the Climate Hazards Center adds the previous month's final CHIRPS data, so the sample grows. Each run is
+published as it comes (the site's CHIRPS tables always show the latest run; git history keeps every earlier one).
+The 14 Dec result above stays recorded as the first look. If a later run no longer confirms the hybrid's edge over
+ECMWF, the site shows that, as the rules above require.

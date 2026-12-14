@@ -4,6 +4,8 @@ name: Experiment - CHIRPS referee
 # Changes nothing on the site; commits the data and the result.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "37 4 22 * *"   # monthly, 10:07 Sri Lanka time on the 22nd: CHIRPS adds last month's final data mid-month
 
 permissions:
   contents: write
@@ -35,5 +37,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/raw/chirps reports/experiments/chirps.json site/data/chirps.json
           git diff --cached --quiet && exit 0
-          git commit -m "experiment: CHIRPS referee"
+          git commit -m "experiment: CHIRPS referee (monthly rerun)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
