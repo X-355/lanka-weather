@@ -10,7 +10,7 @@ import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments/schools"))
-from build_schools import fold
+from build_schools import fold, build_index
 
 CLUBS = [  # name, town, tier
     ("Colombo Cricket Club", "Colombo", "Major Club"), ("Police Sports Club", "Colombo", "Major Club"),
@@ -34,13 +34,7 @@ GROUNDS = [  # name, town (venues on SLC's club fixtures)
     ("Salawa Army ground", "Kosgama"), ("Air Force ground", "Katunayake"),
 ]
 
-gaz = json.loads((ROOT / "site/data/gazetteer.json").read_text())["rows"]
-idx = {}
-for r in gaz:
-    r = list(r) + [""] * (8 - len(r)); k = fold(r[0])
-    if k and (k not in idx or (idx[k][7] in ("o", "g") and r[7] not in ("o", "g"))): idx[k] = r
-for t in json.loads((ROOT / "site/data/meta.json").read_text())["towns"]:
-    idx[fold(t["name"])] = [t["name"], "", "", t["key"], "", t["lat"], t["lon"], "d"]   # district capitals win
+idx = build_index()
 rows, miss = [], []
 for name, town, kind in [(n, t, k) for n, t, k in CLUBS] + [(n, t, "ground") for n, t in GROUNDS]:
     p = idx.get(fold(town))

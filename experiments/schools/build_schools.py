@@ -81,18 +81,40 @@ def clean(raw):
     return name, town
 
 
-def main():
+def build_all():
+    """fold(name) -> every place of that name, best-ranked first."""
     gaz = json.loads((ROOT / "site/data/gazetteer.json").read_text())["rows"]
+    rank = lambda r: (r[7] == "d", r[7] not in ("o", "g"), bool(r[4]), bool(r[1]) + bool(r[2]))
+    out = {}
+    for r in gaz:
+        r = list(r) + [""] * (8 - len(r))
+        if fold(r[0]): out.setdefault(fold(r[0]), []).append(r)
+    for t in json.loads((ROOT / "site/data/meta.json").read_text())["towns"]:
+        out.setdefault(fold(t["name"]), []).append([t["name"], "", "", t["key"], "", t["lat"], t["lon"], "d"])
+    for k in out:
+        out[k].sort(key=rank, reverse=True)
+    return out
+
+
+def build_index():
+    """fold(name) -> best place of that name. Several places can share a name (two Ambalangodas, Kandana in Gampaha
+    and in Badulla): district capitals first, then postal towns, then places with Sinhala and Tamil names (the
+    better-known one), then the rest."""
+    gaz = json.loads((ROOT / "site/data/gazetteer.json").read_text())["rows"]
+    rank = lambda r: (r[7] == "d", r[7] not in ("o", "g"), bool(r[4]), bool(r[1]) + bool(r[2]))
     index = {}
-    for r in gaz:   # [name, si, ta, district, postcode, lat, lon, src?]: prefer postal towns over map villages
+    for r in gaz:
         r = list(r) + [""] * (8 - len(r))
         k = fold(r[0])
-        if k and (k not in index or (index[k][7] in ("o", "g") and r[7] not in ("o", "g"))):
+        if k and (k not in index or rank(r) > rank(index[k])):
             index[k] = r
-    meta = json.loads((ROOT / "site/data/meta.json").read_text())
-    for t in meta["towns"]:
-        index.setdefault(fold(t["name"]), [t["name"], "", "", t["key"], "", t["lat"], t["lon"], "d"])
+    for t in json.loads((ROOT / "site/data/meta.json").read_text())["towns"]:
+        index[fold(t["name"])] = [t["name"], "", "", t["key"], "", t["lat"], t["lon"], "d"]
+    return index
 
+
+def main():
+    index = build_index()
     import difflib
     keys = list(index)
 
@@ -113,13 +135,14 @@ def main():
                     return index[m[0]]
         return None
 
+    allp = build_all()
     out, missing = {}, []
     for p in PAGES:
         req = urllib.request.Request(BASE + p, headers={"User-Agent": "lanka-weather (+https://github.com/X-355/lanka-weather)"})
         html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
         par = Cells(); par.feed(html)
         age = re.search(r"under-(\d+)", p).group(1) + ("G" if "girls" in p else "")
-        n = 0
+        items = []
         for row in par.rows:
             cell = next((c for c in row if SCHOOLISH.search(c) and len(c) < 90), None)   # the school cell only
             if not cell or cell.lower() == "school":
@@ -128,6 +151,18 @@ def main():
             pl = place(town, name)
             if not pl:
                 missing.append(cell); continue
+            items.append([name, allp.get(fold(pl[0]), [pl])])
+        # A town name shared by places in several districts: take the district of the schools listed around it
+        # (the lists are grouped by region), else the best-known place of that name.
+        fixed = [c[0][3] if len({x[3] for x in c}) == 1 else None for _, c in items]
+        n = 0
+        for i, (name, cands) in enumerate(items):
+            pl = cands[0]
+            if fixed[i] is None:
+                near = [fixed[j] for j in range(max(0, i - 6), min(len(items), i + 7)) if j != i and fixed[j]]
+                best = max(cands, key=lambda c: (near.count(c[3]), cands.index(c) * -1))
+                if near.count(best[3]) > 0:
+                    pl = best
             key = (fold(name), fold(pl[0]))
             e = out.setdefault(key, {"n": name, "t": pl[0], "d": pl[3], "lat": round(pl[5], 4), "lon": round(pl[6], 4), "a": set()})
             e["a"].add(age); n += 1
