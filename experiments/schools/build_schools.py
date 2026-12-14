@@ -61,6 +61,7 @@ ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mou
 def clean(raw):
     s = re.sub(r"\s+", " ", raw.replace("’", "'").replace("”", "'").replace("©", "")).strip()
     s = re.sub(r"\(\s*[A-D]\s*\)", "", s)
+    s = s.strip(" –—-,")
     m = re.match(r"^(.*?)\s*[–—-]\s*([^–—-]+)$", s)
     if m and SCHOOLISH.search(m.group(1)):
         name, town = m.group(1), m.group(2)
@@ -73,16 +74,18 @@ def clean(raw):
     town = re.sub(r"\b(BT\d|[A-D]\.?)$", "", town.strip()).strip(" ,.-–")
     town = re.sub(r"\s+\d+$", "", town).strip()                          # "Colombo 07" -> "Colombo"
     if name.isupper() or name.islower():
-        name = " ".join(w if re.fullmatch(r"(M+V+|NS|MMV|MV|[A-Z]\.?([A-Z]\.?)+)", w.upper()) and len(w) <= 6 else w.capitalize()
-                        for w in name.split())
-        name = re.sub(r"\b(Mmv|Mv|Ns|Mvv)\b", lambda m: m.group(0).upper(), name)
+        name = re.sub(r"'S\b", "'s", name.title())
+    name = " ".join(w[:1].upper() + w[1:] for w in name.split())          # "Royal college" -> "Royal College"
+    name = re.sub(r"\b(Mmv|Mv|Ns|Mvv|Mmv)\b", lambda m: m.group(0).upper(), name)
+    name = re.sub(r"\b([A-Z])\.([a-z])", lambda m: m.group(1) + "." + m.group(2).upper(), name)   # D.s.Senanayake
     return name, town
 
 
 def main():
     gaz = json.loads((ROOT / "site/data/gazetteer.json").read_text())["rows"]
     index = {}
-    for r in gaz:   # [name, si, ta, district, postcode, lat, lon, src]: prefer postal towns over map villages
+    for r in gaz:   # [name, si, ta, district, postcode, lat, lon, src?]: prefer postal towns over map villages
+        r = list(r) + [""] * (8 - len(r))
         k = fold(r[0])
         if k and (k not in index or (index[k][7] in ("o", "g") and r[7] not in ("o", "g"))):
             index[k] = r
