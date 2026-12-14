@@ -506,7 +506,7 @@ function renderTruths(M) {
       const d = a.diff?.["hybrid - model"];
       plain.push(`Here the hybrid scores <b>below Weather Lab alone</b> on adjusted skill (${pct(a.skill.hybrid.bss, 0)} vs ${pct(a.skill.model.bss, 0)}${d ? `; difference ${sgn(d.est, fP)}, 95% range ${sgn(d.lo, fP)} to ${sgn(d.hi, fP)}` : ""}), even though it ranks rain days better.`);
     }
-    return `<h3 style="margin:14px 0 4px;font-size:15px">${r.label}, ${r.period[0].slice(0, 7)} → ${r.period[1].slice(0, 7)}</h3><p class="sub small" style="margin:0 0 6px">${r.n.toLocaleString()} ${src}-days on ${r.n_days.toLocaleString()} days in ${r.towns} districts, identical for every forecast. ${src === "gauge" ? "Rain fell at the gauge" : "NASA saw rain"} on ${pct(r.wet_freq_truth)} of them, against ${pct(r.wet_freq_era5)} in ERA5's ~25 km squares.</p>` +
+    return `<h3 style="margin:14px 0 4px;font-size:15px">${r.label}, ${r.period[0].slice(0, 7)} → ${r.period[1].slice(0, 7)}</h3><p class="sub small" style="margin:0 0 6px">${r.n.toLocaleString()} ${src}-days on ${r.n_days.toLocaleString()} days in ${r.towns} districts, identical for every forecast. ${src === "gauge" ? "Rain fell at the gauge" : src === "CHIRPS" ? "CHIRPS had rain" : "NASA saw rain"} on ${pct(r.wet_freq_truth)} of them, against ${pct(r.wet_freq_era5)} in ERA5's ~25 km squares.</p>` +
       scoreTable(rows, [{ label: "Forecast", get: r => r.name },
         { label: "Ranking (AUC) ↑", num: true, get: r => `<b>${num(r.auc.auc)}</b>`, title: "Chance that a rain day got a higher forecast than a dry day; 0.5 = no better than a coin" },
         { label: "95% range", num: true, get: r => `${num(r.auc.lo)}–${num(r.auc.hi)}` },
@@ -534,6 +534,11 @@ function renderTruths(M) {
   }
   el.innerHTML = (g ? `<p class="sub small" style="margin:0"><b>Rain gauges</b> from NOAA's global station archive: ${g.info.stations} Sri Lankan weather stations. A gauge measures one spot, so it sees rain on far fewer days than a 25 km square does, and every forecast here is over-confident about rain at a single gauge. So two fair measures are shown, on identical rows: <b>ranking</b> (does the forecast give higher chances on the days the gauge got rain?) and <b>adjusted skill</b> (every forecast gets the same one-step correction from square to gauge, fitted on earlier days and scored on later ones, against each gauge's own calendar odds). NOAA's Sri Lankan records thin out after early 2024, so the professional-forecast period has far fewer gauge days than the older years.${g.info?.qc ? ` <b>Quality check:</b> from 2022 on, a station's half-year is used only if its rain tracks NASA's satellite rain at all (correlation ≥ 0.3 over at least 30 days). This uses no forecast, so it can't favour one, and it dropped ${g.info.qc.dropped_station_halfyears} station half-years.` : ""}</p>` + both(g, "gauge") : "") +
     (im ? `<p class="sub small" style="margin:${g ? 18 : 0}px 0 0"><b>NASA GPM IMERG</b>: satellite rainfall, calibrated with gauges in its final version. Its days run 05:30–05:30 Sri Lanka time (UTC days), which lowers every score a little but treats all forecasts alike.</p>` + both(im, "satellite") : "");
+  // CHIRPS: a third, independent check, run once by experiments/chirps_test.py with rules fixed in advance.
+  get("chirps.json").then(c => {
+    if (!c || !c.strict || el.querySelector(".chirps-part")) return;
+    el.insertAdjacentHTML("beforeend", `<div class="chirps-part"><p class="sub small" style="margin:18px 0 0"><b>CHIRPS</b> from the Climate Hazards Center: rainfall from satellite pictures blended with rain gauges, a third check made independently of NASA's. Its rules were <a href="https://github.com/X-355/lanka-weather/blob/main/experiments/chirps_RULES.md" rel="noopener">fixed in advance</a>. The district's ~25 km square is used; Mullaitivu is left out because its square is mostly sea, which CHIRPS doesn't cover.</p>${both(c, "CHIRPS")}</div>`);
+  }).catch(() => {});
 }
 
 function renderScoreboards() {
@@ -1127,7 +1132,7 @@ renderers.about = () => {
   const tested = (t, cls = "good") => `<span class="status"><span class="dot" style="background:var(--${cls})"></span>${t}</span>`;
   const rows = [
     ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
-      tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against NASA satellite rain and rain gauges, and scored every night`)],
+      tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against rain gauges, NASA satellite rain and CHIRPS, and scored every night`)],
     ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
       tested("Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research, with low skill on such rare days", "good")],
     ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",

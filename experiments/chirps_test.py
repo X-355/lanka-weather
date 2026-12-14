@@ -147,6 +147,19 @@ def test() -> dict:
     return out
 
 
+def site() -> dict:
+    """Write site/data/chirps.json: the CHIRPS tables for the Forecast tab, with CHIRPS labels."""
+    r = json.loads(OUT.read_text())
+    c = r.get("chirps") or {}
+    names = {"strict": "CHIRPS: strict test, later days only", "nwp_era": "CHIRPS: with the hybrid and ECMWF, out-of-fold",
+             "all_years": "CHIRPS: Weather Lab vs Markov, all days with CHIRPS data"}
+    out = {k: dict(v, label=names[k]) for k, v in c.items() if k in names and isinstance(v, dict)}
+    out["verdicts"] = r.get("verdicts")
+    dst = ROOT / "site/data/chirps.json"
+    dst.write_text(json.dumps(out, default=float))
+    return {"wrote": str(dst), "blocks": list(out)}
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -155,5 +168,7 @@ if __name__ == "__main__":
     elif cmd == "test":
         r = test()
         print(json.dumps({k: r[k] for k in ("verdicts",)}, indent=1))
+    elif cmd == "site":
+        print(json.dumps(site(), indent=1))
     else:
         sys.exit(__doc__)

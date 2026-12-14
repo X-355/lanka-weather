@@ -27,11 +27,13 @@ jobs:
         run: |
           python experiments/chirps_test.py test
           echo '```json' >> "$GITHUB_STEP_SUMMARY"; python -c "import json;r=json.load(open('reports/experiments/chirps.json'));print(json.dumps({'verdicts':r['verdicts'],'strict':(r['chirps'] or {}).get('strict',{}).get('ranking')},indent=1))" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Site tables
+        run: python experiments/chirps_test.py site
       - name: Commit
         run: |
           git config user.name "lanka-weather-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/chirps reports/experiments/chirps.json
+          git add data/raw/chirps reports/experiments/chirps.json site/data/chirps.json
           git diff --cached --quiet && exit 0
           git commit -m "experiment: CHIRPS referee"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 10; done
