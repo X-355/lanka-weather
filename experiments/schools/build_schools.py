@@ -1,0 +1,132 @@
+"""Build site/data/schools.json: Sri Lankan schools that play SLSCA cricket, with the town each is in, for the
+Cricket Weather tab's "Your ground" search.
+
+Source: the Sri Lanka Schools Cricket Association's public member-school lists (schoolscricket.lk). Only the
+school name and its town are kept; the lists' teacher names and phone numbers are never read into the output.
+Each town is matched to the site's own place list (site/data/gazetteer.json) to get a location; schools whose
+town can't be matched are left out and counted.
+
+Run: python experiments/schools/build_schools.py   (by .github/workflows/schools.yml)
+"""
+import json, re, sys, unicodedata, urllib.request
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = "https://schoolscricket.lk/"
+PAGES = ["member-schools-under-13-division-1/", "tournament-under-13-division-2/", "tournament-under-13-division-3/",
+         "member-schools-under-15-division-1/", "member-schools-under-15-division-2/", "member-schools-under-15-division-3/",
+         "tournament-under-17-division-1/", "member-schools-under-17-division-2/", "tournament-under-17-division-3/",
+         "tournament-under-19-division-1/tier-a/", "tournament-under-19-division-1/tier-b-2/",
+         "tournament-under-19-division-2/tier-a/", "tournament-under-19-division-2/tier-b/",
+         "member-schools-under-19-division-3/level-1/", "member-schools-under-19-division-3/level-2/",
+         "member-schools-under-19-girls-cricket-division-1/"]
+SCHOOLISH = re.compile(r"college|vidyal|school|\bm\.?m\.?v\b|\bmv\b|\bns\b|central|academy|collage|colege|pirivena", re.I)
+
+
+class Cells(HTMLParser):
+    """Collects the text of each table row's cells."""
+    def __init__(self):
+        super().__init__(); self.rows, self.row, self.cell = [], None, None
+    def handle_starttag(self, tag, a):
+        if tag == "tr": self.row = []
+        elif tag in ("td", "th") and self.row is not None: self.cell = []
+    def handle_endtag(self, tag):
+        if tag in ("td", "th") and self.cell is not None and self.row is not None:
+            self.row.append(" ".join("".join(self.cell).split())); self.cell = None
+        elif tag == "tr" and self.row is not None:
+            self.rows.append(self.row); self.row = None
+    def handle_data(self, d):
+        if self.cell is not None: self.cell.append(d)
+
+
+def fold(t):
+    t = unicodedata.normalize("NFKD", (t or "").lower())
+    t = "".join(c for c in t if not unicodedata.combining(c) or ord(c) > 0x0D00)
+    t = re.sub(r"[^\w]", "", t)
+    t = re.sub(r"([a-z])h", lambda m: m.group(1) if m.group(1) in "tdkgbpc" else m.group(0), t)
+    return re.sub(r"([a-z])\1+", r"\1", t).replace("v", "w")
+
+
+ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mount lavinia", "mt lavinia": "mount lavinia",
+         "mt. lavinia": "mount lavinia", "mt.lavinia": "mount lavinia", "kollupitiya": "colombo", "kotahena": "colombo",
+         "borella": "colombo", "grandpass": "colombo", "mutwal": "colombo", "dematagoda": "colombo", "kochchikade": "kochchikade",
+         "awissawella": "avissawella", "rathnapura": "ratnapura", "anuradapura": "anuradhapura", "troncomalee": "trincomalee",
+         "vauniya": "vavuniya", "hambanthota": "hambantota", "ambalanthota": "ambalantota", "ebilipitiya": "embilipitiya",
+         "malambe": "malabe", "benthota": "bentota", "mathugama": "matugama", "kotte": "sri jayawardenepura kotte",
+         "theldeniya": "teldeniya", "pelmdulla": "pelmadulla", "kiirindiwela": "kirindiwela", "meerigama": "mirigama",
+         "tissamaharamaya": "tissamaharama", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
+
+
+def clean(raw):
+    s = re.sub(r"\s+", " ", raw.replace("’", "'").replace("”", "'").replace("©", "")).strip()
+    s = re.sub(r"\(\s*[A-D]\s*\)", "", s)
+    m = re.match(r"^(.*?)\s*[–—-]\s*([^–—-]+)$", s)
+    if m and SCHOOLISH.search(m.group(1)):
+        name, town = m.group(1), m.group(2)
+    elif "," in s:
+        name, town = s.rsplit(",", 1)
+    else:
+        name, town = s, ""
+    name = re.sub(r"[\s,–—-]+$", "", name).strip()
+    name = re.sub(r"\s+(e|[A-D])$", "", name)                         # stray letters: "Carey College e", "Ananda College B"
+    town = re.sub(r"\b(BT\d|[A-D]\.?)$", "", town.strip()).strip(" ,.-–")
+    town = re.sub(r"\s+\d+$", "", town).strip()                          # "Colombo 07" -> "Colombo"
+    if name.isupper() or name.islower():
+        name = " ".join(w if re.fullmatch(r"(M+V+|NS|MMV|MV|[A-Z]\.?([A-Z]\.?)+)", w.upper()) and len(w) <= 6 else w.capitalize()
+                        for w in name.split())
+        name = re.sub(r"\b(Mmv|Mv|Ns|Mvv)\b", lambda m: m.group(0).upper(), name)
+    return name, town
+
+
+def main():
+    gaz = json.loads((ROOT / "site/data/gazetteer.json").read_text())["rows"]
+    index = {}
+    for r in gaz:   # [name, si, ta, district, postcode, lat, lon, src]: prefer postal towns over map villages
+        k = fold(r[0])
+        if k and (k not in index or (index[k][7] in ("o", "g") and r[7] not in ("o", "g"))):
+            index[k] = r
+    meta = json.loads((ROOT / "site/data/meta.json").read_text())
+    for t in meta["towns"]:
+        index.setdefault(fold(t["name"]), [t["name"], "", "", t["key"], "", t["lat"], t["lon"], "d"])
+
+    def place(town, name):
+        cands = [town, ALIAS.get(town.lower().strip(), ""), town.split()[0] if town else ""]
+        cands += [w for w in re.split(r"[\s,–—-]+", name)[::-1] if len(w) > 3]     # "Kandy Model School" etc.
+        for c in cands:
+            c = ALIAS.get(c.lower(), c)
+            if c and fold(c) in index:
+                return index[fold(c)]
+        return None
+
+    out, missing = {}, []
+    for p in PAGES:
+        req = urllib.request.Request(BASE + p, headers={"User-Agent": "lanka-weather (+https://github.com/X-355/lanka-weather)"})
+        html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
+        par = Cells(); par.feed(html)
+        age = re.search(r"under-(\d+)", p).group(1) + ("G" if "girls" in p else "")
+        n = 0
+        for row in par.rows:
+            cell = next((c for c in row if SCHOOLISH.search(c) and len(c) < 90), None)   # the school cell only
+            if not cell or cell.lower() == "school":
+                continue
+            name, town = clean(cell)
+            pl = place(town, name)
+            if not pl:
+                missing.append(cell); continue
+            key = (fold(name), pl[3])
+            e = out.setdefault(key, {"n": name, "t": pl[0], "d": pl[3], "lat": round(pl[5], 4), "lon": round(pl[6], 4), "a": set()})
+            e["a"].add(age); n += 1
+        print(f"{p}: {n} schools", file=sys.stderr)
+    order = lambda a: (int(re.sub(r"\D", "", a)), a)
+    rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
+                   for e in out.values()), key=lambda r: r[0].lower())
+    dst = ROOT / "site/data/schools.json"
+    dst.write_text(json.dumps({"source": "Sri Lanka Schools Cricket Association member-school lists (schoolscricket.lk)",
+                               "fields": ["school", "town", "district", "lat", "lon", "age groups"], "rows": rows},
+                              ensure_ascii=False, separators=(",", ":")))
+    print(json.dumps({"schools": len(rows), "unmatched": len(set(missing)), "unmatched_sample": sorted(set(missing))[:40]}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
