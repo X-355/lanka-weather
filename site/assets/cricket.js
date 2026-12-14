@@ -149,6 +149,11 @@ async function pick(p, save = true) {
       q(OM, { ...common, hourly: "temperature_2m,dew_point_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,precipitation" }),
       q(ENS, { ...common, hourly: "precipitation" })]);
     mine = { name: p.name, town: p.town, district: p.district, lat: p.lat, lon: p.lon, f, e };
+    // School cricket is played by day only (toss 09:45, play 10:00–17:30; no day-night games), so a school shows Day game.
+    if (p.school && /^U\d/.test(p.ages || "")) {
+      fmt = "day";
+      $("ck-format")?.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "day"));
+    }
     if (save) try { localStorage.setItem(MINE, JSON.stringify({ name: p.name, town: p.town, school: p.school, district: p.district, lat: p.lat, lon: p.lon })); } catch {}
     draw();
   } catch { $("ck-suggest").innerHTML = `<div class="muted small" style="padding:8px 10px">Couldn't load that forecast right now. Try again in a minute.</div>`; $("ck-suggest").style.display = ""; }
