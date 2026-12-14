@@ -55,7 +55,7 @@ ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mou
          "vauniya": "vavuniya", "hambanthota": "hambantota", "ambalanthota": "ambalantota", "ebilipitiya": "embilipitiya",
          "malambe": "malabe", "benthota": "bentota", "mathugama": "matugama", "kotte": "sri jayawardenepura kotte",
          "theldeniya": "teldeniya", "pelmdulla": "pelmadulla", "kiirindiwela": "kirindiwela", "meerigama": "mirigama",
-         "tissamaharamaya": "tissamaharama", "pelawatte": "pelwatta", "peellawatte": "pelwatta", "mahara": "kadawatha", "pothuvila": "payagala",
+         "tissamaharamaya": "tissamaharama", "pelawatte": "pelwatta", "pelwatte": "pelwatta", "peellawatte": "pelwatta", "mahara": "kadawatha", "pothuvila": "payagala",
          "pothuwila": "payagala", "poothuwila": "payagala", "galahitiyawa": "ganemulla", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
 
 
