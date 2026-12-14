@@ -128,7 +128,7 @@ def main():
             pl = place(town, name)
             if not pl:
                 missing.append(cell); continue
-            key = (fold(name), pl[3])
+            key = (fold(name), fold(pl[0]))
             e = out.setdefault(key, {"n": name, "t": pl[0], "d": pl[3], "lat": round(pl[5], 4), "lon": round(pl[6], 4), "a": set()})
             e["a"].add(age); n += 1
         print(f"{p}: {n} schools", file=sys.stderr)
