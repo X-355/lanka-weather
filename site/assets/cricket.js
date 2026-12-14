@@ -104,7 +104,7 @@ const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u0
   .replace(/([a-z])h/g, (m, c) => "tdkgbpc".includes(c) ? c : m).replace(/([a-z])\1+/g, "$1").replace(/v/g, "w");
 async function loadPlaces() {
   if (places) return places;
-  const [g, sc, cl] = await Promise.all(["data/gazetteer.json", "data/schools.json", "data/clubs.json"].map(f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const [g, sc, cl] = await Promise.all(["data/gazetteer.json", "data/schools.json", "data/clubs.json"].map(f => fetch(f, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)));
   const rows = g?.rows || [];
   // SLSCA member schools (name + town only), found by school name or town
   const schools = (sc?.rows || []).map(([name, town, district, lat, lon, ages]) => ({ name, town, district, lat, lon, ages, school: true,
@@ -169,7 +169,19 @@ function wireSearch() {
   });
   $("ck-suggest").addEventListener("click", ev => { const b = ev.target.closest("button[data-i]"); if (b) pick(sugg[+b.dataset.i]); });
   document.addEventListener("click", ev => { if (!ev.target.closest("#ck-place, #ck-suggest")) $("ck-suggest").style.display = "none"; });
-  try { const m = JSON.parse(localStorage.getItem(MINE) || "null"); if (m && m.lat) pick(m, false); } catch {}
+  // A saved school or club is looked up again in the current list, so a corrected place (or a removed entry) wins.
+  (async () => {
+    let m = null;
+    try { m = JSON.parse(localStorage.getItem(MINE) || "null"); } catch {}
+    if (!m || !m.lat) return;
+    if (m.school) {
+      await loadPlaces();
+      const now = places.find(p => p.school && p.name === m.name && p.town === m.town);
+      if (!now) { try { localStorage.removeItem(MINE); } catch {} return; }
+      m = now;
+    }
+    pick(m, !!m.school);
+  })();
 }
 
 export async function renderCricket() {
