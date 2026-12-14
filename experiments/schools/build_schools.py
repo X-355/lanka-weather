@@ -58,6 +58,8 @@ ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mou
          "tissamaharamaya": "tissamaharama", "kochchikade": "negombo", "mahara": "kadawatha", "pothuvila": "payagala",
          "pothuwila": "payagala", "poothuwila": "payagala", "galahitiyawa": "ganemulla", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
 
+
+
 # Town names that exist in several districts: the district of the town the schools are in (checked by hand).
 PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", "aluthgama": "kalutara", "alutgama": "kalutara",
     "ambalangoda": "galle", "ampitiya": "kandy", "ananthapuram": "kilinochchi", "aananthapuram": "kilinochchi", "asgiriya": "kandy",
@@ -76,6 +78,7 @@ PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", 
     "polgolla": "kandy", "pussellawa": "kandy", "rajagiriya": "colombo", "tuntota": "kegalle", "urapola": "gampaha",
     "wariyapola": "kurunegala", "wattegama": "kandy", "welikanda": "polonnaruwa", "wilgamuwa": "matale", "yakkala": "gampaha",
     "angoda": "gampaha", "galahitiyawa": "gampaha", "kaduwela": "gampaha"}
+PREFER = {fold(k): v for k, v in PREFER.items()}   # same spelling rules as the place index (Yakkala -> yakala)
 
 
 def clean(raw):
