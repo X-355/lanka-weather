@@ -91,7 +91,7 @@ function draw() {
     <p class="sub small" style="margin:8px 0 0"><b>Chance of rain during play (${F.text} Sri Lanka time):</b> the share of ECMWF's 51 forecast runs with 1 mm or more in those hours, enough to bring the covers on. "10 mm+" is the share with 10 mm or more, enough for a long stoppage. ${fmt !== "day" ? "Dew is a simple rule on the evening hours, shown when the chance of rain is under " + Math.round(DEW_BELOW * 100) + "%: air within 1.5 °C of its dew point with little wind means heavy dew (a wet ball, harder for the side bowling second); within 3 °C, some dew." : "Overcast (cloud 70% or more) and humid (80% or more) air is often said to help swing bowling."} These are professional forecasts shown as they are, for the ground's ~25 km area; showers can miss one ground and hit the next. Not tested here yet.</p>
     <p class="sub small" style="margin:4px 0 0">Today counts only the hours of play still to come.</p>
     <p class="sub small" style="margin:4px 0 0">Your ground uses the forecast for the town you picked. The models work on ~25 km squares, so grounds in the same town (for example most Colombo schools) share one forecast.</p>
-    <p class="sub small" style="margin:4px 0 0">School list: the <a href="https://schoolscricket.lk/" rel="noopener">Sri Lanka Schools Cricket Association</a>'s member schools (U13 to U19), by school name and town only.</p>`;
+    <p class="sub small" style="margin:4px 0 0">School list: the <a href="https://schoolscricket.lk/" rel="noopener">Sri Lanka Schools Cricket Association</a>'s member schools (U13 to U19), by school name and town only. Clubs and club grounds: <a href="https://srilankacricket.lk/" rel="noopener">Sri Lanka Cricket</a>'s club tournaments, placed at their home town.</p>`;
   $("ck-remove")?.addEventListener("click", () => { mine = null; try { localStorage.removeItem(MINE); } catch {} $("ck-place").value = ""; draw(); });
 }
 
@@ -103,12 +103,15 @@ const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u0
   .replace(/([a-z])h/g, (m, c) => "tdkgbpc".includes(c) ? c : m).replace(/([a-z])\1+/g, "$1").replace(/v/g, "w");
 async function loadPlaces() {
   if (places) return places;
-  const [g, sc] = await Promise.all(["data/gazetteer.json", "data/schools.json"].map(f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)));
+  const [g, sc, cl] = await Promise.all(["data/gazetteer.json", "data/schools.json", "data/clubs.json"].map(f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null)));
   const rows = g?.rows || [];
   // SLSCA member schools (name + town only), found by school name or town
   const schools = (sc?.rows || []).map(([name, town, district, lat, lon, ages]) => ({ name, town, district, lat, lon, ages, school: true,
     _k: [fold(name), fold(`${name} ${town}`), fold(town)] }));
-  places = [...schools, ...rows.map(([name, si, ta, district, , lat, lon, src]) => ({ name, si, ta, district, lat, lon, osm: src === "o" || src === "g",
+  // SLC club-tournament clubs and grounds, placed at their home town
+  const clubs = (cl?.rows || []).map(([name, town, district, lat, lon, kind]) => ({ name, town, district, lat, lon, school: true,
+    ages: kind === "ground" ? "club ground" : kind, icon: kind === "ground" ? "🏟️ " : "🏏 ", _k: [fold(name), fold(`${name} ${town}`), fold(town)] }));
+  places = [...clubs, ...schools, ...rows.map(([name, si, ta, district, , lat, lon, src]) => ({ name, si, ta, district, lat, lon, osm: src === "o" || src === "g",
     _k: [fold(name), fold(si), fold(ta)] }))];
   return places;
 }
@@ -132,7 +135,7 @@ function search(qs) {
 function showSugg(list) {
   sugg = list; sel = list.length ? 0 : -1;
   const box = $("ck-suggest");
-  box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${p.school ? "🏏 " : ""}${p.name}</span> <span class="muted small">${p.school ? `${p.town} · ${p.ages}` : `${title(p.district)} District${[p.si, p.ta].filter(Boolean).length ? " · " + [p.si, p.ta].filter(Boolean).join(" · ") : ""}`}</span></button>`).join("")
+  box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${p.school ? p.icon || "🏏 " : ""}${p.name}</span> <span class="muted small">${p.school ? `${p.town} · ${p.ages}` : `${title(p.district)} District${[p.si, p.ta].filter(Boolean).length ? " · " + [p.si, p.ta].filter(Boolean).join(" · ") : ""}`}</span></button>`).join("")
     || ($("ck-place").value.trim() ? `<div class="muted small" style="padding:8px 10px">No match. Try another spelling.</div>` : "");
   box.style.display = box.innerHTML ? "" : "none";
 }
