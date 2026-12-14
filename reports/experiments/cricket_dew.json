@@ -1,0 +1,75 @@
+{
+ "rules": "experiments/cricket_dew/RULES.md",
+ "matches": 555,
+ "period": [
+  "2003-05-10",
+  "2026-08-08"
+ ],
+ "tests": {
+  "dew_t20": {
+   "dew_evenings": 106,
+   "other_evenings": 199,
+   "chase_win_dew": 0.481,
+   "chase_win_other": 0.573,
+   "difference": {
+    "est": -0.092,
+    "lo": -0.208,
+    "hi": 0.024
+   },
+   "verdict": "no clear difference"
+  },
+  "dew_odi": {
+   "dew_evenings": 86,
+   "other_evenings": 164,
+   "chase_win_dew": 0.558,
+   "chase_win_other": 0.476,
+   "difference": {
+    "est": 0.083,
+    "lo": -0.047,
+    "hi": 0.212
+   },
+   "verdict": "no clear difference"
+  },
+  "toss": {
+   "n": 555,
+   "toss_winner_won": 0.515,
+   "lo": 0.474,
+   "hi": 0.557,
+   "verdict": "no clear effect"
+  },
+  "chase_win_by_ground": {
+   "Colombo": {
+    "n": 275,
+    "chase_won": 0.502
+   },
+   "Dambulla": {
+    "n": 95,
+    "chase_won": 0.547
+   },
+   "Galle": {
+    "n": 19,
+    "chase_won": 0.632
+   },
+   "Hambantota": {
+    "n": 66,
+    "chase_won": 0.53
+   },
+   "Kandy": {
+    "n": 61,
+    "chase_won": 0.557
+   },
+   "Katunayake": {
+    "n": 1,
+    "chase_won": 1.0
+   },
+   "Pallekele": {
+    "n": 38,
+    "chase_won": 0.5
+   }
+  },
+  "by_format_counts": {
+   "t20": 305,
+   "odi": 250
+  }
+ }
+}
