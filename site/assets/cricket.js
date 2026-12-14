@@ -117,7 +117,13 @@ function search(qs) {
     for (const k of p._k) { if (!k) continue; sc = Math.max(sc, k === q ? 3 : k.startsWith(q) ? 2 : k.includes(q) ? 1 : -1); }
     if (sc >= 0) hits.push([sc * 10 + (p.osm ? 0 : 1), p]);
   }
-  return hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).slice(0, 10).map(h => h[1]);
+  const out = [];
+  for (const [, p] of hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length)) {
+    // the same town from two lists (postal and map), within ~3 km: show it once
+    if (!out.some(o => o.name === p.name && o.district === p.district && Math.abs(o.lat - p.lat) < 0.03 && Math.abs(o.lon - p.lon) < 0.03)) out.push(p);
+    if (out.length === 10) break;
+  }
+  return out;
 }
 function showSugg(list) {
   sugg = list; sel = list.length ? 0 : -1;
