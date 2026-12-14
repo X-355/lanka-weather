@@ -82,7 +82,7 @@ function draw() {
   if (!data) return;
   const F = FORMATS[fmt], days = data.f[0].hourly.time.filter(t => t.endsWith("T00:00")).map(t => t.slice(0, 10)).slice(0, 7);
   const s = new Date(Date.now() + 5.5 * 3600e3), today = s.toISOString().slice(0, 10), nowH = s.getUTCHours() + s.getUTCMinutes() / 60;
-  const all = [...(mine?.f ? [{ g: { name: mine.name, city: mine.town ? `${mine.town} · ${title(mine.district)} District` : `${title(mine.district)} District`, mine: true }, f: mine.f, e: mine.e }] : []),
+  const all = [...(mine?.f ? [{ g: { name: mine.name, city: `${mine.town ? `<span>${mine.town}</span> · ` : ""}<span>${title(mine.district)} District</span>`, mine: true }, f: mine.f, e: mine.e }] : []),
     ...GROUNDS.map((g, k) => ({ g, f: data.f[k], e: data.e[k] }))];
   const rows = all.map(({ g, f, e }) => ({ g, c: days.map(d => cell(f, e, d, F.hours, d === today ? nowH : -1)) }));
   box.innerHTML = `<div class="table-scroll"><table class="data compact ck-table"><thead><tr><th class="sticky">Ground</th>${days.map((d, i) => `<th class="num">${dayName(d, i)}</th>`).join("")}</tr></thead>
