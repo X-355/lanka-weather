@@ -425,3 +425,5 @@ details.explain li { margin: 6px 0; line-height: 1.5; }
 .rank-head { align-items: end; padding-bottom: 4px; }
 .rank-head span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; min-width: 0; }
 @media (max-width: 640px) { .rank-head { font-size: 10.5px; } }
+.ck-table tr.ck-mine td { background: var(--surface-2); }
+.linkish { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font: inherit; }

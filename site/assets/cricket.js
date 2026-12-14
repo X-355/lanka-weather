@@ -82,15 +82,84 @@ function draw() {
   if (!data) return;
   const F = FORMATS[fmt], days = data.f[0].hourly.time.filter(t => t.endsWith("T00:00")).map(t => t.slice(0, 10)).slice(0, 7);
   const s = new Date(Date.now() + 5.5 * 3600e3), today = s.toISOString().slice(0, 10), nowH = s.getUTCHours() + s.getUTCMinutes() / 60;
-  const rows = GROUNDS.map((g, k) => ({ g, c: days.map(d => cell(data.f[k], data.e[k], d, F.hours, d === today ? nowH : -1)) }));
+  const all = [...(mine?.f ? [{ g: { name: mine.name, city: `${title(mine.district)} District`, mine: true }, f: mine.f, e: mine.e }] : []),
+    ...GROUNDS.map((g, k) => ({ g, f: data.f[k], e: data.e[k] }))];
+  const rows = all.map(({ g, f, e }) => ({ g, c: days.map(d => cell(f, e, d, F.hours, d === today ? nowH : -1)) }));
   box.innerHTML = `<div class="table-scroll"><table class="data compact ck-table"><thead><tr><th class="sticky">Ground</th>${days.map((d, i) => `<th class="num">${dayName(d, i)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(({ g, c }) => `<tr><td class="sticky"><b>${g.name}</b><div class="muted small">${g.city}</div></td>${c.map(x => x == null ? `<td class="num muted">–</td>` : x.over ? `<td class="num muted small">play over</td>`
+    <tbody>${rows.map(({ g, c }) => `<tr${g.mine ? ' class="ck-mine"' : ""}><td class="sticky"><b>${g.name}</b><div class="muted small">${g.city}</div>${g.mine ? `<button type="button" class="linkish small" id="ck-remove">Remove</button>` : ""}</td>${c.map(x => x == null ? `<td class="num muted">–</td>` : x.over ? `<td class="num muted small">play over</td>`
       : `<td class="num"><b style="color:${col(x.p)}">${pct(x.p)}</b>${x.rest ? `<div class="muted small">rest of play</div>` : ""}${x.p10 >= 0.1 ? `<div class="small" style="color:var(--critical)">10 mm+ ${pct(x.p10)}</div>` : ""}${x.dew && x.dew !== "little" && (x.p ?? 1) < DEW_BELOW ? `<div class="muted small">${DEW[x.dew]}</div>` : ""}${fmt === "day" && (x.overcast || x.humid) ? `<div class="muted small">${x.overcast && x.humid ? "overcast, humid" : x.overcast ? "overcast" : "humid"}</div>` : ""}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
     <p class="sub small" style="margin:8px 0 0"><b>Chance of rain during play (${F.text} Sri Lanka time):</b> the share of ECMWF's 51 forecast runs with 1 mm or more in those hours, enough to bring the covers on. "10 mm+" is the share with 10 mm or more, enough for a long stoppage. ${fmt !== "day" ? "Dew is a simple rule on the evening hours, shown when the chance of rain is under " + Math.round(DEW_BELOW * 100) + "%: air within 1.5 °C of its dew point with little wind means heavy dew (a wet ball, harder for the side bowling second); within 3 °C, some dew." : "Overcast (cloud 70% or more) and humid (80% or more) air is often said to help swing bowling."} These are professional forecasts shown as they are, for the ground's ~25 km area; showers can miss one ground and hit the next. Not tested here yet.</p>
-    <p class="sub small" style="margin:4px 0 0">Today counts only the hours of play still to come.</p>`;
+    <p class="sub small" style="margin:4px 0 0">Today counts only the hours of play still to come.</p>
+    <p class="sub small" style="margin:4px 0 0">Your ground uses the forecast for the town you picked. The models work on ~25 km squares, so grounds in the same town (for example most Colombo schools) share one forecast.</p>`;
+  $("ck-remove")?.addEventListener("click", () => { mine = null; try { localStorage.removeItem(MINE); } catch {} $("ck-place").value = ""; draw(); });
+}
+
+// ---- Your ground: any town or village from the site's place list (same list as the Weather tab).
+const MINE = "lw-ck-place";
+let mine = null, places = null, sugg = [], sel = -1;
+const title = k => (k || "").split("_").map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
+const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]/gu, "")
+  .replace(/([a-z])h/g, (m, c) => "tdkgbpc".includes(c) ? c : m).replace(/([a-z])\1+/g, "$1").replace(/v/g, "w");
+async function loadPlaces() {
+  if (places) return places;
+  const g = await fetch("data/gazetteer.json").then(r => r.ok ? r.json() : null).catch(() => null);
+  const rows = g?.rows || [];
+  places = rows.map(([name, si, ta, district, , lat, lon, src]) => ({ name, si, ta, district, lat, lon, osm: src === "o" || src === "g",
+    _k: [fold(name), fold(si), fold(ta)] }));
+  return places;
+}
+function search(qs) {
+  const q = fold(qs);
+  if (!q || !places) return [];
+  const hits = [];
+  for (const p of places) {
+    let sc = -1;
+    for (const k of p._k) { if (!k) continue; sc = Math.max(sc, k === q ? 3 : k.startsWith(q) ? 2 : k.includes(q) ? 1 : -1); }
+    if (sc >= 0) hits.push([sc * 10 + (p.osm ? 0 : 1), p]);
+  }
+  return hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).slice(0, 10).map(h => h[1]);
+}
+function showSugg(list) {
+  sugg = list; sel = list.length ? 0 : -1;
+  const box = $("ck-suggest");
+  box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${p.name}</span> <span class="muted small">${title(p.district)} District${[p.si, p.ta].filter(Boolean).length ? " · " + [p.si, p.ta].filter(Boolean).join(" · ") : ""}</span></button>`).join("")
+    || ($("ck-place").value.trim() ? `<div class="muted small" style="padding:8px 10px">No match. Try another spelling.</div>` : "");
+  box.style.display = box.innerHTML ? "" : "none";
+}
+async function pick(p, save = true) {
+  $("ck-suggest").style.display = "none";
+  $("ck-place").value = p.name;
+  const common = { latitude: p.lat, longitude: p.lon, timezone: TZ, forecast_days: 7, models: "ecmwf_ifs025" };
+  try {
+    const [f, e] = await Promise.all([
+      q(OM, { ...common, hourly: "temperature_2m,dew_point_2m,relative_humidity_2m,cloud_cover,wind_speed_10m,precipitation" }),
+      q(ENS, { ...common, hourly: "precipitation" })]);
+    mine = { name: p.name, district: p.district, lat: p.lat, lon: p.lon, f, e };
+    if (save) try { localStorage.setItem(MINE, JSON.stringify({ name: p.name, district: p.district, lat: p.lat, lon: p.lon })); } catch {}
+    draw();
+  } catch { $("ck-suggest").innerHTML = `<div class="muted small" style="padding:8px 10px">Couldn't load that forecast right now. Try again in a minute.</div>`; $("ck-suggest").style.display = ""; }
+}
+function wireSearch() {
+  const inp = $("ck-place");
+  if (!inp || inp.dataset.ready) return;
+  inp.dataset.ready = "1";
+  inp.addEventListener("focus", () => { loadPlaces(); }, { once: true });
+  inp.addEventListener("input", async () => { await loadPlaces(); showSugg(search(inp.value)); });
+  inp.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault(); if (!sugg.length) return;
+      sel = (sel + (ev.key === "ArrowDown" ? 1 : -1) + sugg.length) % sugg.length;
+      [...$("ck-suggest").children].forEach((b, j) => b.setAttribute?.("aria-selected", j === sel));
+    } else if (ev.key === "Enter" && sel >= 0) { ev.preventDefault(); pick(sugg[sel]); }
+    else if (ev.key === "Escape") $("ck-suggest").style.display = "none";
+  });
+  $("ck-suggest").addEventListener("click", ev => { const b = ev.target.closest("button[data-i]"); if (b) pick(sugg[+b.dataset.i]); });
+  document.addEventListener("click", ev => { if (!ev.target.closest("#ck-place, #ck-suggest")) $("ck-suggest").style.display = "none"; });
+  try { const m = JSON.parse(localStorage.getItem(MINE) || "null"); if (m && m.lat) pick(m, false); } catch {}
 }
 
 export async function renderCricket() {
+  wireSearch();
   const seg = $("ck-format");
   if (!seg.dataset.ready) {
     seg.dataset.ready = "1";
