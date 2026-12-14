@@ -50,3 +50,13 @@ scored, so these rules still stand unchanged for when the data can be fetched (f
 The Climate Hazards Center moved its files from `products/CHIRPS-2.0/` to `products/CHIRPS/v2.0/` (that was the 404).
 Same CHIRPS v2.0 daily 0.25° files (`chirps-v2.0.YYYY.days_p25.nc`); only the address in `chirps_test.py` changes.
 Nothing about the data, the rows or the scoring changes. The test is resumed with this fix, still unscored before it.
+
+## Result, 14 Dec 2026 (reports/experiments/chirps.json)
+Strict rows: 7,008 (292 days, 13 Jan–31 Oct 2026, 24 districts; Mullaitivu's 0.25° cell has no CHIRPS land value).
+AUC: hybrid 0.854 (0.832–0.872), ECMWF calibrated 0.807 (0.782–0.828), Weather Lab alone 0.784, Markov 0.741.
+- hybrid vs ECMWF: **confirms** (+0.047, 95% +0.037 to +0.057)
+- hybrid vs Weather Lab alone: **confirms** (+0.070, +0.054 to +0.088)
+- Weather Lab alone vs ECMWF: **contradicts** (−0.023, −0.045 to −0.002): the model alone is worse than ECMWF, as with IMERG and the gauges.
+Adjusted skill (later half): hybrid 39% (33–44), ECMWF 28% (22–34). Rebuilt IMERG check matched the published numbers
+(hybrid 0.899 vs 0.894 published). Note: the section labels inside the JSON say "NASA IMERG" because the scoring code
+is shared; the truth used in the "chirps" block is CHIRPS.
