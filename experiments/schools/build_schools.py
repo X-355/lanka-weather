@@ -50,12 +50,12 @@ def fold(t):
 
 ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mount lavinia", "mt lavinia": "mount lavinia",
          "mt. lavinia": "mount lavinia", "mt.lavinia": "mount lavinia", "kollupitiya": "colombo", "kotahena": "colombo",
-         "borella": "colombo", "grandpass": "colombo", "mutwal": "colombo", "dematagoda": "colombo", "kochchikade": "kochchikade",
+         "borella": "colombo", "grandpass": "colombo", "mutwal": "colombo", "dematagoda": "colombo",
          "awissawella": "avissawella", "rathnapura": "ratnapura", "anuradapura": "anuradhapura", "troncomalee": "trincomalee",
          "vauniya": "vavuniya", "hambanthota": "hambantota", "ambalanthota": "ambalantota", "ebilipitiya": "embilipitiya",
          "malambe": "malabe", "benthota": "bentota", "mathugama": "matugama", "kotte": "sri jayawardenepura kotte",
          "theldeniya": "teldeniya", "pelmdulla": "pelmadulla", "kiirindiwela": "kirindiwela", "meerigama": "mirigama",
-         "tissamaharamaya": "tissamaharama", "kochchikade": "negombo", "mahara": "kadawatha", "pothuvila": "payagala",
+         "tissamaharamaya": "tissamaharama", "pelawatte": "pelwatta", "peellawatte": "pelwatta", "mahara": "kadawatha", "pothuvila": "payagala",
          "pothuwila": "payagala", "poothuwila": "payagala", "galahitiyawa": "ganemulla", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
 
 
@@ -77,7 +77,7 @@ PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", 
     "pannala": "kurunegala", "pelawatte": "monaragala", "pelwatta": "monaragala", "pelwaththa": "monaragala", "peellawatte": "monaragala",
     "polgolla": "kandy", "pussellawa": "kandy", "rajagiriya": "colombo", "tuntota": "kegalle", "urapola": "gampaha",
     "wariyapola": "kurunegala", "wattegama": "kandy", "welikanda": "polonnaruwa", "wilgamuwa": "matale", "yakkala": "gampaha",
-    "angoda": "gampaha", "galahitiyawa": "gampaha", "kaduwela": "gampaha"}
+    "angoda": "gampaha", "galahitiyawa": "gampaha", "kaduwela": "gampaha", "kochchikade": "puttalam"}
 PREFER = {fold(k): v for k, v in PREFER.items()}   # same spelling rules as the place index (Yakkala -> yakala)
 
 
