@@ -93,13 +93,24 @@ def main():
     for t in meta["towns"]:
         index.setdefault(fold(t["name"]), [t["name"], "", "", t["key"], "", t["lat"], t["lon"], "d"])
 
+    import difflib
+    keys = list(index)
+
     def place(town, name):
         cands = [town, ALIAS.get(town.lower().strip(), ""), town.split()[0] if town else ""]
+        cands += [p.strip() for p in re.split(r"[,–—-]", town) if p.strip()]
         cands += [w for w in re.split(r"[\s,–—-]+", name)[::-1] if len(w) > 3]     # "Kandy Model School" etc.
         for c in cands:
             c = ALIAS.get(c.lower(), c)
             if c and fold(c) in index:
                 return index[fold(c)]
+        # spelling-tolerant: the town (then each word of the name) against the place list, strict cutoff
+        for c in [town] + [p.strip() for p in re.split(r"[,–—-]", town)] + re.split(r"[\s,–—-]+", name)[::-1]:
+            k = fold(ALIAS.get(c.lower(), c))
+            if len(k) >= 6:
+                m = difflib.get_close_matches(k, keys, n=1, cutoff=0.88)
+                if m:
+                    return index[m[0]]
         return None
 
     out, missing = {}, []
