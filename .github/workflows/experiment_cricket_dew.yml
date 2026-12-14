@@ -1,0 +1,19 @@
+name: Experiment - cricket dew and toss
+# Rules fixed first: experiments/cricket_dew/RULES.md. Research only; changes nothing on the site.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: data-writes, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: set -o pipefail; python3 experiments/cricket_dew/dew_test.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/experiments/cricket_dew.json; git diff --cached --quiet && exit 0
+          git commit -m "experiment: cricket dew and toss"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
