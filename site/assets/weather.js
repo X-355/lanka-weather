@@ -210,6 +210,16 @@ function ensChance(e, date, mm) {
 
 function renderNow(place, f, ens) {
   if (!f) return fail("wx-now", "the forecast");
+  // "Now" shows the model's most likely state (e.g. overcast); this adds the risk for the current hour, as phone
+  // weather apps do: the professional forecast's chance of rain this hour, and storms when its signals say so.
+  const nowRisk = f => {
+    const h = f.hourly, i = h?.time?.indexOf(String(f.current?.time || "").slice(0, 13) + ":00");
+    if (!(i >= 0)) return "";
+    const pp = h.precipitation_probability?.[i], code = h.weather_code?.[i] ?? 0, cape = h.cape?.[i] ?? 0;
+    if (pp == null) return "";
+    const storm = code >= 95 || (cape >= 1000 && pp >= 30);
+    return `<div class="small" style="margin-top:4px"><span>Chance of rain this hour: <b>${pp}%</b></span>${storm ? ` <span>· ⚡ thunderstorms possible</span>` : ""}</div>`;
+  };
   const c = f.current, [word, icon] = wmo(c.weather_code), ours = ourForecast(place);
   // Look up the professional forecast for the same date as ours, never by position ("tomorrow").
   const di = ours ? f.daily.time.indexOf(ours.target) : -1;
@@ -223,7 +233,7 @@ function renderNow(place, f, ens) {
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div></div>
+        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div>${nowRisk(f)}</div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
