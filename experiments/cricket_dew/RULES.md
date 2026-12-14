@@ -36,3 +36,13 @@ shows up in real results at Sri Lankan grounds.
 It looks at professional matches only. School and club games, other pitches and other times of day may differ. A
 "no clear difference" means the effect, if any, is too small to see in these matches, not that dew does nothing.
 Results are published as they come, including if they go against the belief.
+
+## Result, 14 Dec 2026 (reports/experiments/cricket_dew.json)
+555 matches with a result in Sri Lanka, May 2003 – Aug 2026 (305 T20s, 250 ODIs; men's and women's internationals
+and the Lanka Premier League).
+- **Dew, T20s (main test): no clear difference.** The side batting second won 48% on dew-prone evenings (106 matches)
+  and 57% on other evenings (199). Difference −9 points, 95% interval −21 to +2: if anything the wrong way for the
+  belief, but within chance.
+- **Dew, ODIs (background):** 56% (86) vs 48% (164); difference +8, interval −5 to +21: no clear difference.
+- **Toss: no clear effect.** Toss winners won 51.5% (95% 47.4–55.7%) of 555 matches.
+- Chasing sides won 50–63% at each ground (Galle's 63% is only 19 matches).
