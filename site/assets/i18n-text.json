@@ -2811,6 +2811,26 @@
 "⟦0⟧⟦1⟧⟦/1⟧Yes: {0}% better than the calendar odds on days it never saw, also checked against rain gauges, NASA satellite rain and CHIRPS, and scored every night⟦/0⟧": [
 "⟦0⟧⟦1⟧⟦/1⟧ඔව්: නොදුටු දිනවල දින දර්ශන අවස්ථාවලට වඩා {0}% කින් හොඳයි; වැසි මාන, NASA චන්ද්‍රිකා වැසි සහ CHIRPS සමඟද පරීක්ෂා කර, සෑම රාත්‍රියකම ලකුණු දෙයි⟦/0⟧",
 "⟦0⟧⟦1⟧⟦/1⟧ஆம்: பார்க்காத நாட்களில் நாட்காட்டி வாய்ப்புகளைவிட {0}% சிறந்தது; மழைமானிகள், NASA செயற்கைக்கோள் மழை, CHIRPS ஆகியவற்றுடனும் சரிபார்க்கப்பட்டு, ஒவ்வொரு இரவும் மதிப்பிடப்படுகிறது⟦/0⟧"
+],
+"CHIRPS: strict test, later days only, {0}-{1} → {2}-{3}": [
+"CHIRPS: දැඩි පරීක්ෂණය, පසු දින පමණි, {0}-{1} → {2}-{3}",
+"CHIRPS: கடுமையான சோதனை, பிந்தைய நாட்கள் மட்டும், {0}-{1} → {2}-{3}"
+],
+"CHIRPS: with the hybrid and ECMWF, out-of-fold, {0}-{1} → {2}-{3}": [
+"CHIRPS: hybrid සහ ECMWF සමඟ, ගැලපීමෙන් පිටත, {0}-{1} → {2}-{3}",
+"CHIRPS: hybrid, ECMWF உடன், பொருத்தத்துக்கு வெளியே, {0}-{1} → {2}-{3}"
+],
+"CHIRPS: Weather Lab vs Markov, all days with CHIRPS data, {0}-{1} → {2}-{3}": [
+"CHIRPS: Weather Lab එදිරිව Markov, CHIRPS දත්ත ඇති සියලු දින, {0}-{1} → {2}-{3}",
+"CHIRPS: Weather Lab எதிர் Markov, CHIRPS தரவுள்ள எல்லா நாட்களும், {0}-{1} → {2}-{3}"
+],
+"{0} CHIRPS-days on {1} days in {2} districts, identical for every forecast. CHIRPS had rain on {3}% of them, against {4}% in ERA{5}'s ~{6} km squares.": [
+"දිස්ත්‍රික්ක {2} ක දින {1} ක CHIRPS-දින {0}, සෑම අනාවැකියටම එකම. CHIRPS ඉන් {3}% ක වැසි වාර්තා කළේය, ERA{5} හි ~{6} කි.මී. චතුරස්‍රවල {4}% ට එරෙහිව.",
+"{2} மாவட்டங்களில் {1} நாட்களில் {0} CHIRPS-நாட்கள், எல்லா முன்னறிவிப்புகளுக்கும் ஒன்றே. அவற்றில் {3}% இல் CHIRPS மழையைப் பதிவு செய்தது, ERA{5} இன் ~{6} கி.மீ. சதுரங்களில் {4}% க்கு எதிராக."
+],
+"⟦0⟧CHIRPS⟦/0⟧ from the Climate Hazards Center: rainfall from satellite pictures blended with rain gauges, a third check made independently of NASA's. Its rules were ⟦1⟧fixed in advance⟦/1⟧. The district's ~{0} km square is used; {1} is left out because its square is mostly sea, which CHIRPS doesn't cover.": [
+"Climate Hazards Center හි ⟦0⟧CHIRPS⟦/0⟧: චන්ද්‍රිකා රූප සහ වැසි මාන එක් කර ගණනය කළ වර්ෂාපතනය, NASA ගෙන් ස්වාධීනව කළ තුන්වන පරීක්ෂාවකි. එහි නීති ⟦1⟧කලින්ම නියම කළා⟦/1⟧. දිස්ත්‍රික්කයේ ~{0} කි.මී. චතුරස්‍රය භාවිතා කෙරේ; {1} ඉවත් කර ඇත්තේ එහි චතුරස්‍රය බොහෝ දුරට මුහුද නිසාය, CHIRPS මුහුද ආවරණය නොකරයි.",
+"Climate Hazards Center இன் ⟦0⟧CHIRPS⟦/0⟧: செயற்கைக்கோள் படங்களும் மழைமானிகளும் இணைந்த மழையளவு, NASA விலிருந்து தனித்து செய்யப்பட்ட மூன்றாவது சரிபார்ப்பு. அதன் விதிகள் ⟦1⟧முன்கூட்டியே நிர்ணயிக்கப்பட்டன⟦/1⟧. மாவட்டத்தின் ~{0} கி.மீ. சதுரம் பயன்படுத்தப்படுகிறது; {1} விலக்கப்பட்டுள்ளது, ஏனெனில் அதன் சதுரம் பெரும்பாலும் கடல், CHIRPS கடலை உள்ளடக்காது."
 ]
 }
 }
