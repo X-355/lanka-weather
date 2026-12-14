@@ -144,7 +144,7 @@ def main():
     keys = list(index)
 
     def place(town, name):
-        cands = [town, ALIAS.get(town.lower().strip(), ""), town.split()[0] if town else ""]
+        cands = [ALIAS.get(town.lower().strip(), ""), town, town.split()[0] if town else ""]   # an alias wins
         cands += [p.strip() for p in re.split(r"[,–—-]", town) if p.strip()]
         cands += [w for w in re.split(r"[\s,–—-]+", name)[::-1] if len(w) > 3]     # "Kandy Model School" etc.
         for c in cands:
