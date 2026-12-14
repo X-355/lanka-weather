@@ -55,12 +55,33 @@ ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mou
          "vauniya": "vavuniya", "hambanthota": "hambantota", "ambalanthota": "ambalantota", "ebilipitiya": "embilipitiya",
          "malambe": "malabe", "benthota": "bentota", "mathugama": "matugama", "kotte": "sri jayawardenepura kotte",
          "theldeniya": "teldeniya", "pelmdulla": "pelmadulla", "kiirindiwela": "kirindiwela", "meerigama": "mirigama",
-         "tissamaharamaya": "tissamaharama", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
+         "tissamaharamaya": "tissamaharama", "kochchikade": "negombo", "mahara": "kadawatha", "pothuvila": "payagala",
+         "pothuwila": "payagala", "poothuwila": "payagala", "galahitiyawa": "ganemulla", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
+
+# Town names that exist in several districts: the district of the town the schools are in (checked by hand).
+PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", "aluthgama": "kalutara", "alutgama": "kalutara",
+    "ambalangoda": "galle", "ampitiya": "kandy", "ananthapuram": "kilinochchi", "aananthapuram": "kilinochchi", "asgiriya": "kandy",
+    "atala": "kegalle", "athala": "kegalle", "baddegama": "galle", "balapitiya": "galle", "ballapitiya": "galle", "bandaragama": "kalutara",
+    "bopitiya": "gampaha", "dambagalla": "monaragala", "dambulla": "matale", "dikwella": "matara", "dikwela": "matara",
+    "dodangoda": "kalutara", "dombagoda": "kalutara", "galagedara": "kandy", "gampaha": "gampaha", "gampola": "kandy",
+    "gothatuwa": "colombo", "hanwella": "colombo", "henegama": "gampaha", "hettipola": "kurunegala", "homagama": "colombo",
+    "horetuduwa": "colombo", "imaduwa": "galle", "ipalogama": "anuradhapura", "ipologama": "anuradhapura", "kadawatha": "gampaha",
+    "kahawatta": "ratnapura", "kaikawala": "matale", "kalawana": "ratnapura", "kalpitiya": "puttalam", "kandana": "gampaha",
+    "kandy": "kandy", "karawita": "ratnapura", "kelegama": "kegalle", "keppetipola": "badulla", "keselwatta": "kalutara",
+    "kinigama": "badulla", "kirindiwela": "gampaha", "kokuvil": "jaffna", "kottawa": "colombo", "kovilkulam": "vavuniya",
+    "kurunduwatta": "kandy", "mahadivulwewa": "trincomalee", "maharagama": "colombo", "mawathagama": "kurunegala",
+    "medagama": "monaragala", "minuwangoda": "gampaha", "morawaka": "matara", "mudungoda": "gampaha", "mulleriyawa": "colombo",
+    "neluwa": "galle", "nugawela": "kandy", "opatha": "galle", "pamunugama": "gampaha", "panagamuwa": "kurunegala",
+    "pannala": "kurunegala", "pelawatte": "monaragala", "pelwatta": "monaragala", "pelwaththa": "monaragala", "peellawatte": "monaragala",
+    "polgolla": "kandy", "pussellawa": "kandy", "rajagiriya": "colombo", "tuntota": "kegalle", "urapola": "gampaha",
+    "wariyapola": "kurunegala", "wattegama": "kandy", "welikanda": "polonnaruwa", "wilgamuwa": "matale", "yakkala": "gampaha",
+    "angoda": "gampaha", "galahitiyawa": "gampaha", "kaduwela": "gampaha"}
 
 
 def clean(raw):
     s = re.sub(r"\s+", " ", raw.replace("’", "'").replace("”", "'").replace("©", "")).strip()
     s = re.sub(r"\(\s*[A-D]\s*\)", "", s)
+    s = re.sub(r"\bJa[\s-]*Ela\b", "Ja-Ela", s, flags=re.I).replace("Ja-Ela", "JAELA")   # keep its hyphen out of the split
     s = s.strip(" –—-,")
     m = re.match(r"^(.*?)\s*[–—-]\s*([^–—-]+)$", s)
     if m and SCHOOLISH.search(m.group(1)):
@@ -78,6 +99,7 @@ def clean(raw):
     name = " ".join(w[:1].upper() + w[1:] for w in name.split())          # "Royal college" -> "Royal College"
     name = re.sub(r"\b(Mmv|Mv|Ns|Mvv|Mmv)\b", lambda m: m.group(0).upper(), name)
     name = re.sub(r"\b([A-Z])\.([a-z])", lambda m: m.group(1) + "." + m.group(2).upper(), name)   # D.s.Senanayake
+    name, town = name.replace("JAELA", "Ja-Ela").replace("Jaela", "Ja-Ela"), town.replace("JAELA", "Ja-Ela").replace("Jaela", "Ja-Ela")
     return name, town
 
 
@@ -127,7 +149,7 @@ def main():
             if c and fold(c) in index:
                 return index[fold(c)]
         # spelling-tolerant: the town (then each word of the name) against the place list, strict cutoff
-        for c in [town] + [p.strip() for p in re.split(r"[,–—-]", town)] + re.split(r"[\s,–—-]+", name)[::-1]:
+        for c in [town] + [p.strip() for p in re.split(r"[,–—-]", town)]:
             k = fold(ALIAS.get(c.lower(), c))
             if len(k) >= 6:
                 m = difflib.get_close_matches(k, keys, n=1, cutoff=0.88)
@@ -154,6 +176,10 @@ def main():
             items.append([name, allp.get(fold(pl[0]), [pl])])
         # A town name shared by places in several districts: take the district of the schools listed around it
         # (the lists are grouped by region), else the best-known place of that name.
+        def pick_pref(c):
+            want = PREFER.get(fold(c[0][0]))
+            return next((x for x in c if x[3] == want), None) if want else None
+        items = [[n, ([pick_pref(c)] if pick_pref(c) else c)] for n, c in items]
         fixed = [c[0][3] if len({x[3] for x in c}) == 1 else None for _, c in items]
         n = 0
         for i, (name, cands) in enumerate(items):
