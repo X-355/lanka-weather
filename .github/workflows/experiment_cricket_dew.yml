@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: data-writes, cancel-in-progress: false }
+concurrency: { group: experiment_cricket_dew, cancel-in-progress: false }
 jobs:
   run:
     runs-on: ubuntu-latest

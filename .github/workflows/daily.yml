@@ -18,6 +18,9 @@ permissions:
   pages: write
   id-token: write
 
+# Queue: only workflows that change what this run reads or writes share 'data-writes' (train, amounts,
+# amounts_tonight, gazetteer, imerg). GitHub keeps one waiting run per queue and a newer one replaces it,
+# so experiments and the school list have queues of their own and can never push this run out.
 concurrency:
   group: data-writes
   cancel-in-progress: false

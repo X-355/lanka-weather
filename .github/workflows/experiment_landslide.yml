@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: data-writes
+  group: experiment_landslide
   cancel-in-progress: false
 
 jobs:

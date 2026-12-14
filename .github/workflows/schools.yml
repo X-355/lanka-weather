@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: data-writes, cancel-in-progress: false }
+concurrency: { group: schools, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
