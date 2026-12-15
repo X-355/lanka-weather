@@ -9,8 +9,10 @@ const TZ = "Asia/Colombo";
 const $ = id => document.getElementById(id);
 
 export const GROUNDS = [
-  // R. Premadasa and the SSC are 4 km apart, inside the same forecast-model cell, so they share one row.
-  { name: "R. Premadasa & SSC", city: "Khettarama (Colombo 10) · SSC: Cinnamon Gardens (Colombo 7)", lat: 6.92, lon: 79.87 },
+  // R. Premadasa and the SSC are ~4 km apart: separate rows at their own grounds (their numbers can match, as the
+  // forecast models' squares are ~9–25 km).
+  { name: "R. Premadasa Stadium", city: "Khettarama (Colombo 10)", lat: 6.9397, lon: 79.8716 },
+  { name: "SSC Ground", city: "Cinnamon Gardens (Colombo 7)", lat: 6.9051, lon: 79.8691 },
   { name: "Pallekele", city: "Kandy", lat: 7.2805, lon: 80.7228 },
   { name: "Galle International Stadium", city: "Galle", lat: 6.0279, lon: 80.2168 },
   { name: "Rangiri Dambulla", city: "Dambulla", lat: 7.8573, lon: 80.6513 },

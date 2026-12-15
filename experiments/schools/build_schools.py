@@ -225,6 +225,15 @@ def main():
     exact = {k[0]: k for k, e in out.items() if "(Colombo " in e["t"]}
     for k in [k for k, e in out.items() if e["t"] == "Colombo" and k[0] in exact]:
         out[exact[k[0]]]["a"] |= out.pop(k)["a"]
+    # The lists sometimes give one school two Colombo numbers (Isipathana: 5 and 8): keep the one most of its teams use.
+    groups = {}
+    for k, e in out.items():
+        if "(Colombo " in e["t"]: groups.setdefault(k[0], []).append(k)
+    for ks in groups.values():
+        if len(ks) > 1:
+            keep = max(ks, key=lambda k: len(out[k]["a"]))
+            for k in ks:
+                if k != keep: out[keep]["a"] |= out.pop(k)["a"]
     order = lambda a: (int(re.sub(r"\D", "", a)), a)
     rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
                    for e in out.values()), key=lambda r: r[0].lower())
