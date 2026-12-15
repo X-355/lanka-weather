@@ -4,6 +4,9 @@ name: Cricket spot check (save forecast)
 on:
   schedule:
     - cron: "43 14 14,17,19 12 *"   # 20:13 Sri Lanka time, the evening before each match
+    - cron: "13 12 17,19 12 *"      # backups: GitHub ran the 14 Dec save 21 h late, so several chances the evening before
+    - cron: "13 16 17,19 12 *"
+    - cron: "43 17 17,19 12 *"      # 23:13 Sri Lanka time
   workflow_dispatch:
     inputs:
       kind: { description: "label for the saved row", default: "manual" }
@@ -17,8 +20,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Save forecast
         run: |
-          D=$(TZ=Asia/Colombo date +%d)
-          case "$D" in 14) K="evening-before 1st ODI";; 17) K="evening-before 2nd ODI";; 19) K="evening-before 3rd ODI";; *) K="${{ inputs.kind || 'manual' }}";; esac
+          D=$(TZ=Asia/Colombo date +%d); H=$(TZ=Asia/Colombo date +%H)
+          case "$D" in 14) K="evening-before 1st ODI";; 17) K="evening-before 2nd ODI";; 19) K="evening-before 3rd ODI";;
+            15|18|20) if [ "$H" -lt 10 ]; then K="match-day morning, before start (not the rule's evening-before)"; else K="after the start (not usable)"; fi;;
+            *) K="${{ inputs.kind || 'manual' }}";; esac
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && K="${{ inputs.kind }}"
           python3 experiments/cricket_spotcheck/save_forecast.py "$K"
       - name: Commit
