@@ -79,7 +79,7 @@ def colombo_area(allp, n):
 
 
 # Colombo schools the lists give without a number, from people who know them (14–15 Dec 2026).
-COLOMBO_FIX = {"asokacolege": 10}
+COLOMBO_FIX = {"asokacolege": 10, 'royalinstitutecolege': 5}   # Royal Institute: the list says "Colombo", so its main Havelock Town campus
 
 # Town names that exist in several districts: the district of the town the schools are in (checked by hand).
 PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", "aluthgama": "kalutara", "alutgama": "kalutara",
