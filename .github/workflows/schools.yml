@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: { group: schools, cancel-in-progress: false }
 jobs:
   build:
@@ -17,3 +18,6 @@ jobs:
           git add site/data/schools.json; git diff --cached --quiet && exit 0
           git commit -m "data: school grounds list (SLSCA member schools)"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: Deploy the site with the new list
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run pages.yml -R "${{ github.repository }}" --ref main
