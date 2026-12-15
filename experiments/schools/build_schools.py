@@ -79,7 +79,7 @@ def colombo_area(allp, n):
 
 
 # Colombo schools the lists give without a number, from people who know them (14–15 Dec 2026).
-COLOMBO_FIX = {"asokacolege": 10, 'royalinstitutecolege': 5}   # Royal Institute: the list says "Colombo", so its main Havelock Town campus
+COLOMBO_FIX = {"asokacolege": 10, 'royalinstitutecolege': 5, 'ecoleinternationalscol': 5}  # Ecole International: Park Road, Colombo 5   # Royal Institute: the list says "Colombo", so its main Havelock Town campus
 
 TOWN_FIX = {'gatewaycolege': "Nawala"}   # Gateway College, Nawala
 
