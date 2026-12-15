@@ -152,7 +152,7 @@ async function pick(p, save = true) {
       q(ENS, { ...common, hourly: "precipitation" })]);
     mine = { name: p.name, town: p.town, district: p.district, lat: p.lat, lon: p.lon, f, e };
     // School cricket is played by day only (toss 09:45, play 10:00–17:30; no day-night games), so a school shows Day game.
-    if (p.school && /^U\d/.test(p.ages || "")) {
+    if (p.school && /^(U\d|school)/.test(p.ages || "")) {
       fmt = "day";
       $("ck-format")?.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === "day"));
     }

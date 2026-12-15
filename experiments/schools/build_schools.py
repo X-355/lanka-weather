@@ -83,6 +83,9 @@ COLOMBO_FIX = {"asokacolege": 10, 'royalinstitutecolege': 5, 'ecoleinternational
 
 TOWN_FIX = {'gatewaycolege': "Nawala"}   # Gateway College, Nawala
 
+# Schools that play cricket but aren't in the SLSCA member lists, added on request: (name, Colombo number or town).
+EXTRA = [("Colombo International School", 7)]   # Gregory's Road, Colombo 7 (15 Dec 2026)
+
 # Town names that exist in several districts: the district of the town the schools are in (checked by hand).
 PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", "aluthgama": "kalutara", "alutgama": "kalutara",
     "ambalangoda": "galle", "ampitiya": "kandy", "ananthapuram": "kilinochchi", "aananthapuram": "kilinochchi", "asgiriya": "kandy",
@@ -243,9 +246,15 @@ def main():
             keep = max(ks, key=lambda k: len(out[k]["a"]))
             for k in ks:
                 if k != keep: out[keep]["a"] |= out.pop(k)["a"]
+    extra_rows = []
+    for name, where in EXTRA:
+        ar = colombo_area(allp, where) if isinstance(where, int) else None
+        if ar and not any(fold(name) == k[0] for k in out):
+            extra_rows.append([name, ar[0], ar[1], round(ar[2], 4), round(ar[3], 4), "school (not in SLSCA lists)"])
     order = lambda a: (int(re.sub(r"\D", "", a)), a)
     rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
                    for e in out.values()), key=lambda r: r[0].lower())
+    rows = sorted(rows + extra_rows, key=lambda r: r[0].lower())
     dst = ROOT / "site/data/schools.json"
     dst.write_text(json.dumps({"source": "Sri Lanka Schools Cricket Association member-school lists (schoolscricket.lk)",
                                "fields": ["school", "town", "district", "lat", "lon", "age groups"], "rows": rows},
