@@ -10,13 +10,13 @@ import json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "experiments/schools"))
-from build_schools import fold, build_index
+from build_schools import fold, build_index, build_all, colombo_area
 
 CLUBS = [  # name, town, tier
-    ("Colombo Cricket Club", "Colombo", "Major Club"), ("Police Sports Club", "Colombo", "Major Club"),
-    ("Tamil Union Cricket & Athletic Club", "Colombo", "Major Club"), ("Colts Cricket Club", "Colombo", "Major Club"),
-    ("Bloomfield Cricket & Athletic Club", "Colombo", "Major Club"), ("Burgher Recreation Club", "Colombo", "Major Club"),
-    ("Nondescripts Cricket Club", "Colombo", "Major Club"), ("Moors Sports Club", "Colombo", "Major Club"),
+    ("Colombo Cricket Club", "Colombo 7", "Major Club"), ("Police Sports Club", "Colombo 4", "Major Club"),
+    ("Tamil Union Cricket & Athletic Club", "Colombo 8", "Major Club"), ("Colts Cricket Club", "Colombo 5", "Major Club"),
+    ("Bloomfield Cricket & Athletic Club", "Colombo 7", "Major Club"), ("Burgher Recreation Club", "Colombo 5", "Major Club"),
+    ("Nondescripts Cricket Club", "Colombo 7", "Major Club"), ("Moors Sports Club", "Colombo 2", "Major Club"),
     ("Nugegoda Sports & Welfare Club", "Nugegoda", "Major Club"), ("Kurunegala Youth Cricket Club", "Kurunegala", "Major Club"),
     ("Badureliya Sports Club", "Maggona", "Major Club"), ("Panadura Sports Club", "Panadura", "Major Club"),
     ("Chilaw Marians Cricket Club", "Chilaw", "Major Club"),
@@ -27,16 +27,20 @@ CLUBS = [  # name, town, tier
     ("Sri Lanka Navy Sports Club", "Welisara", "Tier B"),
 ]
 GROUNDS = [  # name, town (venues on SLC's club fixtures)
-    ("CCC ground", "Colombo"), ("Colts / Havelock Park", "Colombo"), ("Police Park", "Colombo"), ("BRC ground", "Colombo"),
-    ("NCC ground", "Colombo"), ("Moors ground", "Colombo"), ("P. Sara Oval", "Colombo"), ("Bloomfield ground", "Colombo"),
+    ("CCC ground", "Colombo 7"), ("Colts / Havelock Park", "Colombo 5"), ("Police Park", "Colombo 4"), ("BRC ground", "Colombo 5"),
+    ("NCC ground", "Colombo 7"), ("Moors ground", "Colombo 2"), ("P. Sara Oval", "Colombo 8"), ("Bloomfield ground", "Colombo 7"),
     ("Welagedara Stadium", "Kurunegala"), ("Surrey Village ground", "Maggona"), ("Panadura Esplanade", "Panadura"),
     ("De Soysa (Moratuwa) Stadium", "Moratuwa"), ("Army ground", "Panagoda"), ("Army ground", "Dombagoda"),
     ("Salawa Army ground", "Kosgama"), ("Air Force ground", "Katunayake"),
 ]
 
 idx = build_index()
+allp = build_all()
 rows, miss = [], []
 for name, town, kind in [(n, t, k) for n, t, k in CLUBS] + [(n, t, "ground") for n, t in GROUNDS]:
+    if town.startswith("Colombo "):                       # an area of Colombo, e.g. "Borella (Colombo 8)"
+        ar = colombo_area(allp, int(town.split()[1]))
+        rows.append([name, ar[0], ar[1], round(ar[2], 4), round(ar[3], 4), kind]); continue
     p = idx.get(fold(town))
     if not p: miss.append((name, town)); continue
     rows.append([name, p[0], p[3], round(p[5], 4), round(p[6], 4), kind])

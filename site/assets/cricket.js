@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 
 export const GROUNDS = [
   // R. Premadasa and the SSC are 4 km apart, inside the same forecast-model cell, so they share one row.
-  { name: "R. Premadasa & SSC", city: "Colombo", lat: 6.92, lon: 79.87 },
+  { name: "R. Premadasa & SSC", city: "Khettarama (Colombo 10) · SSC: Cinnamon Gardens (Colombo 7)", lat: 6.92, lon: 79.87 },
   { name: "Pallekele", city: "Kandy", lat: 7.2805, lon: 80.7228 },
   { name: "Galle International Stadium", city: "Galle", lat: 6.0279, lon: 80.2168 },
   { name: "Rangiri Dambulla", city: "Dambulla", lat: 7.8573, lon: 80.6513 },

@@ -49,8 +49,9 @@ def fold(t):
 
 
 ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mount lavinia", "mt lavinia": "mount lavinia",
-         "mt. lavinia": "mount lavinia", "mt.lavinia": "mount lavinia", "kollupitiya": "colombo", "kotahena": "colombo",
-         "borella": "colombo", "grandpass": "colombo", "mutwal": "colombo", "dematagoda": "colombo",
+         "mt. lavinia": "mount lavinia", "mt.lavinia": "mount lavinia", "kollupitiya": "colombo 3", "kotahena": "colombo 13",
+         "borella": "colombo 8", "grandpass": "colombo 14", "mutwal": "colombo 15", "dematagoda": "colombo 9",
+         "maradana": "colombo 10", "bambalapitiya": "colombo 4", "wellawatte": "colombo 6", "pettah": "colombo 11",
          "awissawella": "avissawella", "rathnapura": "ratnapura", "anuradapura": "anuradhapura", "troncomalee": "trincomalee",
          "vauniya": "vavuniya", "hambanthota": "hambantota", "ambalanthota": "ambalantota", "ebilipitiya": "embilipitiya",
          "malambe": "malabe", "benthota": "bentota", "mathugama": "matugama", "kotte": "sri jayawardenepura kotte",
@@ -58,6 +59,23 @@ ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mou
          "tissamaharamaya": "tissamaharama", "pelawatte": "pelwatta", "pelwatte": "pelwatta", "peellawatte": "pelwatta", "mahara": "kadawatha", "pothuvila": "payagala",
          "pothuwila": "payagala", "poothuwila": "payagala", "galahitiyawa": "ganemulla", "mulathiew": "mullaitivu", "thelippalei": "tellippalai", "thelippalai": "tellippalai"}
 
+
+
+# Colombo's postal numbers and the area each one is (shown as "Maradana (Colombo 10)").
+COLOMBO_NO = {1: "Fort", 2: "Slave Island", 3: "Kollupitiya", 4: "Bambalapitiya", 5: "Havelock Town", 6: "Wellawatte",
+              7: "Cinnamon Gardens", 8: "Borella", 9: "Dematagoda", 10: "Maradana", 11: "Pettah", 12: "Hulftsdorp",
+              13: "Kotahena", 14: "Grandpass", 15: "Mattakkuliya"}
+AREA_NO = {v: k for k, v in COLOMBO_NO.items()} | {"Mount Lavinia": None, "Mutwal": 15, "Maligawatte": 10, "Khettarama": 10}
+
+
+def colombo_area(allp, n):
+    """[display name, district, lat, lon] for Colombo n, from the place list (Colombo district first)."""
+    area = COLOMBO_NO[n]
+    for key in (area, f"Colombo {n}"):
+        c = [x for x in allp.get(fold(key), []) if x[3] == "colombo"] or allp.get(fold(key), [])
+        if c:
+            return [f"{area} (Colombo {n})", c[0][3], c[0][5], c[0][6]]
+    return None
 
 
 # Town names that exist in several districts: the district of the town the schools are in (checked by hand).
@@ -96,7 +114,11 @@ def clean(raw):
     name = re.sub(r"[\s,–—-]+$", "", name).strip()
     name = re.sub(r"\s+(e|[A-D])$", "", name)                         # stray letters: "Carey College e", "Ananda College B"
     town = re.sub(r"\b(BT\d|[A-D]\.?)$", "", town.strip()).strip(" ,.-–")
-    town = re.sub(r"\s+\d+$", "", town).strip()                          # "Colombo 07" -> "Colombo"
+    m = re.match(r"^(?:col(?:omb|ombo|oombo)?|coombo|colomb)\.?\s*0?(\d{1,2})\b", town, re.I)   # "Colombo 07", "Col 08", "COOMBO 14"
+    if m and 1 <= int(m.group(1)) <= 15:
+        town = f"Colombo {int(m.group(1))}"
+    else:
+        town = re.sub(r"\s+\d+$", "", town).strip()
     if name.isupper() or name.islower():
         name = re.sub(r"'S\b", "'s", name.title())
     name = " ".join(w[:1].upper() + w[1:] for w in name.split())          # "Royal college" -> "Royal College"
@@ -173,6 +195,9 @@ def main():
             if not cell or cell.lower() == "school":
                 continue
             name, town = clean(cell)
+            mn = re.fullmatch(r"colombo (\d{1,2})", ALIAS.get(town.lower().strip(), town).lower())
+            if mn and int(mn.group(1)) in COLOMBO_NO and (ar := colombo_area(allp, int(mn.group(1)))):
+                items.append([name, [[ar[0], "", "", ar[1], "", ar[2], ar[3], "c"]]]); continue
             pl = place(town, name)
             if not pl:
                 missing.append(cell); continue
@@ -196,6 +221,10 @@ def main():
             e = out.setdefault(key, {"n": name, "t": pl[0], "d": pl[3], "lat": round(pl[5], 4), "lon": round(pl[6], 4), "a": set()})
             e["a"].add(age); n += 1
         print(f"{p}: {n} schools", file=sys.stderr)
+    # A school listed both as plain "Colombo" and with its Colombo number: keep the numbered (exact) one.
+    exact = {k[0]: k for k, e in out.items() if "(Colombo " in e["t"]}
+    for k in [k for k, e in out.items() if e["t"] == "Colombo" and k[0] in exact]:
+        out[exact[k[0]]]["a"] |= out.pop(k)["a"]
     order = lambda a: (int(re.sub(r"\D", "", a)), a)
     rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
                    for e in out.values()), key=lambda r: r[0].lower())
