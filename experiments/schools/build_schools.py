@@ -81,6 +81,8 @@ def colombo_area(allp, n):
 # Colombo schools the lists give without a number, from people who know them (14–15 Dec 2026).
 COLOMBO_FIX = {"asokacolege": 10, 'royalinstitutecolege': 5}   # Royal Institute: the list says "Colombo", so its main Havelock Town campus
 
+TOWN_FIX = {'gatewaycolege': "Nawala"}   # Gateway College, Nawala
+
 # Town names that exist in several districts: the district of the town the schools are in (checked by hand).
 PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", "aluthgama": "kalutara", "alutgama": "kalutara",
     "ambalangoda": "galle", "ampitiya": "kandy", "ananthapuram": "kilinochchi", "aananthapuram": "kilinochchi", "asgiriya": "kandy",
@@ -198,6 +200,8 @@ def main():
             if not cell or cell.lower() == "school":
                 continue
             name, town = clean(cell)
+            if town.lower() in ("colombo", "") and fold(name) in TOWN_FIX:
+                town = TOWN_FIX[fold(name)]
             if town.lower() in ("colombo", "") and fold(name) in COLOMBO_FIX:
                 town = f"Colombo {COLOMBO_FIX[fold(name)]}"
             mn = re.fullmatch(r"colombo (\d{1,2})", ALIAS.get(town.lower().strip(), town).lower())
