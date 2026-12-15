@@ -24,7 +24,7 @@ jobs:
           case "$D" in 14) K="evening-before 1st ODI";; 17) K="evening-before 2nd ODI";; 19) K="evening-before 3rd ODI";;
             15|18|20) if [ "$H" -lt 10 ]; then K="match-day morning, before start (not the rule's evening-before)"; else K="after the start (not usable)"; fi;;
             *) K="${{ inputs.kind || 'manual' }}";; esac
-          [ "${{ github.event_name }}" = "workflow_dispatch" ] && K="${{ inputs.kind }}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.kind }}" ] && [ "${{ inputs.kind }}" != "manual" ]; then K="${{ inputs.kind }}"; fi
           python3 experiments/cricket_spotcheck/save_forecast.py "$K"
       - name: Commit
         run: |
