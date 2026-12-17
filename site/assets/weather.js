@@ -5,6 +5,7 @@ import { tr, addNames } from "./i18n.js?v=dev";
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
 import { bars } from "./charts.js?v=dev";
+import { satRain } from "./satrain.js?v=dev";
 import { riverStatus, RIVER_RULE } from "./rivers.js?v=dev";
 
 const OM = "https://api.open-meteo.com/v1/forecast";
@@ -233,7 +234,7 @@ function renderNow(place, f, ens) {
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div>${nowRisk(f)}</div>
+        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -248,6 +249,19 @@ function renderNow(place, f, ens) {
       <div class="muted small" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
       <span class="muted small">Ours is for ${ours.label}; see the Forecast checker tab for how each is tested.</span></div>` : ""}
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p>`;
+  // What the satellite sees right now near this place (EUMETSAT H SAF, as on the Live sky map).
+  const sid = place.lat + "," + place.lon;
+  $("wx-satrain").dataset.for = sid;
+  satRain(place.lat, place.lon).then(s => {
+    const el = $("wx-satrain");
+    if (!el || el.dataset.for !== sid || !s) return;
+    const at = s.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+    const mmTxt = v => v < 1 ? v.toFixed(1) : String(Math.round(v));
+    el.innerHTML = (s.near >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain near you</b>, up to about ${mmTxt(s.near)} mm/h within 10 km.</span>`
+      : s.area >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain nearby</b> (within 25 km), not over this spot.</span>`
+      : `<span>🛰️ Satellite (EUMETSAT, ${at}): no rain seen within 25 km.</span>`) +
+      ` <span class="muted">An estimate from space, not radar: light showers are often missed.</span>`;
+  });
 }
 
 // Today and tomorrow in four blocks. Rain chance: share of the 51 ECMWF ensemble runs with ≥ 1 mm in the block.
