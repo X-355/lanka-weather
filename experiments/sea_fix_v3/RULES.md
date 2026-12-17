@@ -1,6 +1,6 @@
 # Sea card fix, version 3: the Bay of Bengal (rules fixed in advance)
 
-Written 18 Dec 2026, about 00:55 Sri Lanka time, before the forecast-pressure data (`fetch_pressure.py`) had arrived.
+Written 18 Dec 2026, about 00:25 Sri Lanka time, before the forecast-pressure data (`fetch_pressure.py`) had arrived.
 Nothing below changes after. Builds on version 2 (`experiments/sea_fix_v2/`), whose clean test caught 86% of very
 windy days but with 63% false alarms (limit 60%).
 
