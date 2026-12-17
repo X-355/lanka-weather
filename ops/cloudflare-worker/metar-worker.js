@@ -6,7 +6,7 @@
 // and hands them to the site. No keys, no personal data.
 //
 // Set up (Cloudflare dashboard → Workers & Pages → Create → Worker → paste this → Deploy). Optional: a route on the
-// site's domain, e.g. lankaweather.lk/api/metar. Then put the Worker's URL in site/assets/weather.js (METAR_URL).
+// site's domain, e.g. lankaweather.lk/api/metar. Then put the Worker's URL in site/assets/satrain.js (METAR_URL).
 
 const STATIONS = "VCBI,VCCC,VCRI,VCCJ,VCCT,VCCB";   // Katunayake, Ratmalana, Mattala, Jaffna, Trincomalee, Batticaloa
 const SOURCE = `https://aviationweather.gov/api/data/metar?ids=${STATIONS}&format=json&hours=3`;

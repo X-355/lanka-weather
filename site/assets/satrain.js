@@ -59,7 +59,7 @@ export async function satRain(lat, lon) {
 
 // ---- Airport weather reports (METAR), through the site's Cloudflare Worker (ops/cloudflare-worker/metar-worker.js),
 // because aviationweather.gov can't be read straight from a web page. Real observations, every 30–60 minutes.
-export const METAR_URL = "";   // set to the Worker's address once it's deployed
+export const METAR_URL = "https://lankaweather-metar.chillfrog777.workers.dev/";   // Cloudflare Worker (ops/cloudflare-worker/metar-worker.js)
 const AIRPORTS = { VCBI: "Katunayake airport", VCCC: "Ratmalana airport", VCRI: "Mattala airport", VCCJ: "Jaffna airport",
   VCCT: "Trincomalee (China Bay) airport", VCCB: "Batticaloa airport" };
 // Present-weather codes → plain words, in reading order.
