@@ -1,0 +1,20 @@
+name: Experiment - where's good this week
+# Rules fixed first: experiments/good_days_test/RULES.md. Research only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: experiment-good-days, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: set -o pipefail; python3 experiments/good_days_test/good_days_test.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/experiments/good_days_test.json site/data/good_days_test.json; git diff --cached --quiet && exit 0
+          git commit -m "experiment: where's good this week"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
