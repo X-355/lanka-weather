@@ -1,0 +1,89 @@
+{
+ "rules": "experiments/sea_test/RULES.md",
+ "period": [
+  "2025-11-15",
+  "2026-12-10"
+ ],
+ "points": 14,
+ "leads": {
+  "1": {
+   "wave_height": {
+    "n": 5432,
+    "days": 388,
+    "mae_forecast_m": 0.228,
+    "mae_persistence_m": 0.127,
+    "difference": [
+     0.1,
+     0.09,
+     0.109
+    ],
+    "median_abs_error_m": 0.16,
+    "p90_abs_error_m": 0.52,
+    "passes": false
+   },
+   "rough_warnings": {
+    "rough_truth": 1975,
+    "hits": 1567,
+    "misses": 408,
+    "false_alarms": 265,
+    "hit_rate": 0.793,
+    "false_alarm_share": 0.145,
+    "csi_forecast": 0.7,
+    "csi_persistence": 0.753,
+    "difference": [
+     -0.053,
+     -0.077,
+     -0.03
+    ],
+    "passes": false
+   },
+   "dont_go_out": {
+    "hits": 123,
+    "misses": 238,
+    "false_alarms": 60
+   }
+  },
+  "2": {
+   "wave_height": {
+    "n": 5418,
+    "days": 387,
+    "mae_forecast_m": 0.237,
+    "mae_persistence_m": 0.2,
+    "difference": [
+     0.037,
+     0.021,
+     0.05
+    ],
+    "median_abs_error_m": 0.18,
+    "p90_abs_error_m": 0.54,
+    "passes": false
+   },
+   "rough_warnings": {
+    "rough_truth": 1972,
+    "hits": 1564,
+    "misses": 408,
+    "false_alarms": 264,
+    "hit_rate": 0.793,
+    "false_alarm_share": 0.144,
+    "csi_forecast": 0.699,
+    "csi_persistence": 0.66,
+    "difference": [
+     0.039,
+     0.014,
+     0.066
+    ],
+    "passes": true
+   },
+   "dont_go_out": {
+    "hits": 123,
+    "misses": 238,
+    "false_alarms": 70
+   }
+  }
+ },
+ "verdict": {
+  "wave_height": false,
+  "rough_warnings": false,
+  "card_passes": false
+ }
+}
