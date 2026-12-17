@@ -1,0 +1,302 @@
+{
+ "rules": "experiments/sea_fix/RULES.md",
+ "split": {
+  "tuning": [
+   "2025-11-15",
+   "2026-05-31"
+  ],
+  "test": [
+   "2026-06-01",
+   "2026-12-15"
+  ],
+  "fallback_used": true,
+  "tuning_default_days_by_point": {
+   "Arugam Bay": 0,
+   "Batticaloa": 0,
+   "Beruwala": 0,
+   "Chilaw": 0,
+   "Colombo": 0,
+   "Galle": 0,
+   "Hambantota": 0,
+   "Kalpitiya": 0,
+   "Mannar": 0,
+   "Matara": 0,
+   "Mullaitivu": 0,
+   "Negombo": 0,
+   "Point Pedro": 0,
+   "Trincomalee": 0
+  }
+ },
+ "leads": {
+  "1": {
+   "choice": {
+    "best_single_model": "default",
+    "source": "default",
+    "coverage": {
+     "default": 0.985,
+     "ecmwf_wam025": 0.91,
+     "meteofrance_wave": 0.985,
+     "ncep_gfswave025": 0.98
+    },
+    "tuning_mae_by_model": {
+     "default": 0.2135,
+     "ecmwf_wam025": 0.2591,
+     "meteofrance_wave": 0.2135,
+     "ncep_gfswave025": 0.5028
+    },
+    "tuning_mae_by_method": {
+     "A": 0.2135,
+     "B": 0.2135,
+     "C": 0.0972,
+     "D": 0.0875
+    },
+    "wave_method": "D",
+    "gust_method_by_point": {
+     "Arugam Bay": "F",
+     "Batticaloa": "F",
+     "Beruwala": "F",
+     "Chilaw": "F",
+     "Colombo": "F",
+     "Galle": "F",
+     "Hambantota": "F",
+     "Kalpitiya": "F",
+     "Mannar": "F",
+     "Matara": "F",
+     "Mullaitivu": "F",
+     "Negombo": "F",
+     "Point Pedro": "F",
+     "Trincomalee": "F"
+    }
+   },
+   "wave_height": {
+    "n": 2716,
+    "days": 194,
+    "mae_fixed_m": 0.116,
+    "mae_old_m": 0.242,
+    "mae_persistence_m": 0.129,
+    "difference_vs_persistence": [
+     -0.013,
+     -0.022,
+     -0.003
+    ],
+    "median_abs_error_m": 0.1,
+    "passes": true
+   },
+   "rough_warnings": {
+    "fixed": {
+     "events": 1398,
+     "hits": 1320,
+     "misses": 78,
+     "false_alarms": 305,
+     "hit_rate": 0.944,
+     "false_alarm_share": 0.188,
+     "csi": 0.775
+    },
+    "persistence": {
+     "events": 1398,
+     "hits": 1267,
+     "misses": 131,
+     "false_alarms": 130,
+     "hit_rate": 0.906,
+     "false_alarm_share": 0.093,
+     "csi": 0.829
+    },
+    "old_card": {
+     "events": 1398,
+     "hits": 1209,
+     "misses": 189,
+     "false_alarms": 167,
+     "hit_rate": 0.865,
+     "false_alarm_share": 0.121,
+     "csi": 0.773
+    },
+    "csi_difference_vs_persistence": [
+     -0.054,
+     -0.077,
+     -0.032
+    ],
+    "passes": false
+   },
+   "dont_go_out": {
+    "fixed": {
+     "events": 260,
+     "hits": 111,
+     "misses": 149,
+     "false_alarms": 72,
+     "hit_rate": 0.427,
+     "false_alarm_share": 0.393,
+     "csi": 0.334
+    },
+    "hit_rate_interval": [
+     0.369,
+     0.485
+    ],
+    "persistence": {
+     "events": 260,
+     "hits": 169,
+     "misses": 91,
+     "false_alarms": 92,
+     "hit_rate": 0.65,
+     "false_alarm_share": 0.352,
+     "csi": 0.48
+    },
+    "old_card": {
+     "events": 260,
+     "hits": 75,
+     "misses": 185,
+     "false_alarms": 55,
+     "hit_rate": 0.288,
+     "false_alarm_share": 0.423,
+     "csi": 0.238
+    },
+    "passes": false
+   }
+  },
+  "2": {
+   "choice": {
+    "best_single_model": "default",
+    "source": "default",
+    "coverage": {
+     "default": 0.98,
+     "ecmwf_wam025": 0.905,
+     "meteofrance_wave": 0.98,
+     "ncep_gfswave025": 0.975
+    },
+    "tuning_mae_by_model": {
+     "default": 0.2224,
+     "ecmwf_wam025": 0.264,
+     "meteofrance_wave": 0.2224,
+     "ncep_gfswave025": 0.5049
+    },
+    "tuning_mae_by_method": {
+     "A": 0.2224,
+     "B": 0.2224,
+     "C": 0.1009,
+     "D": 0.0926
+    },
+    "wave_method": "D",
+    "gust_method_by_point": {
+     "Arugam Bay": "F",
+     "Batticaloa": "F",
+     "Beruwala": "F",
+     "Chilaw": "F",
+     "Colombo": "F",
+     "Galle": "F",
+     "Hambantota": "F",
+     "Kalpitiya": "F",
+     "Mannar": "F",
+     "Matara": "F",
+     "Mullaitivu": "F",
+     "Negombo": "F",
+     "Point Pedro": "F",
+     "Trincomalee": "F"
+    }
+   },
+   "wave_height": {
+    "n": 2716,
+    "days": 194,
+    "mae_fixed_m": 0.116,
+    "mae_old_m": 0.252,
+    "mae_persistence_m": 0.203,
+    "difference_vs_persistence": [
+     -0.087,
+     -0.1,
+     -0.074
+    ],
+    "median_abs_error_m": 0.1,
+    "passes": true
+   },
+   "rough_warnings": {
+    "fixed": {
+     "events": 1398,
+     "hits": 1316,
+     "misses": 82,
+     "false_alarms": 317,
+     "hit_rate": 0.941,
+     "false_alarm_share": 0.194,
+     "csi": 0.767
+    },
+    "persistence": {
+     "events": 1398,
+     "hits": 1204,
+     "misses": 194,
+     "false_alarms": 199,
+     "hit_rate": 0.861,
+     "false_alarm_share": 0.142,
+     "csi": 0.754
+    },
+    "old_card": {
+     "events": 1398,
+     "hits": 1219,
+     "misses": 179,
+     "false_alarms": 185,
+     "hit_rate": 0.872,
+     "false_alarm_share": 0.132,
+     "csi": 0.77
+    },
+    "csi_difference_vs_persistence": [
+     0.013,
+     -0.011,
+     0.038
+    ],
+    "passes": true
+   },
+   "dont_go_out": {
+    "fixed": {
+     "events": 260,
+     "hits": 111,
+     "misses": 149,
+     "false_alarms": 85,
+     "hit_rate": 0.427,
+     "false_alarm_share": 0.434,
+     "csi": 0.322
+    },
+    "hit_rate_interval": [
+     0.367,
+     0.487
+    ],
+    "persistence": {
+     "events": 260,
+     "hits": 134,
+     "misses": 126,
+     "false_alarms": 129,
+     "hit_rate": 0.515,
+     "false_alarm_share": 0.49,
+     "csi": 0.344
+    },
+    "old_card": {
+     "events": 260,
+     "hits": 76,
+     "misses": 184,
+     "false_alarms": 58,
+     "hit_rate": 0.292,
+     "false_alarm_share": 0.433,
+     "csi": 0.239
+    },
+    "passes": false
+   }
+  }
+ },
+ "thresholds": {
+  "dont_go_out": {
+   "k": 0.97,
+   "waves_m": 2.42,
+   "gusts_kmh": 58.2,
+   "tuning_hit_rate": 0.762,
+   "tuning_events": 101
+  },
+  "take_care": {
+   "k": 0.98,
+   "waves_m": 1.47,
+   "gusts_kmh": 49.0,
+   "tuning_hit_rate": 0.82,
+   "tuning_events": 584
+  }
+ },
+ "verdict": {
+  "wave_height": true,
+  "rough_warnings": false,
+  "dont_go_out": false,
+  "card_switches": false
+ }
+}
