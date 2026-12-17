@@ -18,7 +18,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const cache = caches.default, key = new Request("https://metar.cache/lk");
     let hit = await cache.match(key);
-    if (hit) return new Response(hit.body, { headers: { ...Object.fromEntries(hit.headers), ...cors } });
+    if (hit) { const h = new Headers(hit.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v); return new Response(hit.body, { headers: h }); }
 
     const r = await fetch(SOURCE, { headers: { "User-Agent": "Sri Lanka Weather Lab (github.com/X-355/lanka-weather)" } });
     if (!r.ok) return new Response(JSON.stringify({ error: `source ${r.status}` }), { status: 502, headers: { ...cors, "Content-Type": "application/json" } });
