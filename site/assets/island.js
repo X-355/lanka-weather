@@ -102,7 +102,7 @@ function seaLevel(gust, wave) {
   if (gust == null && wave == null) return ["neutral", "–"];
   if ((gust ?? 0) >= 60 || (wave ?? 0) >= 2.5) return ["critical", "Don't go out"];
   if ((gust ?? 0) >= 50 || (wave ?? 0) >= 1.5) return ["warning", "Take care"];
-  return ["good", "Fine"];
+  return ["neutral", "No warning"];   // not "Fine": the test showed it misses most very rough days (experiments/sea_test)
 }
 async function renderSea() {
   const box = $("is-sea");
@@ -121,7 +121,7 @@ async function renderSea() {
     .filter(x => x.lvl[0] === "critical");
   box.innerHTML = (worst.length
       ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--critical)"><b>Rough sea expected:</b> ${[...new Set(worst.map(x => x.r.name))].join(", ")}. <span>Check the Department of Meteorology's sea area forecast before going out.</span></p>`
-      : `<p style="margin:0 0 10px">${badge("good", "No very rough sea")} expected around the coast in the next three days by this rule.</p>`) +
+      : `<p class="notice" style="margin:0 0 10px"><span>No "Don't go out" warning in this forecast for the next three days.</span> <b>But in testing it missed about 2 of every 3 very rough days, so a day without a warning is not a safe day.</b> <span>Check the Department of Meteorology's sea area forecast before going out.</span></p>`) +
     `<div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Coast</th>${dates.map((t, j) => `<th>${dayName(t, j)}</th>`).join("")}</tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td>${dates.map((_, j) => {
         const g = r.w.wind_gusts_10m_max[j], wv = r.m.wave_height_max?.[j], [l, t] = seaLevel(g, wv);
