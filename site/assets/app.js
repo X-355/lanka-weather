@@ -101,12 +101,11 @@ function setupTabs() {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncSwitch);
   $("theme").addEventListener("click", () => {
     document.documentElement.dataset.theme = isDark() ? "light" : "dark";
-    try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch {}
     syncSwitch();
     renderers[active]?.();
   });
 }
-try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+document.documentElement.dataset.theme = "light";   // always open in light mode (the switch still works for the visit)
 
 function townOptions(select, selected) {
   select.innerHTML = state.meta.towns.map(t => `<option value="${t.key}">${t.name}</option>`).join("");
