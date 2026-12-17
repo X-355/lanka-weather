@@ -1,0 +1,38 @@
+name: Experiment - sea card fix v2 (data)
+# Same download as experiment_sea_fix.yml, one coast point per job so it finishes well within GitHub's limits.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: experiment-sea-fix-v2, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        point: ["Kalpitiya", "Chilaw", "Negombo", "Colombo", "Beruwala", "Galle", "Matara", "Hambantota", "Arugam Bay", "Batticaloa", "Trincomalee", "Mullaitivu", "Point Pedro", "Mannar"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 experiments/sea_fix_v2/fetch_v2.py
+        env: { SEA_POINT: "${{ matrix.point }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: "seav2-${{ strategy.job-index }}", path: experiments/sea_fix_v2/data/ }
+  combine:
+    needs: fetch
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "seav2-*", merge-multiple: true }
+      - run: |
+          mkdir -p experiments/sea_fix_v2/data && cp parts/v2_daily_*.csv.gz parts/coverage_*.json experiments/sea_fix_v2/data/
+          python3 experiments/sea_fix_v2/fetch_v2.py combine | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/sea_fix_v2/data; git diff --cached --quiet && exit 0
+          git commit -m "experiment: sea card fix v2, day-by-day data"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
