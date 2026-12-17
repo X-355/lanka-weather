@@ -56,3 +56,36 @@ export async function satRain(lat, lon) {
     return { time, near, area };
   } catch { return null; }
 }
+
+// ---- Airport weather reports (METAR), through the site's Cloudflare Worker (ops/cloudflare-worker/metar-worker.js),
+// because aviationweather.gov can't be read straight from a web page. Real observations, every 30–60 minutes.
+export const METAR_URL = "";   // set to the Worker's address once it's deployed
+const AIRPORTS = { VCBI: "Katunayake airport", VCCC: "Ratmalana airport", VCRI: "Mattala airport", VCCJ: "Jaffna airport",
+  VCCT: "Trincomalee (China Bay) airport", VCCB: "Batticaloa airport" };
+// Present-weather codes → plain words, in reading order.
+const WX = [["TS", "thunderstorm"], ["SH", "showers"], ["FZ", ""], ["DZ", "drizzle"], ["RA", "rain"], ["BR", "mist"], ["FG", "fog"],
+  ["HZ", "haze"], ["FU", "smoke"], ["DU", "dust"], ["SQ", "squalls"]];
+function words(wx) {
+  const out = [];
+  for (const g of (wx || "").split(/\s+/).filter(Boolean)) {
+    const near = g.startsWith("VC"), heavy = g.startsWith("+"), light = g.startsWith("-");
+    const w = WX.filter(([c, t]) => t && g.includes(c)).map(([, t]) => t);
+    if (!w.length) continue;
+    out.push((heavy ? "heavy " : light ? "light " : "") + w.join(" with ") + (near ? " nearby" : ""));
+  }
+  return out;
+}
+const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.hypot(x, y) * R; };
+let metarCache = null;
+// → { name, dist, time: Date, words: [...] } for the nearest airport within 25 km reporting in the last 2 hours, else null.
+export async function airportNear(lat, lon) {
+  if (!METAR_URL) return null;
+  try {
+    if (!metarCache || Date.now() - metarCache.at > 5 * 60e3)
+      metarCache = { at: Date.now(), j: await fetch(METAR_URL, { signal: AbortSignal.timeout(12000) }).then(r => r.json()) };
+    const best = (metarCache.j.reports || []).map(m => ({ m, d: km(lat, lon, m.lat, m.lon) }))
+      .filter(x => x.d <= 25 && Date.now() - x.m.obsTime * 1000 < 2 * 3600e3).sort((a, b) => a.d - b.d)[0];
+    if (!best) return null;
+    return { name: AIRPORTS[best.m.id] || best.m.name, dist: Math.round(best.d), time: new Date(best.m.obsTime * 1000), words: words(best.m.wx) };
+  } catch { return null; }
+}

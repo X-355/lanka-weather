@@ -5,7 +5,7 @@ import { tr, addNames } from "./i18n.js?v=dev";
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
 import { bars } from "./charts.js?v=dev";
-import { satRain } from "./satrain.js?v=dev";
+import { satRain, airportNear } from "./satrain.js?v=dev";
 import { riverStatus, RIVER_RULE } from "./rivers.js?v=dev";
 
 const OM = "https://api.open-meteo.com/v1/forecast";
@@ -234,7 +234,7 @@ function renderNow(place, f, ens) {
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div></div>
+        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -252,6 +252,15 @@ function renderNow(place, f, ens) {
   // What the satellite sees right now near this place (EUMETSAT H SAF, as on the Live sky map).
   const sid = place.lat + "," + place.lon;
   $("wx-satrain").dataset.for = sid;
+  // A real observation, when an airport that reports the weather is within 25 km.
+  airportNear(place.lat, place.lon).then(a => {
+    const el = $("wx-airport");
+    if (!el || el.dataset.for === "x" || !a || $("wx-satrain")?.dataset.for !== sid) return;
+    const at = a.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+    el.innerHTML = `✈️ <span>${a.name}</span> (${a.dist} km), ${at}: ` +
+      (a.words.length ? a.words.map(w => `<b><span>${w}</span></b>`).join(", ") : `<span>no rain or storm reported</span>`) +
+      ` <span class="muted">A measured report from the airport.</span>`;
+  });
   satRain(place.lat, place.lon).then(s => {
     const el = $("wx-satrain");
     if (!el || el.dataset.for !== sid || !s) return;
