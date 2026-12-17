@@ -1,6 +1,6 @@
 # Fixing the "Sea for fishermen" card (rules fixed in advance)
 
-Written 17 Dec 2026, about 20:40 Sri Lanka time, **before** the day-by-day data in `data/` (downloaded by
+Written 17 Dec 2026, about 20:15 Sri Lanka time, **before** the day-by-day data in `data/` (downloaded by
 `fetch_sea_data.py`) had been opened or looked at. Nothing below changes after. The first test
 (`experiments/sea_test/RULES.md`, result in `reports/experiments/sea_test.json`) failed; this is the fix and its test.
 
