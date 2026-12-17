@@ -1144,7 +1144,7 @@ renderers.about = () => {
     ["Weather now, hourly and 7-day forecasts, UV, air quality, sun and moon", "Open-Meteo (ECMWF and other national weather services), Copernicus CAMS for air",
       tested("Professional forecasts, shown as they are", "neutral")],
     ["Farming week, where's good this week, sea for fishermen", "Simple rules on those forecasts, written on each card",
-      tested("Not tested: rules of thumb", "warning")],
+      tested("Tested: \"where's good\" rain call passed; the sea card did not pass; the farming week isn't tested yet", "warning")],
     ["Cricket weather: rain during play, dew, swing", "ECMWF's 51-run ensemble for rain in the playing hours; a simple dew rule and cloud and humidity from ECMWF IFS",
       tested("Not tested here yet: the rain chances are the ensemble's own, the dew and swing notes are rules of thumb", "warning")],
     ["Live sky", "Rain map: EUMETSAT's satellite rain estimate (H SAF), not radar; clouds: Meteosat pictures (EUMETSAT). The next 3 hours slide them along their recent motion",
