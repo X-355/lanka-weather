@@ -21,7 +21,7 @@ def _write(name: str, obj) -> None:
 def build() -> None:
     """Tropical cyclones near Sri Lanka from GDACS (which aggregates JTWC/NOAA/agency advisories). Best effort.
 
-    GDACS sometimes times out. Each run tries three times, waiting longer each time; if every try fails, the
+    GDACS sometimes times out or answers 400 for a minute or two. Each run tries three times, 30 s and 90 s apart; if every try fails, the
     last successful list is kept and marked with when it was last checked, instead of being wiped.
     """
     import time
@@ -40,7 +40,8 @@ def build() -> None:
         try:
             r = requests.get("https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH",
                              params={"eventlist": "TC", "fromdate": (today - timedelta(days=14)).isoformat(),
-                                     "todate": today.isoformat(), "alertlevel": "green;orange;red"}, timeout=timeout)
+                                     "todate": today.isoformat(), "alertlevel": "green;orange;red"}, timeout=timeout,
+                             headers={"User-Agent": "Sri Lanka Weather Lab (github.com/X-355/lanka-weather)", "Accept": "application/json"})
             r.raise_for_status()
             events = []
             for f in r.json().get("features", []):
@@ -62,7 +63,8 @@ def build() -> None:
         except Exception as e:  # never break a build over this
             last_err = e
             log.warning("GDACS cyclone fetch failed (try %d): %s", attempt + 1, e)
-            time.sleep(10 * (attempt + 1))
+            if attempt < 2:
+                time.sleep((30, 90)[attempt])   # GDACS hiccups (timeouts, stray 400s) usually pass within a minute or two
     prev = prev or {}
     last_ok = prev.get("last_ok_at") or (prev.get("fetched_at") if prev.get("ok") else None)
     _write("cyclones.json", {"fetched_at": now, "source": "GDACS", "ok": False, "error": str(last_err)[:200],
