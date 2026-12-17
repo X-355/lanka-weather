@@ -49,8 +49,10 @@ def series(base, keys, **p):
 
 
 def main():
+    import os
     OUT.mkdir(parents=True, exist_ok=True); rows = []; cover = {}
-    for name, la, lo in PTS:
+    pts = [p for p in PTS if p[0] in ("Sri Lanka (Colombo)", "Central Bay")] if os.environ.get("ONLY_GRADIENT") else PTS
+    for name, la, lo in pts:
         tz = dict(latitude=la, longitude=lo, timezone="Asia/Colombo")
         e = series("https://archive-api.open-meteo.com/v1/archive", ["pressure_msl"], **tz)["pressure_msl"]
         f = series("https://previous-runs-api.open-meteo.com/v1/forecast", ["pressure_msl_previous_day1", "pressure_msl_previous_day2"], **tz)
@@ -58,9 +60,10 @@ def main():
         for d in sorted(set(e) | set(f1)): rows.append([d, name, e.get(d), f1.get(d), f2.get(d)])
         cover[name] = {k: ([min(v), max(v), len(v)] if v else None) for k, v in [("era5", e), ("fc_d1", f1), ("fc_d2", f2)]}
         print(name, cover[name], file=sys.stderr)
-    with gzip.open(OUT / "pressure_daily.csv.gz", "wt", newline="") as fh:
+    tag = "_gradient" if os.environ.get("ONLY_GRADIENT") else ""
+    with gzip.open(OUT / f"pressure_daily{tag}.csv.gz", "wt", newline="") as fh:
         w = csv.writer(fh); w.writerow(["date", "point", "era5_mslp", "fc_mslp_d1", "fc_mslp_d2"]); w.writerows(rows)
-    (OUT / "coverage.json").write_text(json.dumps(cover, indent=1)); print(json.dumps(cover, indent=1))
+    (OUT / f"coverage{tag}.json").write_text(json.dumps(cover, indent=1)); print(json.dumps(cover, indent=1))
 
 
 if __name__ == "__main__":
