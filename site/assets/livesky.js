@@ -354,7 +354,7 @@ function grab(layer, time) {
 async function grabNow(layer, time) {
   const url = `${EUM}/wms?service=WMS&version=1.3.0&request=GetMap&layers=${layer}&styles=&format=image/png&transparent=true` +
     `&crs=EPSG:3857&bbox=${mx(NC.lon0)},${my(NC.lat0)},${mx(NC.lon1)},${my(NC.lat1)}&width=${NC.W}&height=${NC.H}&time=${iso(time)}`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  const r = await fetch(url, { signal: AbortSignal.timeout(60000) });   // EUMETSAT sometimes takes ~40 s a picture
   if (!r.ok) throw new Error(`EUMETSAT ${r.status}`);
   const bmp = await createImageBitmap(await r.blob());
   const c = document.createElement("canvas"); c.width = NC.W; c.height = NC.H;
@@ -518,7 +518,7 @@ async function rebuild(keepPlaying = true) {
       `. It can't see storms forming or fading, so it's drawn fainter further ahead.`) + " " +
       part(c ? `<b>Checked just now:</b> the same method, run an hour ago, predicted “now” with ${c.skill >= 0 ? `${Math.round(100 * c.skill)}% less error than assuming nothing moves` : `${Math.round(-100 * c.skill)}% more error than assuming nothing moves, so treat it with care today`}.`
          : "Not enough cloud to check it against the last hour.");
-  } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part("The satellite nowcast couldn't be made just now.");
+  } else if (ncInfo?.error) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part("The satellite nowcast couldn't be made just now: EUMETSAT's picture service is slow or busy. It tries again every 5 minutes.");
   else if (nowcast && rain === "imerg") ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part("No nowcast with NASA rain: its pictures are hours old.");
   if (future) ui.note.innerHTML += (ui.note.innerHTML ? " " : "") + part(`After ${ncInfo?.frames ? "the nowcast" : "“now”"}, the animation continues with a weather model's forecast rain for up to 12 hours (Open-Meteo, ~30 km grid). It shows rain only, because the model's cloud is too coarse to draw like a satellite picture, and it's less certain than the satellite frames before it.`);
   const nowIdx = frames.filter(f => !f.fc).length - 1;
@@ -542,7 +542,7 @@ function startLive() {
     if (document.hidden || location.hash.replace("#", "") !== "live" || rain === "imerg") return;
     try {
       const t = await eumTimes(BASES[base]?.layer || RAIN_EUM);
-      if (+t.at(-1) > lastObs) {
+      if (+t.at(-1) > lastObs || (nowcast && ncInfo?.error)) {   // also retry a nowcast that failed
         const playing = !!timer, wasLatest = frames[idx] && !frames[idx].fc && (!frames[idx + 1] || frames[idx + 1].fc);
         await rebuild(playing);
         if (!playing && !wasLatest) show(Math.min(idx, frames.length - 1));
