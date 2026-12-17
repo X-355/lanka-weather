@@ -1,6 +1,6 @@
 # Sea card fix, version 2 (rules fixed in advance)
 
-Written 17 Dec 2026, about 22:30 Sri Lanka time, before the new data below was downloaded. Nothing below changes after.
+Written 17 Dec 2026, about 22:15 Sri Lanka time, before the new data below was downloaded. Nothing below changes after.
 
 ## Why a version 2
 Version 1 (`experiments/sea_fix/`) failed its safety test: "Don't go out" caught 43% of very rough days (needed 70%).
