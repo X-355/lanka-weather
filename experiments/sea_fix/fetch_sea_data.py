@@ -64,12 +64,15 @@ def series(base, key_list, **p):
 
 
 def main():
+    import os
     OUT.mkdir(parents=True, exist_ok=True)
+    only = os.environ.get("SEA_POINT")   # one point per parallel job (the workflow's matrix); unset = all points
+    coast = [c for c in COAST if c[0] == only] if only else COAST
     cols = ["date", "point", "truth_wave", "truth_gust"]
     for m in WAVE_MODELS: cols += [f"wave_{m}_d1", f"wave_{m}_d2"]
     cols += ["gust_d1", "gust_d2"]
     rows, cover = [], {}
-    for name, la, lo in COAST:
+    for name, la, lo in coast:
         tz = dict(latitude=la, longitude=lo, timezone="Asia/Colombo")
         tw = series("https://marine-api.open-meteo.com/v1/marine", ["wave_height"], **tz, models="era5_ocean")["wave_height"]
         tg = series("https://archive-api.open-meteo.com/v1/archive", ["wind_gusts_10m"], **tz)["wind_gusts_10m"]
@@ -90,11 +93,27 @@ def main():
                        "gust_d1": ([min(g["wind_gusts_10m_previous_day1"]), max(g["wind_gusts_10m_previous_day1"])]
                                    if g["wind_gusts_10m_previous_day1"] else None)}
         print(name, len(rows), json.dumps(cover[name]), file=sys.stderr)
-    with gzip.open(OUT / "sea_daily.csv.gz", "wt", newline="") as f:
+    tag = "_" + only.replace(" ", "_") if only else ""
+    with gzip.open(OUT / f"sea_daily{tag}.csv.gz", "wt", newline="") as f:
         w = csv.writer(f); w.writerow(cols); w.writerows(rows)
+    (OUT / f"coverage{tag}.json").write_text(json.dumps({"period_asked": [START, END], "points": cover}, indent=1))
+    print(json.dumps(cover, indent=1))
+
+
+def combine():
+    """Join the per-point files from the parallel jobs into sea_daily.csv.gz and coverage.json."""
+    parts = sorted(OUT.glob("sea_daily_*.csv.gz")); header, rows, cover = None, [], {}
+    for p in parts:
+        with gzip.open(p, "rt") as f:
+            r = list(csv.reader(f)); header = r[0]; rows += r[1:]
+    for p in sorted(OUT.glob("coverage_*.json")):
+        cover.update(json.loads(p.read_text())["points"])
+    with gzip.open(OUT / "sea_daily.csv.gz", "wt", newline="") as f:
+        w = csv.writer(f); w.writerow(header); w.writerows(rows)
     (OUT / "coverage.json").write_text(json.dumps({"period_asked": [START, END], "points": cover}, indent=1))
-    print(json.dumps(cover["Colombo"], indent=1))
+    for p in parts + sorted(OUT.glob("coverage_*.json")): p.unlink()
+    print("combined", len(parts), "points,", len(rows), "rows")
 
 
 if __name__ == "__main__":
-    main()
+    combine() if sys.argv[1:] == ["combine"] else main()
