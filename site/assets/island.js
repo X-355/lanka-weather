@@ -82,7 +82,7 @@ async function renderGood() {
   const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
   box.innerHTML = `<p style="margin:0 0 10px"><span>Best this week:</span> <b>${best.slice(0, 4).join(", ")}</b> <span>(${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</span></p>
     <div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
-      <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "narrow" })}</span>`).join("")}</th>
+      <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: document.documentElement.lang === "en" ? "narrow" : "short" })}</span>`).join("")}</th>
       <th class="num">Sun a day</th><th class="num">Rain, week</th><th>Notes</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td><td class="muted">${r.area}</td><td class="num"><b>${r.good}</b>/7</td>
         <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td>
