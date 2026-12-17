@@ -1,0 +1,216 @@
+{
+ "rules": "experiments/sea_fix_v3/RULES.md",
+ "thresholds": {
+  "dont_go_out_gust_kmh": 56.4,
+  "take_care_gust_kmh": 47.0
+ },
+ "bay_gate_hpa": 3.8,
+ "gate_keeps_share_of_2024_catches": 0.785,
+ "gate_tuning_catches_ungated": 149,
+ "testA_2025_sw_monsoon": {
+  "test": [
+   "2025-06-01",
+   "2025-09-30"
+  ],
+  "leads": {
+   "1": {
+    "n": 1708,
+    "v3": {
+     "events": 194,
+     "hits": 136,
+     "misses": 58,
+     "false_alarms": 200,
+     "hit_rate": 0.701,
+     "false_alarm_share": 0.595,
+     "csi": 0.345
+    },
+    "hit_rate_interval": [
+     0.6,
+     0.787
+    ],
+    "v2_no_gate": {
+     "events": 194,
+     "hits": 167,
+     "misses": 27,
+     "false_alarms": 286,
+     "hit_rate": 0.861,
+     "false_alarm_share": 0.631,
+     "csi": 0.348
+    },
+    "old_card": {
+     "events": 194,
+     "hits": 33,
+     "misses": 161,
+     "false_alarms": 5,
+     "hit_rate": 0.17,
+     "false_alarm_share": 0.132,
+     "csi": 0.166
+    },
+    "like_yesterday": {
+     "events": 194,
+     "hits": 121,
+     "misses": 73,
+     "false_alarms": 77,
+     "hit_rate": 0.624,
+     "false_alarm_share": 0.389,
+     "csi": 0.446
+    },
+    "passes": true
+   },
+   "2": {
+    "n": 1708,
+    "v3": {
+     "events": 194,
+     "hits": 130,
+     "misses": 64,
+     "false_alarms": 218,
+     "hit_rate": 0.67,
+     "false_alarm_share": 0.626,
+     "csi": 0.316
+    },
+    "hit_rate_interval": [
+     0.57,
+     0.759
+    ],
+    "v2_no_gate": {
+     "events": 194,
+     "hits": 164,
+     "misses": 30,
+     "false_alarms": 293,
+     "hit_rate": 0.845,
+     "false_alarm_share": 0.641,
+     "csi": 0.337
+    },
+    "old_card": {
+     "events": 194,
+     "hits": 31,
+     "misses": 163,
+     "false_alarms": 7,
+     "hit_rate": 0.16,
+     "false_alarm_share": 0.184,
+     "csi": 0.154
+    },
+    "like_yesterday": {
+     "events": 194,
+     "hits": 102,
+     "misses": 92,
+     "false_alarms": 103,
+     "hit_rate": 0.526,
+     "false_alarm_share": 0.502,
+     "csi": 0.343
+    },
+    "passes": false
+   }
+  },
+  "passes": false
+ },
+ "testB_storm_season": {
+  "test": [
+   "2025-10-01",
+   "2026-01-31"
+  ],
+  "leads": {
+   "1": {
+    "n": 1722,
+    "watch": {
+     "events": 74,
+     "hits": 61,
+     "misses": 13,
+     "false_alarms": 178,
+     "hit_rate": 0.824,
+     "false_alarm_share": 0.745,
+     "csi": 0.242
+    },
+    "hit_rate_interval": [
+     0.677,
+     0.918
+    ],
+    "old_card": {
+     "events": 74,
+     "hits": 33,
+     "misses": 41,
+     "false_alarms": 0,
+     "hit_rate": 0.446,
+     "false_alarm_share": 0.0,
+     "csi": 0.446
+    },
+    "like_yesterday": {
+     "events": 74,
+     "hits": 47,
+     "misses": 27,
+     "false_alarms": 29,
+     "hit_rate": 0.635,
+     "false_alarm_share": 0.382,
+     "csi": 0.456
+    },
+    "east_north": {
+     "watch": {
+      "events": 25,
+      "hits": 14,
+      "misses": 11,
+      "false_alarms": 9,
+      "hit_rate": 0.56,
+      "false_alarm_share": 0.391,
+      "csi": 0.412
+     },
+     "hit_rate_interval": [
+      0.312,
+      0.783
+     ]
+    },
+    "passes": false
+   },
+   "2": {
+    "n": 1722,
+    "watch": {
+     "events": 74,
+     "hits": 52,
+     "misses": 22,
+     "false_alarms": 171,
+     "hit_rate": 0.703,
+     "false_alarm_share": 0.767,
+     "csi": 0.212
+    },
+    "hit_rate_interval": [
+     0.529,
+     0.831
+    ],
+    "old_card": {
+     "events": 74,
+     "hits": 26,
+     "misses": 48,
+     "false_alarms": 1,
+     "hit_rate": 0.351,
+     "false_alarm_share": 0.037,
+     "csi": 0.347
+    },
+    "like_yesterday": {
+     "events": 74,
+     "hits": 28,
+     "misses": 46,
+     "false_alarms": 51,
+     "hit_rate": 0.378,
+     "false_alarm_share": 0.646,
+     "csi": 0.224
+    },
+    "east_north": {
+     "watch": {
+      "events": 25,
+      "hits": 9,
+      "misses": 16,
+      "false_alarms": 5,
+      "hit_rate": 0.36,
+      "false_alarm_share": 0.357,
+      "csi": 0.3
+     },
+     "hit_rate_interval": [
+      0.114,
+      0.591
+     ]
+    },
+    "passes": false
+   }
+  },
+  "passes": false
+ }
+}
