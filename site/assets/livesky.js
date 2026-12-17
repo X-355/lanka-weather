@@ -621,6 +621,7 @@ async function buildMap() {
   map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: view === "rain" ? "auto" : "dark",
     attribution: ["Districts: MapSVG (CC BY 4.0)", "Open-Meteo"] });
   // Listen for "load" straight away: waiting for the outlines first could miss it.
+  window.__lwLiveMap = map;   // for checking the layers from the browser's console
   const loaded = whenLoaded(map);
   if (!districts) districts = await fetch("assets/districts.geojson").then(r => r.json());
   await loaded;
