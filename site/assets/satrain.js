@@ -86,6 +86,8 @@ export async function airportNear(lat, lon) {
     const best = (metarCache.j.reports || []).map(m => ({ m, d: km(lat, lon, m.lat, m.lon) }))
       .filter(x => x.d <= 25 && Date.now() - x.m.obsTime * 1000 < 2 * 3600e3).sort((a, b) => a.d - b.d)[0];
     if (!best) return null;
-    return { name: AIRPORTS[best.m.id] || best.m.name, dist: Math.round(best.d), time: new Date(best.m.obsTime * 1000), words: words(best.m.wx) };
+    // Some stations (Jaffna) send the visibility and weather groups as "////": they say nothing about rain, not "no rain".
+    const blank = /\sKT\s+(\S+\s+)?\/{4}\s/.test(best.m.raw || "") && !best.m.wx;
+    return { name: AIRPORTS[best.m.id] || best.m.name, dist: Math.round(best.d), time: new Date(best.m.obsTime * 1000), words: words(best.m.wx), blank };
   } catch { return null; }
 }

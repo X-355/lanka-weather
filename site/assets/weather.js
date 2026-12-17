@@ -258,7 +258,7 @@ function renderNow(place, f, ens) {
     if (!el || el.dataset.for === "x" || !a || $("wx-satrain")?.dataset.for !== sid) return;
     const at = a.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
     el.innerHTML = `✈️ <span>${a.name}</span> (${a.dist} km), ${at}: ` +
-      (a.words.length ? a.words.map(w => `<b><span>${w}</span></b>`).join(", ") : `<span>no rain or storm reported</span>`) +
+      (a.words.length ? a.words.map(w => `<b><span>${w}</span></b>`).join(", ") : a.blank ? `<span>this report leaves out rain and storms</span>` : `<span>no rain or storm reported</span>`) +
       `. <span class="muted">A measured report from the airport.</span>`;
   });
   satRain(place.lat, place.lon).then(s => {
