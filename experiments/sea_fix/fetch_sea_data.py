@@ -3,7 +3,7 @@
 For the 14 coastal points of the sea card: each Sri Lanka day's highest wave height and strongest gust, as forecast
 1 and 2 days ahead (Open-Meteo archived earlier runs: the card's default source, plus each wave model on its own where
 the archive has it), and the ERA5 reconstruction used as truth in experiments/sea_test. Goes back as far as the
-archive allows (asked from 2024-01-01), so a fix can be tuned on older months and tested on others.
+archive allows (its earlier-run wave forecasts begin about 17 Nov 2025), so a fix can be tuned on older months and tested on others.
 
 Writes experiments/sea_fix/data/sea_daily.csv.gz and a coverage note. Run by .github/workflows/experiment_sea_fix.yml.
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "experiments/sea_fix/data"
-START, END = "2024-01-01", "2026-12-15"
+START, END = "2025-11-01", "2026-12-15"   # the archive's earlier-run forecasts begin about 17 Nov 2025 (checked 17 Dec)
 COAST = [["Kalpitiya", 8.23, 79.62], ["Chilaw", 7.58, 79.70], ["Negombo", 7.21, 79.74], ["Colombo", 6.93, 79.75],
          ["Beruwala", 6.47, 79.88], ["Galle", 5.95, 80.20], ["Matara", 5.87, 80.55], ["Hambantota", 6.05, 81.15],
          ["Arugam Bay", 6.84, 81.93], ["Batticaloa", 7.72, 81.82], ["Trincomalee", 8.58, 81.33], ["Mullaitivu", 9.27, 80.95],
