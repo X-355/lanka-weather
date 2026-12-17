@@ -59,7 +59,7 @@ function addFrameLayer(source, max) {
   const id = `lw-f${seq++}`;
   map.addSource(id, source);
   map.addLayer({ id, type: "raster", source: id, paint: { "raster-opacity": 0, "raster-fade-duration": 0,
-    "raster-opacity-transition": { duration: view === "rain" ? 420 : 0, delay: 0 } } }, "lw-dist-fill");
+    "raster-opacity-transition": { duration: view === "rain" ? 120 : 0, delay: 0 } } }, "lw-dist-fill");   // short: a long cross-fade showed two frames at once
   liveIds.add(id);
   return { id, max };
 }
@@ -407,7 +407,7 @@ async function buildNowcast(times) {
   if (rain === "green") specs.push({ img: await grab(RAIN_EUM, t(-1)), mode: "rain", max: 1 });
   const out = [];
   for (let k = 1; k <= NC.STEPS; k++) {
-    const fade = 1 - (0.45 * k) / NC.STEPS;   // less certain further ahead: drawn fainter
+    const fade = 1 - (0.2 * k) / NC.STEPS;   // a little fainter further ahead (the NOWCAST label says it is a forecast); stronger fading looked like a second layer
     out.push({ t: new Date(+t(-1) + k * NC.MIN * 60e3), fc: "nc",
       layers: specs.map(sp => imageLayer(paint(advectRGBA(sp.img, NC.W, NC.H, f, k / per), sp.mode), sp.max * fade)) });
   }
@@ -621,7 +621,6 @@ async function buildMap() {
   map = await makeMap(ml, "ls-map", { bounds: [[78.2, 5.2], [83.2, 10.5]], minZoom: 4.5, maxZoom: 10, theme: view === "rain" ? "auto" : "dark",
     attribution: ["Districts: MapSVG (CC BY 4.0)", "Open-Meteo"] });
   // Listen for "load" straight away: waiting for the outlines first could miss it.
-  window.__lwLiveMap = map;   // for checking the layers from the browser's console
   const loaded = whenLoaded(map);
   if (!districts) districts = await fetch("assets/districts.geojson").then(r => r.json());
   await loaded;
