@@ -684,7 +684,7 @@ function drawTicks() {
 export async function renderLiveSky(appState) {
   state = appState;
   takeFocus();
-  const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
+  const lbl = document.getElementById("ls-tint-label"); if (lbl) { lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`; lbl.style.visibility = ""; }
   if (built) { if (map?.getSource?.("lw-dist")) { map.resize(); refreshDistricts(); if (focus?.fly) drawFocus(); } return; }   // still building: nothing to refresh yet
   built = true;
   ml = await loadMapLibre();

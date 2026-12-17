@@ -166,15 +166,15 @@
     <h1>Live sky</h1>
     <p class="lede">Clouds and rain over Sri Lanka from the Meteosat satellite over the Indian Ocean: the last three hours, updated every 15 minutes (each picture usually arrives about an hour after it's taken), then a satellite nowcast for the next 3 hours, then up to 12 hours from a forecast model. The page checks for new pictures every 5 minutes.</p>
     <div class="controls">
-      <label>View <div class="seg" id="ls-view">
-        <button data-v="rain" aria-pressed="true">Rain map</button><button data-v="sky" aria-pressed="false">Satellite clouds</button></div></label>
-      <label class="sky-only" hidden>Imagery <div class="seg" id="ls-base">
-        <button data-v="ir" aria-pressed="true">Clouds</button><button data-v="enhanced" aria-pressed="false">Storm tops</button><button data-v="natural" aria-pressed="false" title="Daytime only">True colour</button><button data-v="none" aria-pressed="false">Off</button></div></label>
-      <label class="sky-only" hidden>Rain <div class="seg" id="ls-rain">
-        <button data-v="eum" aria-pressed="false" title="EUMETSAT estimate, every 15 minutes">Satellite</button><button data-v="imerg" aria-pressed="false" title="NASA IMERG, published about 5 hours late">NASA (5 h late)</button><button data-v="none" aria-pressed="true">Off</button></div></label>
+      <div role="group" aria-labelledby="ls-view-lbl"><span id="ls-view-lbl">View</span> <div class="seg" id="ls-view">
+        <button data-v="rain" aria-pressed="true">Rain map</button><button data-v="sky" aria-pressed="false">Satellite clouds</button></div></div>
+      <div class="sky-only" hidden role="group" aria-labelledby="ls-base-lbl"><span id="ls-base-lbl">Imagery</span> <div class="seg" id="ls-base">
+        <button data-v="ir" aria-pressed="true">Clouds</button><button data-v="enhanced" aria-pressed="false">Storm tops</button><button data-v="natural" aria-pressed="false" title="Daytime only">True colour</button><button data-v="none" aria-pressed="false">Off</button></div></div>
+      <div class="sky-only" hidden role="group" aria-labelledby="ls-rain-lbl"><span id="ls-rain-lbl">Rain</span> <div class="seg" id="ls-rain">
+        <button data-v="eum" aria-pressed="false" title="EUMETSAT estimate, every 15 minutes">Satellite</button><button data-v="imerg" aria-pressed="false" title="NASA IMERG, published about 5 hours late">NASA (5 h late)</button><button data-v="none" aria-pressed="true">Off</button></div></div>
       <label class="check"><input type="checkbox" id="ls-nowcast" checked> Next 3 hours (satellite nowcast)</label>
       <label class="check"><input type="checkbox" id="ls-future" checked> Then up to 12 hours (forecast model)</label>
-      <label class="check"><input type="checkbox" id="ls-tint"><span id="ls-tint-label"> Shade districts by tomorrow's forecast</span></label>
+      <label class="check"><input type="checkbox" id="ls-tint"><span id="ls-tint-label" style="visibility:hidden"> Shade districts by the rain forecast for tomorrow</span></label>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
       <div id="ls-map" style="height:min(70vh,620px);background:var(--surface-2)"></div>

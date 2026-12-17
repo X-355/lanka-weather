@@ -1024,9 +1024,12 @@ renderers.heavy = () => {
     const v = h.bootstrap?.entries?.hybrid_30?.vs_ref, v20 = h.bootstrap?.entries?.hybrid_20?.vs_ref;
     if (!v) return "";
     const sig = r => r[0] > 0 ? "ahead" : r[1] < 0 ? "behind" : "level";
+    // The gap as the table shows it (CSI of the two rows), so the sentence and the table always agree.
+    const refKey = h.bootstrap?.ref || "ecmwf_50", E = h.entries || {};
+    const gap = E.hybrid_30?.csi != null && E[refKey]?.csi != null ? E.hybrid_30.csi - E[refKey].csi : v.csi_diff;
     const csi = sig(v.csi_diff_range);
     return `<p class="sub" style="margin:8px 0 0"><b>Is the hybrid better than ECMWF at heavy rain? ${csi === "ahead" ? "Yes, clearly." : csi === "behind" ? "No, it's behind." : "Not proven yet."}</b>
-      Warning at 30%, the hybrid's CSI is ${Math.abs(v.csi_diff).toFixed(3)} ${v.csi_diff >= 0 ? "higher" : "lower"} than ECMWF's ≥ 50 mm forecast; the 95% range of that gap is ${sgn3(v.csi_diff_range[0])} to ${sgn3(v.csi_diff_range[1])}${csi === "level" ? `, which includes zero: with only ${h.events} heavy-rain district-days, bunched into a few stormy days, call them level for now` : ", which is clear of zero"}.
+      Warning at 30%, the hybrid's CSI is ${Math.abs(gap).toFixed(3)} ${gap >= 0 ? "higher" : "lower"} than ECMWF's ≥ 50 mm forecast; the 95% range of that gap is ${sgn3(v.csi_diff_range[0])} to ${sgn3(v.csi_diff_range[1])}${csi === "level" ? `, which includes zero: with only ${h.events} heavy-rain district-days, bunched into a few stormy days, call them level for now` : ", which is clear of zero"}.
       ${v20 ? `Warning at 20%, the hybrid catches ${pct(Math.abs(v20.pod_diff))} ${v20.pod_diff >= 0 ? "more" : "fewer"} heavy days than ECMWF (range ${sgnPct(v20.pod_diff_range[0])} to ${sgnPct(v20.pod_diff_range[1])}${v20.pod_diff_range[0] > 0 ? ", a clear gain" : v20.pod_diff_range[1] < 0 ? ", a clear loss" : ", not a clear difference"}), with more false alarms.` : ""}</p>`;
   };
   if ($("hv-scorecard")) $("hv-scorecard").innerHTML = (HS || HM)
@@ -1055,7 +1058,7 @@ renderers.heavy = () => {
       fmt: v => v.toFixed(1), yTitle: "days / month", height: h,
     }), { base: 230, max: 520 });
     fitSoon();
-    $("hv-events").innerHTML = (townLine ? `<p class="sub">${townLine}</p>` : "") + `<p class="sub">Record day${since ? ` since ${since}` : " in the data"}: <b>${t.max.mm} mm</b> on ${fmtDate(t.max.date)}.</p>` + scoreTable(t.recent_events.slice(0, 10), [
+    $("hv-events").innerHTML = (townLine ? `<p class="sub">${townLine}</p>` : "") + `<p class="sub">Record day${since ? ` since ${since}` : " in the data"}: <b>${t.max.mm} mm</b> on ${fmtDate(t.max.date)}.</p>` + scoreTable([...t.recent_events].sort((a, b) => b.mm - a.mm).slice(0, 10), [   // wettest first, as the title says
       { label: "Date", get: r => fmtDate(r.date) }, { label: "Rainfall", num: true, get: r => r.mm + " mm" }]);
   }
 };
