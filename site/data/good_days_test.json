@@ -1,0 +1,41 @@
+{
+ "rules": "experiments/good_days_test/RULES.md",
+ "places": 16,
+ "groups": {
+  "1-3": {
+   "n": 50640,
+   "days": 1056,
+   "first": "2024-01-20",
+   "last": "2026-12-10",
+   "right_card": 0.789,
+   "right_calendar": 0.702,
+   "difference": [
+    0.087,
+    0.074,
+    0.1
+   ],
+   "called_good_really_good": 0.817,
+   "wet_days_caught": 0.603,
+   "passes": true
+  },
+  "4-7": {
+   "n": 67296,
+   "days": 1053,
+   "first": "2024-01-23",
+   "last": "2026-12-10",
+   "right_card": 0.745,
+   "right_calendar": 0.702,
+   "difference": [
+    0.043,
+    0.03,
+    0.056
+   ],
+   "called_good_really_good": 0.779,
+   "wet_days_caught": 0.512,
+   "passes": true
+  }
+ },
+ "verdict": {
+  "card_passes_rain": true
+ }
+}
