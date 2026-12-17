@@ -1,0 +1,301 @@
+{
+ "rules": "experiments/sea_fix_v2/RULES.md",
+ "test1_clean_2025_monsoon": {
+  "tuning": [
+   "2024-01-19",
+   "2025-05-31"
+  ],
+  "test": [
+   "2025-06-01",
+   "2025-09-30"
+  ],
+  "leads": {
+   "1": {
+    "n": 1708,
+    "days": 122,
+    "fixed": {
+     "events": 194,
+     "hits": 167,
+     "misses": 27,
+     "false_alarms": 286,
+     "hit_rate": 0.861,
+     "false_alarm_share": 0.631,
+     "csi": 0.348
+    },
+    "hit_rate_interval": [
+     0.812,
+     0.908
+    ],
+    "old_card": {
+     "events": 194,
+     "hits": 33,
+     "misses": 161,
+     "false_alarms": 5,
+     "hit_rate": 0.17,
+     "false_alarm_share": 0.132,
+     "csi": 0.166
+    },
+    "like_yesterday": {
+     "events": 194,
+     "hits": 121,
+     "misses": 73,
+     "false_alarms": 77,
+     "hit_rate": 0.624,
+     "false_alarm_share": 0.389,
+     "csi": 0.446
+    },
+    "passes": false
+   },
+   "2": {
+    "n": 1708,
+    "days": 122,
+    "fixed": {
+     "events": 194,
+     "hits": 164,
+     "misses": 30,
+     "false_alarms": 293,
+     "hit_rate": 0.845,
+     "false_alarm_share": 0.641,
+     "csi": 0.337
+    },
+    "hit_rate_interval": [
+     0.787,
+     0.894
+    ],
+    "old_card": {
+     "events": 194,
+     "hits": 31,
+     "misses": 163,
+     "false_alarms": 7,
+     "hit_rate": 0.16,
+     "false_alarm_share": 0.184,
+     "csi": 0.154
+    },
+    "like_yesterday": {
+     "events": 194,
+     "hits": 102,
+     "misses": 92,
+     "false_alarms": 103,
+     "hit_rate": 0.526,
+     "false_alarm_share": 0.502,
+     "csi": 0.343
+    },
+    "passes": false
+   }
+  },
+  "thresholds": {
+   "dont_go_out_k": 0.94,
+   "gust_kmh": 56.4,
+   "tuning_hit": 0.76,
+   "tuning_events": 342,
+   "take_care_k": 0.94,
+   "take_care_gust_kmh": 47.0
+  },
+  "passes": false
+ },
+ "test2_full_card_2026": {
+  "tuning_gusts": [
+   "2024-01-19",
+   "2026-05-31"
+  ],
+  "tuning_waves": [
+   "2025-11-15",
+   "2026-05-31"
+  ],
+  "test": [
+   "2026-06-01",
+   "2026-12-15"
+  ],
+  "leads": {
+   "1": {
+    "n": 2716,
+    "days": 194,
+    "wave_height": {
+     "mae_fixed_m": 0.118,
+     "mae_old_m": 0.242,
+     "mae_like_yesterday_m": 0.129,
+     "difference_vs_like_yesterday": [
+      -0.011,
+      -0.021,
+      -0.002
+     ],
+     "passes": true
+    },
+    "rough_warnings": {
+     "fixed": {
+      "events": 1398,
+      "hits": 1332,
+      "misses": 66,
+      "false_alarms": 295,
+      "hit_rate": 0.953,
+      "false_alarm_share": 0.181,
+      "csi": 0.787
+     },
+     "old_card": {
+      "events": 1398,
+      "hits": 1209,
+      "misses": 189,
+      "false_alarms": 167,
+      "hit_rate": 0.865,
+      "false_alarm_share": 0.121,
+      "csi": 0.773
+     },
+     "like_yesterday": {
+      "events": 1398,
+      "hits": 1267,
+      "misses": 131,
+      "false_alarms": 130,
+      "hit_rate": 0.906,
+      "false_alarm_share": 0.093,
+      "csi": 0.829
+     },
+     "csi_difference": [
+      -0.042,
+      -0.067,
+      -0.017
+     ],
+     "passes": false
+    },
+    "dont_go_out": {
+     "fixed": {
+      "events": 260,
+      "hits": 238,
+      "misses": 22,
+      "false_alarms": 339,
+      "hit_rate": 0.915,
+      "false_alarm_share": 0.588,
+      "csi": 0.397
+     },
+     "hit_rate_interval": [
+      0.871,
+      0.953
+     ],
+     "old_card": {
+      "events": 260,
+      "hits": 75,
+      "misses": 185,
+      "false_alarms": 55,
+      "hit_rate": 0.288,
+      "false_alarm_share": 0.423,
+      "csi": 0.238
+     },
+     "like_yesterday": {
+      "events": 260,
+      "hits": 169,
+      "misses": 91,
+      "false_alarms": 92,
+      "hit_rate": 0.65,
+      "false_alarm_share": 0.352,
+      "csi": 0.48
+     },
+     "passes": true
+    }
+   },
+   "2": {
+    "n": 2716,
+    "days": 194,
+    "wave_height": {
+     "mae_fixed_m": 0.116,
+     "mae_old_m": 0.252,
+     "mae_like_yesterday_m": 0.203,
+     "difference_vs_like_yesterday": [
+      -0.087,
+      -0.1,
+      -0.074
+     ],
+     "passes": true
+    },
+    "rough_warnings": {
+     "fixed": {
+      "events": 1398,
+      "hits": 1324,
+      "misses": 74,
+      "false_alarms": 318,
+      "hit_rate": 0.947,
+      "false_alarm_share": 0.194,
+      "csi": 0.772
+     },
+     "old_card": {
+      "events": 1398,
+      "hits": 1219,
+      "misses": 179,
+      "false_alarms": 185,
+      "hit_rate": 0.872,
+      "false_alarm_share": 0.132,
+      "csi": 0.77
+     },
+     "like_yesterday": {
+      "events": 1398,
+      "hits": 1204,
+      "misses": 194,
+      "false_alarms": 199,
+      "hit_rate": 0.861,
+      "false_alarm_share": 0.142,
+      "csi": 0.754
+     },
+     "csi_difference": [
+      0.018,
+      -0.007,
+      0.043
+     ],
+     "passes": true
+    },
+    "dont_go_out": {
+     "fixed": {
+      "events": 260,
+      "hits": 225,
+      "misses": 35,
+      "false_alarms": 365,
+      "hit_rate": 0.865,
+      "false_alarm_share": 0.619,
+      "csi": 0.36
+     },
+     "hit_rate_interval": [
+      0.81,
+      0.918
+     ],
+     "old_card": {
+      "events": 260,
+      "hits": 76,
+      "misses": 184,
+      "false_alarms": 58,
+      "hit_rate": 0.292,
+      "false_alarm_share": 0.433,
+      "csi": 0.239
+     },
+     "like_yesterday": {
+      "events": 260,
+      "hits": 134,
+      "misses": 126,
+      "false_alarms": 129,
+      "hit_rate": 0.515,
+      "false_alarm_share": 0.49,
+      "csi": 0.344
+     },
+     "passes": false
+    }
+   }
+  },
+  "thresholds": {
+   "dont_go_out": {
+    "gust_kmh": 55.2,
+    "wave_m": 2.5,
+    "k_gust": 0.92,
+    "k_wave": 1.0,
+    "tuning_hit_gust": 0.754,
+    "tuning_events_gust": 634,
+    "tuning_hit_wave": 0.84,
+    "tuning_events_wave": 50
+   },
+   "take_care": {
+    "gust_kmh": 46.5,
+    "wave_m": 1.5,
+    "k_gust": 0.93,
+    "k_wave": 1.0
+   }
+  },
+  "rough_passes": false,
+  "dont_go_out_passes": false
+ },
+ "card_switches": false
+}
