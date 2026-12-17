@@ -292,7 +292,7 @@ function runNote(f) {
   const e = R.ecmwf, a = f.archive_lead_h || [24, 30];
   const L = e?.lead_to_midday_h;
   const verdict = !e ? "" : L < a[0] - 3 ? "fresher than" : L > a[1] + 6 ? "older than" : L >= a[0] && L <= a[1] ? "within" : "close to";
-  return ` <span class="muted">Runs used: ECMWF ${fmtRun(e)}, GFS ${fmtRun(R.gfs)}, ICON ${fmtRun(R.icon)}.${e ? ` ECMWF's run started ${e.lead_to_midday_h} h before midday of the forecast day: ${verdict} the ${a[0]}–${a[1]} h of the day-ahead runs the hybrid was tested on.` : ""}</span>`;
+  return ` <span class="muted">Runs used: ECMWF ${fmtRun(e)}, GFS ${fmtRun(R.gfs)}, ICON ${fmtRun(R.icon)}.${e ? ` ECMWF's run started ${e.lead_to_midday_h} h before midday of the forecast day: ${verdict} the ${a[0]}–${a[1]} h of the day-ahead runs the hybrid was tested on.` : ""}</span> <span class="muted">AIFS and GEM are used too, but their run times aren't recorded yet.</span>`;
 }
 
 // Say plainly which method made tonight's numbers. Forecasts issued before the hybrid existed carry no method.
@@ -938,7 +938,7 @@ renderers.monsoon = () => {
   $("mo-kpis").innerHTML = `
     <div class="card kpi"><div class="label">${year} so far</div><div class="value">${Math.round(ytd).toLocaleString()} mm</div><div class="note">${normYtd ? Math.round(100 * ytd / normYtd) + "% of normal for " + ytdLabel : ""}</div></div>
     <div class="card kpi"><div class="label">Normal year</div><div class="value">${t.annual_normal.toLocaleString()} mm</div><div class="note">${b0}–${b1} average</div></div>
-    <div class="card kpi"><div class="label">${state.meta.seasons[moSeason].replace(/ \(.*/, "")} ${sp ? sp.year + " (partial)" : "normal"}</div><div class="value">${sp ? Math.round(sp.total) : Math.round(seasonNormal ?? 0)} mm</div><div class="note">${sp ? `${sp.days} of ${sp.of} days with final data; full-season normal ${Math.round(seasonNormal)} mm` : state.meta.seasons[moSeason]}</div></div>
+    <div class="card kpi"><div class="label">${state.meta.seasons[moSeason].replace(/ \(.*/, "")} ${sp ? (/Dec/.test(state.meta.seasons[moSeason]) ? `${sp.year - 1}–${String(sp.year).slice(2)}` : sp.year) + " (partial)" : "normal"}</div><div class="value">${sp ? Math.round(sp.total) : Math.round(seasonNormal ?? 0)} mm</div><div class="note">${sp ? `${sp.days} of ${sp.of} days with final data; full-season normal ${Math.round(seasonNormal)} mm` : state.meta.seasons[moSeason]}</div></div>
     <div class="card kpi"><div class="label">Final data through</div><div class="value" style="font-size:20px">${fmtDate(CL.last_day)}</div><div class="note">${CL.provisional_through ? `final; provisional through ${fmtDate(CL.provisional_through)}` : "ERA5 is published ~5 days late"}</div></div>`;
   $("mo-monthly-sub").textContent = `Grey bars are the ${b0}–${b1} average. Whiskers span the 10th–90th percentile of past years.${lastIsPartial ? ` ${MONTHS[lastMonth]} ${year} is incomplete.` : ""}` +
     (P.town ? ` ${P.name}'s own weather record starts in ${b0}, so its "normal" is the ${b0}–${b1} average, not the 30-year normal the districts use.${sharedNote(P)}` : "");
