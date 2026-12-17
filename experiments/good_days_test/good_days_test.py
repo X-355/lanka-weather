@@ -41,7 +41,11 @@ def main():
     for name, la, lo in PLACES:
         tz = dict(latitude=la, longitude=lo, timezone="Asia/Colombo")
         keys = ",".join(f"precipitation_previous_day{k}" for k in range(1, 8))
-        fc = get("https://previous-runs-api.open-meteo.com/v1/forecast", **tz, start_date=START, end_date=END, hourly=keys)["hourly"]
+        fc = {"time": []} | {f"precipitation_previous_day{k}": [] for k in range(1, 8)}
+        for a, b in [("2024-01-01", "2024-06-30"), ("2024-07-01", "2024-12-31"), ("2025-01-01", "2025-06-30"),
+                     ("2025-07-01", "2025-12-31"), ("2026-01-01", "2026-06-30"), ("2026-07-01", END)]:   # in pieces: big requests time out
+            part = get("https://previous-runs-api.open-meteo.com/v1/forecast", **tz, start_date=a, end_date=b, hourly=keys)["hourly"]
+            for k in fc: fc[k] += part.get(k, [None] * len(part["time"]))
         era = get("https://archive-api.open-meteo.com/v1/archive", **tz, start_date="2001-01-01", end_date=END, daily="precipitation_sum")["daily"]
         truth = {d: v for d, v in zip(era["time"], era["precipitation_sum"]) if v is not None}
         # calendar: share of good days in 2001-2023 within +-7 days of the same day of year

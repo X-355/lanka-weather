@@ -9,7 +9,7 @@ concurrency: { group: experiment-good-days, cancel-in-progress: false }
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - run: set -o pipefail; python3 experiments/good_days_test/good_days_test.py | tee -a "$GITHUB_STEP_SUMMARY"
