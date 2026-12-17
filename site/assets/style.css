@@ -427,3 +427,12 @@ details.explain li { margin: 6px 0; line-height: 1.5; }
 @media (max-width: 640px) { .rank-head { font-size: 10.5px; } }
 .ck-table tr.ck-mine td { background: var(--surface-2); }
 .linkish { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; text-decoration: underline; font: inherit; }
+
+/* Live sky: "See it on the map" pin from the Weather card */
+.lw-pin { position: relative; width: 14px; height: 14px; }
+.lw-pin-dot { position: absolute; inset: 0; border-radius: 50%; background: #1f6feb; border: 2.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.45); }
+.lw-pin-label { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); white-space: nowrap; background: var(--surface-1); color: var(--text-primary, inherit);
+  border: 1px solid var(--border); border-radius: 8px; padding: 5px 26px 5px 9px; font-size: 12px; line-height: 1.35; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.lw-pin-label > span { color: var(--text-secondary, #667); }
+.lw-pin-x { position: absolute; top: 2px; right: 4px; border: 0; background: none; font-size: 15px; line-height: 1; cursor: pointer; color: inherit; padding: 2px 4px; }
+@media (max-width: 600px) { .lw-pin-label { white-space: normal; width: 150px; } }

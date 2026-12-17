@@ -269,7 +269,12 @@ function renderNow(place, f, ens) {
     el.innerHTML = (s.near >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain near you</b>, up to about ${mmTxt(s.near)} mm/h within 10 km.</span>`
       : s.area >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain nearby</b> (within 25 km), not over this spot.</span>`
       : `<span>🛰️ Satellite (EUMETSAT, ${at}): no rain seen within 25 km.</span>`) +
-      ` <span class="muted">An estimate from space, not radar: light showers are often missed.</span>`;
+      ` <span class="muted">An estimate from space, not radar: light showers are often missed.</span>` +
+      ` <a href="#live" id="wx-satmap"><span>See it on the map</span> →</a>`;
+    // Hand the place to the Live sky tab: it zooms in and marks the 25 km the card checks.
+    $("wx-satmap")?.addEventListener("click", () => {
+      window.__lwFocus = { lat: place.lat, lon: place.lon, name: (place.name || "").split(" · ")[0] };
+    });
   });
 }
 

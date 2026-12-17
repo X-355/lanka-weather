@@ -569,7 +569,52 @@ function refreshDistricts() {
 
 // The map for the current view: the rain map follows the site's light/dark theme (light like a weather site's
 // rain map); the satellite view is always dark, because white clouds need a dark background to show up.
+// ---- "See it on the map" from the Weather tab's satellite line: a pin for the place and one soft ring showing the
+// 25 km the card checks, so anyone can see whether the rain is inside it. Only when you arrive from the card.
+let focus = null, focusMarker = null;
+function ring(lat, lon, km, n = 72) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (2 * Math.PI * i) / n;
+    pts.push([lon + (km / (111.32 * Math.cos(lat * Math.PI / 180))) * Math.sin(a), lat + (km / 110.57) * Math.cos(a)]);
+  }
+  return pts;
+}
+function clearFocus() {
+  focus = null; focusMarker?.remove(); focusMarker = null;
+  for (const id of ["lw-focus-fill", "lw-focus-line"]) if (map?.getLayer(id)) map.removeLayer(id);
+  if (map?.getSource("lw-focus")) map.removeSource("lw-focus");
+}
+function drawFocus() {
+  if (!map || !focus || !map.getSource("lw-dist")) return;
+  const { lat, lon, name } = focus, R = ring(lat, lon, 25);
+  const data = { type: "Feature", geometry: { type: "Polygon", coordinates: [R] }, properties: {} };
+  if (map.getSource("lw-focus")) map.getSource("lw-focus").setData(data);
+  else {
+    const dark = view === "sky";
+    map.addSource("lw-focus", { type: "geojson", data });
+    map.addLayer({ id: "lw-focus-fill", type: "fill", source: "lw-focus", paint: { "fill-color": dark ? "#ffffff" : "#1f6feb", "fill-opacity": 0.06 } });
+    map.addLayer({ id: "lw-focus-line", type: "line", source: "lw-focus", paint: { "line-color": dark ? "#ffffff" : "#1f6feb", "line-opacity": 0.8,
+      "line-width": 1.6, "line-dasharray": [2, 1.5] } });
+  }
+  focusMarker?.remove();
+  const el = document.createElement("div");
+  el.className = "lw-pin";
+  el.innerHTML = `<span class="lw-pin-dot"></span><span class="lw-pin-label"><b>${name || "Your place"}</b><br><span>Dashed ring: the 25 km the Weather card checks</span>
+    <button type="button" class="lw-pin-x" aria-label="Remove the pin">×</button></span>`;
+  el.querySelector(".lw-pin-x").addEventListener("click", e => { e.stopPropagation(); clearFocus(); });
+  focusMarker = new ml.Marker({ element: el, anchor: "center" }).setLngLat([lon, lat]).addTo(map);
+  if (focus.fly) {
+    focus.fly = false;
+    const xs = R.map(p => p[0]), ys = R.map(p => p[1]);
+    map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 40, maxZoom: 9.5, duration: 900 });
+  }
+}
+// The Weather tab leaves the place in window.__lwFocus; it's picked up each time this tab opens.
+function takeFocus() { const f = window.__lwFocus; if (f) { focus = { ...f, fly: true }; window.__lwFocus = null; } }
+
 async function buildMap() {
+  if (focusMarker) { focusMarker.remove(); focusMarker = null; }
   if (map) { [...liveIds].forEach(id => liveIds.delete(id)); map.remove(); map = null; }
   const el = document.getElementById("ls-map");
   el.classList.toggle("ls-rainview", view === "rain");
@@ -595,6 +640,7 @@ async function buildMap() {
   }
   tooltip(ml, map, "lw-dist-fill", f => f.properties.tip);
   refreshDistricts();
+  if (focus) { focus.fly = true; drawFocus(); }
 }
 
 function setView(v) {
@@ -637,8 +683,9 @@ function drawTicks() {
 
 export async function renderLiveSky(appState) {
   state = appState;
+  takeFocus();
   const lbl = document.getElementById("ls-tint-label"); if (lbl) lbl.textContent = ` Shade districts by the rain forecast for ${dayWord()}`;
-  if (built) { if (map?.getSource?.("lw-dist")) { map.resize(); refreshDistricts(); } return; }   // still building: nothing to refresh yet
+  if (built) { if (map?.getSource?.("lw-dist")) { map.resize(); refreshDistricts(); if (focus?.fly) drawFocus(); } return; }   // still building: nothing to refresh yet
   built = true;
   ml = await loadMapLibre();
   registerIR();
