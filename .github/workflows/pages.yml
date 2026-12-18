@@ -41,7 +41,7 @@ jobs:
           mkdir -p site/data/live
           for f in skygrid rivers reservoirs; do
             [ -s "site/data/live/$f.json" ] && continue
-            curl -fsS --max-time 30 "https://x-355.github.io/lanka-weather/data/live/$f.json" -o "site/data/live/$f.json" \
+            curl -fsSL --max-time 30 "https://www.lankaweatherlab.org/data/live/$f.json" -o "site/data/live/$f.json" \
               && echo "kept the previous $f.json" || { rm -f "site/data/live/$f.json"; echo "no $f.json this time"; }
           done
           ls -la site/data/live || true

@@ -10,7 +10,7 @@ a static HF Space).
 
 | | |
 |---|---|
-| Site | `https://x-355.github.io/lanka-weather/` |
+| Site | `https://www.lankaweatherlab.org/` (the old `x-355.github.io/lanka-weather/` link forwards there) |
 | Model | [`xi1514r/lanka-weather`](https://huggingface.co/xi1514r/lanka-weather) on Hugging Face |
 | Coverage | The 25 district capitals: Ampara, Anuradhapura, Badulla, Batticaloa, Colombo, Galle, Gampaha, Hambantota, Jaffna, Kalutara, Kandy, Kegalle, Kilinochchi, Kurunegala, Mannar, Matale, Matara, Monaragala, Mullaitivu, Nuwara Eliya, Polonnaruwa, Puttalam, Ratnapura, Trincomalee, Vavuniya |
 
