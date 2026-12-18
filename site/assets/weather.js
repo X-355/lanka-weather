@@ -292,10 +292,14 @@ function renderTimes(f, e) {
     const inBlock = t => { const x = hourOf(t, day); return x >= a && x < b; };
     const hrs = h.time.map((t, i) => [t, i]).filter(([t]) => inBlock(t)).map(([, i]) => i);
     const past = Date.parse(`${day}T00:00:00+05:30`) + b * 3600e3 <= now;   // block already over
-    const mm = hrs.reduce((s, i) => s + (h.precipitation[i] || 0), 0);
+    const mm = h.time.map((t, i) => [t, i]).filter(([t]) => { const x = hourOf(t, day); return x > a && x <= b; })
+      .reduce((s, [, i]) => s + (h.precipitation[i] || 0), 0);
     let p = null, mmE = null;
     if (members.length) {
-      const eh = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => inBlock(t)).map(([, i]) => i);
+      // Rain is stamped at the END of its hour ("sum of the preceding hour"): 07:00 holds 06:00–07:00, so a block a–b
+      // takes the stamps after a, up to and including b.
+      const inRainBlock = t => { const x = hourOf(t, day); return x > a && x <= b; };
+      const eh = e.hourly.time.map((t, i) => [t, i]).filter(([t]) => inRainBlock(t)).map(([, i]) => i);
       if (eh.length) {
         const sums = members.map(m => eh.reduce((s, i) => s + (e.hourly[m][i] || 0), 0));
         p = sums.filter(v => v >= 1).length / sums.length;

@@ -47,6 +47,13 @@ jobs:
       - id: m
         run: echo "has_model=$([ -f models/metadata.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
+      # Live record of the time-of-day and rain-during-play chances (experiments/blocks_record/RULES.md).
+      # Never allowed to stop tonight's forecast: it may fail or time out on its own.
+      - name: Save tomorrow's rain-by-time-of-day and rain-during-play chances
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python -m lankaweather.blocks_record
+
       - name: Commit
         run: |
           git config user.name "lanka-weather-bot"
