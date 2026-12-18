@@ -108,9 +108,10 @@ async function renderSea() {
   const box = $("is-sea");
   box.innerHTML = `<p class="muted small">Loading…</p>`;
   const lat = COAST.map(c => c[1]).join(","), lon = COAST.map(c => c[2]).join(",");
-  let W, M, WW = null;
+  let W, M, WW = null, WC = null;
   try {
     WW = await fetch("data/sea_wind_watch.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    WC = await fetch("data/sea_wave_corr.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
     [W, M] = await Promise.all([
       q(OM, { latitude: lat, longitude: lon, timezone: TZ, forecast_days: 3, daily: "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant" }),
       q(MARINE, { latitude: lat, longitude: lon, timezone: TZ, forecast_days: 3, daily: "wave_height_max" }),
@@ -139,8 +140,14 @@ async function renderSea() {
     });
   };
   rows.forEach(r => (r.watch = watch(r)));
+  // Wave heights corrected per place (experiments/sea_fix, method D: passed its test, error 0.12 m vs 0.24 m raw).
+  rows.forEach(r => (r.wv = dates.map((_, j) => {
+    const raw = r.m.wave_height_max?.[j];
+    const mp = WC?.maps?.[j === 0 ? "today" : j === 1 ? "d1" : "d2"]?.[r.name];
+    return raw == null || !mp ? raw : qm(mp, raw);
+  })));
   const watched = rows.filter(r => r.watch.some(Boolean));
-  const worst = rows.flatMap(r => dates.map((_, j) => ({ r, j, lvl: seaLevel(r.w.wind_gusts_10m_max[j], r.m.wave_height_max?.[j]) })))
+  const worst = rows.flatMap(r => dates.map((_, j) => ({ r, j, lvl: seaLevel(r.w.wind_gusts_10m_max[j], r.wv[j]) })))
     .filter(x => x.lvl[0] === "critical");
   const rec = WW?.record?.clean_2025_monsoon, tWatch = t("Strong wind watch");
   const watchHead = !WW ? "" : watched.length
@@ -151,12 +158,13 @@ async function renderSea() {
       : `<p class="notice" style="margin:0 0 10px"><span>No "Don't go out" warning in this forecast for the next three days.</span> <b>But in testing it missed about 2 of every 3 very rough days, so a day without a warning is not a safe day.</b> <span>Check the Department of Meteorology's sea area forecast before going out.</span></p>`) +
     `<div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Coast</th>${dates.map((t, j) => `<th>${dayName(t, j)}</th>`).join("")}</tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td>${dates.map((_, j) => {
-        const g = r.w.wind_gusts_10m_max[j], wv = r.m.wave_height_max?.[j], [l, t] = seaLevel(g, wv);
+        const g = r.w.wind_gusts_10m_max[j], wv = r.wv[j], [l, t] = seaLevel(g, wv);
         return `<td>${badge(l, t)}<div class="muted small">waves ${r1(wv)} m · gusts ${r0(g)} km/h</div>${r.watch?.[j] ? `<div class="small" style="color:var(--critical);font-weight:600">💨 <span>${tWatch}</span> <span class="small" style="font-weight:450">(≈ ${Math.round(r.watch[j])} km/h)</span></div>` : ""}</td>`; }).join("")}</tr>`).join("")}
     </tbody></table></div>
     <p class="muted small" style="margin:8px 0 0">${tr("sea_rule", `<b>Don't go out:</b> gusts of 60 km/h or more, or waves of 2.5 m or more. <b>Take care:</b> gusts of 50 km/h or more, or waves of 1.5 m or more. Our simple rule on Open-Meteo's wind and wave forecasts (a few km offshore), roughly matching the wind speeds at which the Department of Meteorology warns fishing communities; test result below. Storms can build within hours: <b>the Department of Meteorology's sea area forecasts and warnings are the official ones</b> (<a href="https://www.meteo.gov.lk">meteo.gov.lk</a>).`)}</p>
     <p class="small" style="margin:8px 0 0">${tr("sea_result", `<b>Checked against results (did not pass):</b> over a year at the 14 coast points (Nov 2025 – Dec 2026, rules fixed in advance), the wave forecasts were usually within 0.16 m but no better than simply assuming the sea stays like yesterday. "Take care" caught 8 in 10 rough days, but "Don't go out" caught only about 1 in 3 of the very rough days. <b>Always check the Department of Meteorology's warnings before going out.</b> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/sea_test/RULES.md" rel="noopener">details</a>)`)}</p>
     <p class="small" style="margin:8px 0 0">${tr("sea_fix_result", `<b>A fix was tested too (it didn't pass either):</b> on months it was never tuned on (June–December 2026), corrected wave forecasts were good (usually within 0.1 m, better than "like yesterday"), but "Don't go out" still caught only about 4 in 10 very rough days. Most misses are sudden strong wind gusts, above all in the southwest monsoon near Hambantota and Mannar. Next step: checking against measured winds from coastal weather stations.`)} (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/sea_fix/RESULT.md" rel="noopener">details</a>)</p>
+    ${WC ? `<p class="small" style="margin:8px 0 0">${tr("sea_wave_corr_note", `<b>🌊 Wave heights are corrected for each place (this part passed its test):</b> the raw forecast runs too low at some places (Trincomalee, Point Pedro, Negombo) and too high at others (Beruwala, Galle), so each place's forecast is adjusted to how the sea actually behaved there. Tested on June–December 2026, months it never saw: the average error halved, from 0.24 m to 0.12 m. The Department of Meteorology's figures are for whole sea areas and give the highest waves expected, so theirs can be a little higher.`)} (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/sea_fix/RESULT.md" rel="noopener">details</a>)</p>` : ""}
     ${rec ? `<p class="small" style="margin:8px 0 0">${tr("sea_watch_note", `<b>💨 Strong wind watch (experimental, did not pass its test):</b> a second, more cautious warning for strong gusts. It corrects each coast point's gust forecast with what the wind did in past monsoons (the figure in brackets is the corrected gust), and keeps warning while it is very windy today. Tested on the 2025 southwest monsoon, which it never saw: it caught <b>{caught}%</b> of very windy days (the warning above caught {old}%), but about <b>{fa} in 100</b> of its warnings were false alarms, more than the 60 we allowed in advance. Most of those ({rough}%) were still rough days, with gusts of 50 km/h or more; {calm}% were calm. Both are shown so you can judge for yourself.`, { caught: rec.caught_pct, old: rec.old_card_caught_pct, fa: rec.false_alarm_pct, rough: WW.record.false_alarms_still_rough_pct, caught2: WW.record.false_alarms_still_rough_pct, calm: WW.record.false_alarms_calm_pct })} (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/sea_fix_v2/RESULT.md" rel="noopener">details</a>)</p>` : ""}`;
 }
 
