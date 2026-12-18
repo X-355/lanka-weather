@@ -44,6 +44,21 @@ const COAST = [
 const q = (url, params) => fetch(`${url}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(25000) })
   .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => Array.isArray(j) ? j : [j]);
 
+// Quantile map (experiments/sea_fix): value x of the raw forecast -> the corrected value at the same rank.
+function qmapAt(mp, x) {
+  if (!mp || x == null) return x;
+  const f = mp.f, t = mp.t;
+  if (x <= f[0]) return t[0];
+  if (x >= f[100]) return t[100];
+  let i = 0; while (i < 99 && f[i + 1] <= x) i++;
+  const a = f[i], b = f[i + 1]; return t[i] + (b > a ? (x - a) / (b - a) : 0) * (t[i + 1] - t[i]);
+}
+// The nearest of the sea card's 14 coast points to a beach (its wave correction is used for that beach).
+const nearestCoast = (lat, lon) => COAST.reduce((best, c) => {
+  const d = (c[1] - lat) ** 2 + ((c[2] - lon) * Math.cos(lat * Math.PI / 180)) ** 2;
+  return !best || d < best.d ? { name: c[0], d } : best;
+}, null).name;
+
 // ---------------------------------------------------------------- where's good this week
 // A "good day": under 5 mm of rain (a short shower doesn't spoil a day). Beaches also need waves under 1.5 m to count as
 // good for swimming. Hill places: mornings with visibility under 1 km count as misty.
@@ -61,8 +76,9 @@ function mistyMornings(f) {
 async function renderGood() {
   const box = $("is-good");
   box.innerHTML = `<p class="muted small">Loading…</p>`;
-  let F, M;
+  let F, M, WC = null;
   try {
+    WC = await fetch("data/sea_wave_corr.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
     [F, M] = await Promise.all([
       q(OM, { latitude: PLACES.map(p => p.lat).join(","), longitude: PLACES.map(p => p.lon).join(","), timezone: TZ, forecast_days: 7,
         daily: "weather_code,precipitation_sum,precipitation_hours,sunshine_duration,temperature_2m_max", hourly: "visibility" }),
@@ -72,7 +88,14 @@ async function renderGood() {
   } catch (e) { box.innerHTML = `<p class="muted small">Couldn't load the week's forecast right now. Try again in a minute.</p>`; return; }
   let k = 0;
   const rows = PLACES.map((p, i) => {
-    const f = F[i], sea = p.sea && M ? M[k++] : null;
+    const f = F[i], raw = p.sea && M ? M[k++] : null;
+    // Beach waves corrected with the nearest coast point's tested correction (today, 1 day, 2+ days ahead).
+    let sea = raw;
+    if (raw && WC) {
+      const c = nearestCoast(p.sea[0], p.sea[1]);
+      sea = { ...raw, daily: { ...raw.daily, wave_height_max: (raw.daily.wave_height_max || []).map((v, j) =>
+        qmapAt(WC.maps[j === 0 ? "today" : j === 1 ? "d1" : "d2"]?.[c], v)) } };
+    }
     const days = f.daily.time.map((t, j) => goodDay(f, j, sea));
     return { ...p, f, sea, days, good: days.filter(d => d.good).length, sun: days.reduce((s, d) => s + d.sun, 0) / days.length,
              mm: days.reduce((s, d) => s + d.mm, 0), misty: p.hill ? mistyMornings(f) : 0 };
@@ -89,7 +112,7 @@ async function renderGood() {
         <td class="small">${[r.misty ? `misty mornings on ${r.misty} day${r.misty > 1 ? "s" : ""}` : "", r.sea && r.days.some(d => d.rough) ? "rough sea some days" : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("; ")}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="muted small" style="margin:8px 0 0">☀ good day: under 5 mm of rain, so at most a short shower (beaches: also waves under 1.5 m). ☂ rain. 🌊 dry but rough sea. Misty: a morning (06–09) with visibility under 1 km, which matters on hill-country roads. A simple rule on Open-Meteo's forecasts (ECMWF and other models), tested below; days 5–7 are much less certain than the first few. Broadly, the west and south coasts have their fine season from December to April, the east coast from May to September.</p>
-    <p class="small" style="margin:6px 0 0"><span><b>Checked against results:</b> over nearly 3 years at these 16 places (2024–2026, rules fixed in advance), the rain call was right on 79% of days 1–3 days ahead and 75% of days 4–7 days ahead, against 70% for the calendar alone, so it passed. Days it called good were really dry 82% of the time (1–3 days ahead). The beach wave part uses the sea forecast, which did not pass its own test (see the sea card).</span> <a href="https://github.com/X-355/lanka-weather/blob/main/experiments/good_days_test/RULES.md" rel="noopener">Details</a></p>`;
+    <p class="small" style="margin:6px 0 0"><span><b>Checked against results:</b> over nearly 3 years at these 16 places (2024–2026, rules fixed in advance), the rain call was right on 79% of days 1–3 days ahead and 75% of days 4–7 days ahead, against 70% for the calendar alone, so it passed. Days it called good were really dry 82% of the time (1–3 days ahead). Beach waves are corrected per place with the sea card's wave correction, which passed its test for 1–2 days ahead; days 3–7 use the 2-day correction (not tested that far ahead). </span> <a href="https://github.com/X-355/lanka-weather/blob/main/experiments/good_days_test/RULES.md" rel="noopener">Details</a></p>`;
 }
 
 // ---------------------------------------------------------------- sea for fishermen
