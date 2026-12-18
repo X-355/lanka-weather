@@ -1,6 +1,6 @@
 # Live record: rain by time of day and rain during play (rules fixed in advance)
 
-Written 18 Dec 2026, about 10:20 Sri Lanka time, before any forecast was saved. Nothing below changes after.
+Written 18 Dec 2026, about 10:05 Sri Lanka time, before any forecast was saved. Nothing below changes after.
 
 ## What is tested
 Two cards show the same kind of number, the share of ECMWF's 51 ensemble runs with **at least 1 mm** of rain in a time
