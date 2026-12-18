@@ -1,6 +1,6 @@
 # Sea card fix, version 4: one correction per monsoon, and the monsoon jet (rules fixed in advance)
 
-Written 18 Dec 2026, about 09:20 Sri Lanka time, before the 850 hPa wind data (`fetch_jet.py`) was downloaded. Nothing
+Written 18 Dec 2026, about 09:10 Sri Lanka time, before the 850 hPa wind data (`fetch_jet.py`) was downloaded. Nothing
 below changes after. Builds on versions 2 and 3 (`experiments/sea_fix_v2/`, `experiments/sea_fix_v3/`).
 
 ## The ideas (the site owner's, 17–18 Dec)
