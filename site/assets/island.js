@@ -65,7 +65,8 @@ const nearestCoast = (lat, lon) => COAST.reduce((best, c) => {
 function goodDay(f, i, sea) {
   const d = f.daily, wet = (d.precipitation_sum[i] ?? 0) >= 5;
   const rough = sea && (sea.daily.wave_height_max?.[i] ?? 0) >= 1.5;
-  return { wet, rough, good: !wet && !rough, sun: (d.sunshine_duration?.[i] ?? 0) / 3600, mm: d.precipitation_sum[i] ?? 0 };
+  return { wet, rough, good: !wet && !rough, sun: (d.sunshine_duration?.[i] ?? 0) / 3600, mm: d.precipitation_sum[i] ?? 0,
+           wave: sea ? sea.daily.wave_height_max?.[i] ?? null : null };
 }
 function mistyMornings(f) {
   const h = f.hourly; if (!h?.visibility) return 0;
@@ -98,17 +99,18 @@ async function renderGood() {
     }
     const days = f.daily.time.map((t, j) => goodDay(f, j, sea));
     return { ...p, f, sea, days, good: days.filter(d => d.good).length, sun: days.reduce((s, d) => s + d.sun, 0) / days.length,
-             mm: days.reduce((s, d) => s + d.mm, 0), misty: p.hill ? mistyMornings(f) : 0 };
+             mm: days.reduce((s, d) => s + d.mm, 0), misty: p.hill ? mistyMornings(f) : 0,
+             wmax: sea ? Math.max(...days.map(d => d.wave ?? 0)) : null };
   }).sort((a, b) => b.good - a.good || b.sun - a.sun);
   const dates = F[0].daily.time;
-  const chip = d => `<span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span>`;
+  const chip = d => `<span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}${d.wave != null ? ` · waves ${r1(d.wave)} m` : ""}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span>`;
   const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
   box.innerHTML = `<p style="margin:0 0 10px"><span>Best this week:</span> <b>${best.slice(0, 4).join(", ")}</b> <span>(${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</span></p>
     <div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
       <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: document.documentElement.lang === "en" ? "narrow" : "short" })}</span>`).join("")}</th>
-      <th class="num">Sun a day</th><th class="num">Rain, week</th><th>Notes</th></tr></thead><tbody>
+      <th class="num">Sun a day</th><th class="num">Rain, week</th><th class="num" title="Highest corrected wave height over the week (beaches only)">Waves, max</th><th>Notes</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td><td class="muted">${r.area}</td><td class="num"><b>${r.good}</b>/7</td>
-        <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td>
+        <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td><td class="num">${r.wmax != null ? `<span style="${r.wmax >= 1.5 ? "color:var(--serious);font-weight:600" : ""}">${r1(r.wmax)} m</span>` : `<span class="muted">–</span>`}</td>
         <td class="small">${[r.misty ? `misty mornings on ${r.misty} day${r.misty > 1 ? "s" : ""}` : "", r.sea && r.days.some(d => d.rough) ? "rough sea some days" : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("; ")}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="muted small" style="margin:8px 0 0">☀ good day: under 5 mm of rain, so at most a short shower (beaches: also waves under 1.5 m). ☂ rain. 🌊 dry but rough sea. Misty: a morning (06–09) with visibility under 1 km, which matters on hill-country roads. A simple rule on Open-Meteo's forecasts (ECMWF and other models), tested below; days 5–7 are much less certain than the first few. Broadly, the west and south coasts have their fine season from December to April, the east coast from May to September.</p>
