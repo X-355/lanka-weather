@@ -1,0 +1,19 @@
+name: Experiment - sea card fix v4 (jet data)
+# Bay of Bengal pressure, saved day by day. No scoring, no site changes. Research only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: experiment-sea-fix-v4, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: set -o pipefail; python3 experiments/sea_fix_v4/fetch_jet.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/sea_fix_v4/data; git diff --cached --quiet && exit 0
+          git commit -m "experiment: sea card fix v4, jet data"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
