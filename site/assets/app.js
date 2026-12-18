@@ -1142,13 +1142,15 @@ renderers.about = () => {
     ["How wet the ground already is (landslide watch)", "Soil water at three depths down to 1 m from ERA5, compared with its record; for the top two layers, brought up to today with the change ECMWF's forecast model shows; and rain over the last and next few days",
       tested("Tested against real landslide records (Disaster Management Centre and NASA) with rules fixed in advance: it didn't add to rain alone, so it's shown as information, not as a chance", "warning")],
     ["Rain and lightning by time of day", "ECMWF's 51-run ensemble forecast; lightning from the forecast's thunderstorm signal",
-      tested("Not tested by us: there's no free lightning record over Sri Lanka to check it against", "warning")],
+      tested(tr("about_blocks_status", "Rain: a live record started on 18 December 2026 with rules fixed in advance; the first verdict is due from March 2027. Lightning: not tested, because there's no free lightning record over Sri Lanka to check it against"), "warning")],
     ["Weather now, hourly and 7-day forecasts, UV, air quality, sun and moon", "Open-Meteo (ECMWF and other national weather services), Copernicus CAMS for air",
       tested("Professional forecasts, shown as they are", "neutral")],
+    [tr("about_airport_what", "Airport weather reports (Weather tab)"), tr("about_airport_src", "Reports (METAR) from Sri Lanka's airports, via NOAA's Aviation Weather Center"),
+      tested(tr("about_airport_status", "Measured reports, shown as they are"), "neutral")],
     ["Farming week, where's good this week, sea for fishermen", "Simple rules on those forecasts, written on each card",
-      tested("Tested: \"where's good\" rain call passed; the sea card did not pass; the farming week isn't tested yet", "warning")],
-    ["Cricket weather: rain during play, dew, swing", "ECMWF's 51-run ensemble for rain in the playing hours; a simple dew rule and cloud and humidity from ECMWF IFS",
-      tested("Not tested here yet: the rain chances are the ensemble's own, the dew and swing notes are rules of thumb", "warning")],
+      tested(tr("about_cards_status", "Tested: the \"where's good\" rain call passed; the corrected wave heights passed; the sea warnings did not pass (the Strong wind watch is experimental); the farming week isn't tested yet"), "warning")],
+    ["Cricket weather: rain during play, dew, swing", tr("about_cricket_src", "ECMWF's 51-run ensemble for rain in the playing hours; a simple dew rule and cloud and humidity from ECMWF IFS; past match results from Cricsheet"),
+      tested(tr("about_cricket_status", "Rain during play: a live record started on 18 December 2026, first verdict from March 2027. Dew: checked on 305 T20s in Sri Lanka, dew-prone evenings didn't help the side batting second. The swing notes are rules of thumb, not tested"), "warning")],
     ["Live sky", "Rain map: EUMETSAT's satellite rain estimate (H SAF), not radar; clouds: Meteosat pictures (EUMETSAT). The next 3 hours slide them along their recent motion",
       tested("The 3-hour nowcast is checked each time the page loads, against assuming nothing moves", "good")],
     ["Rivers & reservoirs", "Copernicus GloFAS river-flow model; rain over each reservoir's catchment",
@@ -1190,8 +1192,8 @@ renderers.about = () => {
   <p><b>A known risk.</b> For the nightly forecast, the last 45 days of weather come from a live forecast service, because ERA5 is published about 5 days late. The two differ a little, and the nightly record measures what that costs. Checked on 250 saved forecasts (28 Nov to 7 Dec 2026) replayed with ERA5 inputs: the published chance moved by 2 points on average, and the live forecasts scored no worse against NASA's satellite rain.</p>
 
   <h2>Limits</h2>
-  <p>A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested here. And this is a research project, not a weather service.</p>
-  <p>The Sinhala and Tamil versions were translated by us and are being checked by native speakers. Names of towns, rivers and places are still in English. If anything reads wrong, use the link at the top of the page.</p>
+  <p>${tr("about_limits", "A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested yet (their live record started on 18 December 2026). And this is a research project, not a weather service.")}</p>
+  <p>${tr("about_lang", "The Sinhala and Tamil versions were translated by us and are being checked by native speakers. Some names of towns, rivers and places are still in English. If anything reads wrong, use the link at the top of the page.")}</p>
   <p class="muted small">Full evaluation report: <a href="data/REPORT.md">REPORT.md</a> · the models on Hugging Face: <a href="https://huggingface.co/xi1514r/lanka-weather">xi1514r/lanka-weather</a> · code: <a href="https://github.com/X-355/lanka-weather">github.com/X-355/lanka-weather</a></p>`;
 };
 
@@ -1213,6 +1215,8 @@ renderers.about = () => {
   if (!meta) { $("fc-lede").textContent = "Site data has not been built yet."; return; }
   Object.assign(state, { meta, forecast, metrics, backtest: null, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
+  const fm = $("foot-more");
+  if (fm) fm.innerHTML = tr("foot_more", `More data: forecast models ECMWF (IFS and AIFS, CC BY 4.0), NOAA GFS, DWD ICON and ECCC GEM, via Open-Meteo · Sea: Open-Meteo Marine · Airport reports: <a href="https://aviationweather.gov" rel="noopener">NOAA Aviation Weather Center</a> · Rain checks: NASA GPM IMERG, <a href="https://www.chc.ucsb.edu/data/chirps" rel="noopener">CHIRPS</a> (Climate Hazards Center), NOAA rain gauges (GHCN, GSOD) · Landslide records: Disaster Management Centre, NASA Global Landslide Catalog · District map: <a href="https://mapsvg.com/maps/sri-lanka" rel="noopener">MapSVG</a> (CC BY 4.0) · Cricket results: <a href="https://cricsheet.org" rel="noopener">Cricsheet</a> (ODC-BY)`);
   $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString((window.LOC || "en-GB"))}` : "";
   lazyBacktest(); setupMonsoon(); setupHeavy();
   if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
