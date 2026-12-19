@@ -1,0 +1,102 @@
+{
+ "rules": "experiments/sea_fix_v5/RULES.md",
+ "mjo_available": false,
+ "mjo_period": null,
+ "tests": {
+  "A": {
+   "tuning": [
+    "2024-01-19",
+    "2025-05-31"
+   ],
+   "test": [
+    "2025-06-01",
+    "2025-09-30"
+   ],
+   "stations": {
+    "Colombo": {
+     "source": "gsod",
+     "station": "43467099999",
+     "name": "COLOMBO RATMALANA, CE",
+     "km": 19.2,
+     "tuning_coverage": 0.715
+    },
+    "Hambantota": {
+     "source": "metar",
+     "station": "VCRI",
+     "name": "VCRI",
+     "km": 26.2,
+     "tuning_coverage": 0.994
+    },
+    "Negombo": {
+     "source": "metar",
+     "station": "VCBI",
+     "name": "VCBI",
+     "km": 16.2,
+     "tuning_coverage": 1.0
+    }
+   },
+   "points_without_station": [
+    "Arugam Bay",
+    "Batticaloa",
+    "Beruwala",
+    "Chilaw",
+    "Galle",
+    "Kalpitiya",
+    "Mannar",
+    "Matara",
+    "Mullaitivu",
+    "Point Pedro",
+    "Trincomalee"
+   ],
+   "verdict": "not enough measured data"
+  },
+  "B": {
+   "tuning": [
+    "2024-01-19",
+    "2025-09-30"
+   ],
+   "test": [
+    "2025-10-01",
+    "2026-01-31"
+   ],
+   "stations": {
+    "Colombo": {
+     "source": "gsod",
+     "station": "43467099999",
+     "name": "COLOMBO RATMALANA, CE",
+     "km": 19.2,
+     "tuning_coverage": 0.712
+    },
+    "Hambantota": {
+     "source": "metar",
+     "station": "VCRI",
+     "name": "VCRI",
+     "km": 26.2,
+     "tuning_coverage": 0.995
+    },
+    "Negombo": {
+     "source": "metar",
+     "station": "VCBI",
+     "name": "VCBI",
+     "km": 16.2,
+     "tuning_coverage": 1.0
+    }
+   },
+   "points_without_station": [
+    "Arugam Bay",
+    "Batticaloa",
+    "Beruwala",
+    "Chilaw",
+    "Galle",
+    "Kalpitiya",
+    "Mannar",
+    "Matara",
+    "Mullaitivu",
+    "Point Pedro",
+    "Trincomalee"
+   ],
+   "verdict": "not enough measured data"
+  }
+ },
+ "verdict": "not enough measured data"
+}
