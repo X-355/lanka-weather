@@ -1,6 +1,6 @@
 // Weather tab: the full picture for any district capital, town, or the visitor's own location.
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { tr, addNames } from "./i18n.js?v=dev";
+import { tr, t, addNames } from "./i18n.js?v=dev";
 // Everything is fetched live in the browser from free, keyless services, and each card names its source:
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
@@ -185,6 +185,11 @@ async function load(place) {
     q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 }),
   ]);
   if (current !== place) return;  // the visitor picked another place meanwhile
+  // Start every box at today's Sri Lankan date: just after midnight the service has been seen to answer with a
+  // list that still begins on yesterday, and the boxes call their first day "Today" (20 Dec 2026, 00:20).
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+  const d0 = fc.value?.daily?.time?.indexOf(today) ?? -1;
+  if (d0 > 0) for (const k of Object.keys(fc.value.daily)) if (Array.isArray(fc.value.daily[k])) fc.value.daily[k] = fc.value.daily[k].slice(d0);
   renderNow(place, fc.value, en.value);
   renderTimes(fc.value, en.value);
   renderHourly(fc.value);
@@ -399,7 +404,8 @@ function renderAir(a) {
   // daily max AQI for the next 4 days
   const days = {};
   a.hourly.time.forEach((t, i) => { const k = t.slice(0, 10); days[k] = Math.max(days[k] ?? 0, a.hourly.us_aqi[i] ?? 0); });
-  const keys = Object.keys(days).slice(0, 4);
+  const todayAQ = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+  const keys = Object.keys(days).filter(k => k >= todayAQ).slice(0, 4);
   $("wx-air").innerHTML = `
     <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center">
       <div><div class="muted small">US AQI now</div><div style="font-size:40px;font-weight:650">${r0(c.us_aqi)}</div>${badge(lvl, label)}</div>
@@ -488,7 +494,7 @@ function renderSea(m) {
   const lvl = maxW >= 3.5 ? ["critical", "Very rough"] : maxW >= 2.5 ? ["serious", "Rough"] : maxW >= 1.5 ? ["warning", "Moderate"] : ["good", "Calm to slight"];
   $("wx-sea").innerHTML = `<div class="grid kpis">
     <div class="kpi"><div class="label">Waves now</div><div class="value" style="font-size:22px">${r1(c.wave_height)} m</div><div class="note">every ${r0(c.wave_period)} s from the ${compass(c.wave_direction)}</div></div>
-    <div class="kpi"><div class="label">Highest waves, next 3 days</div><div class="value" style="font-size:22px">${r1(maxW)} m</div><div class="note">${badge(...lvl)}</div></div>
+    <div class="kpi"><div class="label">Highest waves, next 3 days</div><div class="value" style="font-size:22px">${(Math.floor(maxW * 10 + 1e-9) / 10)} m</div><div class="note">${badge(...lvl)}</div></div>
     <div class="kpi"><div class="label">Sea temperature</div><div class="value" style="font-size:22px">${r1(c.sea_surface_temperature)}°C</div></div>
   </div><p class="muted small" style="margin:8px 0 0">Open-sea wave model (Open-Meteo Marine), not surf at the beach. Fishermen: follow the Department of Meteorology's sea-area warnings.</p>`;
 }
@@ -518,15 +524,18 @@ function renderCyclones() {
   const when = t => new Date(t).toLocaleString((window.LOC || "en-GB"), { timeZone: TZ, dateStyle: "medium", timeStyle: "short" });
   if (!c.ok && !c.last_ok_at) { $("wx-cyclone").innerHTML = `<p class="muted small">The cyclone check couldn't reach GDACS yet. It retries every 3 hours.</p>`; return; }
   for (const e of c.events) if (/^Tropical Cyclone \d+-\d+(-\d+)?$/.test(e.name || "")) e.name = "Unnamed tropical system";
+  // GDACS gives e.g. "Tropical Storm (maximum wind speed of 120 km/h)": the kind of storm goes through the translator.
+  const sev = s => { const m = String(s || "").match(/^\s*([^()]*?)\s*(?:\(maximum wind speed of (\d+) km\/h\))?\s*$/i);
+    return m && m[1] ? t(m[1].toLowerCase()) + (m[2] ? ` (${t("maximum wind")} ${m[2]} km/h)` : "") : (s || ""); };
   const active = c.events.filter(e => e.ongoing);
   $("wx-cyclone").innerHTML = active.length
-    ? active.map(e => `<p style="margin:0 0 6px">${badge(e.alert === "Red" ? "critical" : e.alert === "Orange" ? "serious" : "warning", `${e.alert} alert`)} <b>${e.name}</b>, ${e.severity || ""}. ${e.url ? `<a href="${e.url}" rel="noopener">GDACS report</a>` : ""}</p>`).join("")
+    ? active.map(e => `<p style="margin:0 0 6px">${badge(e.alert === "Red" ? "critical" : e.alert === "Orange" ? "serious" : "warning", `${e.alert} alert`)} <b>${e.name}</b>, ${sev(e.severity)}. ${e.url ? `<a href="${e.url}" rel="noopener">GDACS report</a>` : ""}</p>`).join("")
     : `<p style="margin:0">${badge("good", "None active")} No tropical cyclone is active in the region around Sri Lanka right now.</p>`;
   // Systems from the last two weeks that have ended, so the record is complete (newest first).
   const past = c.events.filter(e => !e.ongoing).sort((a, b) => String(b.to).localeCompare(String(a.to)));
   const day = t => t ? new Date(t + "Z").toLocaleDateString((window.LOC || "en-GB"), { timeZone: TZ, day: "numeric", month: "short" }) : "";
   if (past.length) $("wx-cyclone").innerHTML += `<p class="small" style="margin:8px 0 2px">Ended in the last two weeks:</p><ul class="small" style="margin:0">${past.map(e =>
-    `<li>${e.url ? `<a href="${e.url}" rel="noopener">${e.name}</a>` : e.name}, ${day(e.from)}${e.to && e.to !== e.from ? `–${day(e.to)}` : ""}${e.countries ? ` (${e.countries})` : ""}: ${(e.severity || "").replace(/\s*\(.*\)/, "").toLowerCase() || "system"}.</li>`).join("")}</ul>`;
+    `<li>${e.url ? `<a href="${e.url}" rel="noopener">${e.name}</a>` : e.name}, ${day(e.from)}${e.to && e.to !== e.from ? `–${day(e.to)}` : ""}${e.countries ? ` (${e.countries})` : ""}: ${t((e.severity || "").replace(/\s*\(.*\)/, "").toLowerCase() || "system")}.</li>`).join("")}</ul>`;
   $("wx-cyclone").innerHTML += `<p class="muted small" style="margin:8px 0 0">${c.ok ? `Checked ${when(c.fetched_at)}` : `Last successful check ${when(c.last_ok_at)}; the latest try (${when(c.fetched_at)}) couldn't reach GDACS and is retried every 3 hours`} from <a href="https://www.gdacs.org">GDACS</a>, which compiles agency advisories. Official cyclone warnings come from the Department of Meteorology.</p>`;
 }
 

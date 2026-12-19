@@ -3000,51 +3000,51 @@
 "තද ගිගුරුම් සහිත කුණාටුව සමඟ වැස්ස අවට",
 "கனமான இடியுடன் கூடிய புயல் உடன் மழை அருகில்"
 ],
-"thunderstorm with showers with rain": [
+"thunderstorm with rain showers": [
 "ගිගුරුම් සහිත කුණාටුව සමඟ වැසි සමඟ වැස්ස",
 "இடியுடன் கூடிய புயல் உடன் மழைத்தூறல்கள் உடன் மழை"
 ],
-"thunderstorm with showers with rain nearby": [
+"thunderstorm with rain showers nearby": [
 "ගිගුරුම් සහිත කුණාටුව සමඟ වැසි සමඟ වැස්ස අවට",
 "இடியுடன் கூடிய புயல் உடன் மழைத்தூறல்கள் உடன் மழை அருகில்"
 ],
-"light thunderstorm with showers with rain": [
+"light thunderstorm with rain showers": [
 "සැහැල්ලු ගිගුරුම් සහිත කුණාටුව සමඟ වැසි සමඟ වැස්ස",
 "லேசான இடியுடன் கூடிய புயல் உடன் மழைத்தூறல்கள் உடன் மழை"
 ],
-"light thunderstorm with showers with rain nearby": [
+"light thunderstorm with rain showers nearby": [
 "සැහැල්ලු ගිගුරුම් සහිත කුණාටුව සමඟ වැසි සමඟ වැස්ස අවට",
 "லேசான இடியுடன் கூடிய புயல் உடன் மழைத்தூறல்கள் உடன் மழை அருகில்"
 ],
-"heavy thunderstorm with showers with rain": [
+"heavy thunderstorm with rain showers": [
 "තද ගිගුරුම් සහිත කුණාටුව සමඟ වැසි සමඟ වැස්ස",
 "கனமான இடியுடன் கூடிய புயல் உடன் மழைத்தூறல்கள் உடன் மழை"
 ],
-"heavy thunderstorm with showers with rain nearby": [
+"heavy thunderstorm with rain showers nearby": [
 "තද ගිගුරුම් සහිත කුණාටුව සමඟ වැසි සමඟ වැස්ස අවට",
 "கனமான இடியுடன் கூடிய புயல் உடன் மழைத்தூறல்கள் உடன் மழை அருகில்"
 ],
-"showers with rain": [
+"rain showers": [
 "වැසි සමඟ වැස්ස",
 "மழைத்தூறல்கள் உடன் மழை"
 ],
-"showers with rain nearby": [
+"rain showers nearby": [
 "වැසි සමඟ වැස්ස අවට",
 "மழைத்தூறல்கள் உடன் மழை அருகில்"
 ],
-"light showers with rain": [
+"light rain showers": [
 "සැහැල්ලු වැසි සමඟ වැස්ස",
 "லேசான மழைத்தூறல்கள் உடன் மழை"
 ],
-"light showers with rain nearby": [
+"light rain showers nearby": [
 "සැහැල්ලු වැසි සමඟ වැස්ස අවට",
 "லேசான மழைத்தூறல்கள் உடன் மழை அருகில்"
 ],
-"heavy showers with rain": [
+"heavy rain showers": [
 "තද වැසි සමඟ වැස්ස",
 "கனமான மழைத்தூறல்கள் உடன் மழை"
 ],
-"heavy showers with rain nearby": [
+"heavy rain showers nearby": [
 "තද වැසි සමඟ වැස්ස අවට",
 "கனமான மழைத்தூறல்கள் உடன் மழை அருகில்"
 ],
@@ -3383,6 +3383,34 @@
 "Waves, max": [
 "රළ, උපරිම",
 "அலைகள், அதிகபட்சம்"
+],
+"No protection needed.": [
+"ආරක්ෂාවක් අවශ්‍ය නැත.",
+"பாதுகாப்பு தேவையில்லை."
+],
+"Shade around midday; hat and sunscreen.": [
+"දහවල් කාලයේ සෙවණේ සිටින්න; තොප්පියක් සහ සන්ස්ක්‍රීන් භාවිත කරන්න.",
+"நண்பகலில் நிழலில் இருங்கள்; தொப்பியும் சன்ஸ்கிரீனும் பயன்படுத்துங்கள்."
+],
+"Stay out of the sun around midday.": [
+"දහවල් කාලයේ හිරු එළියට නොයන්න.",
+"நண்பகலில் வெயிலில் செல்ல வேண்டாம்."
+],
+"Fatigue is possible with long exposure and activity. Drink water.": [
+"දිගු වේලාවක් එළිමහනේ සිටීමෙන් හා වෙහෙසීමෙන් තෙහෙට්ටුව ඇති විය හැක. වතුර බොන්න.",
+"நீண்ட நேரம் வெளியில் இருந்து உழைத்தால் களைப்பு ஏற்படலாம். தண்ணீர் குடியுங்கள்."
+],
+"Heat exhaustion likely, heatstroke possible. Limit outdoor work.": [
+"තාප වෙහෙස ඇතිවීමට ඉඩ ඇත, තාප ආඝාතය ද ඇති විය හැක. එළිමහන් වැඩ සීමා කරන්න.",
+"வெப்பச் சோர்வு ஏற்பட வாய்ப்புண்டு, வெப்பத் தாக்கமும் ஏற்படலாம். வெளி வேலைகளைக் குறையுங்கள்."
+],
+"Heatstroke likely. Avoid exertion outdoors.": [
+"තාප ආඝාතය ඇතිවීමට ඉඩ ඇත. එළිමහනේ වෙහෙසීමෙන් වළකින්න.",
+"வெப்பத் தாக்கம் ஏற்பட வாய்ப்புண்டு. வெளியில் கடின உழைப்பைத் தவிருங்கள்."
+],
+"of a normal {0} day: a very dull day ({1} vs {2} kWh/m² sunlight)": [
+"සාමාන්‍ය {0} දිනයකින්: ඉතා අඳුරු දිනයක් (හිරු එළිය kWh/m² {1} එදිරිව {2})",
+"வழக்கமான {0} நாளில்: மிகவும் மந்தமான நாள் ({1} எதிர் {2} kWh/m² வெயில்)"
 ]
 }
 }

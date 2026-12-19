@@ -71,7 +71,7 @@ function words(wx) {
     const near = g.startsWith("VC"), heavy = g.startsWith("+"), light = g.startsWith("-");
     const w = WX.filter(([c, t]) => t && g.includes(c)).map(([, t]) => t);
     if (!w.length) continue;
-    out.push((heavy ? "heavy " : light ? "light " : "") + w.join(" with ") + (near ? " nearby" : ""));
+    out.push((heavy ? "heavy " : light ? "light " : "") + w.join(" with ").replace("showers with rain", "rain showers") + (near ? " nearby" : ""));
   }
   return out;
 }

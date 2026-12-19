@@ -10,6 +10,10 @@ const TZ = "Asia/Colombo";
 const $ = id => document.getElementById(id);
 const r0 = x => (x == null ? "–" : Math.round(x));
 const r1 = x => (x == null ? "–" : (Math.round(x * 10) / 10).toString());
+// Waves and gusts are shown rounded DOWN, so the printed number always agrees with the warning next to it
+// (1.46 m is below the 1.5 m "Take care" line; rounded normally it would print as "1.5 m · No warning").
+const w1 = x => (x == null ? "–" : (Math.floor(x * 10 + 1e-9) / 10).toString());
+const g0 = x => (x == null ? "–" : Math.floor(x + 1e-9));
 const STATUS = { good: "var(--good)", warning: "var(--warning)", serious: "var(--serious)", critical: "var(--critical)", neutral: "var(--neutral)" };
 const badge = (l, t) => `<span class="status"><span class="dot" style="background:${STATUS[l]}"></span>${t}</span>`;
 const dayName = (iso, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(iso + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric" });
@@ -104,14 +108,14 @@ async function renderGood() {
              wmax: sea ? Math.max(...days.map(d => d.wave ?? 0)) : null };
   }).sort((a, b) => b.good - a.good || b.sun - a.sun);
   const dates = F[0].daily.time;
-  const chip = d => `<span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}${d.wave != null ? ` · waves ${r1(d.wave)} m` : ""}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span>`;
+  const chip = d => `<span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}${d.wave != null ? ` · waves ${w1(d.wave)} m` : ""}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span>`;
   const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
   box.innerHTML = `<p style="margin:0 0 10px"><span>Best this week:</span> <b>${best.slice(0, 4).join(", ")}</b> <span>(${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</span></p>
     <div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
       <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: document.documentElement.lang === "en" ? "narrow" : "short" })}</span>`).join("")}</th>
       <th class="num">Sun a day</th><th class="num">Rain, week</th><th class="num" title="Highest corrected wave height over the week (beaches only)">Waves, max</th><th>Notes</th></tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td><td class="muted">${r.area}</td><td class="num"><b>${r.good}</b>/7</td>
-        <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td><td class="num">${r.wmax != null ? `<span style="${r.wmax >= 1.5 ? "color:var(--serious);font-weight:600" : ""}">${r1(r.wmax)} m</span>` : `<span class="muted">–</span>`}</td>
+        <td style="white-space:nowrap">${r.days.map(chip).join("")}</td><td class="num">${r1(r.sun)} h</td><td class="num">${r0(r.mm)} mm</td><td class="num">${r.wmax != null ? `<span style="${r.wmax >= 1.5 ? "color:var(--serious);font-weight:600" : ""}">${w1(r.wmax)} m</span>` : `<span class="muted">–</span>`}</td>
         <td class="small">${[r.misty ? `misty mornings on ${r.misty} day${r.misty > 1 ? "s" : ""}` : "", r.sea && r.days.some(d => d.rough) ? "rough sea some days" : ""].filter(Boolean).map(x => `<span>${x}</span>`).join("; ")}</td></tr>`).join("")}
     </tbody></table></div>
     <p class="muted small" style="margin:8px 0 0">☀ good day: under 5 mm of rain, so at most a short shower (beaches: also waves under 1.5 m). ☂ rain. 🌊 dry but rough sea. Misty: a morning (06–09) with visibility under 1 km, which matters on hill-country roads. A simple rule on Open-Meteo's forecasts (ECMWF and other models), tested below; days 5–7 are much less certain than the first few. Broadly, the west and south coasts have their fine season from December to April, the east coast from May to September.</p>
@@ -238,7 +242,7 @@ async function renderSea() {
     `<div class="table-scroll"><table class="data compact"><thead><tr><th class="sticky">Coast</th>${dates.map((t, j) => `<th>${dayName(t, j)}</th>`).join("")}</tr></thead><tbody>
       ${rows.map(r => `<tr><td class="sticky"><b>${r.name}</b></td>${dates.map((_, j) => {
         const g = r.w.wind_gusts_10m_max[j], wv = r.wv[j], [l, t] = seaLevel(g, wv);
-        return `<td>${badge(l, t)}<div class="muted small">waves ${r1(wv)} m · gusts ${r0(g)} km/h</div>${r.watch?.[j] ? `<div class="small" style="color:var(--critical);font-weight:600">💨 <span>${tWatch}</span> <span class="small" style="font-weight:450">(≈ ${Math.round(r.watch[j])} km/h)</span></div>` : ""}</td>`; }).join("")}</tr>`).join("")}
+        return `<td>${badge(l, t)}<div class="muted small">waves ${w1(wv)} m · gusts ${g0(g)} km/h</div>${r.watch?.[j] ? `<div class="small" style="color:var(--critical);font-weight:600">💨 <span>${tWatch}</span> <span class="small" style="font-weight:450">(≈ ${Math.round(r.watch[j])} km/h)</span></div>` : ""}</td>`; }).join("")}</tr>`).join("")}
     </tbody></table></div>
     <p class="muted small" style="margin:8px 0 0">${tr("sea_rule", `<b>Don't go out:</b> gusts of 60 km/h or more, or waves of 2.5 m or more. <b>Take care:</b> gusts of 50 km/h or more, or waves of 1.5 m or more. Our simple rule on Open-Meteo's wind and wave forecasts (a few km offshore), roughly matching the wind speeds at which the Department of Meteorology warns fishing communities; test result below. Storms can build within hours: <b>the Department of Meteorology's sea area forecasts and warnings are the official ones</b> (<a href="https://www.meteo.gov.lk">meteo.gov.lk</a>).`)}</p>
     <p class="small" style="margin:8px 0 0">${tr("sea_result", `<b>Checked against results (did not pass):</b> over a year at the 14 coast points (Nov 2025 – Dec 2026, rules fixed in advance), the wave forecasts were usually within 0.16 m but no better than simply assuming the sea stays like yesterday. "Take care" caught 8 in 10 rough days, but "Don't go out" caught only about 1 in 3 of the very rough days. <b>Always check the Department of Meteorology's warnings before going out.</b> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/sea_test/RULES.md" rel="noopener">details</a>)`)}</p>
