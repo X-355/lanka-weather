@@ -86,8 +86,10 @@ models/ reports/ predictions/
    - The first full download is about 47 years × 25 districts. If Open-Meteo's free-tier limit stops it, the
      data so far is committed and the job ends without training. The nightly job keeps filling gaps, so
      run *Train model* again a day later. Each run stays within `max_weight_per_run` in the config.
-6. After the first training, **Daily forecast** runs every night at 23:05 Sri Lanka time and redeploys
-   the site.
+6. After the first training, **Daily forecast** runs every evening at about 18:05 Sri Lanka time and redeploys
+   the site. Forecasts are issued and locked between 18:00 and 22:00, the evening before the day they are for;
+   a server starts the run on time, with GitHub timers as backups (a later run in the same evening never
+   replaces the saved forecast, and runs after 22:00 are kept separately as "off-schedule" and not scored).
 
 ## Run locally
 
