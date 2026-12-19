@@ -206,6 +206,22 @@ function heavyPlain() {
   return `<div class="notice" style="margin:0 0 10px"><p style="margin:0">${tr("heavy_plain", "<b>In plain words:</b> this is a research forecast, not a warning. In testing, even a 30% chance caught only about <b>1 in {n30}</b> days with 50 mm or more, and a 20% chance about <b>1 in {n20}</b>. Use it only as a sign that the odds are higher than usual. For warnings, follow the Department of Meteorology, the Disaster Management Centre (117) and NBRO.", v)}</p>
     <p class="small muted" style="margin:6px 0 0">${tr("heavy_plain_pro", "(For specialists: {events} days with ≥ 50 mm out of {n} district-days in the unseen test years, 2022–2026, a base rate of {br}. Warning at ≥ 30%: {h30} caught, {m30} missed, {f30} false alarms, POD {pod30}. At ≥ 20%: {h20} caught, {m20} missed, {f20} false alarms, POD {pod20}. Brier skill {bss}, AUC {auc}, average precision {ap}: good at ranking risky days, poor at catching them.)", v)}</p></div>`;
 }
+// Headline score against NASA satellite rain (IMERG, ≥ 1 mm), which no model learned from: the stricter check.
+// ERA5 flatters our model (it learned from ERA5, and ERA5 counts more days as rainy), so this comes first.
+function satScore() {
+  const a = state.metrics?.metrics?.imerg?.strict?.adjusted, F = state.metrics?.metrics?.fair;
+  const k = a?.skill; if (!k?.hybrid) return null;
+  return { a, k, era: F?.bootstrap?.skill?.hybrid?.bss,
+    v: { sat: pct(k.hybrid.bss, 0), lo: pct(k.hybrid.lo, 0), hi: pct(k.hybrid.hi, 0), ecmwf: pct(k.ecmwf_cal?.bss, 0),
+      model: pct(k.model?.bss, 0), markov: pct(k.markov?.bss, 0), era: pct(F?.bootstrap?.skill?.hybrid?.bss, 0),
+      fit0: a.fit_period[0], fit1: a.fit_period[1], t0: a.test_period[0], t1: a.test_period[1],
+      n: a.n.toLocaleString("en-GB"), days: a.n_days, B: a.B.toLocaleString("en-GB") } };
+}
+function satHeadline() {
+  const c = satScore(); if (!c) return "";
+  return `<div class="notice" style="margin:0 0 12px"><p style="margin:0">${tr("sat_headline", "<b>The headline score, against NASA satellite rain:</b> the published forecast (the hybrid) was <b>{sat} better than the calendar odds</b> (95% range {lo} to {hi}). ECMWF alone scored {ecmwf}, our model alone {model} and the simple \"yesterday's pattern\" method {markov}. We lead with this check because no model learned from the satellite. Against ERA5, which our model learned from and which counts more days as rainy, the hybrid scores {era}: that number flatters us. Against the satellite, our model alone is clearly behind ECMWF; the hybrid is clearly ahead of it.", c.v)}</p>
+    <p class="small muted" style="margin:6px 0 0">${tr("sat_headline_pro", "(For specialists: Brier skill vs climatology, NASA GPM IMERG ≥ 1 mm at the 25 district points. Every forecast recalibrated to the satellite's rain frequency on {fit0} → {fit1}, scored on {t0} → {t1}: {n} district-days on {days} days; 95% ranges from {B} resamples of whole days. ERA5 figure: same forecasts, ERA5 ≥ 1 mm, no recalibration, the fair comparison's later days.)", c.v)}</p></div>`;
+}
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
   let auto = false;
@@ -568,6 +584,7 @@ function renderScoreboards() {
   const sp = state.meta.model.split;
   // Two copies of the model: the test copy (graded on years it never saw) and the published one (retrained monthly on
   // everything). Say so plainly, so nobody reads "never saw" as "the forecast ignores recent years".
+  if ($("fc-sat")) $("fc-sat").innerHTML = satHeadline();
   $("fc-test-lede").innerHTML = `A fair exam: a copy of the model learned only from ${sp.train[0].slice(0, 4)}–${sp.train[1].slice(0, 4)} (tuned on ${sp.valid[0].slice(0, 4)}–${sp.valid[1].slice(0, 4)}), then was graded on <b>${sp.test[0]} → ${sp.test[1]}</b> (${M.rain.model.n.toLocaleString()} district-days), years it had never seen. Every forecast below is scored on exactly those days. <b>The forecast published each night is different:</b> it is retrained every month on all the years, these included, so it learns from the latest weather. The live track record above shows how it does.`;
   const names = { model: "Weather Lab model", markov: "Markov chain (yesterday + season)", climatology: "Climatology (calendar odds)", persistence: "Persistence (tomorrow = today)" };
   const rows = Object.entries(M.rain).map(([k, v]) => ({ ...v, name: names[k] || k, hl: k === "model" }));
@@ -1157,7 +1174,7 @@ renderers.about = () => {
   const tested = (t, cls = "good") => `<span class="status"><span class="dot" style="background:var(--${cls})"></span>${t}</span>`;
   const rows = [
     ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
-      tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against rain gauges, NASA satellite rain and CHIRPS, and scored every night`)],
+      tested(satScore() ? tr("about_rain_status", "Yes: against NASA satellite rain, which no model learned from, {sat} better than the calendar odds on days it never saw ({era} against ERA5, which flatters it); also checked against rain gauges and CHIRPS, and scored every night", satScore().v) : `Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against rain gauges, NASA satellite rain and CHIRPS, and scored every night`)],
     ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
       tested(tr("about_amounts_status", "Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research only: in testing, even a 30% chance caught only about 1 in {n30} such days, so it is never a warning", { n30: heavyCounts()?.n30 ?? 13 }), "good")],
     ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
@@ -1205,6 +1222,7 @@ renderers.about = () => {
 
   <h2>How it's tested</h2>
   <p><b>Never graded on days it learned from.</b> The records are split by date, never shuffled: the model learned from ${span(sp.train)}; ${span(sp.valid)} was used only to decide when to stop training; and it was graded on ${span(sp.test)}, which it never saw. Every comparison scores all the forecasts on exactly the same days.</p>
+  ${satScore() ? `<p>${tr("about_sat_results", "<b>Results, the strict check first.</b> Against NASA satellite rain, which no model learned from, the published hybrid was <b>{sat}</b> better than the calendar odds (95% range {lo} to {hi}), ECMWF alone {ecmwf} and our model alone {model}. Against the satellite our model alone is clearly behind ECMWF; it is the combination that wins. The ERA5 figures below are higher because our model learned from ERA5.", satScore().v)}</p>` : ""}
   ${fs.hybrid ? `<p><b>Results.</b> The archive of professional forecasts is shorter, and the hybrid was fitted on its earlier part, so the head-to-head uses only the later days (${F.test_period ? `${monthYear(F.test_period[0])} to ${monthYear(F.test_period[1])}` : ""}). On those days the published hybrid was <b>${pct(fs.hybrid.bss, 0)}</b> better than the calendar odds, our model alone ${pct(fs.model?.bss, 0)} and ECMWF alone (calibrated) ${pct(fs.ecmwf_cal?.bss, 0)}. "Better than the calendar odds" is the Brier skill score: 0% means no better than knowing how often it usually rains on that date. The Forecast checker tab has the full results, with error ranges.</p>` : ""}
   <p><b>Simple rivals it has to beat.</b> <i>Calendar odds</i>: how often it rained at that town within 15 days of the date in the training years. <i>Yesterday's pattern</i> (a Markov chain): the same, split by whether it rained today. <i>Persistence</i>: tomorrow will be like today.</p>
   <p><b>What counts as the truth.</b> The main scores use ERA5, a reconstruction of past weather for a ~25 km square around each town. It isn't a rain gauge: it smooths out showers, records too many drizzle days and underestimates extremes, and it's made by ECMWF, whose model also feeds the hybrid. So every forecast is also checked against two records no model has seen: NASA's satellite rainfall (GPM IMERG) and rain gauges (NOAA, quality-checked).</p>
