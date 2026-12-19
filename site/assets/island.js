@@ -2,7 +2,8 @@
 // Fetched live in the browser from Open-Meteo (forecast + marine), many places per request. Both views are simple,
 // stated rules on professional forecasts; neither is tested here, and each says so.
 
-import { tr, t } from "./i18n.js?v=dev";
+import { tr, t, LANG } from "./i18n.js?v=dev";
+import { METAR_URL } from "./satrain.js?v=dev";
 const OM = "https://api.open-meteo.com/v1/forecast";
 const MARINE = "https://marine-api.open-meteo.com/v1/marine";
 const TZ = "Asia/Colombo";
@@ -134,6 +135,54 @@ function seaLevel(gust, wave) {
   if ((gust ?? 0) >= 50 || (wave ?? 0) >= 1.5) return ["warning", "Take care"];
   return ["neutral", "No warning"];   // not "Fine": the test showed it misses most very rough days (experiments/sea_test)
 }
+// The Department of Meteorology's own marine warnings, shown first and exactly as issued (via our Cloudflare Worker,
+// which keeps a 5-minute copy: their feed can't be read by other sites directly). Inserted as text only, never as HTML.
+async function renderMetWarn() {
+  const box = $("is-metwarn"); if (!box) return;
+  const link = `<a href="https://meteo.gov.lk/marine" rel="noopener">meteo.gov.lk/marine</a>`;
+  let j = null;
+  try { j = await fetch(`${METAR_URL}warnings`, { signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null); } catch (e) { j = null; }
+  if (!j || !Array.isArray(j.warnings)) {
+    box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${tr("met_warn_fail", "Couldn't reach the Department of Meteorology's warnings just now. Check their marine page:")} ${link}</p>`;
+    return;
+  }
+  const fmt = d => d ? new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  const marine = j.warnings.filter(w => /marine|sea|fish|naval/i.test(w.type));
+  if (!marine.length) {
+    box.innerHTML = `<p class="small" style="margin:0 0 10px">✅ ${tr("met_warn_none", "No marine warning from the Department of Meteorology right now (checked {time}).", { time: fmt(j.fetched) })} ${link}</p>`;
+    return;
+  }
+  const L = LANG === "si" ? "Sinhala" : LANG === "ta" ? "Tamil" : "English";
+  box.innerHTML = "";
+  for (const w of marine) {
+    const own = w.content?.[L] || {}, en = w.content?.English || {};
+    const useOwn = !!(own.title || own.details);
+    const c = useOwn ? own : en;
+    const lv = /red/i.test(w.level) ? "#c62828" : /amber|orange/i.test(w.level) ? "#ef6c00" : /yellow/i.test(w.level) ? "#f9a825" : "#546e7a";
+    const div = document.createElement("div");
+    div.className = "notice";
+    div.style.cssText = `margin:0 0 10px;border-left:6px solid ${lv}`;
+    const h = document.createElement("p"); h.style.margin = "0";
+    h.innerHTML = `<b>⚠️ ${tr("met_warn_head", "Official warning from the Department of Meteorology")}</b> · `;
+    const lvl = document.createElement("b"); lvl.style.color = lv; lvl.textContent = w.level; h.appendChild(lvl);
+    div.appendChild(h);
+    const ti = document.createElement("p"); ti.style.margin = "6px 0 0"; ti.innerHTML = "<b></b>"; ti.firstChild.textContent = c.title || en.title || ""; div.appendChild(ti);
+    const ar = document.createElement("p"); ar.className = "small"; ar.style.margin = "4px 0 0";
+    ar.textContent = `${c.area || w.area}${w.validTo ? " · " + tr("met_warn_valid", "Valid until {until}", { until: fmt(w.validTo) }) : ""}`;
+    div.appendChild(ar);
+    if (c.details) {
+      const d = document.createElement("details"); d.style.marginTop = "6px";
+      const sm = document.createElement("summary"); sm.textContent = t("Details"); d.appendChild(sm);
+      const body = document.createElement("p"); body.className = "small"; body.style.cssText = "white-space:pre-line;margin:6px 0 0"; body.textContent = c.details; d.appendChild(body);
+      div.appendChild(d);
+    }
+    const foot = document.createElement("p"); foot.className = "small muted"; foot.style.margin = "6px 0 0";
+    foot.innerHTML = `${useOwn || L === "English" ? "" : tr("met_warn_en_only", "Issued in English only.") + " "}${tr("met_warn_note", "Shown exactly as the Department issued it. If it tells you not to go to sea, don't, whatever our numbers below say.")} <a href="https://meteo.gov.lk/warnings/${encodeURIComponent(w.id)}" rel="noopener">${tr("met_warn_full", "Full advisory on meteo.gov.lk")}</a>`;
+    div.appendChild(foot);
+    box.appendChild(div);
+  }
+}
+
 async function renderSea() {
   const box = $("is-sea");
   box.innerHTML = `<p class="muted small">Loading…</p>`;
@@ -203,5 +252,5 @@ let built = false;
 export async function renderIsland() {
   if (built) return;
   built = true;
-  await Promise.all([renderGood(), renderSea()]);
+  await Promise.all([renderGood(), renderSea(), renderMetWarn()]);
 }
