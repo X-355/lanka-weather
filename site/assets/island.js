@@ -158,7 +158,7 @@ async function renderMetWarn() {
     const own = w.content?.[L] || {}, en = w.content?.English || {};
     const useOwn = !!(own.title || own.details);
     const c = useOwn ? own : en;
-    const lv = /red/i.test(w.level) ? "#c62828" : /amber|orange/i.test(w.level) ? "#ef6c00" : /yellow/i.test(w.level) ? "#f9a825" : "#546e7a";
+    const lv = /amber|orange/i.test(w.level) ? "#ef6c00" : /yellow/i.test(w.level) ? "#f9a825" : /\bred\b/i.test(w.level) ? "#c62828" : "#546e7a";
     const div = document.createElement("div");
     div.className = "notice";
     div.style.cssText = `margin:0 0 10px;border-left:6px solid ${lv}`;
