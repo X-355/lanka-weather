@@ -54,6 +54,13 @@ jobs:
         timeout-minutes: 8
         run: python -m lankaweather.blocks_record
 
+      # Live record of the sea card's version 7 warnings (experiments/sea_fix_v7/RULES.md, Part 2). Same safety: it can
+      # fail or time out on its own without touching the forecast.
+      - name: Save the sea card's version 7 warnings for tomorrow and the day after
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python -m lankaweather.sea_record
+
       - name: Commit
         run: |
           git config user.name "lanka-weather-bot"
