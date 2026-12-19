@@ -1,0 +1,203 @@
+{
+ "rules": "experiments/sea_fix_v7/RULES.md",
+ "part": "1 (already seen; decides nothing)",
+ "tests": {
+  "A": {
+   "season": "SW",
+   "test": [
+    "2025-06-01",
+    "2025-09-30"
+   ],
+   "thresholds": {
+    "east_north": 0.17,
+    "west_south": 0.43
+   },
+   "info": {
+    "east_north": {
+     "tuning_events": 50,
+     "tuning_rows": 920,
+     "mjo_weights_standardised": [
+      -0.096,
+      0.075
+     ]
+    },
+    "west_south": {
+     "tuning_events": 249,
+     "tuning_rows": 1656,
+     "mjo_weights_standardised": [
+      0.108,
+      0.273
+     ]
+    }
+   },
+   "1": {
+    "events": 194,
+    "hits": 133,
+    "misses": 61,
+    "false_alarms": 96,
+    "hit_rate": 0.686,
+    "false_alarm_share": 0.419,
+    "csi": 0.459,
+    "hit_rate_interval": [
+     0.618,
+     0.75
+    ],
+    "passes": false,
+    "by_coast": {
+     "east_north": {
+      "events": 25,
+      "hits": 9,
+      "misses": 16,
+      "false_alarms": 8,
+      "hit_rate": 0.36,
+      "false_alarm_share": 0.471,
+      "csi": 0.273
+     },
+     "west_south": {
+      "events": 169,
+      "hits": 124,
+      "misses": 45,
+      "false_alarms": 88,
+      "hit_rate": 0.734,
+      "false_alarm_share": 0.415,
+      "csi": 0.482
+     }
+    }
+   },
+   "2": {
+    "events": 194,
+    "hits": 117,
+    "misses": 77,
+    "false_alarms": 129,
+    "hit_rate": 0.603,
+    "false_alarm_share": 0.524,
+    "csi": 0.362,
+    "hit_rate_interval": [
+     0.532,
+     0.668
+    ],
+    "passes": false,
+    "by_coast": {
+     "east_north": {
+      "events": 25,
+      "hits": 7,
+      "misses": 18,
+      "false_alarms": 10,
+      "hit_rate": 0.28,
+      "false_alarm_share": 0.588,
+      "csi": 0.2
+     },
+     "west_south": {
+      "events": 169,
+      "hits": 110,
+      "misses": 59,
+      "false_alarms": 119,
+      "hit_rate": 0.651,
+      "false_alarm_share": 0.52,
+      "csi": 0.382
+     }
+    }
+   },
+   "passes": false
+  },
+  "B": {
+   "season": "NE",
+   "test": [
+    "2025-10-01",
+    "2026-01-31"
+   ],
+   "thresholds": {
+    "east_north": 0.19,
+    "west_south": 0.16
+   },
+   "info": {
+    "east_north": {
+     "tuning_events": 12,
+     "tuning_rows": 1570,
+     "mjo_weights_standardised": [
+      0.522,
+      0.761
+     ]
+    },
+    "west_south": {
+     "tuning_events": 31,
+     "tuning_rows": 2826,
+     "mjo_weights_standardised": [
+      -0.076,
+      1.146
+     ]
+    }
+   },
+   "1": {
+    "events": 74,
+    "hits": 46,
+    "misses": 28,
+    "false_alarms": 32,
+    "hit_rate": 0.622,
+    "false_alarm_share": 0.41,
+    "csi": 0.434,
+    "hit_rate_interval": [
+     0.436,
+     0.753
+    ],
+    "passes": false,
+    "by_coast": {
+     "east_north": {
+      "events": 25,
+      "hits": 7,
+      "misses": 18,
+      "false_alarms": 2,
+      "hit_rate": 0.28,
+      "false_alarm_share": 0.222,
+      "csi": 0.259
+     },
+     "west_south": {
+      "events": 49,
+      "hits": 39,
+      "misses": 10,
+      "false_alarms": 30,
+      "hit_rate": 0.796,
+      "false_alarm_share": 0.435,
+      "csi": 0.494
+     }
+    }
+   },
+   "2": {
+    "events": 74,
+    "hits": 28,
+    "misses": 46,
+    "false_alarms": 23,
+    "hit_rate": 0.378,
+    "false_alarm_share": 0.451,
+    "csi": 0.289,
+    "hit_rate_interval": [
+     0.244,
+     0.506
+    ],
+    "passes": false,
+    "by_coast": {
+     "east_north": {
+      "events": 25,
+      "hits": 3,
+      "misses": 22,
+      "false_alarms": 0,
+      "hit_rate": 0.12,
+      "false_alarm_share": 0.0,
+      "csi": 0.12
+     },
+     "west_south": {
+      "events": 49,
+      "hits": 25,
+      "misses": 24,
+      "false_alarms": 23,
+      "hit_rate": 0.51,
+      "false_alarm_share": 0.479,
+      "csi": 0.347
+     }
+    }
+   },
+   "passes": false
+  }
+ },
+ "would_pass_if_it_were_clean": false
+}
