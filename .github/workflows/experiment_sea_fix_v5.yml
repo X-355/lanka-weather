@@ -1,0 +1,19 @@
+name: Experiment - sea card fix v5 (measured coastal winds + MJO data)
+# Airport and synoptic station winds (IEM, NOAA GSOD) and the MJO index (BoM). No scoring, no site changes. Research only.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: experiment-sea-fix-v5, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: set -o pipefail; python3 experiments/sea_fix_v5/fetch_v5.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/sea_fix_v5/data; git diff --cached --quiet && exit 0
+          git commit -m "experiment: sea card fix v5, station winds and MJO"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
