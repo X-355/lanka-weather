@@ -129,7 +129,7 @@ def main(argv=None) -> int:
             # Yesterday's NASA satellite rain, for next-day provisional scores (skips itself without a token).
             try:
                 from . import imerg
-                print(imerg.fetch(max_requests=60))
+                print(imerg.fetch(max_requests=60, max_seconds=240, max_failures=3))
             except Exception as e:
                 print(f"IMERG skipped: {e}")
         else:

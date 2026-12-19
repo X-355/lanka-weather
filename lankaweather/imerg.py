@@ -104,7 +104,14 @@ def _district_values(a: np.ndarray) -> dict:
     return out
 
 
-def fetch(max_requests: int = 350) -> dict:
+def fetch(max_requests: int = 350, max_seconds: float | None = None, max_failures: int | None = None) -> dict:
+    """Download missing IMERG days, newest first.
+
+    max_seconds / max_failures (consecutive network errors) stop the loop early: when NASA's server is
+    down each request waits about a minute, and the nightly job must not run out of time because of it
+    (on 16 and 19 Dec 2026 it did, after 45 minutes of retries)."""
+    import time
+    t0, fails = time.monotonic(), 0
     s = _session()
     if s is None:
         log.info("IMERG: no EARTHDATA_TOKEN set; skipping")
@@ -126,6 +133,12 @@ def fetch(max_requests: int = 350) -> dict:
     for d, want in todo:
         if n >= max_requests:
             break
+        if max_seconds is not None and time.monotonic() - t0 > max_seconds:
+            log.warning("IMERG: stopped after %.0f s (time limit); the rest waits for the next run", time.monotonic() - t0)
+            break
+        if max_failures is not None and fails >= max_failures:
+            log.warning("IMERG: stopped after %d network errors in a row; NASA's server looks down", fails)
+            break
         for product in [p for p in ("final", "late", "early") if RANK[p] <= RANK[want]]:
             n += 1
             try:
@@ -134,7 +147,12 @@ def fetch(max_requests: int = 350) -> dict:
                 raise
             except requests.RequestException as e:
                 log.warning("IMERG %s %s: %s", product, d, e)
+                fails += 1
                 a = None
+                if max_failures is not None and fails >= max_failures:
+                    break
+            else:
+                fails = 0
             if a is not None:
                 for town, v in _district_values(a).items():
                     new.append({"date": pd.Timestamp(d), "town": town, "imerg_mm": round(v, 2), "product": product})
