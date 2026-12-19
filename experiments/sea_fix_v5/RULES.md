@@ -1,6 +1,6 @@
 # Sea card fix, version 5: measured coastal winds and the MJO (rules fixed in advance)
 
-Written 19 Dec 2026, about 23:20 Sri Lanka time, **before any measured station wind or MJO data was downloaded or
+Written 19 Dec 2026 and first saved at 23:06 Sri Lanka time (commit 86814e3), **before any measured station wind or MJO data was downloaded or
 looked at**. Nothing below changes after. Builds on versions 1–4 (`experiments/sea_fix*/`). The site owner chose this
 work on 19 Dec 2026 ("measured coastal winds test" and "MJO in the test").
 
