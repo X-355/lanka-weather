@@ -1,4 +1,4 @@
-name: Experiment - sea card fix v6 (MJO data: NOAA real-time ROMI)
+name: Experiment - sea card fix v6 (MJO data, NOAA real-time ROMI)
 # NOAA real-time OLR MJO index (ROMI). No scoring, no site changes. Research only.
 on:
   workflow_dispatch:
