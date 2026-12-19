@@ -182,7 +182,29 @@ function amountSummary(d, name) {
   const per = A["10"]?.test_period ? ` (${A["10"].test_period[0].slice(0, 7)} → ${A["10"].test_period[1].slice(0, 7)})` : "";
   return `<div class="amt-sum"><b>How much rain at ${name}, ${forDay()}</b>${amountBar(d, true)}
     <div class="amt-key">${AMT.map(([key, label, col]) => `<span><i style="background:${col}"></i>${label} <b>${pct(k[key], k[key] < 0.1 && k[key] > 0 ? 1 : 0)}</b></span>`).join("")}</div>
-    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm${rg("10")} and ${sk("25")} for ≥ 25 mm${rg("25")}. Both picked out NASA's satellite-measured rain days well, but 25 mm+ is weaker and less certain, so treat its chance as a rough guide. 50 mm or more is rare, so its chance stays small even on stormy days.</p></div>`;
+    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm${rg("10")} and ${sk("25")} for ≥ 25 mm${rg("25")}. Both picked out NASA's satellite-measured rain days well, but 25 mm+ is weaker and less certain, so treat its chance as a rough guide. 50 mm or more is rare, so its chance stays small even on stormy days.</p>${heavyPlainShort()}</div>`;
+}
+// Heavy rain (≥ 50 mm) in plain words, from the test counts (metrics.heavy_main), with the exact figures in brackets
+// for specialists. "1 in N" = test days with ≥ 50 mm per day the warning rule caught.
+function heavyCounts() {
+  const H = state.metrics?.metrics?.heavy_main, M = state.metrics?.metrics?.heavy;
+  const a = H?.entries?.model_30, b = H?.entries?.model_20;
+  if (!H || !a || !b || !a.hits || !b.hits) return null;
+  return { H, M, a, b, n30: Math.round(H.events / a.hits), n20: Math.round(H.events / b.hits) };
+}
+function heavyPlainShort() {
+  const c = heavyCounts(); if (!c) return "";
+  return `<p class="sub small" style="margin:4px 0 0">${tr("heavy_plain_short", "The 50 mm + share is for research only, never a warning: in testing, even a 30% chance caught only about 1 in {n30} days with 50 mm or more.", { n30: c.n30 })}</p>`;
+}
+function heavyPlain() {
+  const c = heavyCounts(); if (!c) return "";
+  const { H, M, a, b } = c;
+  const v = { n30: c.n30, n20: c.n20, events: H.events.toLocaleString("en-GB"), n: H.n.toLocaleString("en-GB"),
+    br: pct(H.events / H.n, 1), h30: a.hits, m30: a.misses, f30: a.false_alarms, pod30: pct(a.pod, 1),
+    h20: b.hits, m20: b.misses, f20: b.false_alarms, pod20: pct(b.pod, 1),
+    bss: M ? pct(M.model.bss, 1) : "–", auc: M ? num(M.model.auc) : "–", ap: M ? num(M.model.avg_precision) : "–" };
+  return `<div class="notice" style="margin:0 0 10px"><p style="margin:0">${tr("heavy_plain", "<b>In plain words:</b> this is a research forecast, not a warning. In testing, even a 30% chance caught only about <b>1 in {n30}</b> days with 50 mm or more, and a 20% chance about <b>1 in {n20}</b>. Use it only as a sign that the odds are higher than usual. For warnings, follow the Department of Meteorology, the Disaster Management Centre (117) and NBRO.", v)}</p>
+    <p class="small muted" style="margin:6px 0 0">${tr("heavy_plain_pro", "(For specialists: {events} days with ≥ 50 mm out of {n} district-days in the unseen test years, 2022–2026, a base rate of {br}. Warning at ≥ 30%: {h30} caught, {m30} missed, {f30} false alarms, POD {pod30}. At ≥ 20%: {h20} caught, {m20} missed, {f20} false alarms, POD {pod20}. Brier skill {bss}, AUC {auc}, average precision {ap}: good at ranking risky days, poor at catching them.)", v)}</p></div>`;
 }
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
@@ -1036,6 +1058,7 @@ renderers.heavy = () => {
     ? card(HS, "Against ECMWF, same days") + card(HM, "Weather Lab alone, all test years") +
       `<p class="sub small" style="margin:10px 0 0">Heavy days are rare (about 1 in ${HM?.events ? Math.round(HM.n / HM.events) : 90} district-days), so accuracy and Brier score look good even for a forecast that misses most floods. These counts are the honest measure. The thresholds were fixed in advance, not tuned on these days.</p>`
     : "<p class='muted small'>Appears after the next retrain.</p>";
+  if ($("hv-plain")) $("hv-plain").innerHTML = heavyPlain();
   const M = state.metrics?.metrics?.heavy;
   if (M) {
     $("hv-skill").innerHTML = `On the unseen test years, heavy-rain days were <b>${pct(M.model.base_rate, 1)}</b> of district-days. The model's average precision is <b>${num(M.model.avg_precision)}</b>, against <b>${num(M.climatology.avg_precision)}</b> for calendar odds. AUC is ${num(M.model.auc)}, and Brier skill vs climatology is ${pct(M.model.bss, 1)}. Read these as "somewhat better than the calendar", not as a warning system. The status labels are fixed probability thresholds, not calibrated alerts.`;
@@ -1136,7 +1159,7 @@ renderers.about = () => {
     ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
       tested(`Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against rain gauges, NASA satellite rain and CHIRPS, and scored every night`)],
     ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
-      tested("Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research, with low skill on such rare days", "good")],
+      tested(tr("about_amounts_status", "Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research only: in testing, even a 30% chance caught only about 1 in {n30} such days, so it is never a warning", { n30: heavyCounts()?.n30 ?? 13 }), "good")],
     ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
       tested("The models' numbers are shown as they are; a warning needs at least two of the five to agree, because one model alone has given false alarms. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
     ["How wet the ground already is (landslide watch)", "Soil water at three depths down to 1 m from ERA5, compared with its record; for the top two layers, brought up to today with the change ECMWF's forecast model shows; and rain over the last and next few days",
