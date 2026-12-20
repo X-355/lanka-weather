@@ -45,6 +45,20 @@ does not measure.
 - **Places.** Official DS boundaries (HDX COD-AB, 339 divisions). Unit = DS divisions in the 13 landslide-prone
   districts (`lankaweather.landslide.PRONE`).
 
+## Amendment 1, 21 Dec 2026, 04:10 Sri Lanka time (approved by the owner; before any model or score)
+Three hand checks of the situation-report reader failed the 10% mark (AUDIT.md). Nearly all mistakes were the wrong
+DS within the right district on rows whose DS name is printed on another line; rows with the DS named on the same row
+were right 48 of 49 times. So, from now on:
+- **Incidents (label 1)** are only rows whose DS division is named **on the same table row** (and whose date is on that
+  row or is the block's single nearby date), as read by `parse_sitreps_v2.py`.
+- **Unknown truth:** for every other landslide-type incident row (DS not on its row, tie, unrecognised name, merged
+  cell), each DS division named within 3 lines of it, and the DS it was nearest to, is marked **unknown** on that
+  incident's date (if no date can be read, the report's date ± 3 days). If no DS can be named at all, every DS of its
+  district is unknown that day. Unknown DS-days are left out of every score, for the models and NBRO alike.
+- A fresh hand check of 100 random same-row incidents (seed 20261224) must show at most 10% wrong in DS or date before
+  any model is fitted.
+Nothing else changes.
+
 ## Before anything is fitted: checking the readers
 The incident and warning tables are read by code from PDF text, so the readers can make mistakes. Before any model:
 - 100 incident rows picked at random (seed 20261221) are checked by hand against the report text: DS right? date

@@ -22,7 +22,7 @@ for d in DS: _cnt[norm(d["adm3_name"])] += 1
 ALLDS = {norm(d["adm3_name"]): d for d in DS if _cnt[norm(d["adm3_name"])] == 1}   # names unique in the country
 DS_ALIAS = {"ruwanwela": "ruwanwella", "kothmale": "kotmale", "bandarawela": "bandarawela", "haliela": "haliela",
             "kothmaleeast": "kotmaleeast", "kothmalewest": "kotmalewest", "rathnapura": "ratnapura", "walapane": "walapane",
-            "udadumbara": "ududumbara", "galagedara": "galagedara", "yatiyanthota": "yatiyantota", "deraniyagala": "deraniyagala"}
+            "udadumbara": "ududumbara", "alauwa": "alawwa", "alauva": "alawwa", "kadawatsatara": "kadawathsathara", "galagedara": "galagedara", "yatiyanthota": "yatiyantota", "deraniyagala": "deraniyagala"}
 
 KIND = [("cutting", re.compile(r"cut+ing\s*fa\w*|cut\s*slope|cutt\w*\s*fail", re.I)),
         ("rockfall", re.compile(r"rock\s*fall|boulder", re.I)),

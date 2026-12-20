@@ -50,7 +50,8 @@ def parse(name, text, rows):
         colx = statistics.median(nd)
         same = {}
         for i, x, d, isd in labels:
-            if not isd: same.setdefault(i, d)
+            if not isd or abs(x - colx) <= 14:     # a district-named DS (e.g. Nuwara Eliya) counts when it sits in the DS column
+                same.setdefault(i, d)
         labels = [(i, d) for i, x, d, _ in labels if abs(x - colx) <= 14]
         haz_lines = {i for i in B if HAZ.search(lines[i])}
         dates = [(i, m) for i in B for m in [DATE.search(lines[i])] if m]
@@ -86,11 +87,15 @@ def parse(name, text, rows):
                     dm = cand[0][2]
                 elif cand: why = why or "date_tie"
             if dm: date = f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}"
+            near = sorted({d["adm3_pcode"] for j, d in labels if abs(j - i) <= 3} | ({ds["adm3_pcode"]} if ds else set()))
+            same_row = int(i in same and why == "")
+            cdist = (ds or (min(labels, key=lambda z: abs(z[0] - i))[1] if labels else None) or {}).get("adm2_name", "")
             if why in ("ds_tie", "unknown_ds"): ds = None
             if why == "date_tie": date = ""
             rows.append({"report": name, "district": ds["adm2_name"] if ds else "", "ds_pcode": ds["adm3_pcode"] if ds else "",
                          "ds": ds["adm3_name"] if ds else "", "kind": "+".join(kinds), "risk_only": int(risk),
-                         "incident_date": date, "note": why, "line": re.sub(r"\s+", " ", L).strip()[:200]})
+                         "incident_date": date, "note": why, "same_row": same_row,
+                         "cands": ";".join(near), "cand_district": cdist, "line": re.sub(r"\s+", " ", L).strip()[:200]})
 
 if __name__ == "__main__":
     rows = []
