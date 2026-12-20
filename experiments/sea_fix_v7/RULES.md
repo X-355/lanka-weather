@@ -47,6 +47,19 @@ version 2 alongside, and by coast group. Labelled "already seen"; it decides not
   resamples of whole days, seed 20261219) ≥ 55%, false-alarm share ≤ 60%. A season with fewer than **30** very windy
   point-days gets "too few events" and no verdict, and the record continues to the next full year.
 
+## Amendment, 20 Dec 2026 about 21:15 Sri Lanka time (before any evening was saved)
+On the first evening (20 Dec) nothing was saved: NOAA had not published the MJO index (ROMI) after 15 Dec, so the
+newest value was 5 days old, over the 4-day limit above. The dry run of 19 Dec had already used a value 4 days old; the
+limit was set without first checking how late NOAA publishes, which was our mistake. To keep the record without gaps,
+from 20 Dec: the newest published ROMI value **up to 14 days old** is used; if none is that recent (or NOAA cannot be
+reached), the MJO is set to its long-term mean **(0, 0)** and the save is flagged. Each save records the MJO date, its
+age in days and its source. Nothing else changes: model, coefficients, thresholds, truth, periods, events and pass marks
+are as above. No forecast had been saved and no truth for the live period had been seen when this was written. The
+verdict uses every save; alongside it, the results are also reported separately for saves whose MJO was at most 4 days
+old, so the effect of this change is visible.
+The MJO changes slowly (it moves around the globe over 30–60 days), so a value a week or two old still carries most of
+its information; the neutral value simply means the model runs on the gusts alone that evening.
+
 ## What happens to the card
 Part 1 changes nothing. If Part 2 passes, version 7 is proposed for the card as the Strong wind watch, with its record
 shown; if it fails, the card stays as it is and the record is published. The Department of Meteorology's warnings,

@@ -53,8 +53,11 @@ def chance(m, x4, point):
 def season(d: date) -> str: return "SW" if 5 <= d.month <= 9 else "NE"
 
 
+MJO_MAX_AGE = 14   # amendment of 20 Dec 2026 (experiments/sea_fix_v7/RULES.md): was 4
+
+
 def mjo_for(issue: date):
-    """ROMI for the day before issue; else the latest value up to 3 days older; else None."""
+    """ROMI for the day before issue; else the latest published value up to MJO_MAX_AGE days old; else None."""
     txt = requests.get(ROMI, headers=UA, timeout=60).text
     vals = {}
     for line in txt.splitlines():
@@ -62,7 +65,7 @@ def mjo_for(issue: date):
         if len(p) >= 7 and p[0].isdigit():
             try: vals[date(int(p[0]), int(p[1]), int(p[2]))] = (float(p[4]), float(p[5]))
             except ValueError: pass
-    for k in range(1, 5):
+    for k in range(1, MJO_MAX_AGE + 1):
         d = issue - timedelta(days=k)
         if d in vals and abs(vals[d][0]) < 900 and abs(vals[d][1]) < 900: return d, vals[d]
     return None, None
@@ -91,12 +94,17 @@ def run(now: datetime | None = None) -> bool:
     if issue.isoformat() in done and not dry:
         log.info("sea record: %s already saved", issue); return False
     M = json.loads((DIR / "model_v7.json").read_text())
-    mdate, mjo = mjo_for(issue)
-    if mjo is None:
-        log.warning("sea record: no MJO value within 4 days of %s; nothing saved", issue); return False
+    try: mdate, mjo = mjo_for(issue)
+    except Exception as e:                       # NOAA unreachable: same as not published
+        log.warning("sea record: MJO fetch failed (%s)", e); mdate, mjo = None, None
+    mjo_note = "published"
+    if mjo is None:   # amendment of 20 Dec 2026: save anyway with the MJO at its long-term mean (0, 0), flagged
+        log.warning("sea record: no MJO value within %d days of %s; using the neutral MJO (0, 0)", MJO_MAX_AGE, issue)
+        mjo, mjo_note = (0.0, 0.0), "neutral (none published within %d days)" % MJO_MAX_AGE
     G = gusts()
     rec = {"issue_date": issue.isoformat(), "saved_at": now.isoformat(timespec="seconds"), "model": "v7 (frozen)",
-           "event": os.environ.get("GITHUB_EVENT_NAME", "local"), "mjo_date": mdate.isoformat(), "mjo": list(mjo), "points": {}}
+           "event": os.environ.get("GITHUB_EVENT_NAME", "local"), "mjo_date": mdate.isoformat() if mdate else None,
+           "mjo_age_days": (issue - mdate).days if mdate else None, "mjo_source": mjo_note, "mjo": list(mjo), "points": {}}
     for name, *_ in COAST:
         g = next(k for k, ps in M["groups"].items() if name in ps)
         today, row = G[name][0], {}
@@ -111,11 +119,11 @@ def run(now: datetime | None = None) -> bool:
         row["gust_today"] = today
         rec["points"][name] = row
     if dry:
-        print(json.dumps({k: rec[k] for k in ("issue_date", "mjo_date", "mjo")}),
+        print(json.dumps({k: rec[k] for k in ("issue_date", "mjo_date", "mjo_age_days", "mjo_source", "mjo")}),
               {n: (r["1"].get("gust"), r["1"]["p"], r["1"]["warn"]) for n, r in rec["points"].items()})
         return False
     with OUT.open("a") as fh: fh.write(json.dumps(rec, separators=(",", ":")) + "\n")
-    log.info("sea record: saved %s (MJO %s), %d points", issue, mdate, len(rec["points"]))
+    log.info("sea record: saved %s (MJO %s, %s), %d points", issue, mdate, mjo_note, len(rec["points"]))
     return True
 
 
