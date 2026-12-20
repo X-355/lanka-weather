@@ -13,4 +13,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install -q requests pyyaml
+      - name: Show the latest published MJO (ROMI) days
+        run: curl -sS -A "Sri Lanka Weather Lab (github.com/X-355/lanka-weather)" https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt | tail -8
       - run: SEA_RECORD_DRY=1 python -m lankaweather.sea_record
