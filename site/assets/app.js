@@ -1,6 +1,7 @@
 import { startTranslator, tr, LANG } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
+import { METAR_URL } from "./satrain.js?v=dev";
 
 const C = {
   model: "var(--series-1)", nwp: "var(--series-2)", markov: "var(--series-3)", hybrid: "var(--series-4)",
@@ -766,7 +767,48 @@ function renderChecker() {
   });
 }
 
-renderers.forecast = () => { renderForecastCards(); renderLsAlert(); renderLedger(); renderIcRecord(); renderScoreboards(); renderChecker(); };
+renderers.forecast = () => { renderForecastCards(); renderLsAlert(); renderMetWarnAll(); };
+renderers.reliability = () => { renderLedger(); renderIcRecord(); renderScoreboards(); renderChecker(); };
+
+// Every current warning from the Department of Meteorology (all kinds), at the top of the first tab. Built with
+// textContent only: the warnings' text comes from outside. Marine ones point on to the sea card.
+let metWarnDone = false;
+async function renderMetWarnAll() {
+  const box = $("fc-metwarn"); if (!box || metWarnDone) return;
+  metWarnDone = true;
+  let j = null;
+  try { j = await fetch(`${METAR_URL}warnings`, { signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null); } catch (e) { j = null; }
+  if (!j || !Array.isArray(j.warnings)) { box.innerHTML = ""; metWarnDone = false; return; }
+  const fmt = d => d ? new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  const link = `<a href="https://meteo.gov.lk/warnings" rel="noopener">meteo.gov.lk</a>`;
+  if (!j.warnings.length) {
+    box.innerHTML = `<p class="small" style="margin:0 0 12px">✅ ${tr("met_warn_none_all", "No warnings from the Department of Meteorology right now (checked {time}).", { time: fmt(j.fetched) })} ${link}</p>`;
+    return;
+  }
+  const L = LANG === "si" ? "Sinhala" : LANG === "ta" ? "Tamil" : "English";
+  box.innerHTML = "";
+  for (const w of j.warnings) {
+    const own = w.content?.[L] || {}, en = w.content?.English || {};
+    const c = (own.title || own.details) ? own : en;
+    const lv = /amber|orange/i.test(w.level) ? "#ef6c00" : /yellow/i.test(w.level) ? "#f9a825" : /\bred\b/i.test(w.level) ? "#c62828" : "#546e7a";
+    const div = document.createElement("div");
+    div.className = "notice"; div.style.cssText = `margin:0 0 10px;border-left:6px solid ${lv}`;
+    const p = document.createElement("p"); p.style.margin = "0";
+    p.innerHTML = `<b>⚠️ ${tr("met_warn_head", "Official warning from the Department of Meteorology")}</b> · `;
+    const lvl = document.createElement("b"); lvl.style.color = lv; lvl.textContent = w.level || ""; p.appendChild(lvl);
+    div.appendChild(p);
+    const ti = document.createElement("p"); ti.style.margin = "4px 0 0";
+    const tb = document.createElement("b"); tb.textContent = c.title || en.title || w.type || ""; ti.appendChild(tb);
+    const ar = document.createElement("span"); ar.className = "small";
+    ar.textContent = ` · ${c.area || w.area || ""}${w.validTo ? " · " + tr("met_warn_valid", "Valid until {until}", { until: fmt(w.validTo) }) : ""}`;
+    ti.appendChild(ar); div.appendChild(ti);
+    const f = document.createElement("p"); f.className = "small"; f.style.margin = "4px 0 0";
+    f.innerHTML = `<a href="https://meteo.gov.lk/warnings/${encodeURIComponent(w.id)}" rel="noopener">${tr("met_warn_full", "Full advisory on meteo.gov.lk")}</a>`
+      + (/marine|sea|fish|naval/i.test(w.type || "") ? ` · <a href="#island">${tr("met_warn_sea", "Sea conditions around the island →")}</a>` : "");
+    div.appendChild(f);
+    box.appendChild(div);
+  }
+}
 // Pages left open past midnight: redraw the day words ("tomorrow" becomes "today") when the date changes.
 { let day = slISO(0); setInterval(() => { if (slISO(0) !== day) { day = slISO(0); if (state.forecast) { renderForecastCards(); renderMap(); renderDistrictPanel(); } } }, 60e3); }
 

@@ -38,7 +38,7 @@
   <div class="wrap">
     <div class="brand"><a href="./" class="brand-link">Sri Lanka Weather Lab</a> <small>experimental</small></div>
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="forecast" aria-selected="true">Forecast Checker</button>
+      <button role="tab" data-tab="forecast" aria-selected="true">Rain Forecast</button>
       <button role="tab" data-tab="weather" aria-selected="false">Weather</button>
       <button role="tab" data-tab="live" aria-selected="false">Live Sky</button>
       <button role="tab" data-tab="rivers" aria-selected="false">Rivers &amp; Reservoirs</button>
@@ -48,6 +48,7 @@
       <button role="tab" data-tab="landslide" aria-selected="false">Landslide Watch</button>
       <button role="tab" data-tab="heavy" aria-selected="false">Heavy-Rain Risk</button>
       <button role="tab" data-tab="cricket" aria-selected="false">Cricket Weather</button>
+      <button role="tab" data-tab="reliability" aria-selected="false">How Reliable Are We?</button>
     </nav>
     <div class="top-right"><div class="seg lang-switch" aria-label="Language"></div>
     <button class="theme-switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -69,6 +70,7 @@
   <section id="forecast" class="active">
     <h1 id="fc-h1">Will it rain tomorrow?</h1>
     <p class="lede" id="fc-lede">Loading…</p>
+    <div id="fc-metwarn"></div>
     <div class="grid map-layout">
       <div class="card">
         <div class="controls" style="margin:0 0 6px"><div class="seg" id="map-mode">
@@ -89,56 +91,7 @@
       <p class="sub small" id="fc-rank-note" style="margin:8px 0 0"></p>
     </div>
 
-    <div id="fc-sat" style="margin-top:24px"></div>
-    <details class="explain" style="margin-top:24px">
-      <summary>How to read the scores below</summary>
-      <ul>
-        <li><b>"Better than the calendar odds" (Brier skill).</b> Each forecast is compared with simply saying how often it usually rains on that date. 0% means no better than the calendar; 30% means its errors are 30% smaller; below 0% means you'd do better just using the calendar.</li>
-        <li><b>Honest chances (the reliability chart).</b> When the site says 70%, it should rain on about 7 in 10 of those days. Points on the dashed line mean the chances can be taken at face value.</li>
-        <li><b>Ranking (AUC).</b> How often a rainier day got a higher chance than a drier one. 0.5 is a coin toss, 1 is perfect.</li>
-        <li><b>Ranges (small grey numbers).</b> How much a score could move by luck. If the range for a difference includes 0, that difference isn't proven.</li>
-        <li><b>District-days.</b> One district on one day. The more of them, the more a score can be trusted.</li>
-      </ul>
-    </details>
-
-    <h2>Live track record</h2>
-    <p class="sub">Each night's forecast is saved before the day starts and can't be changed afterwards. About six days later it's scored against the reanalysis rainfall.</p>
-    <div id="fc-ledger"></div>
-    <div id="fc-ic"></div>
-
-    <h2>Backtest on unseen years</h2>
-    <p class="sub" id="fc-test-lede"></p>
-    <div class="card table-scroll" id="fc-scoreboard"></div>
-
-    <h2>Against professional forecasts</h2>
-    <p class="sub" id="fc-nwp-lede"></p>
-    <div class="card table-scroll" id="fc-nwp"></div>
-
-    <h2>Checked against real rain</h2>
-    <p class="sub">The scores above use ERA5, a reconstruction of past weather. These use rain that was actually measured.</p>
-    <div class="card table-scroll" id="fc-truths"></div>
-
-    <div class="grid" style="margin-top:12px">
-      <div class="card">
-        <h2 style="margin-top:0">When it says 70%, does it rain 70% of the time?</h2>
-        <p class="sub" id="fc-reliability-sub">Reliability on the test years. Points on the dashed line mean the probabilities can be taken at face value.</p>
-        <div class="rel-wrap"><div id="fc-reliability"></div><div id="fc-reliability-table"></div></div>
-      </div>
-      <div class="card">
-        <h2 style="margin-top:0">Skill by district</h2>
-        <p class="sub" id="fc-towns-sub">Brier skill score vs climatology (higher is better; 0 = no better than the calendar).</p>
-        <div id="fc-towns"></div>
-      </div>
-    </div>
-
-    <h2>Check any day in the test period</h2>
-    <p class="sub">Pick a district and a date to see what each forecast said and what happened.</p>
-    <div class="controls">
-      <label>District <select id="ck-town"></select></label>
-      <label>Date <input type="date" id="ck-date"></label>
-    </div>
-    <div class="card" id="ck-result"></div>
-    <div class="card" style="margin-top:12px"><div id="ck-timeline"></div></div>
+    <p class="notice" style="margin-top:20px"><span>How well do these chances work? Every forecast is saved before the day starts and scored afterwards.</span> <a href="#reliability">See our full track record →</a></p>
   </section>
 
   <!-- ======================================================= WEATHER -->
@@ -343,6 +296,62 @@
           <div id="ck-suggest" role="listbox" class="suggest" style="display:none"></div>
         </label></div>
       <div id="ck-grounds"></div></div>
+  </section>
+
+  <!-- ======================================================= RELIABILITY (moved from the forecast tab, 21 Dec 2026) -->
+  <section id="reliability">
+    <h1>How reliable are we?</h1>
+    <p class="lede">Every forecast on this site is saved before the day starts and checked afterwards against the rain that fell. This page shows the whole record: the live results, tests on years the model never saw, and comparisons with the professional forecasts.</p>
+    <div id="fc-sat" style="margin-top:8px"></div>
+    <details class="explain" style="margin-top:24px">
+      <summary>How to read the scores below</summary>
+      <ul>
+        <li><b>"Better than the calendar odds" (Brier skill).</b> Each forecast is compared with simply saying how often it usually rains on that date. 0% means no better than the calendar; 30% means its errors are 30% smaller; below 0% means you'd do better just using the calendar.</li>
+        <li><b>Honest chances (the reliability chart).</b> When the site says 70%, it should rain on about 7 in 10 of those days. Points on the dashed line mean the chances can be taken at face value.</li>
+        <li><b>Ranking (AUC).</b> How often a rainier day got a higher chance than a drier one. 0.5 is a coin toss, 1 is perfect.</li>
+        <li><b>Ranges (small grey numbers).</b> How much a score could move by luck. If the range for a difference includes 0, that difference isn't proven.</li>
+        <li><b>District-days.</b> One district on one day. The more of them, the more a score can be trusted.</li>
+      </ul>
+    </details>
+
+    <h2>Live track record</h2>
+    <p class="sub">Each night's forecast is saved before the day starts and can't be changed afterwards. About six days later it's scored against the reanalysis rainfall.</p>
+    <div id="fc-ledger"></div>
+    <div id="fc-ic"></div>
+
+    <h2>Backtest on unseen years</h2>
+    <p class="sub" id="fc-test-lede"></p>
+    <div class="card table-scroll" id="fc-scoreboard"></div>
+
+    <h2>Against professional forecasts</h2>
+    <p class="sub" id="fc-nwp-lede"></p>
+    <div class="card table-scroll" id="fc-nwp"></div>
+
+    <h2>Checked against real rain</h2>
+    <p class="sub">The scores above use ERA5, a reconstruction of past weather. These use rain that was actually measured.</p>
+    <div class="card table-scroll" id="fc-truths"></div>
+
+    <div class="grid" style="margin-top:12px">
+      <div class="card">
+        <h2 style="margin-top:0">When it says 70%, does it rain 70% of the time?</h2>
+        <p class="sub" id="fc-reliability-sub">Reliability on the test years. Points on the dashed line mean the probabilities can be taken at face value.</p>
+        <div class="rel-wrap"><div id="fc-reliability"></div><div id="fc-reliability-table"></div></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Skill by district</h2>
+        <p class="sub" id="fc-towns-sub">Brier skill score vs climatology (higher is better; 0 = no better than the calendar).</p>
+        <div id="fc-towns"></div>
+      </div>
+    </div>
+
+    <h2>Check any day in the test period</h2>
+    <p class="sub">Pick a district and a date to see what each forecast said and what happened.</p>
+    <div class="controls">
+      <label>District <select id="ck-town"></select></label>
+      <label>Date <input type="date" id="ck-date"></label>
+    </div>
+    <div class="card" id="ck-result"></div>
+    <div class="card" style="margin-top:12px"><div id="ck-timeline"></div></div>
   </section>
 
   <section id="about">
