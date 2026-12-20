@@ -1,0 +1,189 @@
+from,to,why
+2018-05-20T07:00:00,2018-05-22T07:00:00,unreadable report NBRO_1900_hrs__1526825473
+2018-05-20T08:00:00,2018-05-22T08:00:00,unreadable report NBRO_Evacuation_1930_hrs__1526827667
+2018-05-20T08:00:00,2018-05-22T08:00:00,unreadable report NBRO_Warnning_2000_hrs__1526829691
+2018-05-20T17:30:00,2018-05-22T17:30:00,unreadable report Land_slide1__1526861773
+2018-05-20T17:30:00,2018-05-22T17:30:00,unreadable report Land_slide__1526861401
+2018-05-20T21:00:00,2018-05-22T21:00:00,unreadable report Land_Slide_Alert_0645__1526875291
+2018-05-21T04:00:00,2018-05-23T04:00:00,unreadable report Land_Slide_watch__1526907116
+2018-05-23T04:00:00,2018-05-25T04:00:00,unreadable report NBRO_1600___1527076921
+2018-05-24T04:00:00,2018-05-26T04:00:00,unreadable report 1600hrs__1527160840
+2018-05-25T04:00:00,2018-05-27T04:00:00,unreadable report NBRO_Report_1600_hrs__1527245427
+2018-05-26T04:00:00,2018-05-28T04:00:00,unreadable report NBRO1600__1527331531
+2018-05-27T04:00:00,2018-05-29T04:00:00,unreadable report NBRO_1600_hrs__1527417765
+2018-05-28T04:00:00,2018-05-30T04:00:00,unreadable report Land_Slide__1527503863
+2018-05-29T04:00:00,2018-05-31T04:00:00,unreadable report 1600hrs__1527593954
+2018-06-07T04:00:00,2018-06-09T04:00:00,unreadable report 1600_hrs__1528369923
+2018-06-07T06:00:00,2018-06-09T06:00:00,unreadable report 1800_hrs__1528379333
+2018-08-17T05:00:00,2018-08-19T05:00:00,unreadable report 1700_hrs_NBRO__1534507275
+2018-08-18T05:00:00,2018-08-20T05:00:00,unreadable report 1700_hrs__1534593888
+2018-10-03T04:30:00,2018-10-05T04:30:00,unreadable report NBRO_Warning__1538566384
+2018-10-05T04:00:00,2018-10-07T04:00:00,unreadable report 1600_hrs_NBRO__1538736813
+2018-10-06T05:00:00,2018-10-08T05:00:00,unreadable report 1600_hrs_NBRO__1538825961
+2018-10-06T08:00:00,2018-10-08T08:00:00,unreadable report NBRO_2000hrs__1538836879
+2018-10-07T04:00:00,2018-10-09T04:00:00,unreadable report 1600_hrs_NBRO__1538910569
+2018-10-08T06:00:00,2018-10-10T06:00:00,unreadable report Early_Warning-2018-10-08___16__1539007287
+2018-10-08T20:00:00,2018-10-10T20:00:00,unreadable report Lanslide_Warning__1539055306
+2018-10-09T04:00:00,2018-10-11T04:00:00,unreadable report Lanslide_warning0001__1539086406
+2018-10-09T04:00:00,2018-10-11T04:00:00,unreadable report Lanslide_warning0001__1539086427
+2018-10-10T04:00:00,2018-10-12T04:00:00,unreadable report 1600hrs__1539167774
+2018-10-11T03:30:00,2018-10-13T03:30:00,unreadable report 1550hrs_NBRO__1539254266
+2018-10-12T04:00:00,2018-10-14T04:00:00,unreadable report Landslide_Early_Warning_at_1600h__1539341578
+2018-10-13T04:30:00,2018-10-15T04:30:00,unreadable report 10__1539429554
+2018-10-14T04:00:00,2018-10-16T04:00:00,unreadable report 1600hrs_NBRO_Report__1539513507
+2018-10-21T10:00:00,2018-10-23T10:00:00,unreadable report Landslide_Report_10__1540141807
+2018-10-22T04:00:00,2018-10-24T04:00:00,unreadable report Landslide_Report_2018__1540205515
+2018-10-23T04:00:00,2018-10-25T04:00:00,unreadable report Landslide_Report_2018__1540293435
+2018-10-24T04:00:00,2018-10-26T04:00:00,unreadable report Landslide_Report_2018__1540378401
+2018-10-25T04:00:00,2018-10-27T04:00:00,unreadable report Landslide_Warning__1540464796
+2018-10-26T04:30:00,2018-10-28T04:30:00,unreadable report Landslide_Warning_-_ii__1540554486
+2018-10-27T04:00:00,2018-10-29T04:00:00,unreadable report Lanslide_wa1600hrs_on_2018__1540638755
+2018-10-28T04:00:00,2018-10-30T04:00:00,unreadable report Landslide_Warning_at_1600_hrs_on_2018__1540724248
+2018-11-05T08:30:00,2018-11-07T08:30:00,unreadable report Landslide_Warning_at_0830_hrs_on_2018__1541431618
+2018-11-06T04:00:00,2018-11-08T04:00:00,unreadable report Landslide_Warning_at_1600_hrs_on_2018__1541503407
+2018-11-07T04:00:00,2018-11-09T04:00:00,unreadable report Landslide_Warning_at_1600_hrs_on_2018__1541588235
+2018-11-08T04:00:00,2018-11-10T04:00:00,unreadable report Landslide_Warning_at_1600_hrs_on_2018__1541673340
+2018-11-08T09:00:00,2018-11-10T09:00:00,unreadable report Landslide_Warning0001__1541691486
+2018-11-09T04:00:00,2018-11-11T04:00:00,unreadable report Landslide_Warning__1541761254
+2018-11-17T08:00:00,2018-11-19T08:00:00,unreadable report Landslide_Warning__1542467985
+2018-11-24T06:30:00,2018-11-26T06:30:00,unreadable report Landslide_Warning_at_1830_hrs_on_2018__1543066323
+2018-12-03T06:30:00,2018-12-05T06:30:00,unreadable report Landslide_Warning_at_1830_hrs_on_2018__1543845632
+2018-12-04T04:00:00,2018-12-06T04:00:00,unreadable report Landslide_warning__1543919868
+2018-12-22T11:55:00,2018-12-24T11:55:00,unreadable report Landslide_Warning_at_2355_hrs_on_2018__1545504265
+2019-07-18T02:30:00,2019-07-20T02:30:00,unreadable report Landslide_Warning__1563441964
+2019-07-18T08:30:00,2019-07-20T08:30:00,unreadable report Landslide_Warning_2019__1563462652
+2019-07-18T09:00:00,2019-07-20T09:00:00,unreadable report Landslide_Warning_report_at_2100_hrs_on_2019__1563465427
+2019-07-19T09:45:00,2019-07-21T09:45:00,unreadable report Landslide_0945_hrs_on_2019__1563553808
+2019-07-20T09:00:00,2019-07-22T09:00:00,unreadable report Landslide_Warning_2100hrs_on_2019__1563636661
+2019-07-21T07:15:00,2019-07-23T07:15:00,unreadable report NBRO_Report_at_1915hrs_on_2019__1563718413
+2019-08-13T00:35:00,2019-08-15T00:35:00,unreadable report Landslide_Watchfull__at_1235hrs__1565682679
+2019-08-13T04:30:00,2019-08-15T04:30:00,unreadable report Landslide_Watchfull__at_1630hrs__1565696299
+2019-08-14T04:00:00,2019-08-16T04:00:00,unreadable report Landslide_Report_at_1600hrs_on_2019__1565778932
+2019-08-15T03:45:00,2019-08-17T03:45:00,unreadable report Landslide_Report_at_1545hrs_on_2019__1565864819
+2019-09-15T15:30:00,2019-09-17T15:30:00,unreadable report Landslide_Early_Warning_Report_at_0320_hrs_on_2019__1568585294
+2019-09-16T00:30:00,2019-09-18T00:30:00,unreadable report Landslide_Warning_at_1230hrs__1568618287
+2019-09-16T04:00:00,2019-09-18T04:00:00,unreadable report Landslide_Warning_at_1600hrs__1568631258
+2019-09-17T03:30:00,2019-09-19T03:30:00,unreadable report NBRO_Report_at_1530_hrs_on_2019__1568715781
+2019-09-18T03:30:00,2019-09-20T03:30:00,unreadable report NBRO_Report_at_1530_hrs_on_2019__1568802386
+2019-09-18T03:30:00,2019-09-20T03:30:00,unreadable report NBRO_Report_at_1530_hrs_on_2019__1568802426
+2019-09-23T00:00:00,2019-09-25T00:00:00,unreadable report Landslide_warning__1569222702
+2019-09-23T02:45:00,2019-09-25T02:45:00,unreadable report NBRO_Report_at_1445_hrs_on_2019__1569231003
+2019-09-23T05:00:00,2019-09-25T05:00:00,unreadable report NBRO_Report_at_1700_hrs_on_2019__1569239008
+2019-09-23T07:00:00,2019-09-25T07:00:00,unreadable report NBRO_Report_at_1900_hrs_on_2019__1569246831
+2019-09-23T23:00:00,2019-09-25T23:00:00,unreadable report NBRO_Warning__1569303281
+2019-09-24T22:20:00,2019-09-26T22:20:00,unreadable report NBRO_Report_at_1020_hrs_on_2019__1569389311
+2019-09-25T23:00:00,2019-09-27T23:00:00,unreadable report Early_Warning_26-09-2019_at_10__1569477071
+2019-09-26T22:00:00,2019-09-28T22:00:00,unreadable report Landslide_Early_Warning_27-09-2019_at_10__1569561080
+2019-10-01T09:00:00,2019-10-03T09:00:00,unreadable report NBRO_Report_at_2100_hrs_on_2019__1569944742
+2019-10-13T06:00:00,2019-10-15T06:00:00,unreadable report NBRO_Report_at_1800_hrs_on_2019__1570971985
+2019-10-15T07:30:00,2019-10-17T07:30:00,unreadable report NBRO_Report_at_1930_hrs_on_2019__1571150534
+2019-10-16T07:30:00,2019-10-18T07:30:00,unreadable report NBRO_Report_at_1930_hrs_on_2019__1571233707
+2019-10-17T06:00:00,2019-10-19T06:00:00,unreadable report EW_17_Oct_2019_at_1800hrs__1571317347
+2019-10-18T06:00:00,2019-10-20T06:00:00,unreadable report EW_18_Oct_2019_at_1800hrs_(1)__1571401974
+2019-10-19T06:30:00,2019-10-21T06:30:00,unreadable report 1830hrs__1571490473
+2019-10-20T06:00:00,2019-10-22T06:00:00,unreadable report Landslide_Early_Warning_27-09-2019_at_10__1571575154
+2019-10-21T04:00:00,2019-10-23T04:00:00,unreadable report NBRO_Report_at_1600_hrs_on_2019__1571655889
+2019-10-22T04:00:00,2019-10-24T04:00:00,unreadable report NBRO_Report_at_1600_hrs_on_2019__1571741041
+2019-10-23T04:00:00,2019-10-25T04:00:00,unreadable report NBRO_Report_at_1600_hrs_on_2019__1571826574
+2019-10-24T03:00:00,2019-10-26T03:00:00,unreadable report LS_Early_Warning_24-10-2019_at_16__1571911522
+2019-10-25T04:00:00,2019-10-27T04:00:00,unreadable report NBRO_Report_at_1600_hrs_on_2019__1572001012
+2019-10-26T04:00:00,2019-10-28T04:00:00,unreadable report NBRO_Report_at_1600_hrs_on_2019__1572088120
+2019-11-11T03:00:00,2019-11-13T03:00:00,unreadable report Landslide_Early_Warning_2019__1573465492
+2019-11-12T03:00:00,2019-11-14T03:00:00,unreadable report Landslide_Early_Warning_2019__1573552313
+2019-11-21T06:30:00,2019-11-23T06:30:00,unreadable report LS_Early_Warning_21-11-2019_at_18__1574341792
+2019-11-30T07:30:00,2019-12-02T07:30:00,unreadable report EW_30_Nov_2019_at_15__1575123830
+2019-12-01T05:00:00,2019-12-03T05:00:00,unreadable report EW_01_Dec_2019_at_15__1575201508
+2019-12-02T03:30:00,2019-12-04T03:30:00,unreadable report NBRO_Report_at_1530_hrs_on_2019__1575287386
+2019-12-03T04:00:00,2019-12-05T04:00:00,unreadable report NBRO_Report_at_1600hrs_on_2019__1575368879
+2019-12-04T02:00:00,2019-12-06T02:00:00,unreadable report NBRO_Report_at_1400hrs_on_2019__1575449420
+2019-12-04T06:30:00,2019-12-06T06:30:00,unreadable report NBRO_Report_at_1830hrs_on_2019__1575465515
+2019-12-05T04:00:00,2019-12-07T04:00:00,unreadable report NBRO_1600hrs__1575544132
+2019-12-06T04:00:00,2019-12-08T04:00:00,unreadable report NBRO_Report_at_1600hrs_on_2019__1575629011
+2019-12-07T04:00:00,2019-12-09T04:00:00,unreadable report EW_07_Dec_2019_at_16__1575715603
+2019-12-08T04:45:00,2019-12-10T04:45:00,unreadable report Landslide_Early_Report_at_1600hs__1575804291
+2019-12-09T04:00:00,2019-12-11T04:00:00,unreadable report Landslide_Early_Warning_Report_at_1600hrs_on_2019__1575889515
+2019-12-10T04:15:00,2019-12-12T04:15:00,unreadable report Landslide_Early_Warning_Report_at_1615hrs_on_2019__1575976969
+2019-12-11T04:00:00,2019-12-13T04:00:00,unreadable report Landslide_Early_Warning_Report_at_1600hrs_on_2019__1576061786
+2019-12-17T20:30:00,2019-12-19T20:30:00,unreadable report 0830hrs__1576641342
+2019-12-18T20:00:00,2019-12-20T20:00:00,unreadable report Landslide_Early_Warning_Report_at_0800hrs_on_2019__1576722948
+2019-12-19T04:00:00,2019-12-21T04:00:00,unreadable report Landslide_Early_Warning_Report_at_1600hrs_on_2019__1576751544
+2019-12-19T07:00:00,2019-12-21T07:00:00,unreadable report Landslide_Early_Warning_Report_at_1900hrs_on_2019__1576764627
+2019-12-19T17:55:00,2019-12-21T17:55:00,unreadable report Landslide_Warning_0550hrs__1576803425
+2019-12-19T22:00:00,2019-12-21T22:00:00,unreadable report Landslide_Early_Warning_Report_at_1000hrs_on_2019__1576817363
+2019-12-20T04:00:00,2019-12-22T04:00:00,unreadable report Landslide_Warning_1600hrs__1576839925
+2019-12-20T06:30:00,2019-12-22T06:30:00,unreadable report Landslide_warning_1830hrs__1576850775
+2019-12-21T04:00:00,2019-12-23T04:00:00,unreadable report Landslide_Early_Warning_Report_at_1600hrs_on_2019__1576923486
+2019-12-22T04:00:00,2019-12-24T04:00:00,unreadable report Land_side_Early_Warning_Report_at_1600_hrs_on_2019__1577011335
+2019-12-23T04:00:00,2019-12-25T04:00:00,unreadable report Land_side_Early_Warning_Report_at_1600_hrs_on_2019__1577097154
+2019-12-24T04:00:00,2019-12-26T04:00:00,unreadable report Land_side_Early_Warning_Report_at_1600_hrs_on_2019__1577184536
+2020-01-22T06:30:00,2020-01-24T06:30:00,unreadable report Land_side_Early_Warning_Report_at_2030_hrs_on_2020__1579706513
+2020-01-23T04:00:00,2020-01-25T04:00:00,unreadable report Land_side_Early_Warning_Report_at_1530_hrs_on_2020__1579775617
+2020-01-23T04:00:00,2020-01-25T04:00:00,unreadable report Land_side_Early_Warning_Report_at_1530_hrs_on_2020__1579775620
+2020-04-15T05:30:00,2020-04-17T05:30:00,unreadable report Pre-landslide_early_warning_on_15-04-2020_at_1700__1586953338
+2020-05-15T06:00:00,2020-05-17T06:00:00,unreadable report LS_Early_Warning_15-05-2020_at_18__1589550053
+2020-05-15T09:30:00,2020-05-17T09:30:00,unreadable report Land_side_Early_Warning_Report_at_2130_hrs_on_2020__1589561021
+2020-05-15T10:00:00,2020-05-17T10:00:00,unreadable report Land_side_Early_Warning_Report_at_2200_hrs_on_2020__1589564420
+2020-05-15T16:00:00,2020-05-17T16:00:00,unreadable report LS_Early_Warning_16-05-2020_at_03__1589583645
+2020-05-16T02:30:00,2020-05-18T02:30:00,unreadable report LS_Early_Warning_16-05-2020_at_1400_hrs__1589620708
+2020-05-17T02:30:00,2020-05-19T02:30:00,unreadable report LS_Early_Warning_17-05-2020_at_1400_hrs__1589706777
+2020-05-18T02:00:00,2020-05-20T02:00:00,unreadable report LS_Early_Warning_18-05-2020_at_1400_hrs__1589790806
+2020-05-18T22:10:00,2020-05-20T22:10:00,unreadable report LS_Early_Warning_19-05-2020_at_9__1589863483
+2020-05-18T22:30:00,2020-05-20T22:30:00,unreadable report LS_Early_Warning_19-05-2020_at_10__1589865552
+2020-05-19T02:30:00,2020-05-21T02:30:00,unreadable report LS_Early_Warning_19-05-2020_at_14__1589880454
+2020-05-20T02:00:00,2020-05-22T02:00:00,unreadable report LS_Early_Warning_20-05-2020_at_14__1589968080
+2020-05-21T03:00:00,2020-05-23T03:00:00,unreadable report LS_Early_Warning_21-05-2020_at_1430_hrs__1590054471
+2020-05-22T00:45:00,2020-05-24T00:45:00,unreadable report LS_Early_Warning_22-05-2020_at_14__1590133278
+2020-05-23T02:30:00,2020-05-25T02:30:00,unreadable report LS_Early_Warning_23-05-2020_at_14__1590226412
+2020-05-24T02:30:00,2020-05-26T02:30:00,unreadable report LS_Early_Warning_24-05-2020_at_14__1590311486
+2020-05-24T05:00:00,2020-05-26T05:00:00,unreadable report LS_Early_Warning_24-05-2020_at_17__1590320251
+2020-07-19T21:00:00,2020-07-21T21:00:00,unreadable report Landslie_Early_Warning_20-07-2020_08_00__1595218605
+2020-07-21T01:00:00,2020-07-23T01:00:00,unreadable report Landslie_Early_Warning_21-07-2020__1595316495
+2020-08-09T06:30:00,2020-08-11T06:30:00,unreadable report Landslide_Warning__1596978164
+2021-05-12T23:00:00,2021-05-14T23:00:00,unreadable report Landslide_Warning_for_Kalutara_at_1100hrs_on_2021__1620886040
+2021-11-03T16:00:00,2021-11-05T16:00:00,update numbers skip 4->6
+2021-11-17T16:00:00,2021-11-19T16:00:00,update numbers skip 23->25
+2022-08-04T15:00:00,2022-08-06T15:00:00,update numbers skip 5->7
+2022-08-30T20:30:00,2022-08-31T19:30:00,update numbers skip 0->2
+2022-11-05T18:30:00,2022-11-06T16:00:00,update numbers skip 0->5
+2022-11-07T22:00:00,2022-11-08T15:00:00,update numbers skip 0->8
+2022-11-08T15:00:00,2022-11-10T19:00:00,update numbers skip 8->11
+2023-03-20T00:30:00,2023-03-20T08:30:00,update numbers skip 1->3
+2023-05-04T16:00:00,2023-05-04T19:00:00,update numbers skip 0->8
+2023-05-04T22:00:00,2023-05-05T00:00:00,update numbers skip 9->11
+2023-05-05T00:00:00,2023-05-05T00:30:00,episode starts at update 10
+2023-05-05T00:30:00,2023-05-06T16:00:00,update numbers skip 10->12
+2023-06-12T19:00:00,2023-06-13T16:00:00,update numbers skip 0->2
+2023-10-07T09:30:00,2023-10-07T14:00:00,update numbers skip 0->12
+2023-10-19T15:00:00,2023-10-20T15:00:00,update numbers skip 0->27
+2023-10-25T15:00:00,2023-10-27T15:00:00,update numbers skip 32->34
+2023-11-02T15:30:00,2023-11-04T15:00:00,update numbers skip 43->45
+2023-11-08T15:00:00,2023-11-09T10:00:00,update numbers skip 49->52
+2023-11-09T10:00:00,2023-11-09T15:00:00,episode starts at update 50
+2023-11-09T15:00:00,2023-11-10T15:00:00,update numbers skip 50->53
+2023-11-27T15:30:00,2023-11-29T15:30:00,update numbers skip 75->77
+2024-05-13T16:15:00,2024-05-14T16:00:00,update numbers skip 0->2
+2024-06-01T19:00:00,2024-06-02T04:00:00,update numbers skip 25->27
+2024-06-06T16:00:00,2024-06-08T16:00:00,update numbers skip 33->35
+2024-11-24T16:00:00,2024-11-25T00:00:00,update numbers skip 6->9
+2024-11-25T00:00:00,2024-11-25T16:00:00,episode starts at update 7
+2024-11-25T21:00:00,2024-11-26T12:00:00,update numbers skip 8->10
+2025-01-19T08:00:00,2025-01-20T16:00:00,update numbers skip 0->2
+2025-10-15T19:30:00,2025-10-16T16:00:00,update numbers skip 0->2
+2025-11-26T05:00:00,2025-11-28T05:00:00,unreadable report Landslide_Ew_Report_at_1630hrs_on_2025__1764162615
+2025-11-26T08:00:00,2025-11-26T20:30:00,update numbers skip 10->12
+2025-11-26T20:30:00,2025-11-27T16:00:00,update numbers skip 12->14
+2025-11-27T14:00:00,2025-11-29T14:00:00,unreadable report Landslide_Ew_Report_at_02__1764277062
+2025-11-27T16:00:00,2025-11-28T16:00:00,update numbers skip 14->18
+2025-11-27T17:00:00,2025-11-29T17:00:00,unreadable report LEWM_28-11-2025_04_30__1764289136
+2025-11-28T11:00:00,2025-11-30T11:00:00,unreadable report Landslide_Ew_Report_at_2300hrs_on_2025__1764269006
+2025-11-30T16:00:00,2025-12-03T16:00:00,update numbers skip 20->23
+2025-12-01T04:00:00,2025-12-03T04:00:00,unreadable report Landslide_Ew_Report_at_1600hrs_on_2025__1764585481
+2025-12-02T04:00:00,2025-12-04T04:00:00,unreadable report Landslide_Ew_Report_at_1600hrs_on_2025__1764672793
+2025-12-18T08:00:00,2025-12-19T08:00:00,update numbers skip 39->41
+2026-01-06T21:00:00,2026-01-08T21:00:00,unreadable report Air_Quality_Index_on_2026__1767758246
+2026-05-11T21:00:00,2026-05-13T09:00:00,update numbers skip 3->5
+2026-09-24T13:00:00,2026-09-24T17:00:00,update numbers skip 0->9
+2026-10-21T22:00:00,2026-10-23T16:00:00,update numbers skip 25->27
+2026-10-22T04:00:00,2026-10-24T04:00:00,unreadable report Landslide_Ew_Letter__1792666962
+2026-10-26T14:45:00,2026-10-26T18:00:00,update numbers skip 0->33
+2026-11-04T16:00:00,2026-11-05T16:00:00,update numbers skip 1->3
