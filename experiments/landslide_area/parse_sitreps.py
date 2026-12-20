@@ -31,23 +31,31 @@ KIND = [("cutting", re.compile(r"cut+ing\s*fa\w*|cut\s*slope|cutt\w*\s*fail", re
 RISK = re.compile(r"risk|warn|threat|evacuat|watch", re.I)
 DATE = re.compile(r"(20[12]\d)\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})")
 
-def ds_in(text, dist):
-    """Best DS of `dist` named in text (word-ish match on normalised tokens)."""
-    toks = re.findall(r"[A-Za-z][A-Za-z .'-]{2,}", text)
-    best = None
-    cands = by_dist.get(dist) or []
-    names = {norm(d["adm3_name"]): d for d in cands}
-    allnames = ALLDS
-    for t in toks:
-        for w in re.split(r"\s{2,}", t):
-            k = norm(w); k = DS_ALIAS.get(k, k)
-            if len(k) < 4: continue
-            if k in names: return names[k]
-            if k in allnames and not best: best = allnames[k]; continue
-            if not names: continue
-            m = difflib.get_close_matches(k, list(names), n=1, cutoff=0.86)
-            if m and not best: best = names[m[0]]
-    return best
+SUFFIX = re.compile(r"(korale|pattu|palatha|palata|pallegama|ds|dsd|division)$")
+NAT = defaultdict(list)                      # normalised name (and name without suffix) -> DS rows
+for d in DS:
+    k = norm(d["adm3_name"]); NAT[k].append(d)
+    k2 = SUFFIX.sub("", k)
+    if k2 != k and len(k2) >= 5: NAT[k2].append(d)
+KEYS = list(NAT)
+
+def ds_from_cell(text, dist=None):
+    """DS named in a table cell (rightmost match wins: the DS column sits just left of the incident column)."""
+    found = None
+    for w in re.split(r"\s{2,}|/", text):
+        w = w.strip()
+        if not re.search(r"[A-Za-z]{4,}", w): continue
+        k = norm(w); k = DS_ALIAS.get(k, k)
+        if len(k) < 4: continue
+        hits = NAT.get(k) or NAT.get(k.replace("w", "v")) or NAT.get(k.replace("v", "w")) or NAT.get(k.replace("th", "t"))
+        if not hits:
+            m = difflib.get_close_matches(k, KEYS, n=1, cutoff=0.86)
+            hits = NAT.get(m[0]) if m else None
+        if not hits: continue
+        if len(hits) > 1 and dist:
+            hits = [h for h in hits if h["adm2_name"] == dist] or hits
+        if len(hits) == 1: found = hits[0]
+    return found
 
 def parse(name, text, rows):
     lines = text.splitlines()
@@ -66,12 +74,15 @@ def parse(name, text, rows):
         if RISK.search(nxt): risk = True
         win = "\n".join(lines[max(0, i - 2): i + 3])
         d = None
-        for cand in (L, lines[i - 1] if i else "", lines[i + 1] if i + 1 < len(lines) else "", win):
-            d = ds_in(cand, dist)
-            if d: break
+        lo = max(0, m0 - 48)
+        for j in (i, i - 1, i + 1, i - 2, i + 2):
+            if 0 <= j < len(lines):
+                cell = lines[j][lo:m0]
+                d = ds_from_cell(cell, dist)
+                if d: break
         dm = DATE.search(L) or DATE.search(win)
         date = f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}" if dm else ""
-        rows.append({"report": name, "district": dist or "", "ds_pcode": d["adm3_pcode"] if d else "",
+        rows.append({"report": name, "district": d["adm2_name"] if d else (dist or ""), "ds_pcode": d["adm3_pcode"] if d else "",
                      "ds": d["adm3_name"] if d else "", "kind": "+".join(kinds), "risk_only": int(risk),
                      "incident_date": date, "line": re.sub(r"\s+", " ", L).strip()[:200]})
 
