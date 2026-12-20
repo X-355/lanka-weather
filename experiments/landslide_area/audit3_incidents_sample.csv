@@ -1,0 +1,101 @@
+n,report,parsed_ds,parsed_district,parsed_kind,parsed_date,line
+1,Situation_Report__on_2018__1543376983,Mawanella,Kegalle,rockfall,2018-11-26,Sabaragam Mawanella Rock Fallen 2018.11.26 1 2 1
+2,Situation_Report_on_2025__1761111879,Elpitiya,Galle,landslide,2025-10-21,Elpitiya Landslide 2025.10.21 10 30 1
+3,Situation_Report_on_2019__1576037972,Walapane,Nuwara Eliya,rockfall,2019-12-02,Rock fallen 2019.12.02 1 5
+4,Situation_Report_on_2019__1572247018,Ruwanwella,Kegalle,cutting,2019-10-21,Ruwanwella Cutting Failure 2019.10.21 1 5
+5,Situation_Report_on_2022__1668602618,Godakawela,Ratnapura,cutting,2022-11-09,Cutting Faliure 2022.11.09 1 4 1
+6,Situation_Report_on_2022__1667824278,Hanguranketa,Nuwara Eliya,rockfall,2022-10-31,නුවරඑලිය Hanguranketha Rock Fallen 2022.10.31 1 2 1
+7,Situation_Report__on_2019__1567573080,Pasbagekorale,Kandy,cutting,2019-08-13,Kandy Cutting Failure 11 54 10 1 1 4 Pradesheeya Sabha
+8,Situation_Report_on_2019__1575567159,Aranayake,Kegalle,cutting,2019-11-30,Kegalle Cutting Failure 2019.11.30 1 4 1
+9,Situation_Report_on_2022__1668427574,Badulla,Badulla,cutting,2022-11-13,Cutting Faliure 2022.11.13 1
+10,Situation_Report_on_2021__1621302249,Dehiowita,Kegalle,cutting,2021-05-13,Dehiovita Flood & Cutting Failiture 262 871 7 127
+11,Situation_Report_on_2020__1608744365,Galewela,Matale,cutting,2020-12-21,5 khj;jis Galewela Cutting Failure 2020.12.21 1 1
+12,Situation_Report_on_2021__1637237380,Galigamuwa,Kegalle,landslide,2021-11-09,11 Nffhiy Galigamuwa Landslide 2021.11.09 2
+13,Situation_Report_on_2019__1575964032,Nuwara Eliya,Nuwara Eliya,landslide,2019-12-04,"kj;jpa khfhzk; Landslide 2019.12.04-05 25 102 1 2 3 17 Lipakele Childcare,"
+14,Situation_Report_on_2022__1667736131,Bulathkohipitiya,Kegalle,cutting,2022-10-30,Cutting Faliure 2022.10.30 1 4 1
+15,Situation_Report__on_2018__1543301858,Badalkumbura,Monaragala,cutting,2018-11-26,5 nkhdwhfiy Badalkumbura Cutting Failure 2018.11.26 8 32 1 8 32
+16,Situation_Report_on_2022__1662295152,Bulathsinhala,Kalutara,cutting,2022-08-31,Bulathsinhala Cutting Failure 2022.08.31 7 27 7
+17,Situation_Report_on_2021__1632877246,Mawanella,Kegalle,cutting,2021-09-26,Mawanella Cutting Failure 2021.09.26 2 7 2
+18,Situation_Report_on_2019__1571456529,Walapane,Nuwara Eliya,rockfall,2019-10-12,Rock Fallen 2019.10.12 1 7
+19,Situation_Report_on_2020__1604676537,Pasbagekorale,Kandy,rockfall,2020-11-06,ධය පලොත Pasbage Korale Rock Fallen 2020.11.06 2 7 2
+20,Situation_Report_on_2019__1575984211,Kegalle,Kegalle,cutting,2019-12-01,Cutting Failure 2019.12.01 2 11
+21,Situation_Report_on_2022__1660051218,Mawanella,Kegalle,rockfall,2022-08-08,Rock fallen 2022.08.08 1 4 1
+22,Situation_Report__on_2018__1541163746,Nuwara Eliya,Nuwara Eliya,landslide,2018-10-22,Nuwara Eliya Landslide 2018.10.22 7 14 7
+23,Situation_Report_on_2022__1654143973,Ruwanwella,Kegalle,cutting,2022-05-31,Kegalle Ruwanwella Cutting Failure 2022.05.31 10 41 2
+24,Situation_Report__on_2018__1540611846,Pathadumbara,Kandy,cutting,2018-10-20,Pathadumbara Cutting Failure 2018.10.20/21 6 26 6
+25,Situation_Report_on_2022__1654433909,Rambukkana,Kegalle,cutting,2022-06-01,Rambukkana Cutting Failure 2022.06.01 3 8 3
+26,Situation_Report__on_2018__1541131022,Ambagamuwa Korale,Nuwara Eliya,cutting,2018-10-21,Ambagamuwa Cutting Failure 2018.10.21 1 4
+27,Situation_Report_on_2024__1717653459,Ruwanwella,Kegalle,cutting,2024-06-03,Cutting Failure 2024.06.03 1 3 1
+28,Situation_Report_on_2024__1729222556,Dehiowita,Kegalle,cutting,2024-10-11,Cutting Failur/Flood 2024.10.11 85 288 85 14
+29,Situation_Report_on_2019__1571127017,Gangawata Korale,Kandy,cutting,2019-10-09,Gangawatakorale Cutting failure 2019.10.09 3 13 2
+30,Situation_Report_on_2022__1666357916,Ruwanwella,Kegalle,cutting,2022-10-15,Ruwanwella Cutting Failure 2022.10.15 4 15
+31,Situation_Report_on_2024__1715664669,Kahawattha,Ratnapura,cutting,2024-05-12,"2 ,uj;jpdGhp Kahawatta Cutting Failure 1 3 3"
+32,Situation_Report_on_2023__1679316759,Pelmadulla,Ratnapura,cutting,2023-03-20,Pelmadulla Cutting Failure 2023.03.20 3 10 3
+33,Situation_Report__on_2018__1540007890,Thawalama,Galle,cutting,2018-10-06,Thawalam Cutting failure 23 96 1 17
+34,Situation_Report_on_2022__1666831204,Ambagamuwa Korale,Nuwara Eliya,landslide,2022-10-21,Nuwaraeliya Landslide 5 26 5
+35,Situation_Report_on_2024__1728705758,Imaduwa,Galle,cutting,2024-10-10,Imaduwa Cutting Failure 2024.10.10 1 5 1
+36,Situation_Report_on_2022__1659789169,Bulathkohipitiya,Kegalle,rockfall,2022-08-03,Bulathkohupitiya Rock fallen 2022.08.03 1 3 1
+37,Situation_Report_on_2019__1576416143,Gangawata Korale,Kandy,landslide,2019-12-08,Gagawatakorale Land Slide/ High 2019.12.08 2 4 2
+38,Situation_Report__on_2018__1540784840,Poojapitiya,Kandy,rockfall,2018-10-20,Poojapitiya Rock Fallen 2018.10.20 2 9 2
+39,Situation_Report__on_2018__1538466277,Nagoda,Galle,rockfall,2018-09-28,Nagoda Rock Fallen 2018.09.28 1 5 1
+40,Situation_Report_on_2022__1667997254,Ratnapura,Ratnapura,cutting,2022-10-31,Cutting Faliure 2022.10.31 4 19 4
+41,Situation_Report_on_2022__1668645312,Kolonna,Ratnapura,landslide,2022-11-10,Land Slide 2022.11.10 1 3 1
+42,Situation_Report_on_2024__1717653459,Yatiyantota,Kegalle,cutting,2024-06-01,Cutting Failure 2024.06.01 4 17 4
+43,Situation_Report_on_2019__1571888498,Yatiyantota,Kegalle,cutting,2019-10-21,ස්ත්‍බරගමුව පලාත Cutting Failure 2 9 2 1
+44,Situation_Report_on_2022__1668386056,Balangoda,Ratnapura,landslide,2022-11-10,Land Slide 2022.11.10 1 3 1
+45,Situation_Report_on_2023__1680093101,Haldummulla,Badulla,landslide,2023-03-19,ඌෙ 1 gJs;is Haldummulla Landslide 2023.03.19 71 242 6 3 37 1 71 242 Safety center at Mahakanda
+46,Situation_Report_on_2022__1654218050,Deraniyagala,Kegalle,cutting,2022-05-31,Deraniyagala Cutting Failure 2022.05.31 5 22 5
+47,Situation_Report_on_2022__1654433909,Gampaha,Gampaha,landslide,2022-06-01,ගම්පහ Ja Ela Land Slide 2022.06.01 3
+48,Situation_Report_on_2023__1696725863,Yakkalamulla,Galle,rockfall,2023-10-05,Rock Fallen 2023.10.05 1 4 1 1
+49,Situation_Report_on_2024__1717932161,Rambukkana,Kegalle,cutting,2024-06-04,Rambukkana Cutting Failure 2024.06.04 1
+50,Situation_Report__on_2018__1542168265,Medadumbara,Kandy,cutting,2018-11-06,Kandy Medadumbara Cutting Failure 2018.11.06 12 51 12
+51,Situation_Report_on_2023__1682296269,Haldummulla,Badulla,landslide,2023-03-19,ඌෙ 1 gJs;is Haldummulla Landslide 2023.03.19 70 240 6 3 37 1 70 240 Safety center at Mahakanda
+52,Situation_Report_on_2019__1571669393,Walapane,Nuwara Eliya,rockfall,2019-10-12,Rock Fallen 2019.10.12 1 7
+53,Situation_Report_on_2019__1575897839,Kegalle,Kegalle,cutting,2019-12-01,Cutting Failure 2019.12.01 2 11
+54,Situation_Report_on_2022__1662684105,Kalawana,Ratnapura,landslide,2022-09-05,Heavy Rain/ Landslide 110 405 10
+55,Situation_Report_on_2025__1761455653,Galigamuwa,Kegalle,cutting,2025-10-19,Cutting Failure 2025.10.19 1 3 1
+56,Situation_Report__on_2018__1537932984,Deraniyagala,Kegalle,cutting,2018-09-24,Deraniyagala Cutting Failure 1 5 1
+57,Situation_Report_on_2019__1574828605,Dehiowita,Kegalle,cutting,2019-11-25,Sabaragamuwa Dehiovita Cutting Failure 1 4
+58,Situation_Report__on_2019__1566045180,Nivithigala,Ratnapura,cutting,2019-08-13,Cutting Failure 2019.08.13 6 26 4
+59,Situation_Report__on_2019__1566565704,Yatiyantota,Kegalle,cutting,2019-08-21,Kegalle Cutting Failure 2019.08.21 1 5 1
+60,Situation_Report_on_2022__1662165937,Mallawapitiya,Kurunegala,cutting,2022-08-30,Mallavapitiya Cutting Failure 2022.08.30 1 4 1
+61,Situation_Report_on_2019__1575432950,Godakawela,Ratnapura,cutting,2019-12-01,රත්නපුර Godakawela Cutting Failure 2019.12.01 1 2 1
+62,Situation_Report_on_2019__1575567159,Mallawapitiya,Kurunegala,landslide,2019-12-03,Alauwa Land Slide 2019.12.03 1 4 1
+63,Situation_Report_on_2025__1761798452,Beruwala,Kalutara,cutting,2025-10-21,Beruwala Cutting Failure 2025.10.21 9 45 1
+64,Situation_Report_on_2019__1571469081,Ganga Ihala Korale,Kandy,cutting,2019-10-09,Cutting Failure 2019.10.09 2 3 2
+65,Situation_Report_on_2019__1571888498,Udunuwara,Kandy,landslide,2019-10-20,Kandy Land Slide 2019.10.20 1 3 1
+66,Situation_Report_on_2019__1575059780,Passara,Badulla,landslide,2019-11-25,1 gJs;is Passara Land Slide 2019.11.25 7 26 3 1
+67,Situation_Report_on_2022__1666183132,Kolonna,Ratnapura,cutting,2022-10-14,Cutting Failure 2022.10.14 2 12 2
+68,Situation_Report__on_2018__1540301914,Ambagamuwa Korale,Nuwara Eliya,landslide,2018-10-22,Landslide 7 14 7
+69,Situation_Report_on_2022__1668818258,Balangoda,Ratnapura,cutting+landslide,2022-11-12,Land Slide/Cutting Faliure 2022.11.12/14 3 14 3
+70,Situation_Report_on_2022__1667176778,Welivitiya-Divitura,Galle,cutting,2022-10-14,Weilivitiya Divithura Cutting Failure 2022.10.14 11 44 11
+71,Situation_Report_on_2020__1605192139,Imbulpe,Ratnapura,cutting,2020-11-10,Cutting Failure 1 3 1
+72,Situation_Report_on_2023__1697599960,Bandarawela,Badulla,cutting,2023-10-13,Cth khfhzk; Cutting Faliure 2023.10.13-15 12 42 12 1 3
+73,Situation_Report__on_2018__1540819279,Nagoda,Galle,cutting,2018-10-06,5 fhyp Nagoda Flood / Cutting failure 766 3105 5 245 190
+74,Situation_Report__on_2018__1542545019,Aranayake,Kegalle,cutting,2018-11-07,පලාත 13 Nffhiy Cutting Failure 4 7 2 1
+75,Situation_Report_on_2023__1696596172,Akmeemana,Galle,cutting,2023-10-03,Akmeemana Cutting failure 2023.10.03 1 1 1
+76,Situation_Report__on_2018__1542181889,Pathadumbara,Kandy,rockfall,2018-11-07,Rock Fallen 1 4 1
+77,Situation_Report_on_2023__1694349131,Biyagama,Gampaha,cutting,2023-09-04,Cutting Failure 1 3 1
+78,Situation_Report_on_2025__1761280236,Horana,Kalutara,cutting,2025-10-20,Kalutara Horana Cutting Failure 2025.10.20 1 5 1
+79,Situation_Report_on_2022__1666574570,Ruwanwella,Kegalle,cutting,2022-10-15,Ruwanwella Cutting Failure 2022.10.15 4 15
+80,Situation_Report_on_2022__1654325446,Ruwanwella,Kegalle,cutting,2022-05-31,Kegalle Ruwanwella Cutting Failure 2022.05.31 9 30 1
+81,Situation_Report_on_2022__1672145559,Akurana,Kandy,cutting,2022-12-25,Akurana Cutting Faliure 2022.12.25 33 130 2 3 1 35
+82,Situation_Report__on_2018__1540959449,Warakapola,Kegalle,rockfall,2018-10-26,uwa Warakapola Rock Fallen 2018.10.26 1 4 1
+83,Situation_Report__on_2018__1526488207,Eheliyagoda,Ratnapura,rockfall,2018-05-12,"15 ,uj;jpdGhp Ehaliyagoda Rock Fallen 2018.05.12 16 52 1 9 30"
+84,Situation_Report_on_2022__1666658524,Ruwanwella,Kegalle,cutting,2022-10-15,Ruwanwella Cutting Failure 2022.10.15 4 15
+85,Situation_Report_on_2022__1666270053,Mawanella,Kegalle,cutting,2022-10-17,Mawanella Cutting Failure 2022.10.17 2 13 2
+86,Situation_Report__on_2018__1541399724,Ambagamuwa Korale,Nuwara Eliya,cutting,2018-10-21,Ambagamuwa Cutting Failure 2018.10.21 1 4
+87,Situation_Report__on_2019__1566189825,Ratnapura,Ratnapura,cutting,2019-08-13,Cutting Failure 2019.08.13 25 111 20
+88,Situation_Report_on_2023__1694219745,Bope-Poddala,Galle,rockfall,2023-09-06,දකුනු පලාත Bopepoddala Rock Fallen 2023.09.06 1 4 1
+89,Situation_Report__on_2018__1540784840,Ambagamuwa Korale,Nuwara Eliya,landslide,2018-10-22,Landslide 7 14 7
+90,Situation_Report_on_2021__1636161738,Warakapola,Kegalle,cutting,2021-10-30,Warakapola Cutting Faliure 2021.10.30 3 10 1
+91,Situation_Report_on_2022__1666745319,Yatiyantota,Kegalle,cutting,2022-10-13,Cutting Failure 2022.10.13 1 4 1
+92,Situation_Report__on_2018__1542005933,Walapane,Nuwara Eliya,rockfall,2018-11-07,Rock Fallen 1 8 1
+93,Situation_Report_on_2019__1571038442,Kegalle,Kegalle,cutting,2019-10-12,Cutting Failure 2019.10.12 7 28 1 27
+94,Situation_Report_on_2022__1667133885,Balapitiya,Galle,cutting,2022-10-23,Galle Cutting Failure 2022.10.23 1 5 1
+95,Situation_Report_on_2020__1595694355,Mawanella,Kegalle,rockfall,2020-07-19,Rock Fallen 2020.07.19 1 4 1
+96,Situation_Report_on_2021__1637237380,Yatiyantota,Kegalle,cutting,2021-11-10,Yatiyanthota Cutting Faliure 2021.11.10 4 22 4
+97,Situation_Report_on_2019__1573099683,Kegalle,Kegalle,rockfall,2019-11-02,Kegalle Kegalle Rock Fallen 2019.11.02/04 2 5 2
+98,Situation_Report_on_2022__1667609440,Nuwara Eliya,Nuwara Eliya,cutting,2022-10-30,kj;jpa khfhzk; Nuwara Eliya Cutting Faliure 2022.10.30-31 5 21 4
+99,Situation_Report__on_2018__1540784840,Pathahewaheta,Kandy,cutting,2018-10-20,මහනුවර Pathahewanheta Cutting Failure 2018.10.20 1 7 1
+100,Situation_Report_on_2022__1667133885,Mawanella,Kegalle,cutting,2022-10-17,Cutting Failure 2022.10.17 2 13 2
