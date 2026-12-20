@@ -1,0 +1,82 @@
+{
+ "n_scored_ds_days": 282250,
+ "n_incident_ds_days": 255,
+ "left_out_unknown_truth": 1392,
+ "left_out_unknown_nbro": 8078,
+ "nbro_counts": {
+  "1": 10189,
+  "2": 3750,
+  "3": 590
+ },
+ "model_A": {
+  "auc_levels_model": 0.6420388207411548,
+  "auc_levels_nbro": 0.6171532453120258,
+  "auc_smooth_model_ref": 0.827515193740398,
+  "hit_model": 0.3176470588235294,
+  "hit_nbro": 0.27058823529411763,
+  "share_warned_with_incident_model": 0.00794974973010109,
+  "share_warned_with_incident_nbro": 0.006772009029345372,
+  "brier_skill_vs_calendar": 0.008477226299202001,
+  "auc_diff": 0.02488557542912906,
+  "hit_diff": 0.047058823529411764,
+  "auc_diff_95": [
+   -0.013903050878608568,
+   0.06441360291193578
+  ],
+  "hit_diff_95": [
+   -0.03101033591731266,
+   0.1266495818222189
+  ],
+  "checks": {
+   "enough_events": true,
+   "auc_beats_nbro": false,
+   "hit_beats_nbro": false,
+   "beats_calendar": true
+  },
+  "passed": false
+ },
+ "model_B": {
+  "auc_levels_model": 0.5959562347962643,
+  "auc_levels_nbro": 0.6171532453120258,
+  "auc_smooth_model_ref": 0.8258065276501565,
+  "hit_model": 0.22745098039215686,
+  "hit_nbro": 0.27058823529411763,
+  "share_warned_with_incident_model": 0.005692413386985965,
+  "share_warned_with_incident_nbro": 0.006772009029345372,
+  "brier_skill_vs_calendar": -0.10010199013768717,
+  "auc_diff": -0.021197010515761505,
+  "hit_diff": -0.04313725490196077,
+  "auc_diff_95": [
+   -0.06207319340738694,
+   0.01897543393079317
+  ],
+  "hit_diff_95": [
+   -0.125,
+   0.037928363106088124
+  ],
+  "checks": {
+   "enough_events": true,
+   "auc_beats_nbro": false,
+   "hit_beats_nbro": false,
+   "beats_calendar": false
+  },
+  "passed": false
+ },
+ "reference_only": {
+  "nbro_with_updates_to_0800_auc": 0.6583783976854664,
+  "nbro_with_updates_to_0800_hit": 0.356,
+  "model_A_perfect_forecast_auc_levels": 0.6499067602714413,
+  "model_A_perfect_forecast_hit": 0.3333333333333333,
+  "model_B_perfect_forecast_auc_levels": 0.6236155417857847,
+  "model_B_perfect_forecast_hit": 0.2823529411764706,
+  "ditwah": {
+   "ds_with_mapped_landslides": 79,
+   "ds_total": 204,
+   "auc_model_A": 0.8918987341772152,
+   "auc_model_B": 0.8430886075949368,
+   "auc_nbro_main": 0.6176202531645569,
+   "nbro_unknown_ds": 0
+  }
+ },
+ "part_B": "not run: needs Open-Meteo's archive of past forecasts for the test days (next step)"
+}
