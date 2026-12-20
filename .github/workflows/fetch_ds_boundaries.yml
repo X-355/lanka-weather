@@ -1,0 +1,48 @@
+name: Fetch DS division boundaries (HDX COD-AB)
+# One-off: official DS (adm3) boundaries for the landslide work, from the same HDX package as the GN list.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests pyshp shapely
+      - name: Download and convert
+        run: |
+          python - <<'PY'
+          import requests, zipfile, io, json, csv, shapefile
+          from shapely.geometry import shape, mapping
+          meta = requests.get("https://data.humdata.org/api/3/action/package_show?id=cod-ab-lka", timeout=60).json()["result"]
+          res = next(x for x in meta["resources"] if x["name"].endswith(".shp.zip"))
+          z = zipfile.ZipFile(io.BytesIO(requests.get(res["url"], timeout=600).content))
+          names = z.namelist(); print([n for n in names if n.endswith(".shp")])
+          shp = next(n for n in names if "adm3" in n.lower() and n.endswith(".shp"))
+          base = shp[:-4]
+          r = shapefile.Reader(shp=io.BytesIO(z.read(base+".shp")), dbf=io.BytesIO(z.read(base+".dbf")), shx=io.BytesIO(z.read(base+".shx")))
+          fields = [f[0] for f in r.fields[1:]]; print(fields)
+          feats, rows = [], []
+          for sr in r.iterShapeRecords():
+              rec = sr.record.as_dict(); g = shape(sr.shape.__geo_interface__)
+              p = g.representative_point()
+              props = {k: rec.get(k) for k in fields if k.lower().startswith(("adm3", "adm2"))}
+              rows.append({**props, "lat": round(p.y, 5), "lon": round(p.x, 5), "area_km2_approx": round(g.area * 111.32 * 110.57, 2)})
+              feats.append({"type": "Feature", "properties": props, "geometry": mapping(g.simplify(0.0005, preserve_topology=True))})
+          with open("config/ds_divisions.csv", "w", newline="", encoding="utf-8") as f:
+              w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+          json.dump({"type": "FeatureCollection", "features": feats}, open("config/ds_divisions.geojson", "w"), separators=(",", ":"))
+          print(len(rows), "DS divisions")
+          PY
+      - name: Commit
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/ds_divisions.csv config/ds_divisions.geojson
+          git diff --cached --quiet && exit 0
+          git commit -m "DS division boundaries from HDX COD-AB (for the landslide work)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
