@@ -1,0 +1,24 @@
+name: Landslide area test - fetch hourly rain
+# experiments/landslide_area/RULES.md: hourly ERA5 rain for the DS divisions of the 13 landslide-prone districts.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q -r requirements.txt
+      - run: python experiments/landslide_area/fetch_rain.py 6000
+      - name: Commit
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw/era5_hourly_ds
+          git diff --cached --quiet && exit 0
+          git commit -m "Landslide area test: hourly ERA5 rain for DS divisions"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
