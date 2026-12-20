@@ -22,7 +22,7 @@ jobs:
           res = next(x for x in meta["resources"] if x["name"].endswith(".shp.zip"))
           z = zipfile.ZipFile(io.BytesIO(requests.get(res["url"], timeout=600).content))
           names = z.namelist(); print([n for n in names if n.endswith(".shp")])
-          shp = next(n for n in names if "adm3" in n.lower() and n.endswith(".shp"))
+          shp = next(n for n in names if ("adm3" in n.lower() or "admin3" in n.lower()) and n.endswith(".shp"))
           base = shp[:-4]
           r = shapefile.Reader(shp=io.BytesIO(z.read(base+".shp")), dbf=io.BytesIO(z.read(base+".dbf")), shx=io.BytesIO(z.read(base+".shx")))
           fields = [f[0] for f in r.fields[1:]]; print(fields)
