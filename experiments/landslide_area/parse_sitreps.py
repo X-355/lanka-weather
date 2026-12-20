@@ -28,7 +28,7 @@ KIND = [("cutting", re.compile(r"cut+ing\s*fa\w*|cut\s*slope|cutt\w*\s*fail", re
         ("rockfall", re.compile(r"rock\s*fall|boulder", re.I)),
         ("earthslip", re.compile(r"earth\s*slip|earth\s*slide|land\s*slip|slope\s*fail", re.I)),
         ("landslide", re.compile(r"land\s*slide|landslid", re.I))]
-RISK = re.compile(r"risk|warn|threat|evacuat|watch", re.I)
+RISK = re.compile(r"risk|riak|rsik|warn|threat|evacuat|watch", re.I)
 DATE = re.compile(r"(20[12]\d)\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2})")
 
 SUFFIX = re.compile(r"(korale|pattu|palatha|palata|pallegama|ds|dsd|division)$")

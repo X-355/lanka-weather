@@ -15,3 +15,9 @@ check 3 (one unclear date).
 
 Proposed next step (needs the owner's approval as an amendment, before any result): count as incidents only rows with
 the DS named on the same row; mark DS-days that might hold an unconfirmed incident as unknown and leave them out.
+
+## Check 4 (after Amendment 1): 100 random same-row incidents, seed 20261224 - PASSES
+Reader v2.2 (same-row incidents only). Right: 98. Clearly wrong: 1 (#87, "Landslide Riak" is a typo of "Landslide Risk",
+a warning row, not an incident; "riak"/"rsik" added to the risk words after this check). Unclear: 1 (#71, date taken
+from a nearby line). Wrong rate 1-2%, under the 10% mark. The model work may go ahead (rules, "Before anything is
+fitted").

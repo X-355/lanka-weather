@@ -5544,8 +5544,8 @@ Situation_Report_on_2022__1665837512,Galle,LKA.003.001.010,Welivitiya-Divitura,c
 Situation_Report_on_2022__1665837512,Galle,LKA.003.001.022,Rathgama,rockfall,0,2022-10-15,,0,LKA.003.001.019;LKA.003.001.022,Galle,Southern Rock Fallen 2022.10.15 1 5 1
 Situation_Report_on_2022__1665837512,Colombo,LKA.001.001.002,Kolonnawa,cutting,0,2022-10-14,,0,LKA.001.001.002,Colombo,Cutting Failure 2022.10.14 5 18 1 3 11 Ground pavilion
 Situation_Report_on_2022__1665837512,,,,cutting,0,,ds_tie,0,LKA.009.001.004;LKA.009.001.017,Ratnapura,Cutting Failure 2 12 2
-Situation_Report_on_2022__1665837512,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,0,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
-Situation_Report_on_2022__1665837512,Ratnapura,LKA.009.001.011,Kalawana,landslide,0,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
+Situation_Report_on_2022__1665837512,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,1,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
+Situation_Report_on_2022__1665837512,Ratnapura,LKA.009.001.011,Kalawana,landslide,1,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
 Situation_Report_on_2022__1665837512,,,,cutting,0,2022-10-13,ds_tie,0,LKA.009.001.007;LKA.009.001.008,Ratnapura,Cutting Failure 2022.10.13 1 3 1
 Situation_Report_on_2022__1665837512,Kegalle,LKA.009.002.006,Warakapola,cutting,0,2022-10-14,,0,LKA.009.002.006,Kegalle,Cutting Failure 2022.10.14 16 62 2 1 1
 Situation_Report_on_2022__1665837512,,,,cutting,0,2022-10-13,ds_tie,0,LKA.009.002.009;LKA.009.002.011,Kegalle,Cutting Failure 2022.10.13 1 4 1
@@ -7531,8 +7531,8 @@ Situation_Report_on_2022__1665923840,Galle,LKA.003.001.010,Welivitiya-Divitura,c
 Situation_Report_on_2022__1665923840,Galle,LKA.003.001.022,Rathgama,rockfall,0,2022-10-15,,1,LKA.003.001.010;LKA.003.001.019;LKA.003.001.022,Galle,Southern 2 fhyp Rathgama Rock Fallen 2022.10.15 1 5 1
 Situation_Report_on_2022__1665923840,Colombo,LKA.001.001.002,Kolonnawa,cutting,0,2022-10-14,,0,LKA.001.001.002,Colombo,Cutting Failure 2022.10.14 5 18 1 3 11 Ground pavilion
 Situation_Report_on_2022__1665923840,Ratnapura,LKA.009.001.017,Kolonna,cutting,0,,,0,LKA.009.001.004;LKA.009.001.014;LKA.009.001.017,Ratnapura,Cutting Failure 2 12 2
-Situation_Report_on_2022__1665923840,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,0,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
-Situation_Report_on_2022__1665923840,Ratnapura,LKA.009.001.011,Kalawana,landslide,0,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
+Situation_Report_on_2022__1665923840,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,1,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
+Situation_Report_on_2022__1665923840,Ratnapura,LKA.009.001.011,Kalawana,landslide,1,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
 Situation_Report_on_2022__1665923840,Ratnapura,LKA.009.001.008,Pelmadulla,cutting,0,2022-10-13,,0,LKA.009.001.007;LKA.009.001.008,Ratnapura,Cutting Failure 2022.10.13 1 3 1
 Situation_Report_on_2022__1665923840,Kegalle,LKA.009.002.006,Warakapola,cutting,0,2022-10-14,,0,LKA.009.002.006,Kegalle,Cutting Failure 2022.10.14 16 62 2 1 1
 Situation_Report_on_2022__1665923840,,,,cutting,0,2022-10-13,ds_tie,0,LKA.009.002.009;LKA.009.002.011,Kegalle,Cutting Failure 2022.10.13 1 4 1
@@ -11076,8 +11076,8 @@ Situation_Report_on_2022__1665881297,Galle,LKA.003.001.010,Welivitiya-Divitura,c
 Situation_Report_on_2022__1665881297,Galle,LKA.003.001.022,Rathgama,rockfall,0,2022-10-15,,0,LKA.003.001.019;LKA.003.001.022,Galle,Southern Rock Fallen 2022.10.15 1 5 1
 Situation_Report_on_2022__1665881297,Colombo,LKA.001.001.002,Kolonnawa,cutting,0,2022-10-14,,0,LKA.001.001.002,Colombo,Cutting Failure 2022.10.14 5 18 1 3 11 Ground pavilion
 Situation_Report_on_2022__1665881297,,,,cutting,0,,ds_tie,0,LKA.009.001.004;LKA.009.001.017,Ratnapura,Cutting Failure 2 12 2
-Situation_Report_on_2022__1665881297,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,0,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
-Situation_Report_on_2022__1665881297,Ratnapura,LKA.009.001.011,Kalawana,landslide,0,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
+Situation_Report_on_2022__1665881297,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,1,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
+Situation_Report_on_2022__1665881297,Ratnapura,LKA.009.001.011,Kalawana,landslide,1,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
 Situation_Report_on_2022__1665881297,,,,cutting,0,2022-10-13,ds_tie,0,LKA.009.001.007;LKA.009.001.008,Ratnapura,Cutting Failure 2022.10.13 1 3 1
 Situation_Report_on_2022__1665881297,Kegalle,LKA.009.002.006,Warakapola,cutting,0,2022-10-14,,0,LKA.009.002.006,Kegalle,Cutting Failure 2022.10.14 16 62 2 1 1
 Situation_Report_on_2022__1665881297,,,,cutting,0,2022-10-13,ds_tie,0,LKA.009.002.009;LKA.009.002.011,Kegalle,Cutting Failure 2022.10.13 1 4 1
@@ -11627,8 +11627,8 @@ Situation_Report_on_2022__1665966721,Galle,LKA.003.001.010,Welivitiya-Divitura,c
 Situation_Report_on_2022__1665966721,Galle,LKA.003.001.022,Rathgama,rockfall,0,2022-10-15,,1,LKA.003.001.010;LKA.003.001.019;LKA.003.001.022,Galle,Southern 2 fhyp Rathgama Rock Fallen 2022.10.15 1 5 1
 Situation_Report_on_2022__1665966721,Colombo,LKA.001.001.002,Kolonnawa,cutting,0,2022-10-14,,0,LKA.001.001.002,Colombo,Cutting Failure 2022.10.14 5 18 1 5 18 Ground pavilion
 Situation_Report_on_2022__1665966721,Ratnapura,LKA.009.001.017,Kolonna,cutting,0,,,0,LKA.009.001.004;LKA.009.001.014;LKA.009.001.017,Ratnapura,Cutting Failure 2 12 2
-Situation_Report_on_2022__1665966721,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,0,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
-Situation_Report_on_2022__1665966721,Ratnapura,LKA.009.001.011,Kalawana,landslide,0,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
+Situation_Report_on_2022__1665966721,Ratnapura,LKA.009.001.001,Eheliyagoda,landslide,1,2022-10-14,,0,LKA.009.001.001;LKA.009.001.013,Ratnapura,Landslide Riak 2022.10.14 264 1000 4
+Situation_Report_on_2022__1665966721,Ratnapura,LKA.009.001.011,Kalawana,landslide,1,2022-10-14,,1,LKA.009.001.002;LKA.009.001.008;LKA.009.001.011,Ratnapura,rg;ufKt Kalawana Landslide Riak 2022.10.14 140 525 1
 Situation_Report_on_2022__1665966721,Ratnapura,LKA.009.001.008,Pelmadulla,cutting,0,2022-10-13,,0,LKA.009.001.007;LKA.009.001.008,Ratnapura,Cutting Failure 2022.10.13 1 3 1
 Situation_Report_on_2022__1665966721,Kegalle,LKA.009.002.006,Warakapola,cutting,0,2022-10-14,,0,LKA.009.002.006,Kegalle,Cutting Failure 2022.10.14 16 62 2 1 1
 Situation_Report_on_2022__1665966721,,,,cutting,0,2022-10-13,ds_tie,0,LKA.009.002.009;LKA.009.002.011,Kegalle,Cutting Failure 2022.10.13 1 4 1
