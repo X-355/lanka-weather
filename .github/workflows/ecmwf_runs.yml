@@ -36,6 +36,8 @@ jobs:
           from datetime import datetime, timedelta, timezone
           now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
           stop = now.replace(hour=17, minute=15, second=0, microsecond=0)
+          if stop <= now:
+              stop += timedelta(days=1)                            # started after the evening: next 17:15
           left = (stop - now).total_seconds() / 3600 - 0.25        # finish fetching by 17:15 Sri Lanka time, then push
           print(f"hours={max(0.0, min(float('4'), left)):.2f}")
           PY
