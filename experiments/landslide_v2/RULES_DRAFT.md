@@ -34,8 +34,10 @@ out, if any.]**
 
 ## Inputs (for DS division s, target day D, all known by 16:00 Sri Lanka time on D−1)
 1. **Hazard share H(s):** the fraction of the division's area in NBRI's two highest landslide hazard classes
-   **[FILL: the exact class names as they appear in the map, e.g. "Landslides are most likely to occur" and
-   "Landslides are to be expected"]**, computed on the mapped part of the division. Fixed per division.
+   **[FILL: confirm the exact class names in the files. NBRI's published district maps (nbro.gov.lk, "Landslide
+   Maps", seen 21 Dec 2026) rank four classes, highest first: "Landslides are most likely to occur", "Modest level of
+   landslide hazard exists", "Landslides can be expected" (slight danger), "Landslides not likely to occur"; the two
+   highest are therefore the first two]**, computed on the mapped part of the division. Fixed per division.
 2. **Rain on the hazardous ground:** NASA IMERG **Early** run (V07, 0.1° ≈ 11 km; `lankaweather/imerg_grid.py`), for
    each division averaged over the IMERG cells weighted by the area of the two highest hazard classes in each cell
    inside the division. A division with no area in those classes uses all of its area instead.
