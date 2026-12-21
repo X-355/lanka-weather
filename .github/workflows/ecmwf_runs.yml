@@ -1,0 +1,36 @@
+name: ECMWF forecast runs (landslide v2)
+# Backfills the 00 UTC ECMWF IFS HRES run of each day from 2 Mar 2024 (Open-Meteo Single Runs API) at the landslide v2
+# sample points (lankaweather/lsv2_forecast.py), newest first. Data only: nothing on the site uses it.
+# Its own concurrency group, away from the 18:00–22:00 Sri Lanka window, at most 9,000 Open-Meteo calls a day and one
+# run every 4 minutes, so it never touches the nightly forecast. Writes only data/raw/ecmwf_runs/.
+on:
+  schedule:
+    - cron: "45 21 * * *"    # 03:15 Sri Lanka time
+  workflow_dispatch:
+    inputs:
+      budget: { description: "Open-Meteo calls for this run (max 9000)", default: "9000" }
+permissions:
+  contents: write
+concurrency:
+  group: ecmwf-runs
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Fetch ECMWF runs
+        run: python -m lankaweather.lsv2_forecast --budget ${{ github.event.inputs.budget || '9000' }}
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/raw/ecmwf_runs
+          git diff --cached --quiet && exit 0
+          git commit -m "ecmwf runs: forecast archive for landslide v2 $(date -u +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done
