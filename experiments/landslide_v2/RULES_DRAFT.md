@@ -1,6 +1,6 @@
 # Landslide test v2 (district level): rules (DRAFT, not yet approved)
 
-**Status: draft for the site owner's approval, 21 Dec 2026, 20:50 Sri Lanka time.** Nothing is fitted, frozen, saved or
+**Status: draft for the site owner's approval, 21 Dec 2026, 20:50 Sri Lanka time (last change 20:45).** Nothing is fitted, frozen, saved or
 scored under these rules until the owner approves them in writing; the approved version is then copied to `RULES.md`
 with its time, and nothing in it changes after. A changed rule after that means a new, separately labelled test.
 
@@ -13,6 +13,8 @@ History of this draft (all before any v2 model, save or score):
 - 21 Dec 20:37: owner's decisions: minimum 100 landslide units; a fixed January progress report that decides nothing;
   date ranges of up to 3 days count as one event window; cutting failures count as in Part A, with "landslides and
   rock falls only" reported as a reference.
+- 21 Dec 20:43: owner's decision: the main AUC comparison uses the model's chances binned into NBRI's own steps
+  (step-matched, as Part A did with levels); the model's full-detail ranking is reference only.
 - 21 Dec 20:40: owner's decisions: **two models** recorded side by side from the same evenings, both fixed now (model 1,
   past rain only, is the main claim; model 2, past + forecast rain, the second claim); the "already seen" re-run comes
   back for model 1; NBRI's district ranking uses the level, then the share of the district's DS divisions at that
@@ -160,10 +162,14 @@ record.
 ## Scoring
 Each model is scored on its own units: those whose truth and NBRI value are known and whose saves for that model all
 exist. Each model is compared with NBRI on exactly the same units.
-- **AUC (ranking):** how well each side ranks landslide units above the rest: the model by its chance, NBRI by its
-  ranking (level, then share). Ties count half. Main comparison: AUC(model) − AUC(NBRI).
-- **Also reported:** the Part A level-matched AUC (the model's chances turned into four levels used exactly as often as
-  NBRI used each level, against NBRI's levels without share), as a reference.
+- **Step-matched AUC (main comparison):** NBRI's *steps* are the distinct values of its ranking (level, then share)
+  among the scored units, in order. The model's chances on the same units are binned into exactly as many steps, each
+  step used exactly as often as NBRI's step of the same rank: the units with the lowest chances fill the lowest step,
+  and so on (set from the chances alone, without looking at the truth; equal chances at a step boundary go to the lower
+  step). Both sides are then scored on their steps: AUC, ties counting half. Main comparison: AUC(model's steps) −
+  AUC(NBRI's steps). Each model is step-matched on its own scored units.
+- **Reference only:** the model's full-detail AUC (its raw chances), and the Part A level-matched AUC (four levels
+  used exactly as often as NBRI's levels, without share).
 - **Equal-effort hit rate:** the model "warns" on as many highest-chance units as NBRI warned (level ≥ 1); share of
   landslide units caught by each.
 - **Brier skill against the calendar:** calendar = each district's 2018 – Nov 2026 frequency of landslide days for that
@@ -200,7 +206,7 @@ The same pass marks apply to each model separately.
 **Claim 1, useful (all four needed):**
 1. At least 100 landslide units scored.
 2. Brier skill against the calendar: lower end of the 95% range above 0.
-3. AUC(model) − AUC(NBRI's ranking): lower end of the 95% range above **−0.05**.
+3. Step-matched AUC(model) − AUC(NBRI): lower end of the 95% range above **−0.05**.
 4. Equal-effort hit rate(model) − hit rate(NBRI): lower end of the 95% range above **−10 percentage points**.
 
 In plain words: clearly better than the calendar, and if worse than NBRI at all, by no more than a small, fixed margin.
@@ -233,7 +239,8 @@ rate; demanding "above 0" for usefulness would fail most genuinely useful models
   storms. NBRI uses its own rain gauges and the Met Department's forecast.
 - **Model 2 trains on Apr 2024 – Nov 2026 only**: about 185 landslide days under the old layout plus the new-layout
   units, so it may fit worse than model 1 even if forecasts help. That is why it is the second claim.
-- **NBRI's ranking by share** gives NBRI detail it chose to give; the model's chance is finer still. Both are ranked at
-  their own full detail.
+- **Same detail for both in the main score:** NBRI is ranked by level and share; the model's chances are binned into
+  exactly NBRI's steps, used exactly as often, so neither side gets a finer ranking in the main comparison. The model's
+  finer, full-detail ranking is reported for reference only.
 - **About 30 landslide units a year** under DMC's current layout: the verdict may take until about 2031, and the ranges
   will stay wide.
