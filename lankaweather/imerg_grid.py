@@ -26,6 +26,7 @@ import argparse
 import logging
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
 import numpy as np
@@ -42,6 +43,7 @@ START = date(2017, 11, 1)          # 2018-01-01 needs 7 + 28 days of rain before
 NLON, NLAT = LON1 - LON0 + 1, LAT1 - LAT0 + 1
 N_HH = 21                          # 00:00–10:30 UTC
 MISSING = 65535
+WORKERS = 4
 
 
 # ---------- parsing ----------
@@ -126,22 +128,29 @@ class Fetcher:
         doy = d.timetuple().tm_yday
         folder = f"{BASE}/{HH_COLL}/{d.year}/{doy:03d}"
         names = self._listing(f"{folder}/contents.html", r'(3B-HHR-E\.MS\.MRG[^"/<>]*?\.HDF5)')
-        total, found = np.zeros((NLON, NLAT)), 0
+        urls = []
         for k in range(N_HH):
             start = f"S{(k * 30) // 60:02d}{(k * 30) % 60:02d}00"
             match = [n for n in names if f".{d:%Y%m%d}-{start}-" in n]
-            if not match:
-                continue
-            url = f"{folder}/{match[-1]}"
-            var = self._var(url)
+            if match:
+                urls.append((start, f"{folder}/{match[-1]}"))
+        if not urls:
+            return None, 0
+        var = self._var(urls[0][1])
+
+        def one(item):
+            start, url = item
             r = self._get(f"{url}.ascii?{var}[0:0][{LON0}:{LON1}][{LAT0}:{LAT1}]")
             a = parse_ascii(r.text) if r.ok else None
             if a is None:
                 log.warning("IMERG HH %s %s: unreadable: %r", d, start, r.text[:200])
-                continue
-            total += np.nan_to_num(a, nan=0.0) * 0.5     # mm/h over half an hour
-            found += 1
-        return (total if found == N_HH else None), found
+            return a
+
+        # a few requests at a time (NASA's server answers each in ~4 s); still a light load
+        with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+            parts = [a for a in ex.map(one, urls) if a is not None]
+        total = sum(np.nan_to_num(a, nan=0.0) * 0.5 for a in parts)   # mm/h over half an hour
+        return (total if len(parts) == N_HH else None), len(parts)
 
 
 # ---------- storage ----------
