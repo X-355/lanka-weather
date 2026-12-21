@@ -1,8 +1,8 @@
-# Landslide test v2 (district level): rules (DRAFT, not yet approved)
+# Landslide test v2 (district level): rules
 
-**Status: draft for the site owner's approval, 21 Dec 2026, 20:50 Sri Lanka time (last change 20:45).** Nothing is fitted, frozen, saved or
-scored under these rules until the owner approves them in writing; the approved version is then copied to `RULES.md`
-with its time, and nothing in it changes after. A changed rule after that means a new, separately labelled test.
+**Status: APPROVED by the site owner on 21 Dec 2026 at 20:44 Sri Lanka time**, with the rule on dated records added as
+the owner's last change. Approved before any v2 model was fitted, any chance saved or anything scored. Nothing in these
+rules changes from now on; a changed rule means a new, separately labelled test.
 
 History of this draft (all before any v2 model, save or score):
 - 21 Dec 15:57: design agreed at DS-division level (pass marks option B).
@@ -19,6 +19,7 @@ History of this draft (all before any v2 model, save or score):
   level; how often each district was warned is reported.
 - 21 Dec 20:43: owner's decision: the main AUC comparison uses the model's chances binned into NBRI's own steps
   (step-matched, as Part A did with levels); the model's full-detail ranking is reference only.
+- 21 Dec 20:44: owner adds the rule on dated records from DMC or DesInventar (in "Truth" below), and **approves**.
 
 ## Why a v2
 Part A (`experiments/landslide_area/RESULT.md`) did not pass: a rain-only model at DS level was close to NBRO's 16:00
@@ -78,6 +79,13 @@ Each unit is then:
    - a landslide-type row whose district cannot be read: that day, for every prone district named in that report;
    - a window that would overlap an earlier window of the same district: the later window becomes unknown.
 4. **Not a landslide day (0):** every other district-day, including days with no DMC report at all (as in Part A).
+
+**Dated records from DMC or DesInventar (owner's rule, 21 Dec 2026 20:44, word for word):** "If DMC (or DesInventar)
+provides dated, district-level records of landslide-type incidents for the record period, they are used as truth for
+the days they cover, read with the same definitions (landslide-type incidents only, risk mentions never count, single
+days score as days, 2–3 day ranges as windows, longer ranges unknown). Where they and the situation reports disagree on
+a day, the dated records are used and the differences are counted and reported. The source is decided before any
+verdict-year scoring and does not depend on results."
 
 **Reference truth, "landslides and rock falls only":** the same rules with only landslide, earth slip and rock fall
 counting (not cutting failure or slope failure; a summary row counts if its hazard list names a landslide, earth slip or
