@@ -72,6 +72,14 @@ def extras() -> str:
     return "\n\n".join(out)
 
 
+def _count_places() -> int:
+    f = ROOT / "config" / "places.csv"
+    try:
+        return max(0, len(f.read_text(encoding="utf-8").strip().splitlines()) - 1)
+    except OSError:
+        return 0
+
+
 def model_card(meta: dict, metrics: dict) -> str:
     rain = metrics["metrics"]["rain"]
     comp = metrics["metrics"].get("nwp_comparison")
@@ -86,6 +94,14 @@ def model_card(meta: dict, metrics: dict) -> str:
         nwp = "\n### Versus day-ahead NWP ({} → {}, same rows)\n\n| Forecast | Brier | Skill vs clim | CSI |\n|---|---|---|---|\n".format(*comp["period"])
         nwp += "\n".join(f"| {e['label']} | {e['brier']:.3f} | {pct(e.get('bss'))} | {e['csi'] if e['csi'] is None else round(e['csi'], 3)} |"
                          for e in comp["entries"].values())
+    n_places = _count_places()
+    places_line = ""
+    pl = (metrics["metrics"].get("places") or {}).get("unseen_cells")
+    dc = (metrics["metrics"].get("places") or {}).get("district_cells")
+    if pl and dc:
+        places_line = (f" Towns were tested separately: at {pl['n_towns']} towns in ERA5 cells that contain no training "
+                       f"point, test-period skill vs climatology was {pct(pl['model']['bss'])} "
+                       f"(district points: {pct(dc['model']['bss'])}).")
     return f"""---
 license: mit
 tags: [weather, tabular-classification, lightgbm, sri-lanka, precipitation]
@@ -95,7 +111,10 @@ library_name: lightgbm
 # Sri Lanka Weather Lab — next-day rain
 
 Gradient-boosted trees (LightGBM) predicting the probability of **≥ {meta['targets']['rain_mm']} mm rain tomorrow**
-for {len(meta['towns'])} Sri Lankan towns, plus a research-only heavy-rain (≥ {meta['targets']['heavy_mm']} mm) model.
+in Sri Lanka, plus a research-only heavy-rain (≥ {meta['targets']['heavy_mm']} mm) model.
+
+**Where it applies.** The model is trained and tested on the {len(meta['towns'])} district capitals. The website uses the
+same model, with each town's own weather inputs, for {n_places} towns (`config/places.csv`).{places_line}
 
 - Version `{meta['version']}`, trained {meta['trained_at']}
 - Data: {meta['data_source']}, {meta['data_range'][0]} → {meta['data_range'][1]}
@@ -116,7 +135,8 @@ for {len(meta['towns'])} Sri Lankan towns, plus a research-only heavy-rain (≥ 
 
 ## Limitations
 
-Truth is ERA5 reanalysis (~25 km grid), not rain gauges. Not an official forecast; the heavy-rain model is for research
+The headline scores use ERA5 reanalysis (~25 km grid) as truth. The same forecasts are also checked against NASA
+IMERG satellite rain and rain gauges (see `REPORT.md`); against those, skill is lower than against ERA5. Not an official forecast; the heavy-rain model is for research
 only. For warnings, use the Department of Meteorology Sri Lanka and the Disaster Management Centre.
 
 Code: https://github.com/X-355/lanka-weather

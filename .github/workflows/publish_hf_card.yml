@@ -1,0 +1,44 @@
+name: Hugging Face model card - check or republish
+
+# By hand only. Shows which model version Hugging Face currently has; with publish=true it uploads the
+# committed model and an up-to-date model card (no retraining). The monthly train workflow still publishes as usual.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Upload the committed model + card (otherwise only check)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  hf:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: What Hugging Face has now
+        run: |
+          python - <<'EOF'
+          import json, os
+          from huggingface_hub import hf_hub_download
+          repo = os.environ.get("HF_MODEL_REPO") or "xi1514r/lanka-weather"
+          meta = json.load(open(hf_hub_download(repo, "metadata.json", force_download=True)))
+          card = open(hf_hub_download(repo, "README.md", force_download=True)).read()
+          local = json.load(open("models/metadata.json"))
+          print("Hugging Face:", repo, "| version", meta.get("version"), "| trained", meta.get("trained_at"),
+                "| towns", len(meta.get("towns", [])))
+          print("Repo        : version", local["version"], "| trained", local["trained_at"], "| towns", len(local["towns"]))
+          print("Card line   :", next((l for l in card.splitlines() if "Version `" in l), "(none)"))
+          EOF
+      - name: Republish model and card
+        if: inputs.publish && env.HF_TOKEN != ''
+        run: python -m lankaweather publish-hf
