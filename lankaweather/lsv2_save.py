@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import logging
 import re
 import subprocess
@@ -212,6 +213,10 @@ def _probe_rest(line: dict, D: date) -> dict:
     except Exception as e:
         line["forecast"] = f"failed: {type(e).__name__}: {e}"[:300]
     line["nbri_at_1600"], line["nbri_status"] = nbri_at_16(D)
+    test_day = os.environ.get("LSV2_PROBE_NBRI_DAY")             # probe only: read a past day's NBRI reports too
+    if test_day:
+        line["nbri_test_day"] = test_day
+        line["nbri_test"], line["nbri_test_status"] = nbri_at_16(date.fromisoformat(test_day))
     return line
 
 

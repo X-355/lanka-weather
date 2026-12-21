@@ -15,6 +15,7 @@ on:
     inputs:
       dry_run: { description: "Dry run: compute and print, save nothing", default: "true" }
       probe: { description: "Probe the data sources (before the models are frozen)", default: "false" }
+      probe_nbri_day: { description: "Probe only: also read NBRI's reports for this past target day (YYYY-MM-DD)", default: "" }
 permissions:
   contents: write
 concurrency:
@@ -38,6 +39,7 @@ jobs:
         timeout-minutes: 25
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+          LSV2_PROBE_NBRI_DAY: ${{ github.event.inputs.probe_nbri_day }}
         run: |
           if [ "${{ github.event.inputs.probe }}" = "true" ]; then
             python -m lankaweather.lsv2_save --probe | tee -a "$GITHUB_STEP_SUMMARY"
