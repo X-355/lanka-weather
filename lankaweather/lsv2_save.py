@@ -208,7 +208,7 @@ def _probe_rest(line: dict, D: date) -> dict:
         fc = F.forecast_from_totals(tot)
         line["forecast"] = {"run": f"{run_day.isoformat()}T00:00Z", "points": len(tot),
                             "missing_share": round(float(np.isnan(tot).mean()), 3),
-                            "district_mm": {d: round(v, 1) for d, v in fc.items()}}
+                            "district_mm": {d: round(float(v), 1) for d, v in fc.items()}}
     except Exception as e:
         line["forecast"] = f"failed: {type(e).__name__}: {e}"[:300]
     line["nbri_at_1600"], line["nbri_status"] = nbri_at_16(D)
@@ -226,7 +226,7 @@ def main(dry_run: bool = False, probe: bool = False) -> int:
         log.info("%s already saved", D)
         return 0
     if probe:
-        print(json.dumps(build_line(D, probe=True), indent=1))
+        print(json.dumps(build_line(D, probe=True), indent=1, default=float))
         return 0
     if not MODEL.exists():
         log.warning("models not frozen yet: nothing saved")
@@ -239,14 +239,14 @@ def main(dry_run: bool = False, probe: bool = False) -> int:
             log_event({**base, "result": "missing", "reason": f"{type(e).__name__}: {e}"[:500]})
         return 0
     if dry_run:
-        print(json.dumps(line, indent=1))
+        print(json.dumps(line, indent=1, default=float))
         return 0
     if not (18 <= now_slt().hour < 22):                     # the work ran past 22:00: too late, not saved
         log_event({**base, "result": "missing", "reason": "finished after 22:00"})
         return 0
     REC.mkdir(parents=True, exist_ok=True)
     with open(CHANCES, "a") as f:
-        f.write(json.dumps(line, separators=(",", ":")) + "\n")
+        f.write(json.dumps(line, separators=(",", ":"), default=float) + "\n")
     log_event({**base, "result": "saved", "forecast": line["forecast_status"], "nbri": line["nbri_status"]})
     return 0
 
