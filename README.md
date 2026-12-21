@@ -16,7 +16,7 @@ a static HF Space).
 
 ## What's on the site
 
-1. **Forecast checker**: a district map of tomorrow's rain chance. Click a district to see its towns (165 towns in
+1. **Rain Forecast**: a district map of tomorrow's rain chance. Click a district to see its towns (166 towns in
    `config/places.csv`) and a live, append-only track record. It also
    shows the backtest scoreboard against baselines and ECMWF / GFS / ICON day-ahead forecasts, a
    reliability diagram, skill by town, and a tool to look up what every forecast said on any test day.
