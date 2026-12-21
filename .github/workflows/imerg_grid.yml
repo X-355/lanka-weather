@@ -1,5 +1,6 @@
 name: NASA IMERG Early grid (landslide v2)
-# Backfills IMERG Early rain on the 0.1° grid over Sri Lanka, 1 Nov 2017 onward (lankaweather/imerg_grid.py),
+# Backfills IMERG Early rain on the 0.1° grid over Sri Lanka, newest days first (v2 needs Feb 2024 onward), back to
+# 1 Nov 2017 (lankaweather/imerg_grid.py),
 # for Landslide test v2 (experiments/landslide_v2). Data only: nothing on the site uses it.
 # Runs away from the 18:00–22:00 Sri Lanka forecast window, in its own concurrency group so it never blocks the
 # nightly forecast or the sea record; it only writes data/raw/imerg_grid/, so rebasing onto other pushes is safe.
@@ -27,7 +28,7 @@ jobs:
       - name: Fetch IMERG Early grid
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
-        run: python -m lankaweather.imerg_grid --hours ${{ github.event.inputs.hours || '4.5' }}
+        run: python -m lankaweather.imerg_grid --newest-first --hours ${{ github.event.inputs.hours || '4.5' }}
       - name: Commit
         if: always()
         run: |
