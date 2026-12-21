@@ -1,6 +1,6 @@
 # Landslide test v2 (district level): rules (DRAFT, not yet approved)
 
-**Status: draft for the site owner's approval, 21 Dec 2026, 20:45 Sri Lanka time.** Nothing is fitted, frozen, saved or
+**Status: draft for the site owner's approval, 21 Dec 2026, 20:50 Sri Lanka time.** Nothing is fitted, frozen, saved or
 scored under these rules until the owner approves them in writing; the approved version is then copied to `RULES.md`
 with its time, and nothing in it changes after. A changed rule after that means a new, separately labelled test.
 
@@ -13,6 +13,10 @@ History of this draft (all before any v2 model, save or score):
 - 21 Dec 20:37: owner's decisions: minimum 100 landslide units; a fixed January progress report that decides nothing;
   date ranges of up to 3 days count as one event window; cutting failures count as in Part A, with "landslides and
   rock falls only" reported as a reference.
+- 21 Dec 20:40: owner's decisions: **two models** recorded side by side from the same evenings, both fixed now (model 1,
+  past rain only, is the main claim; model 2, past + forecast rain, the second claim); the "already seen" re-run comes
+  back for model 1; NBRI's district ranking uses the level, then the share of the district's DS divisions at that
+  level; how often each district was warned is reported.
 
 ## Why a v2
 Part A (`experiments/landslide_area/RESULT.md`) did not pass: a rain-only model at DS level was close to NBRO's 16:00
@@ -21,11 +25,21 @@ is a separate test with a fresh model and a **live record**, judged only on days
 was frozen.
 
 ## The claims
-1. **Useful (decides the site):** rain already fallen plus the rain forecast, all known by 16:00 Sri Lanka time the day
-   before, gives a chance of a reported landslide-type incident in a district the next day that is clearly better than
-   the calendar and not clearly worse than NBRI's warnings issued by that same time.
-2. **Better than NBRI (reported; does not by itself change the site):** the same model beats NBRI's 16:00 warnings
-   with luck ruled out, by Part A's standard.
+There are **two models**, recorded side by side from the same evenings and judged separately against NBRI:
+- **Model 1 (main claim): rain already fallen only** (IMERG), fitted on 2018 – Nov 2026.
+- **Model 2 (second claim): rain already fallen plus the rain forecast**, fitted on Apr 2024 – Nov 2026 (the archive of
+  individual forecast runs starts in March 2024, so it learns from far fewer landslide days).
+
+For each model, two claims:
+1. **Useful:** using only what was known by 16:00 Sri Lanka time the day before, it gives a chance of a reported
+   landslide-type incident in a district the next day that is clearly better than the calendar and not clearly worse
+   than NBRI's warnings issued by that same time.
+2. **Better than NBRI (reported; does not by itself change the site):** it beats NBRI's 16:00 warnings with luck ruled
+   out, by Part A's standard.
+
+**Two models means two chances to pass by luck.** Each is judged at the 95% level on its own pass marks, so the chance
+that at least one of them passes by luck alone is somewhat higher than for a single test. That is stated with any
+result, and which model leads on the site is fixed below, before any result.
 
 Even claim 2 would say the model matched *reported* incidents better, not that NBRI's warnings are wrong: warnings serve
 purposes (caution over a wide area, evacuation lead time) this score does not measure.
@@ -33,7 +47,8 @@ purposes (caution over a wide area, evacuation lead time) this score does not me
 ## Places and days
 The 13 landslide-prone districts (`lankaweather.landslide.PRONE`: Badulla, Colombo, Galle, Gampaha, Kalutara, Kandy,
 Kegalle, Kurunegala, Matale, Matara, Monaragala, Nuwara Eliya, Ratnapura), HDX COD-AB boundaries. The basic unit is a
-**district-day**; some are joined into **windows** (below). Both are called *units*.
+**district-day**; some are joined into **windows** (below). Both are called *units*. The record started on the first
+saved evening; units from before it are never part of the verdict.
 
 ## Truth: DMC situation reports
 Read from DMC's situation reports (`data/landslide_warnings/`) by the Part A readers: reader v2.2 for rows that carry
@@ -75,14 +90,20 @@ quarter of landslide-type rows were landslides or rock falls, the rest cutting f
 If a check fails, the reader is fixed and re-checked on a fresh sample before anything is fitted or scored.
 
 ## NBRI's warnings, rolled up to district level
-From DMC's copies of NBRI's landslide warning reports, read as in Part A. For district *d* on day *D*: the **highest
-level (0 none, 1 yellow, 2 amber, 3 red) NBRI gave any DS division of *d***, among warnings **issued at or before 16:00
-on D−1** whose validity covers *D*. Gaps in the warning series make the day *unknown* for every district, as in Part A;
+From DMC's copies of NBRI's landslide warning reports, read as in Part A, using warnings **issued at or before 16:00 on
+D−1** whose validity covers *D*. For district *d* on day *D*, NBRI gets two numbers:
+- its **level**: the highest level (0 none, 1 yellow, 2 amber, 3 red) it gave any DS division of *d*;
+- its **share**: the share of *d*'s DS divisions (of those in the 13 districts' boundary file) at that highest level.
+
+**NBRI's ranking** of district-days orders them by level first, then by share at that level (for example, amber in 8 of
+20 divisions ranks above amber in 2 of 20, and below any red). This gives NBRI credit for the detail in its warnings.
+For a window, NBRI's value is its highest-ranked day in the window. Gaps in the warning series make the day *unknown* for every district, as in Part A;
 unknown units are left out for both sides. NBRI's later updates (after 16:00 on D−1) are reported for reference only,
 as in Part A. Each evening's save also records NBRI's levels as published by 16:00, as a check of the reconstruction;
 where they differ, the reconstruction is used and the differences are counted.
 
 ## Inputs (for district *d*, target day *D*; everything known by 16:00 on D−1)
+Model 1 uses inputs 1, 3 and 4. Model 2 uses all four.
 1. **Rain so far:** NASA IMERG **Early** (V07, 0.1°), averaged over the IMERG cells weighted by their area inside the
    district. Windows ending 16:00 on D−1: the last 24 h, 72 h and 7 days, and the 28 days before those 7 days, each as
    log(1 + mm). (Early is the only IMERG run available in the evening; training uses the same Early archive. Each IMERG
@@ -101,16 +122,16 @@ IMERG days, or more than 3 of the 28 earlier days are missing, or the forecast r
 evening. Within those limits a rain window with missing pieces is scaled up by (pieces expected / pieces found), and the
 line records how many were missing.
 
-## The model (fixed now)
-Logistic regression, L2 penalty, C = 1, inputs standardised on the fitting days, scikit-learn defaults otherwise.
-Fitted on district-days from **1 Apr 2024 to 30 Nov 2026** (the forecast run archive starts in March 2024), with the
-truth above. Unknown days are left out; each day of a landslide window enters as a landslide day with weight
-1 / (window length), so a window counts as one event. Then **frozen**: coefficients, standardising values and cell
-weights are saved in `data/landslide_v2_record/model.json` and committed before the first evening's save. Never
-refitted during the record.
+## The models (fixed now)
+Both: logistic regression, L2 penalty, C = 1, inputs standardised on the fitting days, scikit-learn defaults otherwise.
+Unknown days are left out of fitting; each day of a landslide window enters as a landslide day with weight
+1 / (window length), so a window counts as one event.
+- **Model 1:** inputs 1, 3, 4; fitted on district-days from **1 Jan 2018 to 30 Nov 2026**.
+- **Model 2:** inputs 1–4; fitted on district-days from **1 Apr 2024 to 30 Nov 2026**.
 
-For reference only: the same model without the forecast input, fitted and frozen the same way and saved each evening on
-the same line, to show whether the forecast helps. It decides nothing.
+Then both are **frozen**: coefficients, standardising values and cell weights are saved in
+`data/landslide_v2_record/model.json` and committed before the first evening's save. Neither is refitted during the
+record.
 
 ## Before freezing: checks (decide nothing, published)
 1. The reader checks above.
@@ -118,39 +139,51 @@ the same line, to show whether the forecast helps. It decides nothing.
    100 / 150 mm). A large disagreement is investigated as a possible bug; the model above is not changed because of it.
 3. **Forecast sanity:** the forecast compared with IMERG for the same days, as a bug check.
 
-There is no "already seen" re-run in v2: with training starting April 2024 there are no unused past years left.
+4. **"Already seen" re-run, model 1 only (labelled so):** model 1 fitted on 2018–2022 only and scored on 1 Jan 2023 –
+   30 Nov 2026 exactly as the record will be scored (district level, windows, NBRI ranking, all reference numbers).
+   These days have been looked at before (Part A), so this can neither pass nor fail anything; it shows early whether
+   district-level rain has any edge, and is published before the first save. Model 2 has no such re-run: its fitting
+   years are its only years.
 
 ## The live record (the only test that counts)
 - **Saving:** every evening between **18:00 and 22:00 Sri Lanka time**, from the first evening after the model is
   frozen and these rules approved, one line is appended to `data/landslide_v2_record/chances.jsonl`: the save time,
-  target day *D* (tomorrow), the IMERG files and forecast run used, and for each district the chance (main model and
-  reference model) and NBRI's level as published by 16:00. The line is committed to git before *D* begins; the commit
+  target day *D* (tomorrow), the IMERG files and forecast run used, and for each district the chance from model 1, the
+  chance from model 2, and NBRI's level and share as published by 16:00. If only the forecast is missing, model 1 is
+  saved and model 2 is marked missing for that evening (left out of model 2's score only). The line is committed to git before *D* begins; the commit
   time is the proof. A date is never saved twice, and nothing is saved outside 18:00–22:00. An evening with no save is
   **missing, not a miss**: its units are left out for both sides, and the number of missing evenings is reported.
 - **Truth** is read at least 30 days after the end of each period, with the reader and rules above.
 - **Owner check before the verdict:** one busy and one quiet month of NBRI's warnings compared against NBRI's public
   Telegram channel, as in Part A.
 
-## Scoring (on units whose truth and NBRI level are both known and whose saves all exist)
-- **Level-matched AUC:** the model's unit chances are turned into four levels used exactly as often as NBRI used none /
-  yellow / amber / red on the scored units (set from the chances alone); AUC of those levels vs AUC of NBRI's levels.
+## Scoring
+Each model is scored on its own units: those whose truth and NBRI value are known and whose saves for that model all
+exist. Each model is compared with NBRI on exactly the same units.
+- **AUC (ranking):** how well each side ranks landslide units above the rest: the model by its chance, NBRI by its
+  ranking (level, then share). Ties count half. Main comparison: AUC(model) − AUC(NBRI).
+- **Also reported:** the Part A level-matched AUC (the model's chances turned into four levels used exactly as often as
+  NBRI used each level, against NBRI's levels without share), as a reference.
 - **Equal-effort hit rate:** the model "warns" on as many highest-chance units as NBRI warned (level ≥ 1); share of
   landslide units caught by each.
 - **Brier skill against the calendar:** calendar = each district's 2018 – Nov 2026 frequency of landslide days for that
   month. For a window, the chance of at least one landslide day is used for both (model: 1 − Π(1 − p); calendar
   likewise), since Brier needs a probability.
 - **95% ranges:** 2,000 bootstrap resamples of whole days (a window goes with its first day), seed 20261221.
-- Also reported (reference only): the model without forecast; the "landslides and rock falls only" truth; NBRI with
-  updates to 08:00 on D; reliability (do 10% chances come true about 10% of the time); counts of unknown units by cause.
+- Also reported (reference only): the "landslides and rock falls only" truth; NBRI with updates to 08:00 on D;
+  reliability (do 10% chances come true about 10% of the time); counts of unknown units by cause; model 1 and model 2
+  compared with each other on their shared units; and **how often each district was warned**: for each district, the
+  share of scored units at NBRI level ≥ 1, ≥ 2 and 3, and the share each model "warned" at equal effort.
 
 ## Dates
 - **Progress report every January (decides nothing):** on or after 15 January each year, on units up to 30 November of
-  the year before: (a) the counts so far (landslide days, landslide windows, unknown units by cause, missing evenings,
-  reader check results), and (b) an early look at the four pass-mark numbers with their ranges, labelled "progress
-  only, decides nothing". Nothing is changed because of it: not the model, the rules, the dates or the minimum. Its
+  the year before: (a) the counts so far (landslide days, landslide windows, unknown units by cause, missing evenings
+  for each model, reader check results), and (b) an early look at the pass-mark numbers of both models with their
+  ranges, labelled "progress only, decides nothing". Nothing is changed because of it: not the model, the rules, the dates or the minimum. Its
   numbers are not a verdict and are not shown on the site as one.
-- **Verdict:** on the first 15 January at which the units up to the previous 30 November include **at least 100
-  landslide units** (days plus windows). The verdict uses all units from the first save to that 30 November.
+- **Verdict:** for each model separately, on the first 15 January at which that model's scored units up to the
+  previous 30 November include **at least 100 landslide units** (days plus windows). It uses all of that model's units
+  from the first save to that 30 November. (Model 2 may reach 100 a little later if forecast runs were missing.)
 - **Stop:** if 30 Nov 2031 passes with fewer than 100, the result is "too few events, no verdict".
 - After a verdict, claim 2 may be checked again at each later January on all units so far, for as long as the record
   runs; each check is reported, and none changes the model.
@@ -162,10 +195,12 @@ verdict around **January 2031**. (Single days only would be about 24 a year, 4.2
 (about 105 landslide days a year in 2018–2025), 100 would come in about a year: verdict around January 2028.
 
 ## Pass marks
+The same pass marks apply to each model separately.
+
 **Claim 1, useful (all four needed):**
 1. At least 100 landslide units scored.
 2. Brier skill against the calendar: lower end of the 95% range above 0.
-3. Level-matched AUC(model) − AUC(NBRI): lower end of the 95% range above **−0.05**.
+3. AUC(model) − AUC(NBRI's ranking): lower end of the 95% range above **−0.05**.
 4. Equal-effort hit rate(model) − hit rate(NBRI): lower end of the 95% range above **−10 percentage points**.
 
 In plain words: clearly better than the calendar, and if worse than NBRI at all, by no more than a small, fixed margin.
@@ -177,7 +212,10 @@ rate; demanding "above 0" for usefulness would fail most genuinely useful models
 ## What happens on the site
 - **Nothing changes during the record.** Saved chances are not shown as forecasts while the test runs; January progress
   reports are not shown as results.
-- **Claim 1 passes:** v2's district chances may be *proposed* for the Landslide Watch tab, labelled experimental, with
+- **Which model may be proposed (fixed now):** if model 1 passes claim 1, model 1 (whether or not model 2 also passes;
+  model 2's result is reported next to it). If only model 2 passes claim 1, model 2, labelled as the second claim and
+  with the note that two models were tested. If neither passes, neither.
+- The proposed model's district chances may be put forward for the Landslide Watch tab, labelled experimental, with
   the test result, shown to the owner first. NBRI's and DMC's official warnings are always shown first and above it. It
   never says "safe".
 - **Claim 2 passes too:** the result may say so, with its ranges.
@@ -193,6 +231,9 @@ rate; demanding "above 0" for usefulness would fail most genuinely useful models
   divisions is, which makes NBRI's district warnings frequent.
 - **IMERG Early is satellite-estimated** and misses some very local downpours; ECMWF's 9 km forecast also misses local
   storms. NBRI uses its own rain gauges and the Met Department's forecast.
-- **Training covers only Apr 2024 – Nov 2026**: about 185 landslide days under the old layout, plus the new-layout units.
+- **Model 2 trains on Apr 2024 – Nov 2026 only**: about 185 landslide days under the old layout plus the new-layout
+  units, so it may fit worse than model 1 even if forecasts help. That is why it is the second claim.
+- **NBRI's ranking by share** gives NBRI detail it chose to give; the model's chance is finer still. Both are ranked at
+  their own full detail.
 - **About 30 landslide units a year** under DMC's current layout: the verdict may take until about 2031, and the ranges
   will stay wide.
