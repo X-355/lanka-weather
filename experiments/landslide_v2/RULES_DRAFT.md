@@ -13,12 +13,12 @@ History of this draft (all before any v2 model, save or score):
 - 21 Dec 20:37: owner's decisions: minimum 100 landslide units; a fixed January progress report that decides nothing;
   date ranges of up to 3 days count as one event window; cutting failures count as in Part A, with "landslides and
   rock falls only" reported as a reference.
-- 21 Dec 20:43: owner's decision: the main AUC comparison uses the model's chances binned into NBRI's own steps
-  (step-matched, as Part A did with levels); the model's full-detail ranking is reference only.
 - 21 Dec 20:40: owner's decisions: **two models** recorded side by side from the same evenings, both fixed now (model 1,
   past rain only, is the main claim; model 2, past + forecast rain, the second claim); the "already seen" re-run comes
   back for model 1; NBRI's district ranking uses the level, then the share of the district's DS divisions at that
   level; how often each district was warned is reported.
+- 21 Dec 20:43: owner's decision: the main AUC comparison uses the model's chances binned into NBRI's own steps
+  (step-matched, as Part A did with levels); the model's full-detail ranking is reference only.
 
 ## Why a v2
 Part A (`experiments/landslide_area/RESULT.md`) did not pass: a rain-only model at DS level was close to NBRO's 16:00
