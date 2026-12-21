@@ -109,8 +109,11 @@ def usable(tot: np.ndarray) -> bool:
     return np.isnan(tot).mean() <= MAX_NAN_SHARE
 
 
-def fetch(budget: float = 9000, spacing_s: float = 240, newest_first: bool = True, last: date | None = None) -> dict:
+def fetch(budget: float = 9000, spacing_s: float = 240, newest_first: bool = True, last: date | None = None,
+          hours: float = 4.0) -> dict:
+    """hours: stop starting new requests after this long (the workflow sets it so fetching ends by 17:15 Sri Lanka time)."""
     pts = lsv2_cells.points()
+    t0 = time.monotonic()
     client = Client(budget=budget, min_interval=spacing_s)
     last = last or (date.today() - timedelta(days=1))
     days = [START + timedelta(days=i) for i in range((last - START).days + 1)]
@@ -118,6 +121,9 @@ def fetch(budget: float = 9000, spacing_s: float = 240, newest_first: bool = Tru
         days = days[::-1]
     cache, added, stopped = {}, 0, None
     for d in days:
+        if time.monotonic() - t0 > hours * 3600:
+            stopped = "time limit reached; the rest waits for the next run"
+            break
         ym = (d.year, d.month)
         if ym not in cache:
             cache[ym] = load_month(*ym)
@@ -146,6 +152,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=float, default=9000)
     ap.add_argument("--spacing", type=float, default=240)
+    ap.add_argument("--hours", type=float, default=4.0)
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    print(fetch(a.budget, a.spacing))
+    print(fetch(a.budget, a.spacing, hours=a.hours))
