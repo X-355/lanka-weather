@@ -26,3 +26,10 @@ incident changed; training days unchanged.
 
 **Verdict unchanged: did not pass.** This rerun was made after the result had been seen, so it is reported next to the
 official result and does not replace it.
+
+**Known limitation, found 21 Dec 2026 (Landslide v2 reader check; this correction is not rerun):** `fix_truth.py`
+misreads two kinds of date cell in DMC's summary rows: ranges that cross a month ("2026.09.18-10.22", read as 10 and
+18 Sep) and ranges broken over two lines ("2026.08.01 -" … "2026.08.6", read as 1–3 Aug). So some of the 1,980
+"unknown" DS-days above fall on the wrong days, and some Sep–Oct days that should be unknown stayed "no incident".
+It affects a few weeks in three districts, both sides alike; the official Part A verdict is not touched either way.
+Landslide v2 uses a fixed date reader (`experiments/landslide_v2/READER_CHECK.md`).
