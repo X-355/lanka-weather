@@ -160,7 +160,14 @@ def build_line(D: date, probe: bool = False) -> dict:
     days = rain_days(D, fetcher)
     rw = F.rain_windows(days, D)
     if rw is None:
-        raise RuntimeError("IMERG data missing beyond the rules' limits (no save tonight)")
+        if not probe:
+            raise RuntimeError("IMERG data missing beyond the rules' limits (no save tonight)")
+        stored = sorted(d for d in days.index if not pd.isna(days.loc[d, f"day_{F.DISTRICTS[0]}"]))
+        line = {"probe": True, "target_day": D.isoformat(),
+                "imerg": {"morning_files_found_today": int(days.loc[D - timedelta(days=1), "n_hh"]),
+                          "stored_days_in_window": len(stored),
+                          "note": "rain windows impossible yet: the backfill has not reached these days"}}
+        return _probe_rest(line, D)
     sn, cs = F.season(D)
     feats = pd.DataFrame([{"district": d, "sin": sn, "cos": cs,
                            **{"l_" + k: float(np.log1p(max(0.0, rw[d][k]))) for k in ("r24", "r72", "r7", "r28")}}
@@ -191,6 +198,20 @@ def build_line(D: date, probe: bool = False) -> dict:
         line["code_commit"] = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
     except Exception:
         line["code_commit"] = "unknown"
+    return line
+
+
+def _probe_rest(line: dict, D: date) -> dict:
+    run_day = D - timedelta(days=1)
+    try:
+        tot = lsv2_forecast.request(Client(budget=400, min_interval=1), run_day, lsv2_cells.points())
+        fc = F.forecast_from_totals(tot)
+        line["forecast"] = {"run": f"{run_day.isoformat()}T00:00Z", "points": len(tot),
+                            "missing_share": round(float(np.isnan(tot).mean()), 3),
+                            "district_mm": {d: round(v, 1) for d, v in fc.items()}}
+    except Exception as e:
+        line["forecast"] = f"failed: {type(e).__name__}: {e}"[:300]
+    line["nbri_at_1600"], line["nbri_status"] = nbri_at_16(D)
     return line
 
 

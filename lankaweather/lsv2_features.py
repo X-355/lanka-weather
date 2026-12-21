@@ -55,10 +55,9 @@ def imerg_district_days(start: date, end: date) -> pd.DataFrame:
                 rec[f"morn_{dist}"] = float((b[okb] * w[okb]).sum() / w[okb].sum()) if (okb.any() and n > 0) else np.nan
             rows.append(rec)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
-    df = pd.DataFrame(rows)
-    if len(df):
-        df = df.set_index("day").sort_index()
-    return df
+    cols = ["day", "n_hh"] + [f"{k}_{d}" for d in DISTRICTS for k in ("day", "morn")]
+    df = pd.DataFrame(rows, columns=cols)          # same shape when no day is stored yet
+    return df.set_index("day").sort_index()
 
 
 def rain_windows(days: pd.DataFrame, D: date) -> dict | None:
