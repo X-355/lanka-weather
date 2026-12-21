@@ -7,7 +7,7 @@ the Early archive too (NASA's V07 Early covers 2000 onward).
 What is stored, for each UTC day d (Sri Lanka 05:30 on d to 05:30 on d+1):
   daily[d]   rain over the whole UTC day (daily Early file, GPM_3IMERGDE.07), mm
   morning[d] rain from 00:00 to 10:30 UTC on d = 05:30 to 16:00 Sri Lanka time (21 half-hour Early files,
-             GPM_3IMERGHHE.07, rate mm/h × 0.5 h), mm
+             GPM_3IMERGHHE.07, rate mm/h × 0.5 h), mm: the sum over the files found, with their number in n_hh
 From these, rain in any window ending 16:00 Sri Lanka time is exact. For example, the 24 h to 16:00 on day D is
   (daily[D-1] − morning[D-1]) + morning[D].
 
@@ -16,7 +16,7 @@ cells into DS division values (weighted by hazard area) happens later, in the ex
 
 Files: data/raw/imerg_grid/YYYY-MM.npz with dates (UTC days), daily and morning (uint16, 0.1 mm; 65535 = missing) and
 the number of half-hour files found (21 = complete). A day is stored only once its daily file exists; a day with
-missing half-hour files is stored with morning missing and retried on later runs.
+missing half-hour files keeps the sum of the files found (n_hh < 21) and is retried on later runs while recent.
 
 Needs EARTHDATA_TOKEN (a GitHub secret). Run: python -m lankaweather.imerg_grid --hours 4.5
 """
@@ -125,11 +125,17 @@ class Fetcher:
         return self._hh_var
 
     def morning(self, d: date) -> tuple[np.ndarray | None, int]:
+        """00:00–10:30 UTC on d (05:30–16:00 Sri Lanka time): sum of the half-hour files found, and how many."""
+        tot, n = self.halfhours(d, range(N_HH))
+        return tot, n
+
+    def halfhours(self, d: date, ks) -> tuple[np.ndarray | None, int]:
+        """Sum (mm) of the half-hour Early files k (0 = 00:00–00:30 UTC) of UTC day d that were found, and how many."""
         doy = d.timetuple().tm_yday
         folder = f"{BASE}/{HH_COLL}/{d.year}/{doy:03d}"
         names = self._listing(f"{folder}/contents.html", r'(3B-HHR-E\.MS\.MRG[^"/<>]*?\.HDF5)')
         urls = []
-        for k in range(N_HH):
+        for k in ks:
             start = f"S{(k * 30) // 60:02d}{(k * 30) % 60:02d}00"
             match = [n for n in names if f".{d:%Y%m%d}-{start}-" in n]
             if match:
@@ -150,7 +156,8 @@ class Fetcher:
         with ThreadPoolExecutor(max_workers=WORKERS) as ex:
             parts = [a for a in ex.map(one, urls) if a is not None]
         total = sum(np.nan_to_num(a, nan=0.0) * 0.5 for a in parts)   # mm/h over half an hour
-        return (total if len(parts) == N_HH else None), len(parts)
+        # the sum of the files found is kept with their count: the v2 rules allow up to 2 missing files and scale up
+        return (total if parts else None), len(parts)
 
 
 # ---------- storage ----------

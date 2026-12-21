@@ -1,0 +1,57 @@
+name: Landslide v2 evening save
+# The live record of Landslide test v2 (experiments/landslide_v2/RULES.md): one line per evening, 18:00–22:00 Sri Lanka
+# time, in data/landslide_v2_record/. Separate from the nightly run on purpose: its own workflow, its own concurrency
+# group, it writes only its own folder, and nothing else waits for it or reads it. If it fails, the nightly forecast, the
+# sea record and the time-of-day/cricket record are not affected; the evening is logged as missing.
+#
+# OFF until the owner says yes: scheduled runs do nothing unless the repository variable LSV2_SAVE_ENABLED is "true"
+# (Settings > Secrets and variables > Actions > Variables). A manual run is a dry run unless "dry_run" is set to false.
+on:
+  schedule:
+    - cron: "10 13 * * *"    # 18:40 Sri Lanka time
+    - cron: "10 14 * * *"    # 19:40 (retry if 18:40 was late or failed; a saved evening is never saved twice)
+    - cron: "10 15 * * *"    # 20:40 (last try; nothing is saved after 22:00)
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "Dry run: compute and print, save nothing", default: "true" }
+      probe: { description: "Probe the data sources (before the models are frozen)", default: "false" }
+permissions:
+  contents: write
+concurrency:
+  group: landslide-v2-save
+  cancel-in-progress: false
+jobs:
+  save:
+    if: vars.LSV2_SAVE_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: pdftotext (for NBRI's 16:00 levels, a check only)
+        continue-on-error: true
+        run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: Save tonight's chances
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          if [ "${{ github.event.inputs.probe }}" = "true" ]; then
+            python -m lankaweather.lsv2_save --probe | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" != "false" ]; then
+            python -m lankaweather.lsv2_save --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python -m lankaweather.lsv2_save
+          fi
+      - name: Commit (only data/landslide_v2_record/)
+        if: always()
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/landslide_v2_record/chances.jsonl data/landslide_v2_record/save_log.jsonl 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "landslide v2: evening save $(TZ=Asia/Colombo date +'%F %H:%M') SLT"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 20; done
