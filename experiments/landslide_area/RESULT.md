@@ -50,3 +50,9 @@ was worse than the calendar.
 ## Limits (see RULES.md; direction not established)
 DMC incident records (report-based; cutting failures dominate; same-row rule keeps only part of them), one ERA5 grid
 point per DS, NBRO warnings from DMC copies (2.8% of test DS-days unknown), Telegram completeness check pending.
+
+## Correction note, 21 Dec 2026 ~17:20 Sri Lanka time (added after the result; the verdict above is unchanged)
+DMC's reports from 5 Aug 2026 summarise incidents per district without DS names. Those district-days should have been
+*unknown* under Amendment 1 but were scored as "no incident" (1,980 test DS-days). Rerun with them marked unknown,
+labelled as done after the result: model A AUC difference +0.027 (−0.013 to +0.067), hit-rate difference +5.1 points
+(−2.9 to +13.2). Still not a pass. Details: `correction_2026/NOTE.md`.
