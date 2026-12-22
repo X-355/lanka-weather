@@ -3,42 +3,42 @@
  "data": "CHIRPS v2.0 daily (Climate Hazards Center 0.25\u00b0 files), the 0.25\u00b0 cell holding each district point",
  "chirps": {
   "products": {
-   "chirps-v2-final": 42360
+   "chirps-v2-final": 43080
   },
   "all_years": {
    "label": "NASA IMERG: Weather Lab vs Markov, all days with satellite data",
    "period": [
     "2022-01-01",
-    "2026-10-31"
+    "2026-11-30"
    ],
-   "n": 42360,
-   "n_days": 1765,
+   "n": 43080,
+   "n_days": 1795,
    "towns": 24,
-   "wet_freq_truth": 0.452,
-   "wet_freq_era5": 0.608,
+   "wet_freq_truth": 0.454,
+   "wet_freq_era5": 0.609,
    "mean_forecast": {
-    "model": 0.62,
-    "markov": 0.587
+    "model": 0.621,
+    "markov": 0.589
    },
-   "agreement_with_era5": 0.7,
+   "agreement_with_era5": 0.701,
    "ranking": {
     "auc": {
      "model": {
-      "auc": 0.7595,
-      "lo": 0.7474,
-      "hi": 0.7692
+      "auc": 0.7604,
+      "lo": 0.7497,
+      "hi": 0.7702
      },
      "markov": {
-      "auc": 0.7128,
-      "lo": 0.7023,
-      "hi": 0.7222
+      "auc": 0.7126,
+      "lo": 0.7036,
+      "hi": 0.7212
      }
     },
     "diff": {
      "model - markov": {
-      "est": 0.0467,
-      "lo": 0.041,
-      "hi": 0.052,
+      "est": 0.0478,
+      "lo": 0.0423,
+      "hi": 0.0532,
       "share_positive": 1.0
      }
     }
@@ -46,32 +46,32 @@
    "adjusted": {
     "fit_period": [
      "2022-01-01",
-     "2024-05-31"
+     "2024-06-15"
     ],
     "test_period": [
-     "2024-06-01",
-     "2026-10-31"
+     "2024-06-16",
+     "2026-11-30"
     ],
-    "n_days": 883,
-    "n": 21192,
+    "n_days": 898,
+    "n": 21552,
     "B": 1000,
     "skill": {
      "model": {
-      "bss": 0.2049,
-      "lo": 0.1741,
-      "hi": 0.2343
+      "bss": 0.2073,
+      "lo": 0.1766,
+      "hi": 0.2377
      },
      "markov": {
-      "bss": 0.154,
-      "lo": 0.1312,
-      "hi": 0.1771
+      "bss": 0.1527,
+      "lo": 0.1283,
+      "hi": 0.1762
      }
     },
     "diff": {
      "model - markov": {
-      "est": 0.0509,
-      "lo": 0.0378,
-      "hi": 0.0627,
+      "est": 0.0546,
+      "lo": 0.042,
+      "hi": 0.0667,
       "share_positive": 1.0
      }
     }
@@ -80,128 +80,128 @@
   "strict": {
    "label": "NASA IMERG: strict test, later days only",
    "period": [
-    "2026-01-13",
-    "2026-10-31"
+    "2026-01-17",
+    "2026-11-30"
    ],
-   "n": 7008,
-   "n_days": 292,
+   "n": 7632,
+   "n_days": 318,
    "towns": 24,
-   "wet_freq_truth": 0.41,
-   "wet_freq_era5": 0.537,
+   "wet_freq_truth": 0.434,
+   "wet_freq_era5": 0.551,
    "mean_forecast": {
-    "hybrid": 0.56,
-    "model": 0.559,
-    "ecmwf_cal": 0.603,
-    "markov": 0.551
+    "hybrid": 0.579,
+    "model": 0.574,
+    "ecmwf_cal": 0.617,
+    "markov": 0.568
    },
-   "agreement_with_era5": 0.718,
+   "agreement_with_era5": 0.723,
    "ranking": {
     "auc": {
      "hybrid": {
-      "auc": 0.8538,
-      "lo": 0.8324,
-      "hi": 0.872
+      "auc": 0.8581,
+      "lo": 0.8402,
+      "hi": 0.8738
      },
      "model": {
-      "auc": 0.7841,
-      "lo": 0.7578,
-      "hi": 0.8066
+      "auc": 0.7871,
+      "lo": 0.7655,
+      "hi": 0.8071
      },
      "ecmwf_cal": {
-      "auc": 0.8067,
-      "lo": 0.7815,
-      "hi": 0.8283
+      "auc": 0.8082,
+      "lo": 0.785,
+      "hi": 0.8284
      },
      "markov": {
-      "auc": 0.7406,
-      "lo": 0.7172,
-      "hi": 0.7623
+      "auc": 0.7371,
+      "lo": 0.7152,
+      "hi": 0.7561
      }
     },
     "diff": {
      "hybrid - ecmwf_cal": {
-      "est": 0.0471,
-      "lo": 0.0367,
-      "hi": 0.0568,
+      "est": 0.0499,
+      "lo": 0.0407,
+      "hi": 0.0597,
       "share_positive": 1.0
      },
      "hybrid - model": {
-      "est": 0.0697,
-      "lo": 0.0541,
-      "hi": 0.0883,
+      "est": 0.071,
+      "lo": 0.0547,
+      "hi": 0.0867,
       "share_positive": 1.0
      },
      "model - ecmwf_cal": {
-      "est": -0.0226,
-      "lo": -0.0454,
-      "hi": -0.0024,
-      "share_positive": 0.014
+      "est": -0.0211,
+      "lo": -0.0407,
+      "hi": 0.0004,
+      "share_positive": 0.028
      },
      "model - markov": {
-      "est": 0.0435,
-      "lo": 0.0308,
-      "hi": 0.0545,
+      "est": 0.05,
+      "lo": 0.0394,
+      "hi": 0.0616,
       "share_positive": 1.0
      }
     }
    },
    "adjusted": {
     "fit_period": [
-     "2026-01-13",
-     "2026-06-07"
+     "2026-01-17",
+     "2026-06-24"
     ],
     "test_period": [
-     "2026-06-08",
-     "2026-10-31"
+     "2026-06-25",
+     "2026-11-30"
     ],
-    "n_days": 146,
-    "n": 3504,
+    "n_days": 159,
+    "n": 3816,
     "B": 1000,
     "skill": {
      "hybrid": {
-      "bss": 0.3861,
-      "lo": 0.3279,
-      "hi": 0.4424
+      "bss": 0.4057,
+      "lo": 0.3376,
+      "hi": 0.466
      },
      "model": {
-      "bss": 0.2415,
-      "lo": 0.1811,
-      "hi": 0.2934
+      "bss": 0.2624,
+      "lo": 0.1938,
+      "hi": 0.3248
      },
      "ecmwf_cal": {
-      "bss": 0.279,
-      "lo": 0.2218,
-      "hi": 0.3384
+      "bss": 0.3067,
+      "lo": 0.234,
+      "hi": 0.3728
      },
      "markov": {
-      "bss": 0.1786,
-      "lo": 0.1307,
-      "hi": 0.2191
+      "bss": 0.1774,
+      "lo": 0.1183,
+      "hi": 0.2323
      }
     },
     "diff": {
      "hybrid - ecmwf_cal": {
-      "est": 0.1071,
-      "lo": 0.0796,
-      "hi": 0.1344,
+      "est": 0.0989,
+      "lo": 0.0733,
+      "hi": 0.1262,
       "share_positive": 1.0
      },
      "hybrid - model": {
-      "est": 0.1446,
-      "lo": 0.1084,
-      "hi": 0.1842,
+      "est": 0.1433,
+      "lo": 0.102,
+      "hi": 0.1853,
       "share_positive": 1.0
      },
      "model - ecmwf_cal": {
-      "est": -0.0375,
-      "lo": -0.0883,
-      "hi": 0.0108,
-      "share_positive": 0.069
+      "est": -0.0443,
+      "lo": -0.0944,
+      "hi": 0.0042,
+      "share_positive": 0.033
      },
      "model - markov": {
-      "est": 0.0629,
-      "lo": 0.0364,
-      "hi": 0.089,
+      "est": 0.085,
+      "lo": 0.0556,
+      "hi": 0.1136,
       "share_positive": 1.0
      }
     }
@@ -211,66 +211,66 @@
    "label": "NASA IMERG: with the hybrid and ECMWF, out-of-fold",
    "period": [
     "2025-02-18",
-    "2026-10-31"
+    "2026-11-30"
    ],
-   "n": 14904,
-   "n_days": 621,
+   "n": 15624,
+   "n_days": 651,
    "towns": 24,
-   "wet_freq_truth": 0.435,
-   "wet_freq_era5": 0.581,
+   "wet_freq_truth": 0.444,
+   "wet_freq_era5": 0.585,
    "mean_forecast": {
-    "hybrid": 0.577,
-    "model": 0.598,
-    "ecmwf_cal": 0.575,
-    "markov": 0.581
+    "hybrid": 0.583,
+    "model": 0.602,
+    "ecmwf_cal": 0.581,
+    "markov": 0.587
    },
-   "agreement_with_era5": 0.696,
+   "agreement_with_era5": 0.7,
    "ranking": {
     "auc": {
      "hybrid": {
-      "auc": 0.8238,
-      "lo": 0.8071,
-      "hi": 0.84
+      "auc": 0.8276,
+      "lo": 0.8137,
+      "hi": 0.8425
      },
      "model": {
-      "auc": 0.7554,
-      "lo": 0.7379,
-      "hi": 0.7729
+      "auc": 0.7582,
+      "lo": 0.7426,
+      "hi": 0.7752
      },
      "ecmwf_cal": {
-      "auc": 0.7785,
-      "lo": 0.7598,
-      "hi": 0.7977
+      "auc": 0.782,
+      "lo": 0.7656,
+      "hi": 0.7997
      },
      "markov": {
-      "auc": 0.7074,
-      "lo": 0.6921,
-      "hi": 0.7235
+      "auc": 0.7068,
+      "lo": 0.6936,
+      "hi": 0.721
      }
     },
     "diff": {
      "hybrid - ecmwf_cal": {
-      "est": 0.0453,
-      "lo": 0.0377,
-      "hi": 0.0529,
+      "est": 0.0456,
+      "lo": 0.038,
+      "hi": 0.0532,
       "share_positive": 1.0
      },
      "hybrid - model": {
-      "est": 0.0684,
-      "lo": 0.056,
-      "hi": 0.0801,
+      "est": 0.0694,
+      "lo": 0.0581,
+      "hi": 0.082,
       "share_positive": 1.0
      },
      "model - ecmwf_cal": {
-      "est": -0.0231,
-      "lo": -0.0391,
-      "hi": -0.0059,
-      "share_positive": 0.006
+      "est": -0.0238,
+      "lo": -0.039,
+      "hi": -0.0076,
+      "share_positive": 0.002
      },
      "model - markov": {
-      "est": 0.048,
-      "lo": 0.0386,
-      "hi": 0.0565,
+      "est": 0.0514,
+      "lo": 0.042,
+      "hi": 0.0608,
       "share_positive": 1.0
      }
     }
@@ -278,60 +278,60 @@
    "adjusted": {
     "fit_period": [
      "2025-02-18",
-     "2025-12-24"
+     "2026-01-08"
     ],
     "test_period": [
-     "2025-12-25",
-     "2026-10-31"
+     "2026-01-09",
+     "2026-11-30"
     ],
-    "n_days": 311,
-    "n": 7464,
+    "n_days": 326,
+    "n": 7824,
     "B": 1000,
     "skill": {
      "hybrid": {
-      "bss": 0.3495,
-      "lo": 0.3046,
-      "hi": 0.3917
+      "bss": 0.3584,
+      "lo": 0.3135,
+      "hi": 0.4006
      },
      "model": {
-      "bss": 0.2156,
-      "lo": 0.174,
-      "hi": 0.2593
+      "bss": 0.2169,
+      "lo": 0.1687,
+      "hi": 0.2636
      },
      "ecmwf_cal": {
-      "bss": 0.2342,
-      "lo": 0.1906,
-      "hi": 0.2761
+      "bss": 0.2403,
+      "lo": 0.1958,
+      "hi": 0.2792
      },
      "markov": {
-      "bss": 0.1491,
-      "lo": 0.1126,
-      "hi": 0.1873
+      "bss": 0.1422,
+      "lo": 0.099,
+      "hi": 0.183
      }
     },
     "diff": {
      "hybrid - ecmwf_cal": {
-      "est": 0.1153,
-      "lo": 0.0983,
-      "hi": 0.1331,
+      "est": 0.1182,
+      "lo": 0.1019,
+      "hi": 0.1361,
       "share_positive": 1.0
      },
      "hybrid - model": {
-      "est": 0.1339,
-      "lo": 0.1042,
-      "hi": 0.1637,
+      "est": 0.1416,
+      "lo": 0.1103,
+      "hi": 0.1733,
       "share_positive": 1.0
      },
      "model - ecmwf_cal": {
-      "est": -0.0186,
-      "lo": -0.0557,
-      "hi": 0.0182,
-      "share_positive": 0.183
+      "est": -0.0234,
+      "lo": -0.0632,
+      "hi": 0.0123,
+      "share_positive": 0.123
      },
      "model - markov": {
-      "est": 0.0664,
-      "lo": 0.0498,
-      "hi": 0.0843,
+      "est": 0.0747,
+      "lo": 0.0571,
+      "hi": 0.0921,
       "share_positive": 1.0
      }
     }
@@ -343,21 +343,21 @@
   "all_years": {
    "auc": {
     "model": {
-     "auc": 0.7766,
-     "lo": 0.7659,
+     "auc": 0.7765,
+     "lo": 0.7654,
      "hi": 0.786
     },
     "markov": {
-     "auc": 0.7197,
-     "lo": 0.71,
-     "hi": 0.7284
+     "auc": 0.7196,
+     "lo": 0.7093,
+     "hi": 0.7295
     }
    },
    "diff": {
     "model - markov": {
      "est": 0.0569,
-     "lo": 0.0518,
-     "hi": 0.0622,
+     "lo": 0.0515,
+     "hi": 0.0624,
      "share_positive": 1.0
     }
    }
@@ -365,49 +365,49 @@
   "strict": {
    "auc": {
     "hybrid": {
-     "auc": 0.8989,
-     "lo": 0.8861,
-     "hi": 0.912
+     "auc": 0.8983,
+     "lo": 0.8841,
+     "hi": 0.9118
     },
     "model": {
-     "auc": 0.8216,
-     "lo": 0.7995,
-     "hi": 0.8413
+     "auc": 0.8202,
+     "lo": 0.7977,
+     "hi": 0.8394
     },
     "ecmwf_cal": {
-     "auc": 0.8593,
-     "lo": 0.8412,
-     "hi": 0.8763
+     "auc": 0.8577,
+     "lo": 0.839,
+     "hi": 0.8735
     },
     "markov": {
-     "auc": 0.7772,
-     "lo": 0.7538,
-     "hi": 0.7987
+     "auc": 0.7759,
+     "lo": 0.7553,
+     "hi": 0.7943
     }
    },
    "diff": {
     "hybrid - ecmwf_cal": {
-     "est": 0.0396,
-     "lo": 0.0317,
-     "hi": 0.049,
+     "est": 0.0406,
+     "lo": 0.0332,
+     "hi": 0.0484,
      "share_positive": 1.0
     },
     "hybrid - model": {
-     "est": 0.0773,
-     "lo": 0.063,
-     "hi": 0.0953,
+     "est": 0.0781,
+     "lo": 0.0635,
+     "hi": 0.094,
      "share_positive": 1.0
     },
     "model - ecmwf_cal": {
-     "est": -0.0377,
-     "lo": -0.0564,
-     "hi": -0.0202,
+     "est": -0.0375,
+     "lo": -0.054,
+     "hi": -0.0203,
      "share_positive": 0.0
     },
     "model - markov": {
-     "est": 0.0444,
-     "lo": 0.0339,
-     "hi": 0.0548,
+     "est": 0.0443,
+     "lo": 0.0326,
+     "hi": 0.0563,
      "share_positive": 1.0
     }
    }
@@ -415,49 +415,49 @@
   "nwp_era": {
    "auc": {
     "hybrid": {
-     "auc": 0.8621,
-     "lo": 0.8493,
-     "hi": 0.8734
+     "auc": 0.8625,
+     "lo": 0.8496,
+     "hi": 0.874
     },
     "model": {
-     "auc": 0.78,
-     "lo": 0.7636,
-     "hi": 0.7959
+     "auc": 0.7797,
+     "lo": 0.7619,
+     "hi": 0.7953
     },
     "ecmwf_cal": {
-     "auc": 0.8268,
-     "lo": 0.8138,
-     "hi": 0.8395
+     "auc": 0.8273,
+     "lo": 0.8136,
+     "hi": 0.8381
     },
     "markov": {
-     "auc": 0.7306,
-     "lo": 0.7146,
-     "hi": 0.7461
+     "auc": 0.7304,
+     "lo": 0.7143,
+     "hi": 0.7454
     }
    },
    "diff": {
     "hybrid - ecmwf_cal": {
-     "est": 0.0353,
-     "lo": 0.0297,
-     "hi": 0.0415,
+     "est": 0.0352,
+     "lo": 0.0295,
+     "hi": 0.0416,
      "share_positive": 1.0
     },
     "hybrid - model": {
-     "est": 0.0821,
-     "lo": 0.0718,
-     "hi": 0.0916,
+     "est": 0.0828,
+     "lo": 0.0733,
+     "hi": 0.0944,
      "share_positive": 1.0
     },
     "model - ecmwf_cal": {
-     "est": -0.0468,
-     "lo": -0.0589,
-     "hi": -0.0333,
+     "est": -0.0476,
+     "lo": -0.0628,
+     "hi": -0.0346,
      "share_positive": 0.0
     },
     "model - markov": {
-     "est": 0.0494,
-     "lo": 0.0415,
-     "hi": 0.0576,
+     "est": 0.0493,
+     "lo": 0.0408,
+     "hi": 0.0578,
      "share_positive": 1.0
     }
    }
@@ -466,6 +466,6 @@
  "verdicts": {
   "hybrid vs ecmwf_cal": "confirms",
   "hybrid vs model": "confirms",
-  "model vs ecmwf_cal": "contradicts"
+  "model vs ecmwf_cal": "no clear difference"
  }
 }
