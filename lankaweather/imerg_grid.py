@@ -89,11 +89,17 @@ class Fetcher:
         self._hh_var: str | None = None
 
     def _get(self, url: str, timeout: int = 120) -> requests.Response:
-        self.n += 1
-        r = self.s.get(url, timeout=timeout)
-        if r.status_code in (401, 403):
-            raise PermissionError(f"Earthdata refused the token ({r.status_code}); check EARTHDATA_TOKEN")
-        return r
+        # Earthdata sometimes answers 401 for a moment during long runs (seen 22-23 Dec 2026 after ~45 min, with a
+        # valid token): wait and retry before treating it as a real refusal.
+        for wait in (20, 60, 0):
+            self.n += 1
+            r = self.s.get(url, timeout=timeout)
+            if r.status_code not in (401, 403):
+                return r
+            if wait:
+                log.warning("Earthdata answered %d; retrying in %d s", r.status_code, wait)
+                time.sleep(wait)
+        raise PermissionError(f"Earthdata refused the token ({r.status_code}); check EARTHDATA_TOKEN")
 
     def _listing(self, url: str, pattern: str) -> list[str]:
         if url not in self._list:
@@ -220,6 +226,7 @@ def fetch(hours: float = 4.5, max_failures: int = 20, newest_first: bool = False
             mo, n = f.morning(d)
             fails = 0
         except PermissionError:
+            flush()                       # keep what this run already fetched
             raise
         except (requests.RequestException, RuntimeError) as e:
             log.warning("IMERG grid %s: %s", d, e)

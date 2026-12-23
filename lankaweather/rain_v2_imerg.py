@@ -85,9 +85,19 @@ def fetch(hours: float = 4.0, max_failures: int = 20, flush_every: int = 300) ->
             log.warning("%d network errors in a row; stopping", fails)
             break
         try:
-            a = imerg._fetch_day(s, "early", d)
+            a = None
+            for wait in (20, 60, None):   # Earthdata sometimes answers 401 for a moment during long runs
+                try:
+                    a = imerg._fetch_day(s, "early", d)
+                    break
+                except PermissionError:
+                    if wait is None:
+                        raise
+                    log.warning("Earthdata refused for a moment; retrying in %d s", wait)
+                    time.sleep(wait)
             fails = 0
         except PermissionError:
+            flush()                       # keep what this run already fetched
             raise
         except requests.RequestException as e:
             log.warning("%s: %s", d, e)
