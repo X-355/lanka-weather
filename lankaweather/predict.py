@@ -209,6 +209,8 @@ def run(offline: bool = False, force: bool = False) -> dict:
         **{c: today[c].round(4) for c in ("p_10", "p_25", "p_base_10", "p_base_25")},
     })
     saved = append_ledger(new)
+    if "evening" in saved and source != "synthetic":
+        _snapshot_features(today, meta, issued_at)
     # The site must show the forecast that is saved and scored. A later run for the same evening adds nothing to
     # the record, so it must not replace what the site shows either; an off-schedule run only shows when no
     # evening forecast exists for that day.
@@ -261,6 +263,21 @@ def run(offline: bool = False, force: bool = False) -> dict:
     if out["nwp_missing"]:
         log.warning("professional forecasts missing tonight: %s", {k: len(v) for k, v in out["nwp_missing"].items()})
     return out
+
+
+def _snapshot_features(today: pd.DataFrame, meta: dict, issued_at: str) -> None:
+    """Keep the exact inputs of tonight's saved forecast (rain model v2's live record compares on the same inputs,
+    experiments/rain_v2/RULES.md). Never allowed to affect the forecast: any error is only logged."""
+    try:
+        target = str(today["target_date"].iloc[0].date())
+        path = LEDGER.parent.parent / "data" / "live_features" / f"{target}.parquet"
+        if path.exists():
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        cols = ["town", "date", "target_date"] + [c for c in meta["features"] if c in today.columns]
+        today[cols].assign(issued_at=issued_at).to_parquet(path, index=False)
+    except Exception as e:  # noqa: BLE001
+        log.warning("feature snapshot not saved: %r", e)
 
 
 def read_ledger() -> pd.DataFrame:
