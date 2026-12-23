@@ -86,7 +86,7 @@ def already_seen(test: pd.DataFrame, hist: pd.DataFrame) -> dict:
         from lankaweather import gauges
         g, ginfo = gauges.truth(era5=hist)
         if g is not None and len(g):
-            g["y_gauge"] = (g["prcp_mm"] >= 1.0).astype(float)
+            g["y_gauge"] = (g["obs_mm"] >= 1.0).astype(float)
             # one gauge-day per row: several stations near a town each count, as in the main report
             score(t.merge(g[["town", "target_date", "y_gauge"]], on=["town", "target_date"]), "y_gauge", "gauges")
             out["gauges_info"] = ginfo

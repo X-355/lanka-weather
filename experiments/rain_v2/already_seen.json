@@ -1,0 +1,80 @@
+{
+  "label": "ALREADY SEEN: decides nothing",
+  "n_town_days": 44800,
+  "period": [
+    "2022-01-01",
+    "2026-11-27"
+  ],
+  "era5": {
+    "n": 44800,
+    "days": 1792,
+    "bss_v2_over_current": -0.0006,
+    "lo": -0.004,
+    "hi": 0.0028,
+    "brier_v2": 0.1269,
+    "brier_current": 0.1268
+  },
+  "chirps": {
+    "n": 43008,
+    "days": 1792,
+    "bss_v2_over_current": 0.0006,
+    "lo": -0.0018,
+    "hi": 0.0029,
+    "brier_v2": 0.2391,
+    "brier_current": 0.2393
+  },
+  "imerg": {
+    "n": 44800,
+    "days": 1792,
+    "bss_v2_over_current": 0.0006,
+    "lo": -0.0017,
+    "hi": 0.003,
+    "brier_v2": 0.2257,
+    "brier_current": 0.2258
+  },
+  "gauges": {
+    "n": 15167,
+    "days": 1159,
+    "bss_v2_over_current": 0.0004,
+    "lo": -0.0025,
+    "hi": 0.0034,
+    "brier_v2": 0.2884,
+    "brier_current": 0.2886
+  },
+  "gauges_info": {
+    "stations": 20,
+    "districts": 17,
+    "shift_days": 1,
+    "agreement_by_shift": {
+      "0": 0.673,
+      "1": 0.687
+    },
+    "qc": {
+      "rule": "keep a station's half-year only if its daily rain has log-correlation \u2265 0.3 with NASA IMERG over \u2265 30 shared days",
+      "dropped_station_halfyears": 43,
+      "dropped_rows": 731
+    }
+  },
+  "top_inputs": {
+    "precip": 0.4076,
+    "precip_hours": 0.1487,
+    "rain": 0.0603,
+    "town_code": 0.0348,
+    "rh": 0.0197,
+    "wetdays30": 0.0179,
+    "doy_cos": 0.0174,
+    "isl_trincomalee": 0.0122,
+    "doy_sin": 0.0114,
+    "isl_pmsl": 0.0111,
+    "et0": 0.0102,
+    "wind_max": 0.0093,
+    "isl_monaragala": 0.0092,
+    "dew_d1": 0.0089,
+    "isl_ampara": 0.0086,
+    "isl_gampaha": 0.0081,
+    "wetdays14": 0.0072,
+    "precip_sum3": 0.0071,
+    "isl_kilinochchi": 0.0071,
+    "isl_batticaloa": 0.007
+  }
+}
