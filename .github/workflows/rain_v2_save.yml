@@ -1,0 +1,51 @@
+name: Rain v2 evening save
+# The live record of Rain model v2 (experiments/rain_v2/RULES.md): one line per evening, 18:00-22:00 Sri Lanka time,
+# in data/rain_v2_record/. Separate from the nightly run: its own workflow and concurrency group, it writes only its
+# own folder, and nothing waits for it. If it fails, the forecast and every other record are unaffected; the evening
+# is logged as missing.
+#
+# OFF until the owner says yes: scheduled runs do nothing unless the repository variable RAIN_V2_SAVE_ENABLED is
+# "true" (Settings > Secrets and variables > Actions > Variables). A manual run is a dry run unless dry_run is false.
+on:
+  schedule:
+    - cron: "20 13 * * *"    # 18:50 Sri Lanka time (after the 18:05 forecast)
+    - cron: "20 14 * * *"    # 19:50 retry
+    - cron: "20 15 * * *"    # 20:50 last try (nothing is saved after 22:00)
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "Dry run: compute and print, save nothing", default: "true" }
+permissions:
+  contents: write
+concurrency:
+  group: rain-v2-save
+  cancel-in-progress: false
+jobs:
+  save:
+    if: vars.RAIN_V2_SAVE_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Save tonight's chances
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" != "false" ]; then
+            python -m lankaweather.rain_v2_save --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python -m lankaweather.rain_v2_save
+          fi
+      - name: Commit (only data/rain_v2_record/)
+        if: always()
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/rain_v2_record 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "rain v2: evening save $(TZ=Asia/Colombo date +'%F %H:%M') SLT"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 20; done

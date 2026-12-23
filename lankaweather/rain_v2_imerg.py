@@ -13,6 +13,7 @@ import logging
 import time
 from datetime import date, timedelta
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -22,6 +23,29 @@ from .config import ROOT
 log = logging.getLogger(__name__)
 PATH = ROOT / "data" / "raw" / "rain_v2_imerg" / "early_daily.parquet"
 START = date(2000, 6, 1)
+
+
+IMERG_COLS = ["imerg_1d", "imerg_3d", "imerg_7d", "imerg_30d"]
+
+
+def inputs(d: pd.DataFrame | None = None) -> pd.DataFrame:
+    """The four v2 inputs per town and feature-row date t (the evening of the save; target t+1). The latest complete
+    IMERG day is t-1 (the UTC day ending 05:30 Sri Lanka time on day t). Totals over 1, 3, 7 and 30 IMERG days ending
+    t-1, as log(1+mm); missing if any day in the window is missing (RULES.md)."""
+    d = load() if d is None else d
+    d = d.copy()
+    d["date"] = pd.to_datetime(d["date"])
+    out = []
+    for town, g in d.groupby("town"):
+        s = g.set_index("date")["mm"].sort_index()
+        s = s.reindex(pd.date_range(s.index.min(), s.index.max(), freq="D"))
+        f = pd.DataFrame(index=s.index)
+        for n, c in zip((1, 3, 7, 30), IMERG_COLS):
+            f[c] = np.log1p(s.rolling(n, min_periods=n).sum())
+        f.index = f.index + pd.Timedelta(days=1)
+        f["town"] = town
+        out.append(f.rename_axis("date").reset_index())
+    return pd.concat(out, ignore_index=True)
 
 
 def load() -> pd.DataFrame:
