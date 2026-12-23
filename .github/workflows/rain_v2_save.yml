@@ -48,4 +48,8 @@ jobs:
           git add data/rain_v2_record 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "rain v2: evening save $(TZ=Asia/Colombo date +'%F %H:%M') SLT"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 20; done
+          # other files (e.g. the IMERG top-up) may be modified but are not committed here: drop them before pulling
+          git checkout -- . && git clean -fdq
+          ok=0
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && { ok=1; break; }; sleep 20; done
+          [ "$ok" = 1 ] || { echo "::error::push failed: tonight's save is not in the repo"; exit 1; }
