@@ -11,6 +11,9 @@ on:
     - cron: "20 13 * * *"    # 18:50 Sri Lanka time (after the 18:05 forecast)
     - cron: "20 14 * * *"    # 19:50 retry
     - cron: "20 15 * * *"    # 20:50 last try (nothing is saved after 22:00)
+  workflow_run:              # right after tonight's forecast (GitHub's timer did not fire on 23 Dec)
+    workflows: ["Daily forecast"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       dry_run: { description: "Dry run: compute and print, save nothing", default: "true" }
