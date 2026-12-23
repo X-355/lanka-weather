@@ -234,7 +234,7 @@ async function renderSea() {
     .filter(x => x.lvl[0] === "critical");
   const rec = WW?.record?.clean_2025_monsoon, tWatch = t("Strong wind watch");
   const watchHead = !WW ? "" : watched.length
-    ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--serious)">💨 <b>${t("Strong wind watch")}</b> <span class="muted small">(${t("experimental")})</span>: ${watched.map(r => `<span>${t(r.name)}</span> <span class="muted small">(${r.watch.map((w, j) => w ? dayName(dates[j], j) : null).filter(Boolean).join(", ")})</span>`).join(", ")}</p>`
+    ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--serious)">💨 <b>${t("Strong wind watch")}</b> <span class="muted small">(${t("experimental")})</span>: ${watched.map(r => `<span>${t(r.name)}</span> <span class="muted small">(${r.watch.map((w, j) => w ? `<span>${dayName(dates[j], j)}</span>` : null).filter(Boolean).join(", ")})</span>`).join(", ")}</p>`
     : `<p class="muted small" style="margin:0 0 10px">💨 <span>${t("Strong wind watch")}</span> (${t("experimental")}): <span>none for the next three days.</span></p>`;
   box.innerHTML = watchHead + (worst.length
       ? `<p class="notice" style="margin:0 0 10px;border-left-color:var(--critical)"><b>Rough sea expected:</b> ${[...new Set(worst.map(x => x.r.name))].join(", ")}. <span>Check the Department of Meteorology's sea area forecast before going out.</span></p>`
