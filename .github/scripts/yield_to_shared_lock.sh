@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Used by the landslide v2 archive downloads (imerg_grid.yml, ecmwf_runs.yml), which never join the "data-writes"
+# Used by the landslide v2 archive downloads (imerg_grid.yml, ecmwf_runs.yml, rain_v2_imerg.yml), which never join the "data-writes"
 # concurrency group. They give way to it instead: before starting and before pushing they wait while any workflow of
 # that group (the nightly forecast, the monthly retrain, ...) is running or queued, never start or push during
 # 17:30–22:30 Sri Lanka time, and on the 2nd of the month wait for the retrain (starts ~02:47) to finish.

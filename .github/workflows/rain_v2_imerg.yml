@@ -1,0 +1,59 @@
+name: NASA IMERG Early daily at the towns (rain model v2)
+# Backfills IMERG Early daily rain at the 25 district points from June 2000 (lankaweather/rain_v2_imerg.py),
+# for Rain model v2 (experiments/rain_v2/RULES.md). Data only: nothing on the site uses it.
+# Runs away from the 18:00–22:00 Sri Lanka forecast window, in its own concurrency group so it never blocks the
+# nightly forecast or the sea record; it only writes data/raw/rain_v2_imerg/, so rebasing onto other pushes is safe.
+on:
+  schedule:
+    - cron: "30 6 * * *"     # 12:00 Sri Lanka time, until 17:15 at the latest
+  workflow_dispatch:
+    inputs:
+      hours: { description: "Hours of fetching in this run (max 5)", default: "4.5" }
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: rain-v2-imerg
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 480
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Give way to the nightly forecast and the monthly retrain
+        id: gate
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash .github/scripts/yield_to_shared_lock.sh start 180
+      - name: Time left before 17:15 Sri Lanka time
+        id: budget
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime, timedelta, timezone
+          now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+          stop = now.replace(hour=17, minute=15, second=0, microsecond=0)
+          if stop <= now:
+              stop += timedelta(days=1)                            # started after the evening: next 17:15
+          left = (stop - now).total_seconds() / 3600 - 0.25        # finish fetching by 17:15 Sri Lanka time, then push
+          print(f"hours={max(0.0, min(float('${{ github.event.inputs.hours || '4.5' }}'), left)):.2f}")
+          PY
+      - name: Fetch IMERG Early daily (towns)
+        if: steps.gate.outputs.skip != 'true' && steps.budget.outputs.hours != '0.00'
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: python -m lankaweather.rain_v2_imerg --hours ${{ steps.budget.outputs.hours }}
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/raw/rain_v2_imerg 2>/dev/null || exit 0     # nothing fetched (e.g. the run gave way)
+          git diff --cached --quiet && exit 0
+          GH_TOKEN=${{ github.token }} bash .github/scripts/yield_to_shared_lock.sh push 60 | tee /tmp/gate
+          grep -q "skip=true" /tmp/gate && { echo "not pushed: the shared lock stayed busy"; exit 0; }
+          git commit -m "rain v2: IMERG Early daily backfill $(date -u +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep 15; done
