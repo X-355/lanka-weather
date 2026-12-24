@@ -312,6 +312,8 @@ function renderMap() {
   }
   districtMap($("fc-map"), { areas, labelNudge: NUDGE, selected: selectedDistrict,
     onClick: key => { selectedDistrict = key; renderMap(); renderDistrictPanel(); renderRank(); $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
+  $("fc-mean").hidden = mapMode !== "rain";
+  $("fc-mean").innerHTML = `<b>A high chance means rain is likely, not that it will be heavy.</b> Even one light shower (${state.meta.targets.rain_mm} mm) counts as rain.`;
   $("map-note").innerHTML = (mapMode === "rain" ? `Darker blue = higher chance of rain ${forDay()}. `
       : BANDS[mapMode] ? `Darker = higher chance that ${forDay()}'s total is ${BANDS[mapMode].label} (full colour at 60% or more). `
       : "Chance of 50 mm or more, coloured by heavy-rain status (research only). ")
@@ -778,7 +780,10 @@ async function renderMetWarnAll() {
   metWarnDone = true;
   let j = null;
   try { j = await fetch(`${METAR_URL}warnings`, { signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null); } catch (e) { j = null; }
-  if (!j || !Array.isArray(j.warnings)) { box.innerHTML = ""; metWarnDone = false; return; }
+  if (!j || !Array.isArray(j.warnings)) {  // never look like "no warnings" when we simply couldn't check
+    box.innerHTML = `<p class="notice" style="margin:0 0 12px"><b>${tr("met_warn_unknown", "Couldn't check the Department of Meteorology's warnings just now.")}</b> <a href="https://meteo.gov.lk/warnings" rel="noopener">${tr("met_warn_check", "See them on meteo.gov.lk")}</a></p>`;
+    metWarnDone = false; return;
+  }
   const fmt = d => d ? new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
   const link = `<a href="https://meteo.gov.lk/warnings" rel="noopener">meteo.gov.lk</a>`;
   if (!j.warnings.length) {
