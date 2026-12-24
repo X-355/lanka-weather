@@ -95,3 +95,22 @@ def test_town_features_do_not_see_the_future():
     b = features.build_points(df2, town2, pts)
     cols = [c for c in features.feature_columns(a) if c in b]
     pd.testing.assert_frame_equal(a[a["date"] <= k][cols].reset_index(drop=True), b[b["date"] <= k][cols].reset_index(drop=True))
+
+
+def test_run_info_records_all_models_and_rejects_stopped_records():
+    """AIFS and GEM run times are saved; a record that stopped months ago is 'unknown', never a wrong date."""
+    from lankaweather import livenwp
+    now = pd.Timestamp("2026-12-24T00:00Z")
+
+    class Fake:
+        def __init__(self, stale=()): self.stale = stale
+        def get_json(self, url, params, weight=0):
+            m = url.split("/data/")[1].split("/")[0]
+            t = pd.Timestamp("2026-05-26T00:00Z") if m in self.stale else now
+            return {"last_run_initialisation_time": t.timestamp(), "last_run_availability_time": t.timestamp() + 3600}
+
+    r = livenwp.run_info(Fake(), pd.Timestamp("2026-12-25"))
+    assert {"ecmwf", "gfs", "icon", "aifs", "gem"} <= set(r)
+    assert all(v["run"] == "2026-12-24T00:00Z" and v["lead_to_midday_h"] == 30.5 for v in r.values())
+    r = livenwp.run_info(Fake(stale=("cmc_gem_gdps_15km",)), pd.Timestamp("2026-12-25"))
+    assert r["gem"] is None and r["aifs"]["run"] == "2026-12-24T00:00Z"

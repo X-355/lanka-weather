@@ -36,9 +36,10 @@ LEDGER_COLS = ["issued_at", "issue_date", "target_date", "town", "p_rain", "p_he
                # added 29 Nov 2026: which model run fed the hybrid (start time, UTC) and its lead to midday
                "run_ecmwf", "run_gfs", "run_icon", "run_lead_ecmwf_h"] + \
               [c for c in hybrid.EXTRA] + \
-              ["p_10", "p_25", "p_base_10", "p_base_25"]   # added Dec 2026: chances of ≥ 10 mm and ≥ 25 mm (amounts.py)
+              ["p_10", "p_25", "p_base_10", "p_base_25"] + \
+              ["run_aifs", "run_gem"]   # added 25 Dec 2026: run start times (UTC) of the other two models in the hybrid
 TEXT_COLS = ["issued_at", "issue_date", "target_date", "town", "model_version", "input_source", "scored_at", "method",
-             "imerg_product", "issue_slot", "run_ecmwf", "run_gfs", "run_icon"]
+             "imerg_product", "issue_slot", "run_ecmwf", "run_gfs", "run_icon", "run_aifs", "run_gem"]
 
 
 def issue_slot(issued_at: str, target_date: str) -> tuple[str, float]:
@@ -204,7 +205,7 @@ def run(offline: bool = False, force: bool = False) -> dict:
         **{c: today[c].round(1) for c in hybrid.NWP},
         "p_ecmwf_ens": today["p_ecmwf_ens"],
         "p_ecmwf_ens_heavy": today["p_ecmwf_ens_heavy"],
-        **{f"run_{k}": ((runs or {}).get(k) or {}).get("run") for k in ("ecmwf", "gfs", "icon")},
+        **{f"run_{k}": ((runs or {}).get(k) or {}).get("run") for k in ("ecmwf", "gfs", "icon", "aifs", "gem")},
         "run_lead_ecmwf_h": ((runs or {}).get("ecmwf") or {}).get("lead_to_midday_h"),
         **{c: today[c].round(4) for c in ("p_10", "p_25", "p_base_10", "p_base_25")},
     })

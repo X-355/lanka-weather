@@ -73,7 +73,10 @@ def ensemble(client: Client, pts: pd.DataFrame, target: pd.Timestamp, rain_mm: f
 
 # Open-Meteo's own record of the model run it is serving (init = when the run started, available = when it
 # reached the API). Saved with each forecast, so live inputs can be compared with the archive used in testing.
-META = {"ecmwf": "ecmwf_ifs025", "gfs": "ncep_gfs025", "icon": "dwd_icon", "ecmwf_ens": "ecmwf_ifs025_ensemble"}
+# GEM: Open-Meteo moved it to the 15 km feed in May 2026; the old record (cmc_gem_gdps) stopped on 26 May 2026.
+META = {"ecmwf": "ecmwf_ifs025", "gfs": "ncep_gfs025", "icon": "dwd_icon", "ecmwf_ens": "ecmwf_ifs025_ensemble",
+        "aifs": "ecmwf_aifs025_single", "gem": "cmc_gem_gdps_15km"}
+MAX_RUN_LEAD_HOURS = 120  # a run this old can't be what is being served: the record has stopped (as GEM's did)
 ARCHIVE_LEAD_HOURS = (24, 30)  # the "previous_day1" archive: each hour comes from a run made about a day earlier
 
 
@@ -87,8 +90,11 @@ def run_info(client: Client, target: pd.Timestamp) -> dict:
             j = client.get_json(f"https://api.open-meteo.com/data/{m}/static/meta.json", {}, weight=0.1)
             init = pd.Timestamp(j["last_run_initialisation_time"], unit="s", tz="UTC")
             avail = pd.Timestamp(j["last_run_availability_time"], unit="s", tz="UTC")
+            lead = round((mid - init).total_seconds() / 3600, 1)
+            if lead > MAX_RUN_LEAD_HOURS:
+                raise ValueError(f"record stopped at {init}")
             out[k] = {"run": init.strftime("%Y-%m-%dT%H:%MZ"), "available": avail.strftime("%Y-%m-%dT%H:%MZ"),
-                      "lead_to_midday_h": round((mid - init).total_seconds() / 3600, 1)}
+                      "lead_to_midday_h": lead}
         except Exception as e:  # the forecast still goes out; the record says the run is unknown
             log.warning("run info for %s failed: %s", m, e)
             out[k] = None

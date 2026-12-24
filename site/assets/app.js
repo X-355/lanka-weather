@@ -330,7 +330,7 @@ function runNote(f) {
   const e = R.ecmwf, a = f.archive_lead_h || [24, 30];
   const L = e?.lead_to_midday_h;
   const verdict = !e ? "" : L < a[0] - 3 ? "fresher than" : L > a[1] + 6 ? "older than" : L >= a[0] && L <= a[1] ? "within" : "close to";
-  return ` <span class="muted">Runs used: ECMWF ${fmtRun(e)}, GFS ${fmtRun(R.gfs)}, ICON ${fmtRun(R.icon)}.${e ? ` ECMWF's run started ${e.lead_to_midday_h} h before midday of the forecast day: ${verdict} the ${a[0]}–${a[1]} h of the day-ahead runs the hybrid was tested on.` : ""}</span> <span class="muted">AIFS and GEM are used too, but their run times aren't recorded yet.</span>`;
+  return ` <span class="muted">Runs used: ECMWF ${fmtRun(e)}, GFS ${fmtRun(R.gfs)}, ICON ${fmtRun(R.icon)}.${e ? ` ECMWF's run started ${e.lead_to_midday_h} h before midday of the forecast day: ${verdict} the ${a[0]}–${a[1]} h of the day-ahead runs the hybrid was tested on.` : ""}</span> <span class="muted">${R.aifs || R.gem ? `AIFS and GEM are used too: AIFS ${fmtRun(R.aifs)}, GEM ${fmtRun(R.gem)}.` : "AIFS and GEM are used too, but their run times aren't recorded yet."}</span>`;
 }
 
 // Say plainly which method made tonight's numbers. Forecasts issued before the hybrid existed carry no method.
