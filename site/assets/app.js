@@ -162,6 +162,8 @@ function amountCats(r) {
   return { dry: 1 - a, light: a - b, moderate: b - c, heavy: c - d, mid: b - d, very_heavy: d };
 }
 // Map bands: chance that the day's total falls in 1–9.9 mm or 10–49.9 mm, and its normal for the date.
+// 50 mm+: one colour by the chance itself. Traffic-light colours (chance vs usual) read as "safe"/"danger".
+const HEAVY_COLOUR = "#7a4db8", HEAVY_FULL = 0.25;
 const BANDS = {
   b1: { label: "1–9.9 mm", colour: "#4f9be6", val: t => { const k = amountCats(t); return k ? k.light : null; },
         norm: t => t.p_clim_10 == null ? null : Math.max(0, t.p_clim - t.p_clim_10) },
@@ -303,7 +305,7 @@ function renderMap() {
         tip: `<b>${t.name}</b><div class="row"><span>Chance of ${B.label}</span><b>${pct(v)}</b></div><div class="row"><span>Normal for date</span><b>${pct(n)}</b></div>` };
     } else if (mapMode === "heavy") {
       const st = heavyStatus(r.p_heavy, r.p_clim_heavy);
-      areas[t.key] = { label: t.name, fill: `color-mix(in oklab, ${st.color} 70%, var(--surface-1))`,
+      areas[t.key] = { label: t.name, fill: `color-mix(in oklab, ${HEAVY_COLOUR} ${Math.round(6 + 87 * Math.min(1, r.p_heavy / HEAVY_FULL))}%, var(--surface-1))`,
         tip: `<b>${t.name}</b><div class="row"><span>Chance ≥ ${state.meta.targets.heavy_mm} mm</span><b>${pct(r.p_heavy, 1)}</b></div><div class="row"><span>Normal</span><b>${pct(r.p_clim_heavy, 1)}</b></div><div>${st.icon ? st.icon + " " : ""}${st.label} (research only)</div>` };
     } else {
       areas[t.key] = { label: t.name, fill: `color-mix(in oklab, var(--series-1) ${Math.round(10 + 80 * r.p_rain)}%, var(--surface-1))`,
@@ -316,7 +318,7 @@ function renderMap() {
   $("fc-mean").innerHTML = `<b>A high chance means rain is likely, not that it will be heavy.</b> Even one light shower (${state.meta.targets.rain_mm} mm) counts as rain.`;
   $("map-note").innerHTML = (mapMode === "rain" ? `Darker blue = higher chance of rain ${forDay()}. `
       : BANDS[mapMode] ? `Darker = higher chance that ${forDay()}'s total is ${BANDS[mapMode].label} (full colour at 60% or more). `
-      : "Chance of 50 mm or more, coloured by heavy-rain status (research only). ")
+      : "Stronger purple = higher chance of 50 mm or more (full colour at 25% or more). <b>Research only: a faint colour does not mean safe.</b> ")
     + (missing ? `Hatched: no forecast yet for ${missing} districts. ` : "")
     + `<br><span class="muted">District map: <a href="https://mapsvg.com/maps/sri-lanka">MapSVG</a> via <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span>`;
 }
@@ -387,12 +389,11 @@ function renderRank() {
   const head = second => `<div class="rank-row rank-head${second ? " second" : ""}" aria-hidden="true"><span>District</span><span>${B ? `Chance of ${B.label}` : heavy ? `Chance of ${thr.heavy_mm} mm +` : "Chance of rain"}</span><span class="num">Chance</span><span class="num">Usually</span><span class="num">${obsLabel()}</span></div>`;
   const rowHTML = t => {
     const v = val(t), n = norm(t), d = v - n;
-    const st = heavy ? heavyStatus(t.p_heavy, t.p_clim_heavy) : null;
     const vs = heavy ? `${d >= 0 ? "+" : "−"}${(100 * Math.abs(d)).toFixed(1)}` : `${Math.abs(d) < 0.005 ? "±" : d > 0 ? "+" : "−"}${Math.round(100 * Math.abs(d))}`;
     return `<button class="rank-row${selectedDistrict === t.town ? " sel" : ""}" data-k="${t.town}" role="listitem"
       aria-label="${t.name}: ${chance(v, heavy ? 1 : 0)} chance, normal ${pct(n, heavy ? 1 : 0)}">
       <span class="nm">${t.name}${t.method === "model" && f.towns.some(x => x.method !== "model") ? ' <span class="muted" title="Weather Lab alone: no professional forecast">*</span>' : t.method === "hybrid3" ? ' <span class="muted" title="Earlier 3-model hybrid: a newer professional forecast was missing">†</span>' : ""}</span>
-      <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${st ? `background:${st.color}` : B ? `background:${B.colour}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
+      <span class="track"><span class="fill" style="width:${(100 * v) / top}%;${heavy ? `background:${HEAVY_COLOUR}` : B ? `background:${B.colour}` : ""}"></span><span class="tick" style="left:calc(${(100 * n) / top}% - 1px)"></span></span>
       <span class="num pc">${chance(v, heavy ? 1 : 0)}</span>
       <span class="num vs ${d > (heavy ? 0.005 : 0.08) ? "up" : d < -(heavy ? 0.005 : 0.08) ? "down" : ""}" title="${vs} percentage points from the usual chance">${pct(n, heavy ? 1 : 0)}</span>
       <span class="num td">${t.today_precip == null ? "–" : `${t.today_precip} mm`}</span></button>`;
@@ -424,7 +425,7 @@ function renderRank() {
     $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
   // A plain key above the chart (not below 25 rows): what the bar, the tick and "rain" mean.
-  $("fc-rank-key").innerHTML = `<span><i class="k-bar"${B ? ` style="background:${B.colour}"` : ""}></i>${B || heavy ? "Forecast chance" : "Chance of rain"}</span>` +
+  $("fc-rank-key").innerHTML = `<span><i class="k-bar"${B || heavy ? ` style="background:${B ? B.colour : HEAVY_COLOUR}"` : ""}></i>${B || heavy ? "Forecast chance" : "Chance of rain"}</span>` +
     `<span><i class="k-tick"></i>Usual chance for this date</span>` +
     `<span class="muted">${heavy ? "Heavy-rain chances are small, so the bars have their own scale." : B ? "" : "Rain means 1 mm or more in the day: enough to wet the ground."}</span>`;
   $("fc-rank-note").innerHTML = "" +
