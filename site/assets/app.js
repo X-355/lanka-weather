@@ -853,6 +853,9 @@ function lsRows() {
     return { ...t, vals, max: vals.length ? Math.max(...vals) : null, top, lone };
   }).sort((a, b) => (b.max ?? -1) - (a.max ?? -1)) };
 }
+// Never a green "No warning": NBRO issues alerts by division from its own rain gauges, so they can be in force
+// when the forecasts are low (26 Dec 2026: amber in six divisions of Kandy and Nuwara Eliya while no two forecasts reached 75 mm).
+const lsNotOfficial = (key, en) => `<p class="notice" style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--text-secondary)"></span><b>${tr(key, en)}</b></span> ${tr("ls_not_official", `This is not an official all-clear. NBRO may have alerts in force for your area: check <a href="https://www.nbro.gov.lk" rel="noopener">nbro.gov.lk</a> or call 117.`)}</p>`;
 function renderLandslide() {
   const f = state.forecast, card = $("fc-landslide"), r = lsRows();
   if (!r) { card.hidden = true; return; }
@@ -863,8 +866,8 @@ function renderLandslide() {
   const loneP = lone.length ? `<p class="sub" style="margin:0 0 8px"><span>Only one of the five forecasts reaches 75 mm in these districts, so it isn't counted as a warning: one model alone has given false alarms before.</span> <span>${lone.map(r => `${r.name} (${LS_NAMES[r.lone] || r.lone})`).join(", ")}</span></p>` : "";
   const head = (any.length
     ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRO warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>`
-    : lone.length ? `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>No warning</span> <span>No two of the five professional forecasts agree on NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</span></p>`
-    : `<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--good)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`) + loneP;
+    : lone.length ? `${lsNotOfficial("ls_low_most", "Most forecasts are below the warning amount.")}<p style="margin:0 0 8px"><span>No two of the five professional forecasts agree on NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</span></p>`
+    : `${lsNotOfficial("ls_low_all", "Forecast rain is below the warning amount.")}<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--text-secondary)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`) + loneP;
   const tested = LS.filter(([T]) => L.show?.[T]);
   card.innerHTML = `${any.length ? lsTravel(any) : ""}<h2 style="margin:0 0 4px">Landslide rain watch</h2>
     <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
