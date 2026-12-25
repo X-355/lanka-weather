@@ -863,7 +863,7 @@ function renderLandslide() {
   const { L, rows } = r;
   const any = rows.filter(r => r.top);
   const lone = rows.filter(r => r.lone);
-  const loneP = lone.length ? `<p class="sub" style="margin:0 0 8px"><span>Only one of the five forecasts reaches 75 mm in these districts, so it isn't counted as a warning: one model alone has given false alarms before.</span> <span>${lone.map(r => `${r.name} (${LS_NAMES[r.lone] || r.lone})`).join(", ")}</span></p>` : "";
+  const loneP = lone.length ? `<p class="sub" style="margin:0 0 8px"><span>Only one of the five forecasts reaches 75 mm here, so it isn't counted as a warning (one model alone has given false alarms before):</span> <span>${lone.map(r => `${r.name} (${LS_NAMES[r.lone] || r.lone})`).join(", ")}</span>.</p>` : "";
   const head = (any.length
     ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRO warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>`
     : lone.length ? `${lsNotOfficial("ls_low_most", "Most forecasts are below the warning amount.")}<p style="margin:0 0 8px"><span>No two of the five professional forecasts agree on NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</span></p>`
