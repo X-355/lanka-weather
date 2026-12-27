@@ -4,6 +4,9 @@ An open experiment that tests whether a gradient-boosted tree model can predict 
 all 25 districts of Sri Lanka (one point per district capital). It is scored on years it never saw, against simple baselines and against professional
 weather models.
 
+Run by X-355. The code was written with the help of AI tools (Claude). The rules for each new test are fixed in
+advance, and each night's forecast is saved publicly before the day it is for.
+
 Everything runs free: **GitHub Actions** does the fetching, training and nightly forecasts. The model is
 published to **Hugging Face**, and the results site is a static page on **GitHub Pages** (optionally also
 a static HF Space).
