@@ -356,6 +356,22 @@ def score_ledger() -> dict:
     return {"scored": n, "imerg_updated": m}
 
 
+def _day_ranges(d: pd.DataFrame, y: pd.Series, B: int = 2000, seed: int = 20261227) -> dict:
+    """95% ranges for the live scores, resampling whole days: the published forecast's skill, and its lead over
+    ECMWF's ensemble in skill points. One weather system covers many districts, so districts aren't independent."""
+    c = pd.DataFrame({"day": d["target_date"].astype(str), "pub": (d["p_rain"].astype(float) - y) ** 2,
+                      "ens": (d["p_ecmwf_ens"].astype(float) - y) ** 2, "clim": (d["p_clim"].astype(float) - y) ** 2})
+    s = c.groupby("day")[["pub", "ens", "clim"]].sum().to_numpy(float)
+    b = s[np.random.default_rng(seed).integers(0, len(s), (B, len(s)))].sum(axis=1)
+    ok = b[:, 2] > 0
+    t, b = s.sum(axis=0), b[ok]
+    if t[2] <= 0 or not len(b):
+        return {}
+    rng = lambda est, v: {"est": float(est), "lo": float(np.percentile(v, 2.5)), "hi": float(np.percentile(v, 97.5))}
+    return {"n_days": int(len(s)), "published": rng(1 - t[0] / t[2], 1 - b[:, 0] / b[:, 2]),
+            "lead_over_ens": rng((t[1] - t[0]) / t[2], (b[:, 1] - b[:, 0]) / b[:, 2])}
+
+
 def ledger_summary() -> dict:
     """Headline scores use the evening issue only (same lead time every day). Off-schedule issues are kept
     and scored separately, so nothing disappears from the record."""
@@ -388,6 +404,7 @@ def ledger_summary() -> dict:
         if len(both):
             summary["vs_ecmwf_ens"] = {n: scores(both["obs_rain"].astype(float), both[c].astype(float), both["p_clim"].astype(float))
                                        for n, c in [("published", "p_rain"), ("model", "p_base"), ("ecmwf_ens", "p_ecmwf_ens")]}
+            summary["vs_ecmwf_ens"]["ranges"] = _day_ranges(both, both["obs_rain"].astype(float))
     summary["by_method"] = {str(k): int(v) for k, v in led["method"].fillna("model (before hybrid)").value_counts().items()}
     cfg = load_config()
     prov = led.dropna(subset=["obs_imerg"])
@@ -402,6 +419,8 @@ def ledger_summary() -> dict:
         out = {n: scores(y, prov[c].astype(float), prov["p_clim"].astype(float)) for n, c in ents}
         summary["provisional_imerg"] = {"n": int(len(prov)), "first_target": str(prov["target_date"].min()),
                                         "last_target": str(prov["target_date"].max()), "scores": out}
+        if "ecmwf_ens" in out:
+            summary["provisional_imerg"]["ranges"] = _day_ranges(prov, y)
     summary["amounts"] = amounts_record(led)
     return summary
 

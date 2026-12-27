@@ -214,6 +214,14 @@ function ensChance(e, date, mm) {
   return tots.length >= 20 ? { p: tots.filter(t => t >= mm).length / tots.length, n: tots.length } : null;
 }
 
+// Our chance is fixed once a day, in the evening; ECMWF's is read live. Say so, because the two can be hours apart.
+function issuedNote() {
+  const at = state.forecast?.issued_at; if (!at) return "";
+  const part = o => new Date(at).toLocaleString("en-GB", { timeZone: TZ, ...o });
+  return `<div class="muted small" style="margin-top:4px">${tr("wx_ours_age", "Ours was saved at {t} on {d} {m} and doesn't change; ECMWF's comes from its newest run, so it may know more.",
+    { t: part({ hour: "2-digit", minute: "2-digit", hour12: false }), d: part({ day: "numeric" }), m: part({ month: "long" }) })}</div>`;
+}
+
 function renderNow(place, f, ens) {
   if (!f) return fail("wx-now", "the forecast");
   // "Now" shows the model's most likely state (e.g. overcast); this adds the risk for the current hour, as phone
@@ -252,7 +260,7 @@ function renderNow(place, f, ens) {
       <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
       <span>the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.</span>
       <div class="muted small" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
-      <span class="muted small">Ours is for ${ours.label}; see the How Reliable Are We? tab for how each is tested.</span></div>` : ""}
+      ${issuedNote()}<span class="muted small">Ours is for ${ours.label}; see the How Reliable Are We? tab for how each is tested.</span></div>` : ""}
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p>`;
   // What the satellite sees right now near this place (EUMETSAT H SAF, as on the Live sky map).
   const sid = place.lat + "," + place.lon;

@@ -16,22 +16,23 @@ a static HF Space).
 
 ## What's on the site
 
-1. **Rain Forecast**: a district map of tomorrow's rain chance. Click a district to see its towns (166 towns in
-   `config/places.csv`) and a live, append-only track record. It also
-   shows the backtest scoreboard against baselines and ECMWF / GFS / ICON day-ahead forecasts, a
-   reliability diagram, skill by town, and a tool to look up what every forecast said on any test day.
-2. **Weather**: for any district capital, town or your own location: current conditions, 48-hour and 7-day
-   forecast, feels-like temperature, air quality (Copernicus CAMS), heat/UV/outdoor/mosquito guides, sunrise,
-   sunset, moon and next Poya, sea state for coastal places, river levels against normal (Copernicus GloFAS), and
-   a nightly cyclone check (GDACS). Our model's chance of rain is shown next to the professional forecast.
-3. **Live sky**: animated Meteosat clouds (every 15 min) and satellite rain estimates over Sri Lanka, with the
-   district forecast on top.
-4. **Monsoon & rainfall dashboard**: monthly rainfall vs the 1991–2020 normal (with P10–P90 range),
-   season totals by year for NEM / FIM / SWM / SIM, and the last 90 days.
-5. **Rooftop solar estimator**: monthly and yearly kWh, value and payback, from NASA POWER irradiance.
-6. **Heavy-rain risk tracker** (research only): chance of ≥ 50 mm per town vs calendar odds, how
-   heavy-rain days are spread across the year, and recent extreme days. It is clearly marked as not a
-   warning service.
+1. **Rain Forecast**: a district map of tomorrow's rain chance, how much rain, and 166 towns (`config/places.csv`), with the
+   Department of Meteorology's current warnings at the top.
+2. **Weather**: for any district capital, town or your own location: current conditions, rain by time of day, 48-hour and
+   7-day forecasts, a farming week, air quality (Copernicus CAMS), heat/UV/outdoor/mosquito guides, sun, moon and next Poya,
+   sea state, river levels (Copernicus GloFAS) and a cyclone check (GDACS).
+3. **Live Sky**: animated Meteosat clouds and satellite rain estimates, a 3-hour nowcast, then a forecast model to 12 hours.
+4. **Rivers & Reservoirs**: a 10-day modelled outlook for the main rivers, and rain upstream of the reservoirs.
+5. **Around the Island**: where the weather is good this week, and the sea for fishermen around the coast.
+6. **Earthquakes & Tsunami**: recent earthquakes (USGS) and what to do about tsunamis. It issues no warnings.
+7. **Monsoon & Rainfall**: monthly rainfall against the 1991–2020 normal, season totals by year, and the last 90 days.
+8. **Landslide Watch**: five professional forecasts against the rain amounts at which NBRO warns, and how wet the ground is.
+9. **Heavy-Rain Risk** (research only): chance of 50 mm or more against the calendar odds. Not a warning service.
+10. **Cricket Weather**: chance of rain during play and dew at the international grounds, or at a school or club you add.
+11. **How Reliable Are We?**: the live track record, the backtest on unseen years, comparisons with ECMWF, GFS, ICON, AIFS
+    and GEM, checks against satellites and rain gauges, and a tool to look up any test day.
+
+The site is in English, Sinhala and Tamil. Each card says where its numbers come from and whether it has been tested.
 
 ## How the testing stays honest
 
@@ -44,14 +45,16 @@ a static HF Space).
 - **Professional forecasts:** day-ahead runs from the Open-Meteo *Previous Runs* archive (from Jan 2024),
   summed to local days. They are scored yes/no at ≥ 1 mm, and the site explains why Brier is harsh on
   yes/no forecasts and shows CSI / POD / FAR too.
-- **Second truth:** results are cross-checked against NASA POWER precipitation as well as ERA5.
-- **Live ledger** (`predictions/ledger.csv`): each night's forecast is locked before the day happens and
-  scored about 6 days later, once ERA5 publishes that day.
+- **Independent truth first:** the headline score is against NASA's satellite rain (GPM IMERG), which no model learned from.
+  Results are also checked against rain gauges, CHIRPS and ERA5. ERA5 flatters our model, because it learned from it.
+- **Live ledger** (`predictions/ledger.csv`): each night's forecast for the 25 districts is saved before the day starts and
+  never changed. It is scored the next day against IMERG and about 6 days later against ERA5.
+- **Rules first:** each new test's rules and pass marks are written in `experiments/*/RULES.md` before any result.
 - **Synthetic data can't leak out.** CI runs on synthetic data, and the publish step refuses anything
   trained on it.
 
 **Known limitations**
-- "Truth" is ERA5 grid-cell rain (~25 km), not a gauge. It smooths out showers and underestimates extremes.
+- The training truth is ERA5 grid-cell rain (~25 km), not a gauge. It smooths out showers and underestimates extremes.
 - The live inputs come from Open-Meteo's operational forecast API, because ERA5 is published ~5 days
   late. The training data is ERA5, so the two differ slightly; the ledger measures what that costs.
 - Heavy rain is rare (~1% of town-days), so skill there is modest.

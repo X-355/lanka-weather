@@ -3,6 +3,9 @@
 The current model's code and settings, with four IMERG Early inputs added. ERA5 >= 1 mm stays the target.
 
     python experiments/rain_v2/fit.py            # needs data/raw/rain_v2_imerg/early_daily.parquet complete
+
+The model was frozen on 23 Dec 2026, before its first evening save, and must not change during the live record, so this
+stops if the frozen files exist. To check that it can be reproduced, work in a copy of the repo with models/rain_v2 removed.
 """
 from __future__ import annotations
 
@@ -142,5 +145,7 @@ def run() -> dict:
 
 
 if __name__ == "__main__":
+    if (OUT / "rain.txt").exists():
+        sys.exit("models/rain_v2 is frozen (rules: experiments/rain_v2/RULES.md). Nothing was run or changed.")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     print(json.dumps(run(), indent=1)[:4000])

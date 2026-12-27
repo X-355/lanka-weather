@@ -114,3 +114,16 @@ def test_run_info_records_all_models_and_rejects_stopped_records():
     assert all(v["run"] == "2026-12-24T00:00Z" and v["lead_to_midday_h"] == 30.5 for v in r.values())
     r = livenwp.run_info(Fake(stale=("cmc_gem_gdps_15km",)), pd.Timestamp("2026-12-25"))
     assert r["gem"] is None and r["aifs"]["run"] == "2026-12-24T00:00Z"
+
+
+def test_live_ranges_match_the_scores_and_find_no_lead_when_forecasts_are_equal():
+    """The live 95% ranges centre on the published score, and two identical forecasts are exactly level."""
+    from lankaweather import predict
+    r = np.random.default_rng(0)
+    d = pd.DataFrame({"target_date": np.repeat(pd.date_range("2026-12-01", periods=20).astype(str), 25), "p_clim": 0.5})
+    y = pd.Series((r.random(len(d)) < 0.5).astype(float))
+    d["p_rain"] = d["p_ecmwf_ens"] = 0.2 + 0.6 * y
+    x = predict._day_ranges(d, y)
+    assert x["n_days"] == 20 and abs(x["published"]["est"] - (1 - 0.04 / 0.25)) < 1e-9
+    assert x["published"]["lo"] <= x["published"]["est"] <= x["published"]["hi"]
+    assert x["lead_over_ens"] == {"est": 0.0, "lo": 0.0, "hi": 0.0}

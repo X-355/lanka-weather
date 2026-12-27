@@ -70,6 +70,23 @@ if (LANG === "en") {
     .observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 
+// A table wider than the screen scrolls sideways: say so, or its last columns look as if they don't exist.
+function swipeHints() {
+  document.querySelectorAll(".swipe-hint").forEach(e => e.remove());
+  for (const tb of document.querySelectorAll("main section.active table")) {
+    let w = tb.parentElement;
+    while (w && w.tagName !== "SECTION" && !/auto|scroll/.test(getComputedStyle(w).overflowX)) w = w.parentElement;
+    if (!w || w.tagName === "SECTION" || w.scrollWidth <= w.clientWidth + 4) continue;
+    const cs = getComputedStyle(w), room = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (tb.getBoundingClientRect().width <= room + 4) continue;
+    const p = document.createElement("p");
+    p.className = "swipe-hint"; p.textContent = tr("swipe_more", "Swipe the table sideways for more columns →");
+    tb.before(p);
+  }
+}
+
+const settle = () => { fitSoon(); setTimeout(swipeHints, 150); };
+
 const renderers = {};
 let active = "forecast";
 
@@ -82,7 +99,7 @@ function setupTabs() {
     document.querySelector(`nav.tabs button[data-tab="${tab}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
     document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === tab));
     if (location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
-    Promise.resolve(renderers[tab]?.()).then(fitSoon).catch(e => console.error(e));
+    Promise.resolve(renderers[tab]?.()).then(settle).catch(e => console.error(e));
     scrollTo(0, 0);
   };
   buttons.forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
@@ -90,7 +107,7 @@ function setupTabs() {
   go(document.getElementById(h) ? h : "forecast");
   addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== active && document.getElementById(k)) go(k); });
   let t;
-  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => Promise.resolve(renderers[active]?.()).then(fitSoon), 150); });
+  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => Promise.resolve(renderers[active]?.()).then(settle), 150); });
   const isDark = () => document.documentElement.dataset.theme
     ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   const syncSwitch = () => {
@@ -283,7 +300,7 @@ function renderDistrictPanel() {
       bars(box, { categories: ds.map(d => d.slice(5)), height: Math.max(80, h - 64), min: 0, fmt: v => v.toFixed(0), yTitle: "mm",
         series: [{ name: "Daily rain (ERA5)", color: C.model, values: ps }], tipTitle: i => fmtDate(ds[i]) });
     }, { base: 0, min: 0, max: 360, hideBelow: 150 });
-    fitSoon();
+    settle();
   }
 }
 // Label nudges (SVG units) where a district's box centre isn't a good spot.
@@ -316,8 +333,9 @@ function renderMap() {
     onClick: key => { selectedDistrict = key; renderMap(); renderDistrictPanel(); renderRank(); $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
   $("fc-mean").hidden = mapMode !== "rain";
   $("fc-mean").innerHTML = `<b>A high chance means rain is likely, not that it will be heavy.</b> Even one light shower (${state.meta.targets.rain_mm} mm) counts as rain.`;
-  $("map-note").innerHTML = (mapMode === "rain" ? `Darker blue = higher chance of rain ${forDay()}. `
-      : BANDS[mapMode] ? `Darker = higher chance that ${forDay()}'s total is ${BANDS[mapMode].label} (full colour at 60% or more). `
+  const dark = document.documentElement.dataset.theme === "dark";   // on a dark page the map gets lighter, not darker
+  $("map-note").innerHTML = (mapMode === "rain" ? `${dark ? "Brighter" : "Darker"} blue = higher chance of rain ${forDay()}. `
+      : BANDS[mapMode] ? `${dark ? "Brighter" : "Darker"} = higher chance that ${forDay()}'s total is ${BANDS[mapMode].label} (full colour at 60% or more). `
       : "Stronger purple = higher chance of 50 mm or more (full colour at 25% or more). <b>Research only: a faint colour does not mean safe.</b> ")
     + (missing ? `Hatched: no forecast yet for ${missing} districts. ` : "")
     + `<br><span class="muted">District map: <a href="https://mapsvg.com/maps/sri-lanka">MapSVG</a> via <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span>`;
@@ -506,13 +524,30 @@ function renderLedger() {
     $("fc-ledger").innerHTML = `<div class="card ledger-box"><p class="lead"><b>${s?.issued ?? 0}</b> district forecasts issued so far, <b>${s?.pending ?? 0}</b> waiting for observations. Final scores appear about six days after each forecast${pv ? "; a provisional next-day check is below" : ""}. Until then, the backtest below is the evidence.</p>${meth}${rule}</div>${prov}`;
     return;
   }
-  const a = s.all;
+  const a = s.all, same = s.vs_ecmwf_ens ? `<p class="sub small" style="margin-top:0">Same days, probability against probability: published forecast ${pct(s.vs_ecmwf_ens.published.bss, 1)}, model alone ${pct(s.vs_ecmwf_ens.model.bss, 1)}, ECMWF's 51-member ensemble ${pct(s.vs_ecmwf_ens.ecmwf_ens.bss, 1)} (${s.vs_ecmwf_ens.published.n} district-days).</p>` : "";
+  // NASA's satellite rain comes first here too (the rule since 19 Dec 2026): our model learned from ERA5, so ERA5 flatters it.
+  const R = pv?.ranges, R2 = s.vs_ecmwf_ens?.ranges, ens = pv?.scores?.ecmwf_ens;
+  if (R?.published && R2?.published && ens) {
+    const p1 = x => pct(x, 1), pts = x => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(100 * x).toFixed(1)}`;
+    const g = R.lead_over_ens, g2 = R2.lead_over_ens;
+    const head = g.lo > 0 ? tr("live_ahead", "Ahead of ECMWF's ensemble so far.") : g.hi < 0 ? tr("live_behind", "Behind ECMWF's ensemble so far.") : tr("live_level", "Level with ECMWF's ensemble so far.");
+    const rg = r => tr("live_range", "95% range {lo} to {hi}", { lo: p1(r.lo), hi: p1(r.hi) });
+    $("fc-ledger").innerHTML = `<div class="grid kpis">
+    <div class="card kpi"><div class="label">${tr("live_nasa", "Live skill, against NASA satellite rain")}</div><div class="value">${p1(pv.scores.published.bss)}</div><div class="note">${rg(R.published)}</div></div>
+    <div class="card kpi"><div class="label">${tr("live_ens", "ECMWF's ensemble, same days")}</div><div class="value">${p1(ens.bss)}</div><div class="note">Markov baseline ${p1(pv.scores.markov?.bss)}</div></div>
+    <div class="card kpi"><div class="label">Forecasts scored</div><div class="value">${pv.n.toLocaleString()}</div><div class="note">${pv.first_target} → ${pv.last_target}</div></div>
+    <div class="card kpi"><div class="label">${tr("live_era5", "Against ERA5 (flatters us)")}</div><div class="value">${p1(a.model.bss)}</div><div class="note">${tr("live_era5_n", "{n} forecasts, to {d}", { n: s.scored.toLocaleString(), d: s.last_target })}</div></div>
+  </div><div class="card ledger-box" style="margin-top:12px"><p class="sub small" style="margin-top:0"><b>${head}</b> ${tr("live_gap", "Our score minus theirs is {g} points against NASA's satellite (95% range {lo} to {hi}, {n} days) and {g2} points against ERA5 ({lo2} to {hi2}, {n2} days). When a range includes zero, the gap could be luck.", { g2: pts(g2.est), lo2: pts(g2.lo), hi2: pts(g2.hi), n2: String(R2.n_days), g: pts(g.est), lo: pts(g.lo), hi: pts(g.hi), n: String(R.n_days) })}</p>
+    <p class="sub small">${tr("live_measure", "These live scores use the chances exactly as published. The headline score at the top of this page comes from a longer test in which every forecast was first adjusted to how often the satellite sees rain, so the two can't be compared directly.")}</p>
+    <p class="sub small">${tr("live_era5_detail", "Against ERA5, which our model learned from: Brier score {b}, against {c} for the calendar odds; skill over the last 30 days {l}.", { b: num(a.model.brier), c: num(a.climatology.brier), l: p1(s.last30.model.bss) })}</p>${same}${meth}${rule}</div>`;
+    return;
+  }
   $("fc-ledger").innerHTML = `<div class="grid kpis">
     <div class="card kpi"><div class="label">Forecasts scored</div><div class="value">${s.scored.toLocaleString()}</div><div class="note">${s.first_target} → ${s.last_target}; ${s.pending} pending</div></div>
     <div class="card kpi"><div class="label">Live skill vs climatology</div><div class="value">${pct(a.model.bss, 1)}</div><div class="note">Markov baseline ${pct(a.markov.bss, 1)}</div></div>
     <div class="card kpi"><div class="label">Live Brier score</div><div class="value">${num(a.model.brier)}</div><div class="note">Climatology ${num(a.climatology.brier)}</div></div>
     <div class="card kpi"><div class="label">Last 30 days skill</div><div class="value">${pct(s.last30.model.bss, 1)}</div><div class="note">${s.last30.model.n} district-days</div></div>
-  </div><div class="card ledger-box" style="margin-top:12px">${s.vs_ecmwf_ens ? `<p class="sub small" style="margin-top:0">Same days, probability against probability: published forecast ${pct(s.vs_ecmwf_ens.published.bss, 1)}, model alone ${pct(s.vs_ecmwf_ens.model.bss, 1)}, ECMWF's 51-member ensemble ${pct(s.vs_ecmwf_ens.ecmwf_ens.bss, 1)} (${s.vs_ecmwf_ens.published.n} district-days).</p>` : ""}${meth}${rule}</div>${prov}`;
+  </div><div class="card ledger-box" style="margin-top:12px">${same}${meth}${rule}</div>${prov}`;
 }
 
 const range = c => c ? `${pct(c.lo, 1)} to ${pct(c.hi, 1)}` : "–";
@@ -584,6 +619,7 @@ function renderTruths(M) {
 
 function renderScoreboards() {
   const M = state.metrics?.metrics;
+  setTimeout(swipeHints, 150);   // this part is drawn again when the backtest file arrives
   if (!M) { $("fc-scoreboard").innerHTML = "<p class='muted'>No evaluation yet.</p>"; return; }
   const sp = state.meta.model.split;
   // Two copies of the model: the test copy (graded on years it never saw) and the published one (retrained monthly on
@@ -607,10 +643,10 @@ function renderScoreboards() {
     $("fc-nwp-lede").innerHTML = `A fair test, probability against probability. ECMWF gives rain amounts, so its forecasts are turned into probabilities using how often ECMWF's amounts came true in ${F.fit_period[0].slice(0, 7)} → ${F.fit_period[1].slice(0, 7)}. Scored as plain yes/no, as before, ECMWF looks far worse than it is. The <b>hybrid</b> feeds next-day rain from five professional models (ECMWF, ECMWF's AI model AIFS, GFS, ICON and Canada's GEM; AIFS and GEM added in December 2026 after a held-out test) into the Weather Lab forecast, the way forecast offices correct weather models. It was fitted on the same earlier months only. Every row is scored on the same <b>${F.n_test.toLocaleString()} later district-days</b> (${F.test_period[0]} → ${F.test_period[1]}).`;
     const rows2 = Object.entries(F.entries).map(([k, v]) => ({ ...v, key: k, ci: b.skill[k], hl: k === "hybrid" }));
     $("fc-nwp").innerHTML = scoreTable(rows2, [
-      { label: "Forecast", get: r => r.label }, { label: "Type", get: r => `<span class="muted">${r.kind}</span>` },
+      { label: "Forecast", get: r => r.label },
       { label: "Skill vs climatology ↑", num: true, get: r => r.ci ? `<b>${pct(r.ci.bss, 1)}</b>` : pct(r.bss, 1) },
       { label: "95% range", num: true, get: r => r.ci ? `${pct(r.ci.lo, 1)} to ${pct(r.ci.hi, 1)}` : "<span class='muted'>–</span>" },
-      SCORE_COLS[0], SCORE_COLS[3],
+      SCORE_COLS[0], SCORE_COLS[3], { label: "Type", get: r => `<span class="muted">${r.kind}</span>` },
     ]) + `<p class="sub small" style="margin:10px 0 0"><b>What this shows.</b> Weather Lab alone and ECMWF are <b>${dME.lo < 0 && dME.hi > 0 ? "level" : dME.est > 0 ? "apart, Weather Lab ahead" : "apart, ECMWF ahead"}</b>: the difference is ${pct(dME.est, 1)}, with a 95% range of ${pct(dME.lo, 1)} to ${pct(dME.hi, 1)}. ${dHE.lo > 0 ? `The hybrid beats ECMWF by <b>${pct(dHE.est, 1)}</b>` : dHE.hi < 0 ? `ECMWF beats the hybrid by <b>${pct(-dHE.est, 1)}</b>` : `The hybrid and ECMWF are level (${pct(dHE.est, 1)})`} (95% range ${pct(dHE.lo, 1)} to ${pct(dHE.hi, 1)}). ${state.forecast?.towns?.some(t => t.method?.startsWith("hybrid")) ? "The published forecast is now the hybrid." : "The published forecast switches to the hybrid from the next nightly run."} The truth here is still ERA5, which is itself made by ECMWF. That's why the next table checks everything against rain gauges and NASA's satellite rainfall, which no forecast model has seen.</p>`;
   } else {
     $("fc-nwp-lede").textContent = "Archived day-ahead forecasts from operational weather models are not available yet.";
@@ -1158,7 +1194,7 @@ renderers.heavy = () => {
       series: [{ name: `Average ≥ ${thr} mm days`, color: C.model, values: t.per_month }],
       fmt: v => v.toFixed(1), yTitle: "days / month", height: h,
     }), { base: 230, max: 520 });
-    fitSoon();
+    settle();
     $("hv-events").innerHTML = (townLine ? `<p class="sub">${townLine}</p>` : "") + `<p class="sub">Record day${since ? ` since ${since}` : " in the data"}: <b>${t.max.mm} mm</b> on ${fmtDate(t.max.date)}.</p>` + scoreTable([...t.recent_events].sort((a, b) => b.mm - a.mm).slice(0, 10), [   // wettest first, as the title says
       { label: "Date", get: r => fmtDate(r.date) }, { label: "Rainfall", num: true, get: r => r.mm + " mm" }]);
   }
