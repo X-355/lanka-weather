@@ -775,16 +775,26 @@ renderers.reliability = () => { renderLedger(); renderIcRecord(); renderScoreboa
 
 // Every current warning from the Department of Meteorology (all kinds), at the top of the first tab. Built with
 // textContent only: the warnings' text comes from outside. Marine ones point on to the sea card.
-let metWarnDone = false;
+// If the check fails it tries again by itself (after 20 s, 1 min, then every 3 min while the page is being looked at).
+let metWarnDone = false, metWarnTimer = 0, metWarnFails = 0;
+function retryMetWarn() {
+  clearTimeout(metWarnTimer);
+  metWarnTimer = setTimeout(() => {
+    if (!document.hidden) return renderMetWarnAll();
+    document.addEventListener("visibilitychange", () => renderMetWarnAll(), { once: true });
+  }, [20e3, 60e3][metWarnFails++] ?? 180e3);
+}
 async function renderMetWarnAll() {
   const box = $("fc-metwarn"); if (!box || metWarnDone) return;
   metWarnDone = true;
+  clearTimeout(metWarnTimer);
   let j = null;
   try { j = await fetch(`${METAR_URL}warnings`, { signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null); } catch (e) { j = null; }
   if (!j || !Array.isArray(j.warnings)) {  // never look like "no warnings" when we simply couldn't check
     box.innerHTML = `<p class="notice" style="margin:0 0 12px"><b>${tr("met_warn_unknown", "Couldn't check the Department of Meteorology's warnings just now.")}</b> <a href="https://meteo.gov.lk/warnings" rel="noopener">${tr("met_warn_check", "See them on meteo.gov.lk")}</a></p>`;
-    metWarnDone = false; return;
+    metWarnDone = false; retryMetWarn(); return;
   }
+  metWarnFails = 0;
   const fmt = d => d ? new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
   const link = `<a href="https://meteo.gov.lk/warnings" rel="noopener">meteo.gov.lk</a>`;
   if (!j.warnings.length) {
