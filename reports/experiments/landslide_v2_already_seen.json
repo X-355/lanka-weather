@@ -1,0 +1,264 @@
+{
+ "n_units": 17541,
+ "n_landslide_units": 306,
+ "n_landslide_days": 299,
+ "n_landslide_windows": 7,
+ "left_out": {
+  "truth_unknown_days": 455,
+  "nbri_unknown_days": 507,
+  "missing_save_days": 0,
+  "windows_left_out": 3
+ },
+ "nbri_steps": 150,
+ "auc_step_model": 0.7103018443621526,
+ "auc_step_nbri": 0.6854806964851505,
+ "hit_model": 0.5,
+ "hit_nbri": 0.46078431372549017,
+ "brier_skill": -0.017021280376702697,
+ "auc_diff": 0.02482114787700207,
+ "hit_diff": 0.03921568627450983,
+ "auc_diff_95": [
+  -0.008153233773449578,
+  0.06010032732523129
+ ],
+ "hit_diff_95": [
+  -0.02623166522864539,
+  0.10839160839160833
+ ],
+ "brier_skill_95": [
+  -0.03983426610547346,
+  0.004017941019429784
+ ],
+ "claim1_checks": {
+  "at_least_100_units": true,
+  "beats_calendar": false,
+  "auc_not_worse_than_nbri_by_0.05": true,
+  "hit_not_worse_than_nbri_by_10_points": true
+ },
+ "claim1_useful": false,
+ "claim2_checks": {
+  "auc_above_nbri": false,
+  "hit_above_nbri": false,
+  "beats_calendar": false
+ },
+ "claim2_better_than_nbri": false,
+ "reference": {
+  "auc_full_detail_model": 0.8391811767739684,
+  "auc_four_levels_model": 0.7094802527915721,
+  "auc_four_levels_nbri": 0.6842285894146848,
+  "nbri_with_updates_to_0800": {
+   "auc_step_nbri": 0.7420994193457018,
+   "auc_step_model": 0.7309730444224142,
+   "hit_nbri": 0.5830618892508144,
+   "hit_model": 0.5537459283387622
+  },
+  "landslides_and_rock_falls_only": {
+   "n_landslide_units": 89,
+   "auc_step_model": 0.7161859105658371,
+   "auc_step_nbri": 0.6736247530166739,
+   "hit_model": 0.5168539325842697,
+   "hit_nbri": 0.449438202247191,
+   "brier_skill": -0.20295288008391044
+  },
+  "reliability": [
+   {
+    "from": 0.0,
+    "to": 0.01,
+    "n": 11706,
+    "mean_chance": 0.0022736878008113,
+    "share_true": 0.0039296087476507775
+   },
+   {
+    "from": 0.01,
+    "to": 0.02,
+    "n": 1657,
+    "mean_chance": 0.014423078750167241,
+    "share_true": 0.018708509354254676
+   },
+   {
+    "from": 0.02,
+    "to": 0.05,
+    "n": 1940,
+    "mean_chance": 0.03226711373546925,
+    "share_true": 0.029896907216494847
+   },
+   {
+    "from": 0.05,
+    "to": 0.1,
+    "n": 1160,
+    "mean_chance": 0.07080363622375069,
+    "share_true": 0.04051724137931034
+   },
+   {
+    "from": 0.1,
+    "to": 0.2,
+    "n": 741,
+    "mean_chance": 0.1390588201416971,
+    "share_true": 0.07827260458839407
+   },
+   {
+    "from": 0.2,
+    "to": 0.5,
+    "n": 332,
+    "mean_chance": 0.2766204312247682,
+    "share_true": 0.19578313253012047
+   },
+   {
+    "from": 0.5,
+    "to": 1.0,
+    "n": 5,
+    "mean_chance": 0.5672525440602986,
+    "share_true": 0.2
+   }
+  ],
+  "how_often_each_district_was_warned": [
+   {
+    "district": "badulla",
+    "units": 1318,
+    "landslide_units": 37,
+    "nbri_yellow_or_higher": 0.11229135053110774,
+    "nbri_amber_or_higher": 0.05386949924127466,
+    "nbri_red": 0.0007587253414264037,
+    "model_warned_equal_effort": 0.009863429438543247
+   },
+   {
+    "district": "colombo",
+    "units": 1375,
+    "landslide_units": 5,
+    "nbri_yellow_or_higher": 0.07054545454545455,
+    "nbri_amber_or_higher": 0.016727272727272726,
+    "nbri_red": 0.0014545454545454545,
+    "model_warned_equal_effort": 0.0
+   },
+   {
+    "district": "galle",
+    "units": 1376,
+    "landslide_units": 23,
+    "nbri_yellow_or_higher": 0.1119186046511628,
+    "nbri_amber_or_higher": 0.04142441860465116,
+    "nbri_red": 0.003633720930232558,
+    "model_warned_equal_effort": 0.002180232558139535
+   },
+   {
+    "district": "gampaha",
+    "units": 1382,
+    "landslide_units": 2,
+    "nbri_yellow_or_higher": 0.03835021707670044,
+    "nbri_amber_or_higher": 0.006512301013024602,
+    "nbri_red": 0.0,
+    "model_warned_equal_effort": 0.0
+   },
+   {
+    "district": "kalutara",
+    "units": 1363,
+    "landslide_units": 16,
+    "nbri_yellow_or_higher": 0.12619222303741745,
+    "nbri_amber_or_higher": 0.05575935436537051,
+    "nbri_red": 0.007336757153338224,
+    "model_warned_equal_effort": 0.0
+   },
+   {
+    "district": "kandy",
+    "units": 1310,
+    "landslide_units": 19,
+    "nbri_yellow_or_higher": 0.1534351145038168,
+    "nbri_amber_or_higher": 0.07786259541984733,
+    "nbri_red": 0.019083969465648856,
+    "model_warned_equal_effort": 0.31068702290076333
+   },
+   {
+    "district": "kegalle",
+    "units": 1333,
+    "landslide_units": 74,
+    "nbri_yellow_or_higher": 0.17329332333083272,
+    "nbri_amber_or_higher": 0.07351837959489872,
+    "nbri_red": 0.012003000750187547,
+    "model_warned_equal_effort": 0.5236309077269318
+   },
+   {
+    "district": "kurunegala",
+    "units": 1378,
+    "landslide_units": 5,
+    "nbri_yellow_or_higher": 0.08780841799709724,
+    "nbri_amber_or_higher": 0.018142235123367198,
+    "nbri_red": 0.006531204644412192,
+    "model_warned_equal_effort": 0.002902757619738752
+   },
+   {
+    "district": "matale",
+    "units": 1315,
+    "landslide_units": 6,
+    "nbri_yellow_or_higher": 0.06920152091254753,
+    "nbri_amber_or_higher": 0.01749049429657795,
+    "nbri_red": 0.006844106463878327,
+    "model_warned_equal_effort": 0.0
+   },
+   {
+    "district": "matara",
+    "units": 1382,
+    "landslide_units": 5,
+    "nbri_yellow_or_higher": 0.09334298118668596,
+    "nbri_amber_or_higher": 0.03762662807525326,
+    "nbri_red": 0.005065123010130246,
+    "model_warned_equal_effort": 0.0
+   },
+   {
+    "district": "monaragala",
+    "units": 1382,
+    "landslide_units": 5,
+    "nbri_yellow_or_higher": 0.019536903039073805,
+    "nbri_amber_or_higher": 0.006512301013024602,
+    "nbri_red": 0.0,
+    "model_warned_equal_effort": 0.0
+   },
+   {
+    "district": "nuwara_eliya",
+    "units": 1307,
+    "landslide_units": 17,
+    "nbri_yellow_or_higher": 0.1369548584544759,
+    "nbri_amber_or_higher": 0.047436878347360364,
+    "nbri_red": 0.008416220351951033,
+    "model_warned_equal_effort": 0.17674062739097168
+   },
+   {
+    "district": "ratnapura",
+    "units": 1320,
+    "landslide_units": 92,
+    "nbri_yellow_or_higher": 0.18712121212121213,
+    "nbri_amber_or_higher": 0.11893939393939394,
+    "nbri_red": 0.013636363636363636,
+    "model_warned_equal_effort": 0.37424242424242427
+   }
+  ]
+ },
+ "label": "ALREADY SEEN re-run of model 1 (RULES.md 'Before freezing', check 4): fitted on 2018\u20132022, scored on 2023 \u2013 Nov 2026, days looked at before in Part A. Decides nothing.",
+ "fit": {
+  "period": [
+   "2018-01-01",
+   "2022-12-31"
+  ],
+  "n_rows": 22980,
+  "n_landslide_days_weighted": 397.0,
+  "coef": {
+   "l_r24": 0.3776,
+   "l_r72": 0.1381,
+   "l_r7": 0.6418,
+   "l_r28": 0.1454,
+   "sin": -0.3798,
+   "cos": -0.0089,
+   "dist_colombo": -0.7935,
+   "dist_galle": -0.2083,
+   "dist_gampaha": -0.3368,
+   "dist_kalutara": -0.4273,
+   "dist_kandy": 0.4061,
+   "dist_kegalle": 0.547,
+   "dist_kurunegala": -0.2174,
+   "dist_matale": -0.4578,
+   "dist_matara": -0.7698,
+   "dist_monaragala": -0.7051,
+   "dist_nuwara_eliya": 0.277,
+   "dist_ratnapura": 0.4028
+  }
+ },
+ "code_commit": "220ab9a935bd541c261a63108caf40917260ef4f"
+}
