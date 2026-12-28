@@ -255,7 +255,7 @@ function renderNow(place, f, ens) {
         <div class="kpi"><div class="label">UV index</div><div class="value" style="font-size:20px">${r1(c.uv_index)}</div><div class="note">${uvLevel(c.uv_index)[1]}</div></div>
       </div>
     </div>
-    ${feelsNote(f)}
+    ${feelsNote(f.current.apparent_temperature)}
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
       <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
       <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
@@ -434,8 +434,8 @@ function renderAir(a) {
 }
 
 // Checked 28 Dec 2026 (experiments/feels_like): about 3 degrees too low against four airports.
-// Only where the day is warm: the four airports checked are all in the lowlands, so there is no evidence for cool hill towns.
-const feelsNote = f => !(f.daily.apparent_temperature_max[0] >= 27) ? "" : `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than this.</b> At four lowland airports the measured heat was about 3 degrees higher than our \"feels like\" on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like/RESULT.md" rel="noopener">details</a>)</p>`;
+// Only where it is warm (now, or today's highest in the health table): the four airports checked are all in the lowlands, so there is no evidence for cool hill towns.
+const feelsNote = feels => !(feels >= 27) ? "" : `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than this.</b> At four lowland airports the measured heat was about 3 degrees higher than our \"feels like\" on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like/RESULT.md" rel="noopener">details</a>)</p>`;
 
 function renderHealth(f, a) {
   if (!f) return fail("wx-health", "health indices");
@@ -460,7 +460,7 @@ function renderHealth(f, a) {
   ];
   $("wx-health").innerHTML = `<table class="data"><tbody>${rows.map(([n, [l, label, adv]]) =>
     `<tr><td>${n}</td><td style="white-space:nowrap">${badge(l, label)}</td><td class="small muted">${adv || ""}</td></tr>`).join("")}</tbody></table>
-    <p class="muted small" style="margin:8px 0 0">Today. These are rules of thumb from the forecast (US NWS heat bands, WHO UV bands, US EPA AQI), not medical advice.</p>${feelsNote(f)}`;
+    <p class="muted small" style="margin:8px 0 0">Today. These are rules of thumb from the forecast (US NWS heat bands, WHO UV bands, US EPA AQI), not medical advice.</p>${feelsNote(f.daily.apparent_temperature_max[0])}`;
 }
 
 // Sunlight on a flat surface tomorrow against a normal day this month (NASA POWER, 2000→, nearest district point):
