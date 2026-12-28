@@ -1,0 +1,64 @@
+{
+ "stations": {
+  "VCBI": {
+   "days": 725.0,
+   "measured": 38.84,
+   "site_feels": 35.2,
+   "gap": -3.64,
+   "site_heat_index_gap": -4.05,
+   "temperature_gap": -0.66,
+   "lower_label": 0.25,
+   "higher_label": 0.01,
+   "measured_41": 143.0,
+   "of_those_site_41": 0.0,
+   "site_41": 0.0
+  },
+  "VCCC": {
+   "days": 581.0,
+   "measured": 39.02,
+   "site_feels": 35.76,
+   "gap": -3.26,
+   "site_heat_index_gap": -4.3,
+   "temperature_gap": -1.73,
+   "lower_label": 0.22,
+   "higher_label": 0.0,
+   "measured_41": 114.0,
+   "of_those_site_41": 0.0,
+   "site_41": 1.0
+  },
+  "VCCJ": {
+   "days": 97.0,
+   "measured": 37.75,
+   "site_feels": 34.08,
+   "gap": -3.67,
+   "site_heat_index_gap": -3.07,
+   "temperature_gap": -0.59,
+   "lower_label": 0.47,
+   "higher_label": 0.01,
+   "measured_41": 21.0,
+   "of_those_site_41": 0.0,
+   "site_41": 0.0
+  },
+  "VCRI": {
+   "days": 718.0,
+   "measured": 38.59,
+   "site_feels": 36.29,
+   "gap": -2.3,
+   "site_heat_index_gap": -2.31,
+   "temperature_gap": 0.14,
+   "lower_label": 0.2,
+   "higher_label": 0.03,
+   "measured_41": 126.0,
+   "of_those_site_41": 8.0,
+   "site_41": 12.0
+  }
+ },
+ "all": {
+  "gap": -3.216,
+  "site_heat_index_gap": -3.43,
+  "temperature_gap": -0.708,
+  "lower_label": 0.285,
+  "higher_label": 0.013,
+  "act": true
+ }
+}
