@@ -1,0 +1,22 @@
+{
+ "VCBI": {
+  "name": "Katunayake",
+  "lat": 7.1808,
+  "lon": 79.8841
+ },
+ "VCCC": {
+  "name": "Ratmalana",
+  "lat": 6.822,
+  "lon": 79.8862
+ },
+ "VCRI": {
+  "name": "Mattala",
+  "lat": 6.2845,
+  "lon": 81.1241
+ },
+ "VCCJ": {
+  "name": "Jaffna",
+  "lat": 9.7923,
+  "lon": 80.07
+ }
+}
