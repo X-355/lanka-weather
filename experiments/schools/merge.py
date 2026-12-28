@@ -58,6 +58,7 @@ MERGE = {
  "Marawila": {"St.Xavier's College": ["St. Xavier College"]},
  "Galle": {"St.Aloysius College": ["St.Aloysious College"]},
  "Matara": {"St.Servatius College": ["St.Servatious College"]},
+ "Kochchikade": {"Loyola College": ["Loyala College"]},
  "Teldeniya": {"Teldeniya National School": ["Theldeniya NS"]},
  "Maho": {"Vijayaba NS": ["Vijayabahu NS"]},
  "Matale": {"Vijayapala MV": ["Vijyapala MV"]},

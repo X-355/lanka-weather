@@ -95,7 +95,7 @@ models/ reports/ predictions/
 6. After the first training, **Daily forecast** runs every evening at about 18:05 Sri Lanka time and redeploys
    the site. Forecasts are issued and locked between 18:00 and 22:00, the evening before the day they are for;
    a server starts the run on time, with GitHub timers as backups (a later run in the same evening never
-   replaces the saved forecast, and runs after 22:00 are kept separately as "off-schedule" and not scored).
+   replaces the saved forecast, and runs after 22:00 are kept as "off-schedule" and scored separately, outside the headline scores).
 
 ## Run locally
 
