@@ -1,0 +1,19 @@
+name: Experiment - feels like check (data only)
+# The forecast "feels like" of the past two years at four airports (Open-Meteo). No scoring, no site changes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: experiment-feels-like, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: set -o pipefail; python3 -u experiments/feels_like/fetch.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/feels_like/data; git diff --cached --quiet && exit 0
+          git commit -m "experiment: feels like check, data"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
