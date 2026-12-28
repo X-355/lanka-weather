@@ -76,6 +76,20 @@ function words(wx) {
   return out;
 }
 const km = (a, b, c, d) => { const R = 6371, r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.hypot(x, y) * R; };
+// Heat index from measured temperature and dew point, °C (US National Weather Service formula, as in
+// experiments/heat_hours/score.py).
+export function heatIndex(t, td) {
+  if (t == null || td == null) return null;
+  const e = x => Math.exp(17.625 * x / (243.04 + x)), R = Math.min(100, 100 * e(td) / e(t)), F = t * 9 / 5 + 32;
+  const s = (0.5 * (F + 61 + (F - 68) * 1.2 + R * 0.094) + F) / 2;
+  let h = s;
+  if (s >= 80) {
+    h = -42.379 + 2.04901523 * F + 10.14333127 * R - .22475541 * F * R - .00683783 * F * F - .05481717 * R * R + .00122874 * F * F * R + .00085282 * F * R * R - .00000199 * F * F * R * R;
+    if (R < 13 && F <= 112) h -= (13 - R) / 4 * Math.sqrt(Math.max(0, 17 - Math.abs(F - 95)) / 17);
+    if (R > 85 && F <= 87) h += (R - 85) / 10 * (87 - F) / 5;
+  }
+  return (h - 32) * 5 / 9;
+}
 let metarCache = null;
 // → { name, dist, time: Date, words: [...] } for the nearest airport within 25 km reporting in the last 2 hours, else null.
 export async function airportNear(lat, lon) {
@@ -88,6 +102,6 @@ export async function airportNear(lat, lon) {
     if (!best) return null;
     // Some stations (Jaffna) send the visibility and weather groups as "////": they say nothing about rain, not "no rain".
     const blank = /KT\s+(\d{3}V\d{3}\s+)?\/{4}\s/.test(best.m.raw || "") && !best.m.wx;
-    return { name: AIRPORTS[best.m.id] || best.m.name, dist: Math.round(best.d), time: new Date(best.m.obsTime * 1000), words: words(best.m.wx), blank };
+    return { name: AIRPORTS[best.m.id] || best.m.name, dist: Math.round(best.d), time: new Date(best.m.obsTime * 1000), words: words(best.m.wx), blank, temp: best.m.temp ?? null, feels: heatIndex(best.m.temp, best.m.dewp) };
   } catch { return null; }
 }

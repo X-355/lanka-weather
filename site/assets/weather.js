@@ -247,7 +247,7 @@ function renderNow(place, f, ens) {
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
+        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div><div id="wx-measured" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -255,6 +255,7 @@ function renderNow(place, f, ens) {
         <div class="kpi"><div class="label">UV index</div><div class="value" style="font-size:20px">${r1(c.uv_index)}</div><div class="note">${uvLevel(c.uv_index)[1]}</div></div>
       </div>
     </div>
+    ${feelsNote()}
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
       <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
       <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
@@ -270,6 +271,10 @@ function renderNow(place, f, ens) {
     const el = $("wx-airport");
     if (!el || el.dataset.for === "x" || !a || $("wx-satrain")?.dataset.for !== sid) return;
     const at = a.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+    // What was really measured there: air temperature and the heat index. Our own "feels like" runs too low.
+    const hot = $("wx-measured");
+    if (hot && a.feels != null) hot.innerHTML = tr("measured_heat", "🌡️ <b>Measured at {name}, {at}: {temp}°C, feels like {feels}°C</b> <span class=\"muted small\">({km} km away, in the shade)</span>",
+      { name: a.name, at, temp: r0(a.temp), feels: r0(a.feels), km: a.dist });
     el.innerHTML = `✈️ <span>${a.name}</span> (${a.dist} km), ${at}: ` +
       (a.words.length ? a.words.map(w => `<b><span>${w}</span></b>`).join(", ") : a.blank ? `<span>this report leaves out rain and storms</span>` : `<span>no rain or storm reported</span>`) +
       `. <span class="muted">A measured report from the airport.</span>`;
@@ -428,6 +433,9 @@ function renderAir(a) {
     <p class="muted small" style="margin:8px 0 0">Model estimate from <a href="https://atmosphere.copernicus.eu">Copernicus CAMS</a> (~10–40 km grid) via Open-Meteo, not a ground monitor. City-street pollution can be higher than shown.</p>`;
 }
 
+// Checked 28 Dec 2026 (experiments/feels_like): about 3 degrees too low against four airports.
+const feelsNote = () => `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than this.</b> At four airports the measured heat was about 3 degrees higher than our \"feels like\" on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like/RESULT.md" rel="noopener">details</a>)</p>`;
+
 function renderHealth(f, a) {
   if (!f) return fail("wx-health", "health indices");
   const d = f.daily, c = f.current;
@@ -435,7 +443,7 @@ function renderHealth(f, a) {
   const aqi = a ? aqiLevel(Math.max(...a.hourly.us_aqi.slice(0, 24).filter(v => v != null))) : null;
   const rainP = d.precipitation_probability_max[0] ?? 0;
   const outdoor = rainP >= 70 || (aqi && aqi[0] === "critical") || heat[0] === "critical" ? ["serious", "Poor"]
-    : rainP >= 40 || (aqi && aqi[0] === "serious") || heat[0] === "serious" ? ["warning", "Fair"] : ["good", "Good"];
+    : rainP >= 40 || (aqi && aqi[0] === "serious") || heat[0] === "serious" || d.apparent_temperature_max[0] >= 29 ? ["warning", "Fair"] : ["good", "Good"];   // 29: about 3 more puts it in the hot band
   const laundry = rainP < 30 && c.relative_humidity_2m < 80 ? ["good", "Good"] : rainP < 60 ? ["warning", "Fair"] : ["serious", "Poor"];
   // Mosquito activity rises with warmth, humidity and recent rain (rough guide; relevant to dengue prevention).
   const wetWeek = (f.hourly.precipitation.slice(0, 24).reduce((s, v) => s + (v || 0), 0)) > 1 || rainP >= 50;
@@ -451,7 +459,7 @@ function renderHealth(f, a) {
   ];
   $("wx-health").innerHTML = `<table class="data"><tbody>${rows.map(([n, [l, label, adv]]) =>
     `<tr><td>${n}</td><td style="white-space:nowrap">${badge(l, label)}</td><td class="small muted">${adv || ""}</td></tr>`).join("")}</tbody></table>
-    <p class="muted small" style="margin:8px 0 0">Today. These are rules of thumb from the forecast (US NWS heat bands, WHO UV bands, US EPA AQI), not medical advice.</p>`;
+    <p class="muted small" style="margin:8px 0 0">Today. These are rules of thumb from the forecast (US NWS heat bands, WHO UV bands, US EPA AQI), not medical advice.</p>${feelsNote()}`;
 }
 
 // Sunlight on a flat surface tomorrow against a normal day this month (NASA POWER, 2000→, nearest district point):
