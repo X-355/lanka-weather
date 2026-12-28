@@ -323,6 +323,7 @@ table.data.compact td.sticky .small { display: block; }
 .tag.nc { color: #fff; background: var(--series-1); }
 .tag.tested { color: var(--text-secondary); background: transparent; border: 1px solid var(--good); text-decoration: none; font-weight: 600; vertical-align: 3px; }
 .tag.untested { color: var(--text-secondary); background: transparent; border: 1px dashed var(--warning); text-decoration: none; font-weight: 600; vertical-align: 3px; }
+.tag.failed { color: var(--critical); background: transparent; border: 1px solid var(--critical); text-decoration: none; font-weight: 650; vertical-align: 3px; white-space: normal; }
 
 /* Map chrome in the Apple Weather spirit: frosted round buttons, credits as quiet small text */
 .lw-map .maplibregl-ctrl-group { background: rgba(255,255,255,.72); backdrop-filter: blur(12px) saturate(1.4); -webkit-backdrop-filter: blur(12px) saturate(1.4);
