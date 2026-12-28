@@ -1,0 +1,358 @@
+{
+ "hours": 42204,
+ "day": {
+  "now": {
+   "error": 3.29,
+   "bias": -2.62
+  },
+  "new": {
+   "error": 3.08,
+   "bias": -2.7
+  },
+  "air_temperature_bias": -0.64
+ },
+ "night": {
+  "now": {
+   "error": 2.83,
+   "bias": 0.93
+  },
+  "new": {
+   "error": 2.09,
+   "bias": -1.13
+  },
+  "air_temperature_bias": -0.31
+ },
+ "days": 1992,
+ "lower_label_share": {
+  "now": 0.372,
+  "new": 0.314
+ },
+ "higher_label_share": {
+  "now": 0.01,
+  "new": 0.004
+ },
+ "day_highest_gap": {
+  "now": -3.43,
+  "new": -3.57
+ },
+ "checks": {
+  "night": true,
+  "day": true,
+  "safety": true
+ },
+ "change": true,
+ "by_hour": [
+  {
+   "sl": "05:30",
+   "now": {
+    "gap": -1.8,
+    "measured_higher": 0.27,
+    "measured_higher_when_27": 0.3
+   },
+   "new": {
+    "gap": 0.9,
+    "measured_higher": 0.66,
+    "measured_higher_when_27": 0.59
+   }
+  },
+  {
+   "sl": "06:30",
+   "now": {
+    "gap": -1.8,
+    "measured_higher": 0.3,
+    "measured_higher_when_27": 0.33
+   },
+   "new": {
+    "gap": 0.7,
+    "measured_higher": 0.63,
+    "measured_higher_when_27": 0.61
+   }
+  },
+  {
+   "sl": "07:30",
+   "now": {
+    "gap": -0.5,
+    "measured_higher": 0.48,
+    "measured_higher_when_27": 0.51
+   },
+   "new": {
+    "gap": 1.2,
+    "measured_higher": 0.73,
+    "measured_higher_when_27": 0.76
+   }
+  },
+  {
+   "sl": "08:30",
+   "now": {
+    "gap": 1.4,
+    "measured_higher": 0.69,
+    "measured_higher_when_27": 0.71
+   },
+   "new": {
+    "gap": 1.9,
+    "measured_higher": 0.82,
+    "measured_higher_when_27": 0.84
+   }
+  },
+  {
+   "sl": "09:30",
+   "now": {
+    "gap": 2.5,
+    "measured_higher": 0.85,
+    "measured_higher_when_27": 0.85
+   },
+   "new": {
+    "gap": 2.4,
+    "measured_higher": 0.87,
+    "measured_higher_when_27": 0.88
+   }
+  },
+  {
+   "sl": "10:30",
+   "now": {
+    "gap": 2.4,
+    "measured_higher": 0.81,
+    "measured_higher_when_27": 0.81
+   },
+   "new": {
+    "gap": 2.4,
+    "measured_higher": 0.88,
+    "measured_higher_when_27": 0.89
+   }
+  },
+  {
+   "sl": "11:30",
+   "now": {
+    "gap": 2.1,
+    "measured_higher": 0.8,
+    "measured_higher_when_27": 0.8
+   },
+   "new": {
+    "gap": 2.4,
+    "measured_higher": 0.88,
+    "measured_higher_when_27": 0.88
+   }
+  },
+  {
+   "sl": "12:30",
+   "now": {
+    "gap": 2.3,
+    "measured_higher": 0.83,
+    "measured_higher_when_27": 0.83
+   },
+   "new": {
+    "gap": 2.6,
+    "measured_higher": 0.89,
+    "measured_higher_when_27": 0.9
+   }
+  },
+  {
+   "sl": "13:30",
+   "now": {
+    "gap": 2.9,
+    "measured_higher": 0.89,
+    "measured_higher_when_27": 0.89
+   },
+   "new": {
+    "gap": 3.0,
+    "measured_higher": 0.92,
+    "measured_higher_when_27": 0.92
+   }
+  },
+  {
+   "sl": "14:30",
+   "now": {
+    "gap": 3.5,
+    "measured_higher": 0.92,
+    "measured_higher_when_27": 0.92
+   },
+   "new": {
+    "gap": 3.2,
+    "measured_higher": 0.92,
+    "measured_higher_when_27": 0.93
+   }
+  },
+  {
+   "sl": "15:30",
+   "now": {
+    "gap": 3.9,
+    "measured_higher": 0.94,
+    "measured_higher_when_27": 0.94
+   },
+   "new": {
+    "gap": 3.4,
+    "measured_higher": 0.95,
+    "measured_higher_when_27": 0.95
+   }
+  },
+  {
+   "sl": "16:30",
+   "now": {
+    "gap": 3.5,
+    "measured_higher": 0.92,
+    "measured_higher_when_27": 0.92
+   },
+   "new": {
+    "gap": 3.4,
+    "measured_higher": 0.93,
+    "measured_higher_when_27": 0.94
+   }
+  },
+  {
+   "sl": "17:30",
+   "now": {
+    "gap": 2.3,
+    "measured_higher": 0.86,
+    "measured_higher_when_27": 0.86
+   },
+   "new": {
+    "gap": 2.7,
+    "measured_higher": 0.89,
+    "measured_higher_when_27": 0.9
+   }
+  },
+  {
+   "sl": "18:30",
+   "now": {
+    "gap": 0.9,
+    "measured_higher": 0.72,
+    "measured_higher_when_27": 0.72
+   },
+   "new": {
+    "gap": 2.2,
+    "measured_higher": 0.84,
+    "measured_higher_when_27": 0.85
+   }
+  },
+  {
+   "sl": "19:30",
+   "now": {
+    "gap": -0.2,
+    "measured_higher": 0.55,
+    "measured_higher_when_27": 0.55
+   },
+   "new": {
+    "gap": 1.4,
+    "measured_higher": 0.76,
+    "measured_higher_when_27": 0.76
+   }
+  },
+  {
+   "sl": "20:30",
+   "now": {
+    "gap": -0.6,
+    "measured_higher": 0.47,
+    "measured_higher_when_27": 0.49
+   },
+   "new": {
+    "gap": 1.4,
+    "measured_higher": 0.74,
+    "measured_higher_when_27": 0.73
+   }
+  },
+  {
+   "sl": "21:30",
+   "now": {
+    "gap": -1.3,
+    "measured_higher": 0.29,
+    "measured_higher_when_27": 0.31
+   },
+   "new": {
+    "gap": 1.3,
+    "measured_higher": 0.7,
+    "measured_higher_when_27": 0.61
+   }
+  },
+  {
+   "sl": "22:30",
+   "now": {
+    "gap": -1.6,
+    "measured_higher": 0.27,
+    "measured_higher_when_27": 0.28
+   },
+   "new": {
+    "gap": 1.1,
+    "measured_higher": 0.73,
+    "measured_higher_when_27": 0.64
+   }
+  },
+  {
+   "sl": "23:30",
+   "now": {
+    "gap": -1.7,
+    "measured_higher": 0.27,
+    "measured_higher_when_27": 0.3
+   },
+   "new": {
+    "gap": 1.0,
+    "measured_higher": 0.67,
+    "measured_higher_when_27": 0.6
+   }
+  },
+  {
+   "sl": "00:30",
+   "now": {
+    "gap": -1.8,
+    "measured_higher": 0.22,
+    "measured_higher_when_27": 0.24
+   },
+   "new": {
+    "gap": 1.0,
+    "measured_higher": 0.63,
+    "measured_higher_when_27": 0.54
+   }
+  },
+  {
+   "sl": "01:30",
+   "now": {
+    "gap": -1.9,
+    "measured_higher": 0.18,
+    "measured_higher_when_27": 0.2
+   },
+   "new": {
+    "gap": 0.9,
+    "measured_higher": 0.62,
+    "measured_higher_when_27": 0.38
+   }
+  },
+  {
+   "sl": "02:30",
+   "now": {
+    "gap": -2.0,
+    "measured_higher": 0.2,
+    "measured_higher_when_27": 0.23
+   },
+   "new": {
+    "gap": 0.9,
+    "measured_higher": 0.66,
+    "measured_higher_when_27": 0.5
+   }
+  },
+  {
+   "sl": "03:30",
+   "now": {
+    "gap": -1.8,
+    "measured_higher": 0.18,
+    "measured_higher_when_27": 0.19
+   },
+   "new": {
+    "gap": 1.0,
+    "measured_higher": 0.67,
+    "measured_higher_when_27": 0.73
+   }
+  },
+  {
+   "sl": "04:30",
+   "now": {
+    "gap": -2.1,
+    "measured_higher": 0.14,
+    "measured_higher_when_27": 0.18
+   },
+   "new": {
+    "gap": 0.7,
+    "measured_higher": 0.61,
+    "measured_higher_when_27": 0.38
+   }
+  }
+ ]
+}

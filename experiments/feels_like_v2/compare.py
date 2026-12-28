@@ -21,8 +21,8 @@ for part, z in (("day", d[d.day]), ("night", d[~d.day])):
 g = d[d.day].groupby(["station", "date"]).agg(n=("hi", "size"), hi=("hi", "max"), now=("now", "max"), new=("new", "max")).reset_index()
 g = g[g.n >= 8].set_index("station")
 out["days"] = len(g)
-out["lower_label_share"] = {k: round(even((lab(g[k]) < lab(g.hi)).astype(float)), 3) for k in ("now", "new")}
-out["higher_label_share"] = {k: round(even((lab(g[k]) > lab(g.hi)).astype(float)), 3) for k in ("now", "new")}
+out["lower_label_share"] = {k: round(even(pd.Series((lab(g[k]) < lab(g.hi)).astype(float), g.index)), 3) for k in ("now", "new")}
+out["higher_label_share"] = {k: round(even(pd.Series((lab(g[k]) > lab(g.hi)).astype(float), g.index)), 3) for k in ("now", "new")}
 out["day_highest_gap"] = {k: round(even(g[k] - g.hi), 2) for k in ("now", "new")}
 out["checks"] = {"night": bool(out["night"]["new"]["error"] <= out["night"]["now"]["error"] - .5),
                  "day": bool(out["day"]["new"]["error"] <= out["day"]["now"]["error"] + .5),
