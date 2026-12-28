@@ -18,14 +18,14 @@ STATIONS = {"VCBI": "Katunayake", "VCCC": "Ratmalana", "VCRI": "Mattala", "VCCJ"
 MODELS = {"ecmwf": "ecmwf_ifs025", "gfs": "gfs_seamless", "icon": "icon_seamless"}
 
 
-def get(url, tries=5):
+def get(url, tries=8):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=45) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
             print(f"  retry {i + 1}: {e}", file=sys.stderr)
-            time.sleep(15 * (i + 1))
+            time.sleep(6 * (i + 1))
     raise RuntimeError(url[:120])
 
 
