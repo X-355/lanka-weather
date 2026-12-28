@@ -1,0 +1,320 @@
+{
+ "rules": "experiments/heat_hours/RULES.md",
+ "forecast_from": "2024-03-01",
+ "test": [
+  "2026-01-01",
+  "2026-12-27"
+ ],
+ "times": {
+  "school": {
+   "days_per_station": {
+    "VCBI": 346,
+    "VCCC": 253,
+    "VCCJ": 159,
+    "VCRI": 338
+   },
+   "stations_used": [
+    "VCBI",
+    "VCCC",
+    "VCCJ",
+    "VCRI"
+   ],
+   "tuning_red_days": 1098,
+   "trigger": 36,
+   "station_days": 1096,
+   "red_days": 587,
+   "calls": 896,
+   "caught": 569,
+   "false_alarms": 327,
+   "hit_rate": 0.969,
+   "hit_95": [
+    0.951,
+    0.985
+   ],
+   "false_alarm_share": 0.365,
+   "mae": 2.05,
+   "mae_yesterday": 2.09,
+   "better_by_95": [
+    -0.065,
+    0.145
+   ],
+   "mae_all_hours": 2.05,
+   "mae_raw": 3.15,
+   "bias": 0.2,
+   "colour_right": 0.712,
+   "colour_usual": 0.571,
+   "marks": {
+    "catches": true,
+    "not_crying_wolf": true,
+    "better_than_yesterday": false,
+    "right_colour": true
+   },
+   "verdict": "did not pass",
+   "by_station": {
+    "VCBI": {
+     "days": 346,
+     "red": 182,
+     "caught": 171,
+     "false_alarms": 98,
+     "mae": 2.24,
+     "bias": -0.91,
+     "colour_right": 0.692
+    },
+    "VCCC": {
+     "days": 253,
+     "red": 149,
+     "caught": 144,
+     "false_alarms": 70,
+     "mae": 1.76,
+     "bias": -0.53,
+     "colour_right": 0.73
+    },
+    "VCCJ": {
+     "days": 159,
+     "red": 87,
+     "caught": 86,
+     "false_alarms": 22,
+     "mae": 1.79,
+     "bias": 0.59,
+     "colour_right": 0.798
+    },
+    "VCRI": {
+     "days": 338,
+     "red": 169,
+     "caught": 168,
+     "false_alarms": 137,
+     "mae": 2.18,
+     "bias": 1.72,
+     "colour_right": 0.679
+    }
+   },
+   "march_may": {
+    "days": 255,
+    "red": 200,
+    "caught": 198,
+    "false_alarms": 45,
+    "colour_right": 0.646
+   },
+   "hottest_hour_within_1": 0.658,
+   "coolest_hour_within_1": 0.959,
+   "measured_46_or_more": [
+    {
+     "station": "VCBI",
+     "day": "2026-04-29",
+     "measured": 46,
+     "forecast": 40.3,
+     "called": true
+    },
+    {
+     "station": "VCBI",
+     "day": "2026-05-03",
+     "measured": 46,
+     "forecast": 41.1,
+     "called": true
+    },
+    {
+     "station": "VCBI",
+     "day": "2026-05-08",
+     "measured": 46,
+     "forecast": 39.6,
+     "called": true
+    },
+    {
+     "station": "VCBI",
+     "day": "2026-05-12",
+     "measured": 46,
+     "forecast": 39.6,
+     "called": true
+    },
+    {
+     "station": "VCBI",
+     "day": "2026-05-21",
+     "measured": 46,
+     "forecast": 39.4,
+     "called": true
+    },
+    {
+     "station": "VCBI",
+     "day": "2026-08-23",
+     "measured": 49,
+     "forecast": 37.0,
+     "called": true
+    },
+    {
+     "station": "VCCC",
+     "day": "2026-09-28",
+     "measured": 46,
+     "forecast": 38.2,
+     "called": true
+    },
+    {
+     "station": "VCCJ",
+     "day": "2026-04-08",
+     "measured": 47,
+     "forecast": 43.7,
+     "called": true
+    },
+    {
+     "station": "VCCJ",
+     "day": "2026-04-28",
+     "measured": 47,
+     "forecast": 42.7,
+     "called": true
+    },
+    {
+     "station": "VCCJ",
+     "day": "2026-04-30",
+     "measured": 47,
+     "forecast": 43.6,
+     "called": true
+    },
+    {
+     "station": "VCCJ",
+     "day": "2026-05-02",
+     "measured": 49,
+     "forecast": 44.3,
+     "called": true
+    },
+    {
+     "station": "VCCJ",
+     "day": "2026-05-04",
+     "measured": 48,
+     "forecast": 44.5,
+     "called": true
+    }
+   ],
+   "colour_table_measured_by_forecast": [
+    [
+     790,
+     409,
+     21
+    ],
+    [
+     245,
+     3488,
+     675
+    ],
+    [
+     1,
+     811,
+     1054
+    ]
+   ]
+  },
+  "practice": {
+   "days_per_station": {
+    "VCBI": 349,
+    "VCCC": 302,
+    "VCCJ": 22,
+    "VCRI": 335
+   },
+   "stations_used": [
+    "VCBI",
+    "VCCC",
+    "VCRI"
+   ],
+   "tuning_red_days": 826,
+   "trigger": 36,
+   "station_days": 986,
+   "red_days": 418,
+   "calls": 752,
+   "caught": 391,
+   "false_alarms": 361,
+   "hit_rate": 0.935,
+   "hit_95": [
+    0.906,
+    0.961
+   ],
+   "false_alarm_share": 0.48,
+   "mae": 2.43,
+   "mae_yesterday": 2.16,
+   "better_by_95": [
+    -0.408,
+    -0.132
+   ],
+   "mae_all_hours": 2.46,
+   "mae_raw": 3.61,
+   "bias": 0.16,
+   "colour_right": 0.64,
+   "colour_usual": 0.646,
+   "marks": {
+    "catches": true,
+    "not_crying_wolf": false,
+    "better_than_yesterday": false,
+    "right_colour": false
+   },
+   "verdict": "did not pass",
+   "by_station": {
+    "VCBI": {
+     "days": 349,
+     "red": 128,
+     "caught": 116,
+     "false_alarms": 126,
+     "mae": 2.17,
+     "bias": -0.37,
+     "colour_right": 0.707
+    },
+    "VCCC": {
+     "days": 302,
+     "red": 174,
+     "caught": 161,
+     "false_alarms": 48,
+     "mae": 2.5,
+     "bias": -1.88,
+     "colour_right": 0.587
+    },
+    "VCRI": {
+     "days": 335,
+     "red": 116,
+     "caught": 114,
+     "false_alarms": 187,
+     "mae": 2.72,
+     "bias": 2.46,
+     "colour_right": 0.615
+    }
+   },
+   "march_may": {
+    "days": 237,
+    "red": 162,
+    "caught": 158,
+    "false_alarms": 59,
+    "colour_right": 0.509
+   },
+   "hottest_hour_within_1": 0.947,
+   "coolest_hour_within_1": 0.874,
+   "measured_46_or_more": [
+    {
+     "station": "VCBI",
+     "day": "2026-05-02",
+     "measured": 46,
+     "forecast": 39.5,
+     "called": true
+    },
+    {
+     "station": "VCBI",
+     "day": "2026-05-03",
+     "measured": 46,
+     "forecast": 40.5,
+     "called": true
+    }
+   ],
+   "colour_table_measured_by_forecast": [
+    [
+     90,
+     330,
+     7
+    ],
+    [
+     69,
+     2094,
+     307
+    ],
+    [
+     1,
+     662,
+     263
+    ]
+   ]
+  }
+ }
+}
