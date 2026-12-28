@@ -36,7 +36,7 @@ const badge = (level, text) => `<span class="status"><span class="dot" style="ba
 
 function aqiLevel(a) {  // US EPA AQI categories
   if (a == null) return ["good", "–", ""];
-  if (a <= 50) return ["good", "Good", "Air quality is fine for everyone."];
+  if (a <= 50) return ["good", "Good", "Fine for most people over the wider area. Close to a busy road, factory or fire it can be worse."];
   if (a <= 100) return ["warning", "Moderate", "Fine for most people. Unusually sensitive people may want to cut back long or heavy outdoor exertion."];
   if (a <= 150) return ["serious", "Unhealthy for sensitive groups", "Children, older adults and people with asthma or heart or lung disease should reduce long or heavy outdoor exertion."];
   if (a <= 200) return ["critical", "Unhealthy", "Everyone should reduce long or heavy outdoor exertion; sensitive groups should avoid it."];
@@ -424,6 +424,7 @@ function renderAir(a) {
       <div><div class="muted small">US AQI now</div><div style="font-size:40px;font-weight:650">${r0(c.us_aqi)}</div>${badge(lvl, label)}</div>
       <p style="flex:1;min-width:220px;margin:0">${advice}</p>
     </div>
+    <p class="small" style="margin:10px 0">${tr("air_local", "🚗 <b>Our number can't see smoke close to you.</b> It is an average over a wide area, so it misses one busy road, factory or rubbish fire. <b>If you can see or smell smoke, trust that, not our number.</b> For sport, keep to the side away from the road and avoid rush hour if you can.")}</p>
     <div class="pairs">
       <div><span>PM2.5 (fine particles)</span><b>${r1(c.pm2_5)} µg/m³</b></div><div><span>PM10</span><b>${r1(c.pm10)} µg/m³</b></div>
       <div><span>Ozone (O₃)</span><b>${r0(c.ozone)} µg/m³</b></div><div><span>Nitrogen dioxide (NO₂)</span><b>${r1(c.nitrogen_dioxide)} µg/m³</b></div>
