@@ -5,7 +5,7 @@ import { tr, t, addNames } from "./i18n.js?v=dev";
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
 import { bars } from "./charts.js?v=dev";
-import { satRain, airportNear } from "./satrain.js?v=dev";
+import { satRain, airportNear, heatIndex } from "./satrain.js?v=dev";
 import { riverStatus, RIVER_RULE } from "./rivers.js?v=dev";
 
 const OM = "https://api.open-meteo.com/v1/forecast";
@@ -166,6 +166,20 @@ function ourForecast(place) {
   return d ? { p: d.p_rain, ph: d.p_heavy, clim: d.p_clim, target: f.target_date, label: `${d.name} district` } : null;
 }
 
+// "Feels like" is the US heat index everywhere on this tab, the same as for the airport reading and the heat labels,
+// worked out here from temperature and humidity (experiments/feels_like_v2). Open-Meteo's own figure stays only if humidity is missing.
+function oneRecipe(f) {
+  if (!f) return;
+  const c = f.current, h = f.hourly, d = f.daily;
+  if (c?.temperature_2m != null && c.dew_point_2m != null) c.apparent_temperature = heatIndex(c.temperature_2m, c.dew_point_2m);
+  if (!h?.dew_point_2m) return;
+  h.apparent_temperature = h.time.map((_, i) => h.temperature_2m[i] == null || h.dew_point_2m[i] == null ? h.apparent_temperature[i] : heatIndex(h.temperature_2m[i], h.dew_point_2m[i]));
+  if (d?.time) d.apparent_temperature_max = d.time.map((day, j) => {
+    const v = h.apparent_temperature.filter((x, i) => x != null && h.time[i].slice(0, 10) === day);
+    return v.length >= 20 ? Math.max(...v) : d.apparent_temperature_max[j];
+  });
+}
+
 async function load(place) {
   addNames([place.name, place.name?.split(" · ")[0], place.name?.split(",")[0]]);   // so sentences naming this place still match their translation
   current = place;
@@ -174,8 +188,8 @@ async function load(place) {
   const common = { latitude: place.lat, longitude: place.lon, timezone: TZ };
   const [fc, aq, fl, mr, en] = await Promise.allSettled([
     q(OM, { ...common, forecast_days: 7,
-      current: "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
-      hourly: "temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index,cape",
+      current: "temperature_2m,dew_point_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
+      hourly: "temperature_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index,cape",
       daily: "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,uv_index_max,sunrise,sunset,daylight_duration,sunshine_duration,shortwave_radiation_sum,wind_speed_10m_max" }),
     q(AQ, { ...common, forecast_days: 4, current: "us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide,dust", hourly: "us_aqi" }),
     q(FLOOD, { latitude: place.lat, longitude: place.lon, forecast_days: 10, past_days: 7,
@@ -185,6 +199,7 @@ async function load(place) {
     q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 }),
   ]);
   if (current !== place) return;  // the visitor picked another place meanwhile
+  oneRecipe(fc.value);
   // Start every box at today's Sri Lankan date: just after midnight the service has been seen to answer with a
   // list that still begins on yesterday, and the boxes call their first day "Today" (20 Dec 2026, 00:20).
   const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
@@ -247,7 +262,7 @@ function renderNow(place, f, ens) {
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div><div class="muted small" id="wx-feels-vs">${feelsVs(c)}</div><div id="wx-measured" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
+        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div><div class="muted small" id="wx-feels-vs">${feelsVs(c)} ${tr("feels_how", "\"Feels like\" is worked out from heat and humidity, not measured.")}</div><div id="wx-measured" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -434,14 +449,14 @@ function renderAir(a) {
     <p class="muted small" style="margin:8px 0 0">Model estimate from <a href="https://atmosphere.copernicus.eu">Copernicus CAMS</a> (~10–40 km grid) via Open-Meteo, not a ground monitor. City-street pollution can be higher than shown.</p>`;
 }
 
-// Checked 28 Dec 2026 (experiments/feels_like): about 3 degrees too low against four airports.
+// Checked 29 Dec 2026 (experiments/feels_like_v2): about 3 degrees too low by day against four airports.
 // Our own two numbers compared, as shown (whole degrees).
 const feelsVs = c => { const d = Math.round(c.apparent_temperature) - Math.round(c.temperature_2m);
   return d > 0 ? tr("feels_warmer", "It feels warmer than the actual temperature.") : d < 0 ? tr("feels_cooler", "It feels cooler than the actual temperature.") : tr("feels_same", "It feels about the same as the actual temperature."); };
-// The airport check covered 07:30 to 17:30 and the gap was there from about 08:30, so the "now" card says it by day only.
-const feelsChecked = time => { const h = +String(time).slice(11, 13); return h >= 8 && h <= 17; };
+// The measured value was higher on at least 7 days in 10 from 07:30 to 20:30, so the "now" card says it only then.
+const feelsChecked = time => { const h = +String(time).slice(11, 13); return h >= 8 && h <= 20; };
 // Only where it is warm (now, or today's highest in the health table): the four airports checked are all in the lowlands, so there is no evidence for cool hill towns.
-const feelsNote = feels => !(feels >= 27) ? "" : `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than the \"feels like\" number above.</b> At four lowland airports the measured heat was about 3 degrees higher by day, on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like/RESULT.md" rel="noopener">details</a>)</p>`;
+const feelsNote = feels => !(feels >= 27) ? "" : `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than the \"feels like\" number above.</b> At four lowland airports the measured heat was about 3 degrees higher by day, on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like_v2/RESULT.md" rel="noopener">details</a>)</p>`;
 
 function renderHealth(f, a) {
   if (!f) return fail("wx-health", "health indices");
