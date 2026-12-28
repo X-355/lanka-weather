@@ -247,7 +247,7 @@ function renderNow(place, f, ens) {
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div><div id="wx-measured" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
+        <div>${word} · feels like <b>${r0(c.apparent_temperature)}°C</b></div><div class="muted small" id="wx-feels-vs">${feelsVs(c)}</div><div id="wx-measured" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -255,7 +255,7 @@ function renderNow(place, f, ens) {
         <div class="kpi"><div class="label">UV index</div><div class="value" style="font-size:20px">${r1(c.uv_index)}</div><div class="note">${uvLevel(c.uv_index)[1]}</div></div>
       </div>
     </div>
-    ${feelsNote(f.current.apparent_temperature)}
+    ${feelsChecked(f.current.time) ? feelsNote(f.current.apparent_temperature) : ""}
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
       <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
       <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
@@ -435,8 +435,13 @@ function renderAir(a) {
 }
 
 // Checked 28 Dec 2026 (experiments/feels_like): about 3 degrees too low against four airports.
+// Our own two numbers compared, as shown (whole degrees).
+const feelsVs = c => { const d = Math.round(c.apparent_temperature) - Math.round(c.temperature_2m);
+  return d > 0 ? tr("feels_warmer", "It feels warmer than the actual temperature.") : d < 0 ? tr("feels_cooler", "It feels cooler than the actual temperature.") : tr("feels_same", "It feels about the same as the actual temperature."); };
+// The airport check covered 07:30 to 17:30 and the gap was there from about 08:30, so the "now" card says it by day only.
+const feelsChecked = time => { const h = +String(time).slice(11, 13); return h >= 8 && h <= 17; };
 // Only where it is warm (now, or today's highest in the health table): the four airports checked are all in the lowlands, so there is no evidence for cool hill towns.
-const feelsNote = feels => !(feels >= 27) ? "" : `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than this.</b> At four lowland airports the measured heat was about 3 degrees higher than our \"feels like\" on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like/RESULT.md" rel="noopener">details</a>)</p>`;
+const feelsNote = feels => !(feels >= 27) ? "" : `<p class="small" style="margin:10px 0 0">⚠️ <span>${tr("feels_low", "<b>It may feel hotter than the \"feels like\" number above.</b> At four lowland airports the measured heat was about 3 degrees higher by day, on average (2025–26). Take extra care from late morning to mid-afternoon.")}</span> (<a href="https://github.com/X-355/lanka-weather/blob/main/experiments/feels_like/RESULT.md" rel="noopener">details</a>)</p>`;
 
 function renderHealth(f, a) {
   if (!f) return fail("wx-health", "health indices");
