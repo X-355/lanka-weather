@@ -12,6 +12,8 @@ import json, re, sys, unicodedata, urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
+from merge import merge
+
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "https://schoolscricket.lk/"
 PAGES = ["member-schools-under-13-division-1/", "tournament-under-13-division-2/", "tournament-under-13-division-3/",
@@ -255,9 +257,10 @@ def main():
     rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
                    for e in out.values()), key=lambda r: r[0].lower())
     rows = sorted(rows + extra_rows, key=lambda r: r[0].lower())
+    rows = merge(rows)   # one row per school where only the spelling differs (merge.py)
     dst = ROOT / "site/data/schools.json"
     dst.write_text(json.dumps({"source": "Sri Lanka Schools Cricket Association member-school lists (schoolscricket.lk)",
-                               "fields": ["school", "town", "district", "lat", "lon", "age groups"], "rows": rows},
+                               "fields": ["school", "town", "district", "lat", "lon", "age groups", "also spelled"], "rows": rows},
                               ensure_ascii=False, separators=(",", ":")))
     print(json.dumps({"schools": len(rows), "unmatched": len(set(missing)), "unmatched_sample": sorted(set(missing))[:40]}, indent=1))
 

@@ -113,8 +113,8 @@ async function loadPlaces() {
   const [g, sc, cl] = await Promise.all(["data/gazetteer.json", "data/schools.json", "data/clubs.json"].map(f => fetch(f, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)));
   const rows = g?.rows || [];
   // SLSCA member schools (name + town only), found by school name or town
-  const schools = (sc?.rows || []).map(([name, town, district, lat, lon, ages]) => ({ name, town, district, lat, lon, ages, school: true,
-    _k: [fold(name), fold(`${name} ${town}`), fold(town)] }));
+  const schools = (sc?.rows || []).map(([name, town, district, lat, lon, ages, also]) => ({ name, town, district, lat, lon, ages, school: true,
+    _k: [name, ...(also ? also.split(", ") : [])].flatMap(n => [fold(n), ...town.split(", ").map(t => fold(`${n} ${t}`))]).concat(fold(town)) }));
   // SLC club-tournament clubs and grounds, placed at their home town
   const clubs = (cl?.rows || []).map(([name, town, district, lat, lon, kind]) => ({ name, town, district, lat, lon, school: true,
     ages: kind === "ground" ? "club ground" : kind, icon: kind === "ground" ? "🏟️ " : "🏏 ", _k: [fold(name), fold(`${name} ${town}`), fold(town)] }));
