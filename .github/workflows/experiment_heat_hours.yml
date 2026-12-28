@@ -1,0 +1,19 @@
+name: Experiment - heat by the hour (data only)
+# Measured airport temperature and dew point (IEM) and archived day-ahead forecasts (Open-Meteo). No scoring, no site changes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: experiment-heat-hours, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: set -o pipefail; python3 -u experiments/heat_hours/fetch.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/heat_hours/data; git diff --cached --quiet && exit 0
+          git commit -m "experiment: heat by the hour, measured and forecast data"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
