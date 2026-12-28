@@ -138,7 +138,8 @@ export function bars(container, opts) {
     el("path", { d, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round" }, g);
     pts.forEach(p => p && el("circle", { cx: p[0], cy: p[1], r: 4, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2 }, g));
   });
-  el("line", { x1: 0, x2: iw, y1: y(0), y2: y(0), stroke: "var(--axis)" }, g);
+  const base = y(Math.min(hi, Math.max(lo, 0)));   // stays on the chart when its scale does not reach 0 (temperature)
+  el("line", { x1: 0, x2: iw, y1: base, y2: base, stroke: "var(--axis)" }, g);
   // hover targets: one per category, full height
   cats.forEach((c, i) => {
     const r = el("rect", { x: i * band, y: 0, width: band, height: ih, fill: "transparent" }, g);
