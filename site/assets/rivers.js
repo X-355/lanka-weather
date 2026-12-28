@@ -37,7 +37,7 @@ const STATIONS = [
   { river: "Malwathu Oya", name: "Thanthirimale", lat: 8.625, lon: 80.225 },
   { river: "Gal Oya", name: "Lower Gal Oya", lat: 7.275, lon: 81.775, regulated: true },
   { river: "Kirindi Oya", name: "Lower Kirindi Oya", lat: 6.175, lon: 81.225, regulated: true },
-  { river: "Menik Ganga", name: "Near Kataragama", lat: 6.425, lon: 81.375, regulated: true },
+  { river: "Menik Ganga", name: "Kataragama", lat: 6.425, lon: 81.375, regulated: true },
 ];
 
 // Major reservoirs (approximate positions) and a few points in the catchment upstream of each.
@@ -250,7 +250,7 @@ function tables() {
   const rs = [...rivers].sort((a, b) => order[a.status[0]] - order[b.status[0]] || (b.ratio ?? 0) - (a.ratio ?? 0));
   $("rv-rivers").innerHTML = `<div class="table-scroll"><table class="data"><thead><tr><th>River</th><th>Station</th><th>Outlook (10 days)</th>
     <th class="num">Flow now</th><th class="num">Peak</th><th>Peak day</th><th class="num">× average</th></tr></thead><tbody>
-    ${rs.map(s => `<tr data-k="${STATIONS.indexOf(STATIONS.find(x => x.name === s.name))}" style="cursor:pointer"><td>${s.river}</td><td>${s.name}</td><td>${badge(...s.status)}</td>
+    ${rs.map(s => `<tr data-k="${STATIONS.indexOf(STATIONS.find(x => x.name === s.name || (x.lat === s.lat && x.lon === s.lon)))}" style="cursor:pointer"><td>${s.river}</td><td>${s.name}</td><td>${badge(...s.status)}</td>
       <td class="num">${r0(s.now)} m³/s</td><td class="num">${r0(s.peak)} m³/s</td><td>${fmtD(s.peakDate)}</td><td class="num">${s.ratio ? s.ratio.toFixed(1) + "×" : "–"}</td></tr>`).join("")}
     </tbody></table></div><p class="sub small" style="margin:8px 0 0">${RIVER_RULE} × average = the highest modelled flow in the next 10 days ÷ the long-term average flow for that date.</p>`;
   $("rv-rivers").querySelectorAll("tr[data-k]").forEach(tr => tr.addEventListener("click", () => select(rivers[+tr.dataset.k])));
