@@ -96,7 +96,8 @@ def main():
         r["coolest_hour_within_1"] = round(float(np.mean([abs(a.h.loc[a.fc.idxmin()] - a.h.loc[a.obs.idxmin()]) <= 1 for _, a in full])), 3)
         r["measured_46_or_more"] = [dict(station=a.station, day=a.day, measured=int(rnd(a.omax)), forecast=round(a.fmax, 1), called=bool(a.call)) for a in test[rnd(test.omax) >= 46].itertuples()]
         r["colour_table_measured_by_forecast"] = pd.crosstab(colour(hx.obs), colour(hx.fc)).reindex(index=[0, 1, 2], columns=[0, 1, 2], fill_value=0).values.tolist()
-    (HERE / "result.json").write_text(json.dumps(res, indent=1)); print(json.dumps(res, indent=1))
+    out = json.dumps(res, indent=1, default=lambda o: o.item())   # numpy numbers to plain ones
+    (HERE / "result.json").write_text(out); print(out)
 
 
 if __name__ == "__main__":
