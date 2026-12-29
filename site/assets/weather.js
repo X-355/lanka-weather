@@ -258,13 +258,14 @@ function renderNow(place, f, ens) {
   const tomISO = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: TZ });
   const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "";
   const hot = feelsChecked(c.time) && c.apparent_temperature >= 27;
+  const hotLine = tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.");
   // On top: only what someone needs at a glance. How each number is made, and its limits, are one tap away.
   $("wx-now").innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center">
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div>${hot ? `<div class="small" id="wx-hotnote" style="margin-top:2px">${tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.")}</div>` : ""}<div id="wx-measured" class="small" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport-top" class="small" style="margin-top:4px"></div></div>
+        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div><div class="small" id="wx-raincheck" style="margin-top:2px"></div><div class="small" id="wx-hotnote" style="margin-top:2px">${hot ? hotLine : ""}</div><div id="wx-measured" class="small" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport-top" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -294,6 +295,8 @@ function renderNow(place, f, ens) {
     if (!el || el.dataset.for === "x" || !a || $("wx-satrain")?.dataset.for !== sid) return;
     const at = a.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
     // What was really measured there: air temperature and the heat index. Our own "feels like" runs too low.
+    // Our own number can be cool while the airport beside it measures real heat (32 = the "extreme caution" label).
+    if (a.feels >= 32 && a.feels - c.apparent_temperature >= 2) $("wx-hotnote").innerHTML = hotLine;
     const m = $("wx-measured");
     if (m && a.feels != null) m.innerHTML = tr("measured_heat", "🌡️ <b>Measured at {name}, {at}: {temp}°C, feels like {feels}°C</b> <span class=\"muted small\">({km} km away, in the shade)</span>",
       { name: a.name, at, temp: r0(a.temp), feels: r0(a.feels), km: a.dist });
@@ -308,10 +311,13 @@ function renderNow(place, f, ens) {
     if (!el || el.dataset.for !== sid || !s) return;
     const at = s.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
     const mmTxt = v => v < 1 ? v.toFixed(1) : String(Math.round(v));
-    el.innerHTML = (s.near >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain near you</b>, up to about ${mmTxt(s.near)} mm/h within 10 km.</span>`
+    const map = ` <a href="#live" id="wx-satmap"><span>See it on the map</span> →</a>`;
+    // The forecast model often puts a shower on the wrong village. The satellite can miss light rain, so never "it's dry".
+    const check = c.weather_code >= 51 && s.near < 0.2;
+    if (check) $("wx-raincheck").innerHTML = `🛰️ <b>${tr("rain_check", "The forecast expects rain now, but the satellite doesn't see it over you yet.")}</b> <span class="muted">(EUMETSAT, ${at})</span>` + map;
+    el.innerHTML = check ? "" : (s.near >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain near you</b>, up to about ${mmTxt(s.near)} mm/h within 10 km.</span>`
       : s.area >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain nearby</b> (within 25 km), not over this spot.</span>`
-      : `<span>🛰️ Satellite (EUMETSAT, ${at}): no rain seen within 25 km.</span>`) +
-      ` <a href="#live" id="wx-satmap"><span>See it on the map</span> →</a>`;
+      : `<span>🛰️ Satellite (EUMETSAT, ${at}): no rain seen within 25 km.</span>`) + map;
     $("wx-satnote").style.display = "";
     // Hand the place to the Live sky tab: it zooms in and marks the 25 km the card checks.
     $("wx-satmap")?.addEventListener("click", () => {
