@@ -199,7 +199,11 @@ async function load(place) {
   const panels = ["wx-now", "wx-times", "wx-farm", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
   panels.forEach(id => $(id).innerHTML = `<p class="muted small">Loading…</p>`);
   const common = { latitude: place.lat, longitude: place.lon, timezone: TZ };
-  const [fc, aq, fl, mr, en] = await Promise.allSettled([
+  const here = () => current === place;   // false once the visitor has picked another place
+  const ok = p => p.catch(() => undefined);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // Each part appears as soon as its own service answers: one slow service must not hold up the whole page.
+  const [fcP, aqP, flP, mrP] = [
     q(OM, { ...common, forecast_days: 7,
       current: "temperature_2m,dew_point_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day",
       hourly: "temperature_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,uv_index,cape",
@@ -208,27 +212,28 @@ async function load(place) {
     q(FLOOD, { latitude: place.lat, longitude: place.lon, forecast_days: 10, past_days: 7,
       daily: "river_discharge,river_discharge_mean,river_discharge_p75,river_discharge_max" }),
     q(MARINE, { ...common, forecast_days: 3, current: "wave_height,wave_direction,wave_period,sea_surface_temperature", daily: "wave_height_max" }),
-    // ECMWF's 51-member ensemble: share of members with >= 1 mm over the whole day, the same question ours answers.
-    q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 }),
-  ]);
-  if (current !== place) return;  // the visitor picked another place meanwhile
+  ].map(ok);
+  // ECMWF's 51-member ensemble: share of members with >= 1 mm over the whole day, the same question ours answers.
+  const ens = () => q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 });
+  const enP = ok(ens().catch(() => wait(1500).then(ens)));   // it sometimes fails: one more try
+  const fc = { value: await fcP };
+  if (!here()) return;
   oneRecipe(fc.value);
   // Start every box at today's Sri Lankan date: just after midnight the service has been seen to answer with a
   // list that still begins on yesterday, and the boxes call their first day "Today" (20 Dec 2026, 00:20).
   const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   const d0 = fc.value?.daily?.time?.indexOf(today) ?? -1;
   if (d0 > 0) for (const k of Object.keys(fc.value.daily)) if (Array.isArray(fc.value.daily[k])) fc.value.daily[k] = fc.value.daily[k].slice(d0);
-  renderNow(place, fc.value, en.value);
-  renderTimes(fc.value, en.value);
+  renderNow(place, fc.value);
   renderHourly(fc.value);
   renderDaily(fc.value);
   renderFarm(fc.value);
-  renderAir(aq.value);
-  renderHealth(fc.value, aq.value);
   renderSun(fc.value, place);
-  renderSea(mr.value);
-  renderRiver(fl.value, place);
   renderCyclones();
+  enP.then(en => { if (here()) { showEnsemble(place, en); renderTimes(fc.value, en); } });
+  aqP.then(aq => { if (here()) { renderAir(aq); renderHealth(fc.value, aq); } });
+  mrP.then(mr => { if (here()) renderSea(mr); });
+  flP.then(fl => { if (here()) renderRiver(fl, place); });
 }
 
 const fail = (id, what) => { $(id).innerHTML = `<p class="muted small">Couldn't load ${what} right now. Try again in a minute.</p>`; };
@@ -250,7 +255,15 @@ function issuedNote() {
     { t: part({ hour: "2-digit", minute: "2-digit", hour12: false }), d: part({ day: "numeric" }), m: part({ month: "long" }) })}</div>`;
 }
 
-function renderNow(place, f, ens) {
+// ECMWF's own chance, beside ours. Left out when its service doesn't answer.
+function showEnsemble(place, ens) {
+  const ours = ourForecast(place), mm = state.meta?.targets?.rain_mm ?? 1, E = ours ? ensChance(ens, ours.target, mm) : null;
+  const line = $("wx-ec"), more = $("wx-ens");
+  if (line) line.innerHTML = E ? tr("wx_ec", "ECMWF (Europe) says {b}", { b: pct(E.p) }) : "";
+  if (more) more.innerHTML = E ? `the ECMWF ensemble's chance of the same is <b>${pct(E.p)}</b> (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm).` : tr("wx_ens_none", "ECMWF's own chance isn't available right now.");
+}
+
+function renderNow(place, f) {
   if (!f) return fail("wx-now", "the forecast");
   // "Now" shows the model's most likely state (e.g. overcast); this adds the risk for the current hour, as phone
   // weather apps do: the professional forecast's chance of rain this hour, and storms when its signals say so.
@@ -266,7 +279,7 @@ function renderNow(place, f, ens) {
   // Look up the professional forecast for the same date as ours, never by position ("tomorrow").
   const di = ours ? f.daily.time.indexOf(ours.target) : -1;
   const proP = di >= 0 ? f.daily.precipitation_probability_max?.[di] : null, proMM = di >= 0 ? f.daily.precipitation_sum?.[di] : null;
-  const mm = state.meta?.targets?.rain_mm ?? 1, E = ours ? ensChance(ens, ours.target, mm) : null;
+  const mm = state.meta?.targets?.rain_mm ?? 1;
   const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   const tomISO = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: TZ });
   const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "";
@@ -286,7 +299,7 @@ function renderNow(place, f, ens) {
   const hi = di >= 0 ? f.daily.temperature_2m_max?.[di] : null, hiF = di >= 0 ? f.daily.apparent_temperature_max?.[di] : null;
   const boxes = !ours ? "" : `<div class="fp-two">
       <div class="fp-stat fp-rain"><div class="fp-h">🌧️ ${tr("fp_rain", "Chance of rain {day}", { day: dayWord })}</div><div class="fp-big">${chance(ours.p)}</div>
-        <div class="fp-s">${most ? tr("fp_most", "Most likely: <b>{x}</b>", { x: most }) : ""}</div><div class="fp-n">${tr("wx_ec", "ECMWF (Europe) says {b}", { b: E ? pct(E.p) : "–" })}${from ? `<br>${from}` : ""}</div></div>
+        <div class="fp-s">${most ? tr("fp_most", "Most likely: <b>{x}</b>", { x: most }) : ""}</div><div class="fp-n"><div id="wx-ec">&nbsp;</div>${from ? `<div>${from}</div>` : ""}</div></div>
       <div class="fp-stat fp-heat"><div class="fp-h">🌡️ ${tr("fp_heat", "Hottest {day}", { day: dayWord })}</div><div class="fp-big">${r0(hi)}°C</div>
         <div class="fp-s">${hiF == null ? "" : tr("fp_feels", "Feels like <b>about {n}°C</b>", { n: r0(hiF) })}</div>${hiF >= 27 ? `<div class="fp-n">${tr("fp_hotter", "It can feel hotter in the sun.")}</div>` : ""}</div>
     </div>`;
@@ -312,7 +325,7 @@ function renderNow(place, f, ens) {
     <p id="wx-airport" style="margin:8px 0 0"></p>
     <p id="wx-satnote" style="margin:8px 0 0;display:none">🛰️ <span>An estimate from space, not radar: light showers are often missed.</span></p>
     ${ours ? `<p style="margin:8px 0 0">🌧️ <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
-      <span>the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.</span></p>
+      <span id="wx-ens">…</span></p>
       <div class="muted" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
       ${issuedNote()}<span class="muted small">Ours is for ${ours.label}; see the How Reliable Are We? tab for how each is tested.</span>` : ""}
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p></details>`;
@@ -400,6 +413,7 @@ function renderTimes(f, e) {
         <div class="tod-p">${c.past ? "–" : c.p == null ? "–" : pct(c.p)}</div>
         <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
         ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⚡ Lightning ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
+    (members.length ? "" : `<p class="small" style="margin:8px 0 0">${tr("tod_backup", "ECMWF's runs aren't available right now, so these chances come from Open-Meteo's hourly forecast (any rain, even 0.1 mm) and run a little high.")}</p>`) +
     (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)">${tr("lightning", `<b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.`)}</p>` : "") +
     `<details class="small" style="margin-top:8px"><summary>${tr("wx_more", "About these numbers")}</summary><p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the average over those runs. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against.</p></details>`;
 }
