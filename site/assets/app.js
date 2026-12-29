@@ -1411,9 +1411,7 @@ renderers.about = () => {
   if (!meta) { $("fc-lede").textContent = "Site data has not been built yet."; return; }
   Object.assign(state, { meta, forecast, metrics, backtest: null, ledger, climate, solar, heavy, placesBacktest: placesBacktest || {} });
   if (meta.synthetic) $("banner").innerHTML = `<div class="banner"><b>Demo data.</b> This build uses synthetic weather to test the pipeline. Real numbers appear after the first training run on GitHub Actions.</div>`;
-  const fm = $("foot-more");
-  if (fm) fm.innerHTML = tr("foot_more2", `More data: forecast models ECMWF (IFS and AIFS, CC BY 4.0), NOAA GFS, DWD ICON and ECCC GEM, via Open-Meteo · Sea: Open-Meteo Marine · Airport reports: <a href="https://aviationweather.gov" rel="noopener">NOAA Aviation Weather Center</a> · Rain checks: NASA GPM IMERG, <a href="https://www.chc.ucsb.edu/data/chirps" rel="noopener">CHIRPS</a> (Climate Hazards Center), NOAA rain gauges (GHCN, GSOD) · Landslide records: Disaster Management Centre, NASA Global Landslide Catalog · District map: <a href="https://mapsvg.com/maps/sri-lanka" rel="noopener">MapSVG</a> (CC BY 4.0) · Cricket results: <a href="https://cricsheet.org" rel="noopener">Cricsheet</a> (ODC-BY) · Marine warnings: <a href="https://meteo.gov.lk/marine" rel="noopener">Department of Meteorology, Sri Lanka</a>`);
-  $("foot-model").textContent = meta.model.version ? `Model ${meta.model.version} · data updated ${new Date(meta.generated_at).toLocaleDateString((window.LOC || "en-GB"))}` : "";
+  $("foot-model").textContent = meta.model.version ? tr("foot_model", "Model {v} · data updated {d}", { v: meta.model.version, d: new Date(meta.generated_at).toLocaleDateString(window.LOC || "en-GB", { timeZone: "Asia/Colombo" }) }) : "";
   lazyBacktest(); setupMonsoon(); setupHeavy();
   if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
   $("map-mode").addEventListener("click", e => {
