@@ -257,12 +257,14 @@ function renderNow(place, f, ens) {
   const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   const tomISO = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: TZ });
   const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "";
+  const hot = feelsChecked(c.time) && c.apparent_temperature >= 27;
+  // On top: only what someone needs at a glance. How each number is made, and its limits, are one tap away.
   $("wx-now").innerHTML = `
     <div style="display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center">
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div><div class="muted small" id="wx-feels-vs">${feelsVs(c)} ${tr("feels_how", "\"Feels like\" is worked out from heat and humidity, not measured.")}</div><div id="wx-measured" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport" class="small" style="margin-top:4px"></div></div>
+        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div>${hot ? `<div class="small" id="wx-hotnote" style="margin-top:2px">${tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.")}</div>` : ""}<div id="wx-measured" class="small" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport-top" class="small" style="margin-top:4px"></div></div>
       <div class="grid kpis" style="flex:1;min-width:280px">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
@@ -270,14 +272,19 @@ function renderNow(place, f, ens) {
         <div class="kpi"><div class="label">UV index</div><div class="value" style="font-size:20px">${r1(c.uv_index)}</div><div class="note">${uvLevel(c.uv_index)[1]}</div></div>
       </div>
     </div>
-    ${feelsChecked(f.current.time) ? feelsNote(f.current.apparent_temperature) : ""}
     ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
       <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
-      <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
-      <span>the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.</span>
-      <div class="muted small" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
-      ${issuedNote()}<span class="muted small">Ours is for ${ours.label}; see the How Reliable Are We? tab for how each is tested.</span></div>` : ""}
-    <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p>`;
+      <span>${tr("rain_line", "our model <b>{a}</b>, ECMWF <b>{b}</b> <span class=\"muted small\">(chance of at least {mm} mm over the day)</span>", { a: chance(ours.p), b: E ? pct(E.p) : "–", mm })}</span></div>` : ""}
+    <details class="small" id="wx-more" style="margin-top:12px"><summary>${tr("wx_more", "About these numbers")}</summary>
+    <p style="margin:8px 0 0"><span id="wx-feels-vs">${feelsVs(c)} ${tr("feels_how", "\"Feels like\" is worked out from heat and humidity, not measured.")}</span></p>
+    ${hot ? feelsNote(c.apparent_temperature) : ""}
+    <p id="wx-airport" style="margin:8px 0 0"></p>
+    <p id="wx-satnote" style="margin:8px 0 0;display:none">🛰️ <span>An estimate from space, not radar: light showers are often missed.</span></p>
+    ${ours ? `<p style="margin:8px 0 0">🌧️ <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
+      <span>the ECMWF ensemble's chance of the same is <b>${E ? pct(E.p) : "–"}</b>${E ? ` (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm)` : ""}.</span></p>
+      <div class="muted" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
+      ${issuedNote()}<span class="muted small">Ours is for ${ours.label}; see the How Reliable Are We? tab for how each is tested.</span>` : ""}
+    <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p></details>`;
   // What the satellite sees right now near this place (EUMETSAT H SAF, as on the Live sky map).
   const sid = place.lat + "," + place.lon;
   $("wx-satrain").dataset.for = sid;
@@ -287,12 +294,14 @@ function renderNow(place, f, ens) {
     if (!el || el.dataset.for === "x" || !a || $("wx-satrain")?.dataset.for !== sid) return;
     const at = a.time.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
     // What was really measured there: air temperature and the heat index. Our own "feels like" runs too low.
-    const hot = $("wx-measured");
-    if (hot && a.feels != null) hot.innerHTML = tr("measured_heat", "🌡️ <b>Measured at {name}, {at}: {temp}°C, feels like {feels}°C</b> <span class=\"muted small\">({km} km away, in the shade)</span>",
+    const m = $("wx-measured");
+    if (m && a.feels != null) m.innerHTML = tr("measured_heat", "🌡️ <b>Measured at {name}, {at}: {temp}°C, feels like {feels}°C</b> <span class=\"muted small\">({km} km away, in the shade)</span>",
       { name: a.name, at, temp: r0(a.temp), feels: r0(a.feels), km: a.dist });
     el.innerHTML = `✈️ <span>${a.name}</span> (${a.dist} km), ${at}: ` +
       (a.words.length ? a.words.map(w => `<b><span>${w}</span></b>`).join(", ") : a.blank ? `<span>this report leaves out rain and storms</span>` : `<span>no rain or storm reported</span>`) +
       `. <span class="muted">A measured report from the airport.</span>`;
+    // Rain or a storm seen at the airport belongs on top; "nothing reported" does not.
+    if (a.words.length) $("wx-airport-top").innerHTML = `✈️ <span>${a.name}</span> (${a.dist} km), ${at}: ` + a.words.map(w => `<b><span>${w}</span></b>`).join(", ");
   });
   satRain(place.lat, place.lon).then(s => {
     const el = $("wx-satrain");
@@ -302,8 +311,8 @@ function renderNow(place, f, ens) {
     el.innerHTML = (s.near >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain near you</b>, up to about ${mmTxt(s.near)} mm/h within 10 km.</span>`
       : s.area >= 0.2 ? `<span>🛰️ Satellite (EUMETSAT, ${at}): <b>rain nearby</b> (within 25 km), not over this spot.</span>`
       : `<span>🛰️ Satellite (EUMETSAT, ${at}): no rain seen within 25 km.</span>`) +
-      ` <span class="muted">An estimate from space, not radar: light showers are often missed.</span>` +
       ` <a href="#live" id="wx-satmap"><span>See it on the map</span> →</a>`;
+    $("wx-satnote").style.display = "";
     // Hand the place to the Live sky tab: it zooms in and marks the 25 km the card checks.
     $("wx-satmap")?.addEventListener("click", () => {
       window.__lwFocus = { lat: place.lat, lon: place.lon, name: (place.name || "").split(" · ")[0] };

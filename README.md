@@ -61,6 +61,9 @@ The site is in English, Sinhala and Tamil. Each card says where its numbers come
 - The live inputs come from Open-Meteo's operational forecast API, because ERA5 is published ~5 days
   late. The training data is ERA5, so the two differ slightly; the ledger measures what that costs.
 - Heavy rain is rare (~1% of town-days), so skill there is modest.
+- "Feels like" is worked out (US heat index), not measured, and by day it is about 3 degrees too low against four lowland
+  airports (`experiments/feels_like_v2`). A live test of correcting it runs until 20 January 2027 (`experiments/feels_like_live`).
+- The air-quality number covers wide areas and cannot see smoke from one road, factory or fire (`experiments/school_air`).
 
 ## Repository layout
 
