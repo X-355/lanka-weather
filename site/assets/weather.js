@@ -154,14 +154,24 @@ function nearestDistrict(lat, lon) {
   return best;
 }
 
+// Every village's own square (0.1°, about 11 km; experiments/village_rain): tonight's file, used only when it is for the
+// same day as the main forecast. The square's name is worked out exactly as in lankaweather/village_rain.py.
+let villages = null, villagesReady = null;
+const squareOf = (lat, lon) => `${Math.floor(lat * 10 + 1e-9)}_${Math.floor(lon * 10 + 1e-9)}`;
+
 function ourForecast(place) {
   const f = state.forecast;
   if (!f) return null;
   const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
   const own = (place.id || "").startsWith("d:") && f.towns.find(t => t.town === place.district);   // a district's main town: its own saved forecast, as on the front page
   if (own) return { row: own, p: own.p_rain, ph: own.p_heavy, clim: own.p_clim, target: f.target_date, label: `${own.name} district` };
+  const sq = squareOf(place.lat, place.lon), v = villages?.target_date === f.target_date ? villages.squares[sq] : null;
+  if (v) { const row = { p_rain: v[0], p_10: v[1], p_25: v[2], p_heavy: v[3] };
+    return { row, square: true, p: row.p_rain, ph: row.p_heavy, target: f.target_date, label: `${place.name} (its own 11 km square)` }; }
   let best = null, bd = 8;
   for (const p of f.places || []) { const d = km(place, p); if (d < bd) { bd = d; best = p; } }
+  // a forecast town in the village's own square, even if it is a little over 8 km away
+  if (!best) for (const p of [...f.places || [], ...state.meta.towns.map(t => ({ ...t, ...f.towns.find(x => x.town === t.key) }))]) if (squareOf(p.lat, p.lon) === sq) { const d = km(place, p); if (p.p_rain != null && (!best || d < bd)) { bd = d; best = p; } }
   if (best) return { row: best, from: best.name === place.name ? null : best.name, km: Math.max(1, Math.round(bd)), p: best.p_rain, ph: best.p_heavy, target: f.target_date,
     label: best.name === place.name ? best.name : `${best.name}, the nearest forecast town (${bd < 1 ? "<1" : Math.round(bd)} km away)` };
   const d = f.towns.find(t => t.town === place.district);
@@ -183,6 +193,7 @@ function oneRecipe(f) {
 }
 
 async function load(place) {
+  await villagesReady;
   addNames([place.name, place.name?.split(" · ")[0], place.name?.split(",")[0]]);   // so sentences naming this place still match their translation
   current = place;
   const panels = ["wx-now", "wx-times", "wx-farm", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
@@ -270,7 +281,7 @@ function renderNow(place, f, ens) {
     const a = R.p_rain, b10 = Math.min(R.p_10, a), b50 = Math.min(R.p_heavy, R.p_25, b10);
     most = [[1 - a, tr("fp_dry", "dry")], [a - b10, "1–9.9 mm"], [b10 - b50, "10–49.9 mm"]].sort((x, y) => y[0] - x[0])[0][1];
   }
-  const from = !ours ? "" : ours.from ? tr("wx_from", "Our forecast for {name}, {km} km away", { name: ours.from, km: ours.km })
+  const from = !ours ? "" : ours.square ? tr("wx_square", "Our forecast for the 11 km around here · <a href=\"#about\">new, test running</a>") : ours.from ? tr("wx_from", "Our forecast for {name}, {km} km away", { name: ours.from, km: ours.km })
     : ours.district ? tr("wx_from_d", "Our forecast for {name} District's main town: we don't have one for this place yet", { name: ours.district }) : "";
   const hi = di >= 0 ? f.daily.temperature_2m_max?.[di] : null, hiF = di >= 0 ? f.daily.apparent_temperature_max?.[di] : null;
   const boxes = !ours ? "" : `<div class="fp-two">
@@ -658,6 +669,7 @@ export async function renderWeather(appState) {
   // weather straight away, and add every village and town for the search box when the list arrives.
   const json = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const fullList = json("data/gazetteer.json").then(async gaz => gaz ? placeList(gaz, null) : placeList(null, await json("data/places.json")));
+  villagesReady = Promise.race([json("data/villages.json").then(v => { villages = v; }), new Promise(r => setTimeout(r, 4000))]);   // a slow line never holds the page up
   json("data/cyclones.json").then(c => { cyclones = c; if (current) renderCyclones(); });
   places = placeList(null, []);
   populateSelect();
