@@ -159,13 +159,13 @@ function ourForecast(place) {
   if (!f) return null;
   const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
   const own = (place.id || "").startsWith("d:") && f.towns.find(t => t.town === place.district);   // a district's main town: its own saved forecast, as on the front page
-  if (own) return { p: own.p_rain, ph: own.p_heavy, clim: own.p_clim, target: f.target_date, label: `${own.name} district` };
+  if (own) return { row: own, p: own.p_rain, ph: own.p_heavy, clim: own.p_clim, target: f.target_date, label: `${own.name} district` };
   let best = null, bd = 8;
   for (const p of f.places || []) { const d = km(place, p); if (d < bd) { bd = d; best = p; } }
-  if (best) return { p: best.p_rain, ph: best.p_heavy, target: f.target_date,
+  if (best) return { row: best, from: best.name === place.name ? null : best.name, km: Math.max(1, Math.round(bd)), p: best.p_rain, ph: best.p_heavy, target: f.target_date,
     label: best.name === place.name ? best.name : `${best.name}, the nearest forecast town (${bd < 1 ? "<1" : Math.round(bd)} km away)` };
   const d = f.towns.find(t => t.town === place.district);
-  return d ? { p: d.p_rain, ph: d.p_heavy, clim: d.p_clim, target: f.target_date, label: `${d.name} district` } : null;
+  return d ? { row: d, district: d.name, p: d.p_rain, ph: d.p_heavy, clim: d.p_clim, target: f.target_date, label: `${d.name} district` } : null;
 }
 
 // "Feels like" is the US heat index everywhere on this tab, the same as for the airport reading and the heat labels,
@@ -261,23 +261,40 @@ function renderNow(place, f, ens) {
   const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "";
   const hot = feelsChecked(c.time) && c.apparent_temperature >= 27;
   const hotLine = tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.");
+  // The two things people come for: rain and heat on the forecast day. Rain is our own saved forecast (and says which
+  // place it was made for); the temperature is for this very spot.
+  const dayWord = rel ? tr("fp_" + rel, rel) : ours ? new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short", day: "numeric", month: "short" }) : "";
+  const A = state.forecast?.amounts, R = ours?.row;
+  let most = "";
+  if (R?.p_10 != null && R.p_25 != null && A?.["10"]?.show && A?.["25"]?.show) {
+    const a = R.p_rain, b10 = Math.min(R.p_10, a), b50 = Math.min(R.p_heavy, R.p_25, b10);
+    most = [[1 - a, tr("fp_dry", "dry")], [a - b10, "1–9.9 mm"], [b10 - b50, "10–49.9 mm"]].sort((x, y) => y[0] - x[0])[0][1];
+  }
+  const from = !ours ? "" : ours.from ? tr("wx_from", "Our forecast for {name}, {km} km away", { name: ours.from, km: ours.km })
+    : ours.district ? tr("wx_from_d", "Our forecast for {name} District's main town: we don't have one for this place yet", { name: ours.district }) : "";
+  const hi = di >= 0 ? f.daily.temperature_2m_max?.[di] : null, hiF = di >= 0 ? f.daily.apparent_temperature_max?.[di] : null;
+  const boxes = !ours ? "" : `<div class="fp-two">
+      <div class="fp-stat fp-rain"><div class="fp-h">🌧️ ${tr("fp_rain", "Chance of rain {day}", { day: dayWord })}</div><div class="fp-big">${chance(ours.p)}</div>
+        <div class="fp-s">${most ? tr("fp_most", "Most likely: <b>{x}</b>", { x: most }) : ""}</div><div class="fp-n">${tr("wx_ec", "ECMWF (Europe) says {b}", { b: E ? pct(E.p) : "–" })}${from ? `<br>${from}` : ""}</div></div>
+      <div class="fp-stat fp-heat"><div class="fp-h">🌡️ ${tr("fp_heat", "Hottest {day}", { day: dayWord })}</div><div class="fp-big">${r0(hi)}°C</div>
+        <div class="fp-s">${hiF == null ? "" : tr("fp_feels", "Feels like <b>about {n}°C</b>", { n: r0(hiF) })}</div>${hiF >= 27 ? `<div class="fp-n">${tr("fp_hotter", "It can feel hotter in the sun.")}</div>` : ""}</div>
+    </div>`;
   // On top: only what someone needs at a glance. How each number is made, and its limits, are one tap away.
   $("wx-now").innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center">
+    <div class="wx-top">
       <div><div class="muted small">${place.name} · now (${fmtTime(c.time)})</div>
         <div style="display:flex;align-items:center;gap:10px"><span style="font-size:46px" aria-hidden="true">${icon}</span>
           <span style="font-size:48px;font-weight:650;letter-spacing:-0.03em">${r0(c.temperature_2m)}°C</span></div>
-        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div><div class="small" id="wx-raincheck" style="margin-top:2px"></div><div class="small" id="wx-hotnote" style="margin-top:2px">${hot ? hotLine : ""}</div><div id="wx-measured" class="small" style="margin-top:4px"></div>${nowRisk(f)}<div id="wx-satrain" class="small" style="margin-top:4px"></div><div id="wx-airport-top" class="small" style="margin-top:4px"></div></div>
-      <div class="grid kpis" style="flex:1;min-width:280px">
+        <div>${word} · feels like <b>${tr("about_c", "about {n}°C", { n: r0(c.apparent_temperature) })}</b></div><div class="small" id="wx-hotnote" style="margin-top:2px">${hot ? hotLine : ""}</div>${nowRisk(f)}</div>
+      ${boxes}
+    </div>
+    <div class="wx-checks"><div class="small" id="wx-raincheck"></div><div id="wx-measured" class="small"></div><div id="wx-satrain" class="small"></div><div id="wx-airport-top" class="small"></div></div>
+    <div class="grid kpis wx-kpis">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
         <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
         <div class="kpi"><div class="label">Cloud cover</div><div class="value" style="font-size:20px">${r0(c.cloud_cover)}%</div></div>
         <div class="kpi"><div class="label">UV index</div><div class="value" style="font-size:20px">${r1(c.uv_index)}</div><div class="note">${uvLevel(c.uv_index)[1]}</div></div>
-      </div>
     </div>
-    ${ours ? `<div class="card" style="margin-top:14px;background:var(--surface-2);border:0">
-      <b>Rain ${rel ? rel + " " : "on "}(${new Date(ours.target + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })})</b>:
-      <span>${tr("rain_line", "our model <b>{a}</b>, ECMWF <b>{b}</b> <span class=\"muted small\">(chance of at least {mm} mm over the day)</span>", { a: chance(ours.p), b: E ? pct(E.p) : "–", mm })}</span></div>` : ""}
     <details class="small" id="wx-more" style="margin-top:12px"><summary>${tr("wx_more", "About these numbers")}</summary>
     <p style="margin:8px 0 0"><span id="wx-feels-vs">${feelsVs(c)} ${tr("feels_how", "\"Feels like\" is worked out from heat and humidity, not measured.")}</span></p>
     ${hot ? feelsNote(c.apparent_temperature) : ""}

@@ -1,7 +1,7 @@
 import { startTranslator, tr, LANG } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { METAR_URL, heatIndex } from "./satrain.js?v=dev";
+import { METAR_URL } from "./satrain.js?v=dev";
 
 const C = {
   model: "var(--series-1)", nwp: "var(--series-2)", markov: "var(--series-3)", hybrid: "var(--series-4)",
@@ -88,7 +88,7 @@ function swipeHints() {
 const settle = () => { fitSoon(); setTimeout(swipeHints, 150); };
 
 const renderers = {};
-let active = "forecast";
+let active = "weather";
 
 // ------------------------------------------------------------------ shell
 function setupTabs() {
@@ -115,7 +115,7 @@ function setupTabs() {
   document.querySelectorAll("#reliability details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) { renderScoreboards(); renderChecker(); settle(); } }));
   buttons.forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
   const h = location.hash.slice(1);
-  go(h === "heavy" || document.getElementById(h)?.matches("main section") ? h : "forecast");
+  go(h === "heavy" || document.getElementById(h)?.matches("main section") ? h : "weather");
   addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== active && (k === "heavy" || document.getElementById(k)?.matches("main section"))) go(k); });
   let t;
   addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => Promise.resolve(renderers[active]?.()).then(settle), 150); });
@@ -168,77 +168,6 @@ function townBundle(district) {
   return bundles[district];
 }
 
-// ------------------------------------------------------------------ the answer first: rain and heat for one place
-// Rain: our own saved forecast. Temperature: Open-Meteo, live; "feels like" is the same heat index as the Weather tab.
-const TOP = "lw-front-place";
-let topPlace = null;
-const heatCache = {};
-function setupTop() {
-  const sel = $("fp-place"), F = state.forecast;
-  if (!topPlace) {
-    let v = null;
-    try {
-      v = localStorage.getItem(TOP);
-      if (!v) {   // first visit here: the place last used on the Weather tab, if it has a forecast of its own
-        const m = (localStorage.getItem("lw-weather-place") || "").match(/^(.*?)(?: \([^)]*\))? — (.*) District/);
-        const d = m && state.meta.towns.find(t => t.name.toLowerCase() === m[2].toLowerCase());
-        if (d) v = (F.places || []).some(p => p.district === d.key && p.name === m[1] && p.name !== d.name) ? `t:${d.key}:${m[1]}` : d.key;
-      }
-    } catch { /* storage off: start with Colombo */ }
-    const ok = v && (v.startsWith("t:") ? (F.places || []).some(p => `t:${p.district}:${p.name}` === v) : state.meta.towns.some(t => t.key === v));
-    topPlace = ok ? v : "colombo";
-    selectedDistrict ??= parsePlace(topPlace).district;
-    sel.addEventListener("change", () => {
-      topPlace = sel.value;
-      try { localStorage.setItem(TOP, topPlace); } catch { /* not remembered */ }
-      selectedDistrict = parsePlace(topPlace).district;
-      renderTop(); renderMap(); renderDistrictPanel(); renderRank();
-    });
-  }
-  placeOptions(sel, topPlace);
-  renderTop();
-}
-function renderTop() {
-  const F = state.forecast, P = parsePlace(topPlace), town = state.meta.towns.find(t => t.key === P.district);
-  const r = P.town ? F.places.find(p => p.district === P.district && p.name === P.name) : F.towns.find(t => t.town === P.district);
-  const at = P.town ? r : town, day = relDay(F.target_date);
-  const when = day === "today" ? tr("fp_today", "today") : day === "tomorrow" ? tr("fp_tomorrow", "tomorrow") : wkd(F.target_date);
-  if (!r) { $("fc-top").hidden = true; return; }
-  $("fc-top").hidden = false;
-  const k = amountsOn() ? amountCats(r) : null;
-  const big = k && [["dry", tr("fp_dry", "dry")], ["light", "1–9.9 mm"], ["mid", "10–49.9 mm"]].sort((a, b) => k[b[0]] - k[a[0]])[0];
-  $("fp-rain").innerHTML = `<div class="fp-h">🌧️ ${tr("fp_rain", "Chance of rain {day}", { day: when })}</div><div class="fp-big">${chance(r.p_rain)}</div>
-    <div class="fp-s">${big ? tr("fp_most", "Most likely: <b>{x}</b>", { x: big[1] }) : ""}</div>`;
-  const box = $("fp-heat"), head = `<div class="fp-h">🌡️ ${tr("fp_heat", "Hottest {day}", { day: when })}</div>`;
-  const key = topPlace + F.target_date;
-  if (!heatCache[key]) box.innerHTML = head + `<div class="fp-big">…</div><div class="fp-s"></div>`;
-  $("fp-foot").innerHTML = `<a href="#weather" id="fp-more">${tr("fp_more", "Hour by hour, and the week →")}</a>`;
-  const want = topPlace;
-  topHeat(key, at, F.target_date).then(w => {
-    if (want !== topPlace) return;
-    if (!w) { box.innerHTML = head + `<div class="fp-big">–</div><div class="fp-s">${tr("fp_fail", "Couldn't load the temperature just now.")}</div>`; return; }
-    box.innerHTML = head + `<div class="fp-big">${Math.round(w.max)}°C</div><div class="fp-s">${tr("fp_feels", "Feels like <b>about {n}°C</b>", { n: Math.round(w.feels) })}</div>`;
-    $("fp-foot").innerHTML = `<span>${tr("fp_now", "Now: <b>{t}°C</b>, feels like about {f}°C.", { t: Math.round(w.now), f: Math.round(w.nowFeels) })}</span> ` +
-      (w.feels >= 27 ? `<span>${tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.")}</span> ` : "") + `<a href="#weather" id="fp-more">${tr("fp_more", "Hour by hour, and the week →")}</a>`;
-  });
-}
-function topHeat(key, at, date) {
-  const c = heatCache[key];
-  if (c && Date.now() - c.at < 10 * 60e3) return c.p;
-  const qs = new URLSearchParams({ latitude: at.lat, longitude: at.lon, timezone: "Asia/Colombo", forecast_days: 3,
-    current: "temperature_2m,dew_point_2m", hourly: "temperature_2m,dew_point_2m", daily: "temperature_2m_max" });
-  const p = fetch(`https://api.open-meteo.com/v1/forecast?${qs}`, { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
-    const h = j.hourly, ix = h.time.map((t, i) => i).filter(i => h.time[i].startsWith(date) && h.temperature_2m[i] != null && h.dew_point_2m[i] != null);
-    const d = j.daily.time.indexOf(date), n = j.current;
-    if (d < 0 || ix.length < 20 || j.daily.temperature_2m_max[d] == null || n?.temperature_2m == null || n.dew_point_2m == null) return null;
-    return { max: j.daily.temperature_2m_max[d], feels: Math.max(...ix.map(i => heatIndex(h.temperature_2m[i], h.dew_point_2m[i]))),
-      now: n.temperature_2m, nowFeels: heatIndex(n.temperature_2m, n.dew_point_2m) };
-  }).catch(() => null);
-  heatCache[key] = { at: Date.now(), p };
-  p.then(v => { if (!v) delete heatCache[key]; });
-  return p;
-}
-
 // ------------------------------------------------------------------ forecast checker
 let mapMode = "rain";
 // When rain is near-certain in every district the chance map is one flat blue. Then it opens on the chance of a wetter
@@ -252,7 +181,7 @@ function chooseMap() {
   mapMode = autoMap ? "b10" : "rain";
   syncMapButtons();
 }
-let selectedDistrict = null;
+let selectedDistrict = null, districtPicked = false;
 
 // The published forecast is the hybrid; its backtest exists for district points (fair period), so show it here.
 function hybridNote(k) {
@@ -343,6 +272,10 @@ function satHeadline() {
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
   let auto = false;
+  if (!selectedDistrict && f?.towns?.length) {   // start with the district last looked at on the Weather tab
+    try { const m = (localStorage.getItem("lw-weather-place") || "").match(/— (.*) District/);
+      selectedDistrict = m && state.meta.towns.find(t => t.name.toLowerCase() === m[1].toLowerCase())?.key || null; } catch { /* storage off */ }
+  }
   if (!selectedDistrict && f?.towns?.length) {
     // open on the district with the highest chance, so the panel is never an empty box
     selectedDistrict = [...f.towns].sort((a, b) => b.p_rain - a.p_rain)[0].town;
@@ -428,7 +361,7 @@ function renderMap() {
     }
   }
   districtMap($("fc-map"), { areas, labelNudge: NUDGE, selected: selectedDistrict,
-    onClick: key => { selectedDistrict = key; renderMap(); renderDistrictPanel(); renderRank(); $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
+    onClick: key => { selectedDistrict = key; districtPicked = true; renderMap(); renderDistrictPanel(); renderRank(); $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
   $("fc-mean").hidden = listMode() !== "rain";
   $("fc-mean").innerHTML = `<b>A high chance means rain is likely, not that it will be heavy.</b> Even one light shower (${state.meta.targets.rain_mm} mm) counts as rain.`;
   const dark = document.documentElement.dataset.theme === "dark";   // on a dark page the map gets lighter, not darker
@@ -475,9 +408,8 @@ function methodNote(towns) {
 function renderForecastCards() {
   const f = state.forecast;
   chooseMap();
-  if (f) setupTop();
+  renderDistrictPanel();   // picks the district the map then marks
   renderMap();
-  renderDistrictPanel();
   if (!f) {
     $("fc-lede").textContent = "No forecast has been issued yet. The daily job publishes one each evening.";
     return;
@@ -540,7 +472,7 @@ function renderRank() {
   };
   $("fc-rank").innerHTML = `<div class="rank-cols"><div>${col(rows.slice(0, half), false)}</div><div>${col(rows.slice(half), true)}</div></div>`;
   $("fc-rank").querySelectorAll(".rank-row[data-k]").forEach(b => b.addEventListener("click", () => {
-    selectedDistrict = b.dataset.k; renderMap(); renderDistrictPanel(); renderRank();
+    selectedDistrict = b.dataset.k; districtPicked = true; renderMap(); renderDistrictPanel(); renderRank();
     $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }));
   // A plain key above the chart (not below 25 rows): what the bar, the tick and "rain" mean.
@@ -909,10 +841,11 @@ function renderChecker() {
   });
 }
 
-renderers.forecast = () => { renderForecastCards(); renderLsAlert(); renderMetWarnAll(); };
+const showWarnings = tab => { const box = $("fc-metwarn"), slot = $("mw-" + tab); if (box.parentElement !== slot) slot.appendChild(box); renderMetWarnAll(); };
+renderers.forecast = () => { if (!districtPicked) selectedDistrict = null; renderForecastCards(); renderLsAlert(); showWarnings("forecast"); };
 renderers.reliability = () => { renderLedger(); renderIcRecord(); renderScoreboards(); renderChecker(); };
 
-// Every current warning from the Department of Meteorology (all kinds), at the top of the first tab. Built with
+// Every current warning from the Department of Meteorology (all kinds), at the top of the Weather and Rain Forecast tabs. Built with
 // textContent only: the warnings' text comes from outside. Marine ones point on to the sea card.
 // If the check fails it tries again by itself (after 20 s, 1 min, then every 3 min while the page is being looked at).
 let metWarnDone = false, metWarnTimer = 0, metWarnFails = 0;
@@ -1312,6 +1245,7 @@ renderers.heavy = () => {
 
 // ------------------------------------------------------------------ weather (loaded on first visit)
 renderers.weather = async () => {
+  showWarnings("weather");
   const { renderWeather } = await import("./weather.js?v=dev");
   renderWeather(state);
 };
