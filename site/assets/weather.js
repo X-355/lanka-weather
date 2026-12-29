@@ -194,12 +194,15 @@ function oneRecipe(f) {
   });
 }
 
-async function load(place) {
+// quiet: the same place again with fresh numbers (page left open). Nothing is blanked, and a part whose service fails
+// keeps what it shows: the card always says the time its numbers are for.
+async function load(place, quiet = false) {
   await villagesReady;
   addNames([place.name, place.name?.split(" · ")[0], place.name?.split(",")[0]]);   // so sentences naming this place still match their translation
   current = place;
   const panels = ["wx-now", "wx-times", "wx-farm", "wx-hourly", "wx-daily", "wx-air", "wx-health", "wx-sun", "wx-sea", "wx-river"];
-  panels.forEach(id => $(id).innerHTML = `<p class="muted small">Loading…</p>`);
+  if (!quiet) panels.forEach(id => $(id).innerHTML = `<p class="muted small">Loading…</p>`);
+  const open = quiet ? panels.filter(id => $(id).querySelector("details")?.open) : [];
   const common = { latitude: place.lat, longitude: place.lon, timezone: TZ };
   const here = () => current === place;   // false once the visitor has picked another place
   const ok = p => p.catch(() => undefined);
@@ -219,7 +222,7 @@ async function load(place) {
   const ens = () => q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 });
   const enP = ok(ens().catch(() => wait(1500).then(ens)));   // it sometimes fails: one more try
   const fc = { value: await fcP };
-  if (!here()) return;
+  if (!here() || (quiet && !fc.value)) return;
   oneRecipe(fc.value);
   // Start every box at today's Sri Lankan date: just after midnight the service has been seen to answer with a
   // list that still begins on yesterday, and the boxes call their first day "Today" (20 Dec 2026, 00:20).
@@ -232,10 +235,12 @@ async function load(place) {
   renderFarm(fc.value);
   renderSun(fc.value, place);
   renderCyclones();
-  enP.then(en => { if (here()) { showEnsemble(place, en); renderTimes(fc.value, en); } });
-  aqP.then(aq => { if (here()) { renderAir(aq); renderHealth(fc.value, aq); } });
-  mrP.then(mr => { if (here()) renderSea(mr); });
-  flP.then(fl => { if (here()) renderRiver(fl, place); });
+  const reopen = () => open.forEach(id => { const d = $(id).querySelector("details"); if (d) d.open = true; });
+  reopen();
+  enP.then(en => { if (here()) { showEnsemble(place, en); renderTimes(fc.value, en); reopen(); } });
+  aqP.then(aq => { if (here() && (aq || !quiet)) { renderAir(aq); renderHealth(fc.value, aq); } });
+  mrP.then(mr => { if (here() && (mr || !quiet)) renderSea(mr); });
+  flP.then(fl => { if (here() && (fl || !quiet)) renderRiver(fl, place); });
 }
 
 const fail = (id, what) => { $(id).innerHTML = `<p class="muted small">Couldn't load ${what} right now. Try again in a minute.</p>`; };
@@ -677,6 +682,14 @@ function locate() {
         { enableHighAccuracy: true, timeout: 20000, maximumAge: 600000 });
     } else { done(); locateMsg(LOCATE_HELP[err.code] || "Couldn't get your location."); }
   }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+}
+
+/** The page was left open: tonight's village file again, then fresh numbers for the place on screen. */
+export async function refreshWeather() {
+  if (!current) return;
+  const v = await fetch("data/villages.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (v) villages = v;
+  await load(current, true);
 }
 
 export async function renderWeather(appState) {

@@ -1252,6 +1252,25 @@ renderers.weather = async () => {
   renderWeather(state);
 };
 
+// A page left open (or a phone coming back to it) catches up by itself: at most every 15 minutes, only while it is
+// being looked at. New forecast, the Department of Meteorology's warnings, and the weather for the place on screen.
+let freshAt = Date.now(), freshBusy = false;
+async function catchUp() {
+  if (document.hidden || freshBusy || !state.meta || Date.now() - freshAt < 15 * 60e3) return;
+  freshBusy = true;
+  try {
+    const f = await fetch("data/forecast.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (f?.towns?.length && f.issued_at !== state.forecast?.issued_at) { state.forecast = f; renderForecastCards(); renderLsAlert(); }
+    metWarnDone = false; renderMetWarnAll();
+    const { refreshWeather } = await import("./weather.js?v=dev");
+    await refreshWeather();
+    if (f) freshAt = Date.now();   // offline: try again at the next look
+  } finally { freshBusy = false; }
+}
+document.addEventListener("visibilitychange", catchUp);
+addEventListener("pageshow", catchUp); addEventListener("online", catchUp);
+setInterval(catchUp, 60e3);
+
 // ------------------------------------------------------------------ rivers & reservoirs (loaded on first visit)
 renderers.rivers = async () => {
   const { renderRivers } = await import("./rivers.js?v=dev");
