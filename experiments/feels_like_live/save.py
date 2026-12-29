@@ -79,6 +79,6 @@ if __name__ == "__main__":
             if n == 1 or n % 4 == 0: push()
         t = now(); s = t + timedelta(minutes=330)
         nxt = t.replace(second=0, microsecond=0) + timedelta(minutes=(20 - t.minute) % 30 or 30)   # minutes 20 and 50
-        if nxt > end or s.hour >= 18: break
+        if nxt > end or s.hour >= 18 or s.hour < 6: break   # night starts have nothing to do
         time.sleep(max(1, (nxt - t).total_seconds()))
     push(); print("done,", n, "samples")

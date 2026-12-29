@@ -2,6 +2,11 @@ name: Experiment - daytime feels like, live saves
 # Rules: experiments/feels_like_live/RULES.md. Saves only, no scoring, no site changes. Stops by itself after 20 Jan 2027.
 on:
   workflow_dispatch:
+  # GitHub's timers did not start the afternoon jobs on 29 December (no saves from 15:50 to 18:00). "Deploy site" is started
+  # on time by a server every 3 hours (07:10, 10:10, 13:10, 16:10 Sri Lanka time ...), so each of its runs starts this too.
+  workflow_run:
+    workflows: ["Deploy site"]
+    types: [completed]
   schedule:                       # GitHub starts jobs late, so several starts; only one runs at a time and it keeps going
     - cron: "20 2 29-31 12 *"     # 07:50 Sri Lanka time
     - cron: "50 3 29-31 12 *"
