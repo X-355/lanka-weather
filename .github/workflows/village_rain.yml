@@ -1,0 +1,63 @@
+name: Village rain forecast
+# A forecast for every village square, made after tonight's forecast is saved (experiments/village_rain/RULES.md).
+# Separate from the nightly run: its own workflow and group, it writes only data/village_rain_record/ and
+# site/data/villages.json, and nothing waits for it. If it fails, the site shows what it showed before.
+on:
+  workflow_run:              # right after tonight's forecast
+    workflows: ["Daily forecast"]
+    types: [completed]
+  schedule:                  # and by the clock, in case that start is missed ("already saved" does nothing)
+    - cron: "35 13 * * *"    # 19:05 Sri Lanka time
+    - cron: "35 14 * * *"    # 20:05
+    - cron: "20 15 * * *"    # 20:50, last try (nothing is saved after 22:00)
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: "Dry run: compute and print, save nothing", default: "true" }
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: village-rain
+  cancel-in-progress: false
+jobs:
+  save:
+    if: vars.VILLAGE_RAIN_ENABLED == 'true' || github.event_name == 'workflow_dispatch'   # the off switch
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      saved: ${{ steps.commit.outputs.saved }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }  # tonight's forecast was pushed a moment ago
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Make tonight's village forecast
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.dry_run }}" != "false" ]; then
+            python -m lankaweather.village_rain --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            python -m lankaweather.village_rain | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Commit (only its own two places)
+        id: commit
+        run: |
+          git config user.name "lanka-weather-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -d data/village_rain_record ] && git add data/village_rain_record site/data/villages.json
+          git diff --cached --quiet && exit 0
+          git commit -m "village rain: evening save $(TZ=Asia/Colombo date +'%F %H:%M') SLT"
+          git checkout -- . && git clean -fdq
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && { echo "saved=true" >> "$GITHUB_OUTPUT"; exit 0; }; sleep 20; done
+          echo "::error::push failed: tonight's village forecast is not in the repo"; exit 1
+  pages:
+    needs: save
+    if: needs.save.outputs.saved == 'true'
+    uses: ./.github/workflows/pages.yml
+    secrets: inherit
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
