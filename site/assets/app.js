@@ -1263,8 +1263,8 @@ async function catchUp() {
     if (f?.towns?.length && f.issued_at !== state.forecast?.issued_at) { state.forecast = f; renderForecastCards(); renderLsAlert(); }
     metWarnDone = false; renderMetWarnAll();
     const { refreshWeather } = await import("./weather.js?v=dev");
-    await refreshWeather();
-    if (f) freshAt = Date.now();   // offline: try again at the next look
+    const ok = await refreshWeather();
+    if (f && ok) freshAt = Date.now();   // offline or a bad signal: try again in a minute
   } finally { freshBusy = false; }
 }
 document.addEventListener("visibilitychange", catchUp);

@@ -222,7 +222,7 @@ async function load(place, quiet = false) {
   const ens = () => q(ENS, { ...common, models: "ecmwf_ifs025", hourly: "precipitation", forecast_days: 3 });
   const enP = ok(ens().catch(() => wait(1500).then(ens)));   // it sometimes fails: one more try
   const fc = { value: await fcP };
-  if (!here() || (quiet && !fc.value)) return;
+  if (!here() || (quiet && !fc.value)) return false;
   oneRecipe(fc.value);
   // Start every box at today's Sri Lankan date: just after midnight the service has been seen to answer with a
   // list that still begins on yesterday, and the boxes call their first day "Today" (20 Dec 2026, 00:20).
@@ -241,6 +241,7 @@ async function load(place, quiet = false) {
   aqP.then(aq => { if (here() && (aq || !quiet)) { renderAir(aq); renderHealth(fc.value, aq); } });
   mrP.then(mr => { if (here() && (mr || !quiet)) renderSea(mr); });
   flP.then(fl => { if (here() && (fl || !quiet)) renderRiver(fl, place); });
+  return !!fc.value;
 }
 
 const fail = (id, what) => { $(id).innerHTML = `<p class="muted small">Couldn't load ${what} right now. Try again in a minute.</p>`; };
@@ -686,10 +687,10 @@ function locate() {
 
 /** The page was left open: tonight's village file again, then fresh numbers for the place on screen. */
 export async function refreshWeather() {
-  if (!current) return;
+  if (!current) return true;
   const v = await fetch("data/villages.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   if (v) villages = v;
-  await load(current, true);
+  return load(current, true);   // true when the weather came
 }
 
 export async function renderWeather(appState) {
