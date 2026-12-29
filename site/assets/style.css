@@ -569,3 +569,4 @@ footer .wrap.foot { display: grid; gap: 9px; }
   html[lang="ta"] nav.tabs .tabs-more { grid-column: span 9; }
   html[lang="ta"] nav.tabs.open .extra { grid-column: span 20; margin: 0 1px; }
 }
+@media (max-width: 345px) { nav.tabs button { font-size: 10px; } }   /* the smallest phones: "Reservoirs" stays in one piece */
