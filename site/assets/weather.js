@@ -28,8 +28,8 @@ const WMO = {
   81: ["Showers", "🌧️"], 82: ["Violent showers", "⛈️"], 95: ["Thunderstorm", "⛈️"], 96: ["Thunderstorm, hail", "⛈️"], 99: ["Thunderstorm, hail", "⛈️"],
 };
 const wmo = c => WMO[c] || ["–", ""];
-// After sunset the same words, without a sun in the picture.
-const NIGHT = { "☀️": "🌙", "🌤️": "🌙", "⛅": "☁️", "🌦️": "🌧️" };
+// After sunset the same words, without a sun in the picture: a clear night shows tonight's real moon (stars at new moon).
+const night = icon => icon === "☀️" || icon === "🌤️" ? (moon().icon === "🌑" ? "✨" : moon().icon) : { "⛅": "☁️", "🌦️": "🌧️" }[icon] ?? icon;
 const compass = d => d == null ? "" : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(d / 45) % 8];
 
 // Status scales (colour always comes with a label).
@@ -279,7 +279,7 @@ function renderNow(place, f) {
     const storm = code >= 95 || (cape >= 1000 && pp >= 30);
     return `<div class="small" style="margin-top:4px"><span>Chance of rain this hour: <b>${pp}%</b></span>${storm ? ` <span>· ⚡ thunderstorms possible</span>` : ""}</div>`;
   };
-  const c = f.current, [word, sunny] = wmo(c.weather_code), icon = c.is_day === 0 ? NIGHT[sunny] ?? sunny : sunny, ours = ourForecast(place);
+  const c = f.current, [word, sunny] = wmo(c.weather_code), icon = c.is_day === 0 ? night(sunny) : sunny, ours = ourForecast(place);
   // Look up the professional forecast for the same date as ours, never by position ("tomorrow").
   const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   const di = f.daily.time.indexOf(ours ? ours.target : todayISO);
