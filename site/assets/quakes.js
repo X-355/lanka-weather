@@ -125,7 +125,7 @@ function render() {
     ${qs.map(q => `<tr class="${needsCheck([q]).length ? "hl" : ""}"><td><span>${fmtT(q.time)}</span><div class="muted small">${ago(q.time)}</div></td>
       <td class="num"><b>${q.mag.toFixed(1)}</b></td><td class="num">${Math.round(q.depth)} km</td>
       <td><a href="${q.url}" rel="noopener">${q.place}</a></td><td class="num">${Math.round(q.dist).toLocaleString()} km</td>
-      <td class="small">${[q.zone ? "Tsunami source zone" : "", q.tsunami ? "USGS: tsunami potential flagged" : "", q.status === "automatic" ? "automatic solution (may be revised)" : ""].filter(Boolean).join(" · ") || "–"}</td></tr>`).join("")}
+      <td class="small">${[q.zone ? "Tsunami source zone" : "", q.tsunami ? "USGS: tsunami potential flagged" : "", q.status === "automatic" ? "automatic, may be revised" : ""].filter(Boolean).map(x => `<span>${x}</span>`).join(" · ") || "–"}</td></tr>`).join("")}
     </tbody></table></div>` : `<p class="muted">No earthquakes of magnitude 4.5 or more in the region this week.</p>`;
   drawMap();
 }

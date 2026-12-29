@@ -415,7 +415,9 @@ function renderForecastCards() {
     return;
   }
   const rel = relDay(f.target_date);
-  $("fc-h1").textContent = `Will it rain ${rel ?? "on " + wkd(f.target_date)}?`;
+  const stale = f.target_date < slISO(0);   // an evening was missed: say so, never "Will it rain yesterday?"
+  $("fc-h1").textContent = stale ? tr("fc_stale", "Today's forecast hasn't arrived") : `Will it rain ${rel ?? "on " + wkd(f.target_date)}?`;
+  if (stale) { $("fc-lede").innerHTML = tr("fc_stale2", "Our last evening run failed, so this is the forecast for a day that is already over. The next one comes this evening, around 6 pm. For today, see the Weather tab.") + ` (<b>${fmtDate(f.target_date)}</b>)`; $("fc-how-text").innerHTML = methodNote(f.towns) + runNote(f); renderRank(); return; }
   $("fc-lede").innerHTML = `<span>Chance of at least ${state.meta.targets.rain_mm} mm of rain on <b>${fmtDate(f.target_date)}</b>, ${f.season}. Issued ${new Date(f.issued_at).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" })} Sri Lanka time.</span>` +
     (f.towns.every(t => !t.method || t.method === "hybrid") ? "" : methodNote(f.towns));   // anything unusual stays in sight
   $("fc-how-text").innerHTML = methodNote(f.towns) + runNote(f);
@@ -1352,6 +1354,7 @@ renderers.about = () => {
   <h2 style="margin-top:0">In short</h2>
   <ul class="about-list">
     <li>Every evening around 6 pm, the site gives each of Sri Lanka's ${m.towns.length} districts${nPlaces ? ` and ${nPlaces} towns` : ""} a chance of rain tomorrow, and how much.</li>
+    <li>${tr("about_villages", "Since 29 December 2026 every other village on our list gets a rain forecast too, made for the square of about 11 km around it. This part is new and still being tested.")}</li>
     <li>It's our own machine-learning model, trained on weather since 1980, then corrected with five professional weather models, the way forecast offices do.</li>
     <li>It was tested fairly: a copy of the model was graded on years it had never seen, while the forecast you see is retrained every month on all the years. Every night's forecast is saved before the day starts and scored against the rain that actually fell. Nothing is changed afterwards.</li>
     <li><b>It's experimental, not an official forecast.</b> For warnings, follow the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>, the Disaster Management Centre (hotline 117) and, for landslides, NBRO.</li>

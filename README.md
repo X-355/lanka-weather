@@ -19,23 +19,25 @@ a static HF Space).
 
 ## What's on the site
 
-1. **Rain Forecast**: a district map of tomorrow's rain chance, how much rain, and 166 towns (`config/places.csv`), with the
-   Department of Meteorology's current warnings at the top.
-2. **Weather**: for any district capital, town or your own location: current conditions, rain by time of day, 48-hour and
-   7-day forecasts, a farming week, air quality (Copernicus CAMS), heat/UV/outdoor/mosquito guides, sun, moon and next Poya,
-   sea state, river levels (Copernicus GloFAS) and a cyclone check (GDACS).
+1. **Weather** (opens first): for any town or village (18,592 on the list) or your own location: the Department of
+   Meteorology's current warnings, conditions now, tomorrow's rain chance and highest temperature, rain by time of day,
+   48-hour and 7-day forecasts, a farming week, air quality (Copernicus CAMS), heat/UV/outdoor/mosquito guides, sun, moon
+   and next Poya, sea state, river levels (Copernicus GloFAS) and a cyclone check (GDACS). Our own rain forecast is made for
+   the 25 districts, 166 towns (`config/places.csv`) and, since 29 December 2026, 466 squares of about 11 km that hold every
+   other village on the list (`experiments/village_rain`, test running).
+2. **Rain Forecast**: a district map of tomorrow's rain chance, how much rain, and the towns in each district. The
+   heavy-rain risk (research only, not a warning) is a part of this tab.
 3. **Live Sky**: animated Meteosat clouds and satellite rain estimates, a 3-hour nowcast, then a forecast model to 12 hours.
 4. **Rivers & Reservoirs**: a 10-day modelled outlook for the main rivers, and rain upstream of the reservoirs.
 5. **Around the Island**: where the weather is good this week, and the sea for fishermen around the coast.
 6. **Earthquakes & Tsunami**: recent earthquakes (USGS) and what to do about tsunamis. It issues no warnings.
 7. **Monsoon & Rainfall**: monthly rainfall against the 1991–2020 normal, season totals by year, and the last 90 days.
 8. **Landslide Watch**: five professional forecasts against the rain amounts at which NBRO warns, and how wet the ground is.
-9. **Heavy-Rain Risk** (research only): chance of 50 mm or more against the calendar odds. Not a warning service.
-10. **Cricket Weather**: chance of rain during play and dew at the international grounds, or at a school or club you add.
-11. **How Reliable Are We?**: the live track record, the backtest on unseen years, comparisons with ECMWF, GFS, ICON, AIFS
+9. **Cricket Weather**: chance of rain during play and dew at the international grounds, or at a school or club you add.
+10. **How Reliable Are We?**: the live track record, the backtest on unseen years, comparisons with ECMWF, GFS, ICON, AIFS
     and GEM, checks against satellites and rain gauges, and a tool to look up any test day.
 
-The site is in English, Sinhala and Tamil. Each card says where its numbers come from and whether it has been tested.
+The site is in English, Sinhala and Tamil. On a phone four tabs show and the rest are under "More". Each card says where its numbers come from and whether it has been tested.
 
 ## How the testing stays honest
 

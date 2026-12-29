@@ -161,19 +161,19 @@ const squareOf = (lat, lon) => `${Math.floor(lat * 10 + 1e-9)}_${Math.floor(lon 
 
 function ourForecast(place) {
   const f = state.forecast;
-  if (!f) return null;
+  if (!f || f.target_date < new Date().toLocaleDateString("en-CA", { timeZone: TZ })) return null;   // an evening was missed: never show a day that is over
   const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
   const own = (place.id || "").startsWith("d:") && f.towns.find(t => t.town === place.district);   // a district's main town: its own saved forecast, as on the front page
-  if (own) return { row: own, p: own.p_rain, ph: own.p_heavy, clim: own.p_clim, target: f.target_date, label: `${own.name} district` };
+  if (own) return { row: own, p: own.p_rain, ph: own.p_heavy, clim: own.p_clim, target: f.target_date, label: own.name };
   const sq = squareOf(place.lat, place.lon), v = villages?.target_date === f.target_date ? villages.squares[sq] : null;
   if (v) { const row = { p_rain: v[0], p_10: v[1], p_25: v[2], p_heavy: v[3] };
-    return { row, square: true, p: row.p_rain, ph: row.p_heavy, target: f.target_date, label: `${place.name} (its own 11 km square)` }; }
+    return { row, square: true, p: row.p_rain, ph: row.p_heavy, target: f.target_date, label: `${place.name} (11 km)` }; }
   let best = null, bd = 8;
   for (const p of f.places || []) { const d = km(place, p); if (d < bd) { bd = d; best = p; } }
   // a forecast town in the village's own square, even if it is a little over 8 km away
   if (!best) for (const p of [...f.places || [], ...state.meta.towns.map(t => ({ ...t, ...f.towns.find(x => x.town === t.key) }))]) if (squareOf(p.lat, p.lon) === sq) { const d = km(place, p); if (p.p_rain != null && (!best || d < bd)) { bd = d; best = p; } }
   if (best) return { row: best, from: best.name === place.name ? null : best.name, km: Math.max(1, Math.round(bd)), p: best.p_rain, ph: best.p_heavy, target: f.target_date,
-    label: best.name === place.name ? best.name : `${best.name}, the nearest forecast town (${bd < 1 ? "<1" : Math.round(bd)} km away)` };
+    label: best.name === place.name ? best.name : `${best.name} (${bd < 1 ? "<1" : Math.round(bd)} km)` };
   const d = f.towns.find(t => t.town === place.district);
   return d ? { row: d, district: d.name, p: d.p_rain, ph: d.p_heavy, clim: d.p_clim, target: f.target_date, label: `${d.name} district` } : null;
 }
@@ -257,7 +257,9 @@ function issuedNote() {
 
 // ECMWF's own chance, beside ours. Left out when its service doesn't answer.
 function showEnsemble(place, ens) {
-  const ours = ourForecast(place), mm = state.meta?.targets?.rain_mm ?? 1, E = ours ? ensChance(ens, ours.target, mm) : null;
+  const ours = ourForecast(place), mm = state.meta?.targets?.rain_mm ?? 1;
+  const E = ensChance(ens, ours?.target ?? new Date().toLocaleDateString("en-CA", { timeZone: TZ }), mm);
+  if (!ours && $("wx-ecbig")) $("wx-ecbig").textContent = E ? pct(E.p) : "–";
   const line = $("wx-ec"), more = $("wx-ens");
   if (line) line.innerHTML = E ? tr("wx_ec", "ECMWF (Europe) says {b}", { b: pct(E.p) }) : "";
   if (more) more.innerHTML = E ? `the ECMWF ensemble's chance of the same is <b>${pct(E.p)}</b> (${Math.round(E.p * E.n)} of ${E.n} runs reach ${mm} mm).` : tr("wx_ens_none", "ECMWF's own chance isn't available right now.");
@@ -277,12 +279,12 @@ function renderNow(place, f) {
   };
   const c = f.current, [word, icon] = wmo(c.weather_code), ours = ourForecast(place);
   // Look up the professional forecast for the same date as ours, never by position ("tomorrow").
-  const di = ours ? f.daily.time.indexOf(ours.target) : -1;
+  const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+  const di = f.daily.time.indexOf(ours ? ours.target : todayISO);
   const proP = di >= 0 ? f.daily.precipitation_probability_max?.[di] : null, proMM = di >= 0 ? f.daily.precipitation_sum?.[di] : null;
   const mm = state.meta?.targets?.rain_mm ?? 1;
-  const todayISO = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   const tomISO = new Date(Date.now() + 864e5).toLocaleDateString("en-CA", { timeZone: TZ });
-  const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "";
+  const rel = ours ? (ours.target === todayISO ? "today" : ours.target === tomISO ? "tomorrow" : "") : "today";
   const hot = feelsChecked(c.time) && c.apparent_temperature >= 27;
   const hotLine = tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.");
   // The two things people come for: rain and heat on the forecast day. Rain is our own saved forecast (and says which
@@ -297,9 +299,9 @@ function renderNow(place, f) {
   const from = !ours ? "" : ours.square ? tr("wx_square", "Our forecast for the 11 km around here · <a href=\"#about\">new, test running</a>") : ours.from ? tr("wx_from", "Our forecast for {name}, {km} km away", { name: ours.from, km: ours.km })
     : ours.district ? tr("wx_from_d", "Our forecast for {name} District's main town: we don't have one for this place yet", { name: ours.district }) : "";
   const hi = di >= 0 ? f.daily.temperature_2m_max?.[di] : null, hiF = di >= 0 ? f.daily.apparent_temperature_max?.[di] : null;
-  const boxes = !ours ? "" : `<div class="fp-two">
-      <div class="fp-stat fp-rain"><div class="fp-h">🌧️ ${tr("fp_rain", "Chance of rain {day}", { day: dayWord })}</div><div class="fp-big">${chance(ours.p)}</div>
-        <div class="fp-s">${most ? tr("fp_most", "Most likely: <b>{x}</b>", { x: most }) : ""}</div><div class="fp-n"><div id="wx-ec">&nbsp;</div>${from ? `<div>${from}</div>` : ""}</div></div>
+  const boxes = `<div class="fp-two">
+      <div class="fp-stat fp-rain"><div class="fp-h">🌧️ ${tr("fp_rain", "Chance of rain {day}", { day: dayWord })}</div><div class="fp-big"${ours ? "" : ' id="wx-ecbig"'}>${ours ? chance(ours.p) : "…"}</div>
+        <div class="fp-s">${most ? tr("fp_most", "Most likely: <b>{x}</b>", { x: most }) : ""}</div><div class="fp-n">${ours ? `<div id="wx-ec">&nbsp;</div>` : `<div>${tr("wx_stale", "This is ECMWF's number (Europe). Our own forecast for today didn't arrive; the next one comes this evening.")}</div>`}${from ? `<div>${from}</div>` : ""}</div></div>
       <div class="fp-stat fp-heat"><div class="fp-h">🌡️ ${tr("fp_heat", "Hottest {day}", { day: dayWord })}</div><div class="fp-big">${r0(hi)}°C</div>
         <div class="fp-s">${hiF == null ? "" : tr("fp_feels", "Feels like <b>about {n}°C</b>", { n: r0(hiF) })}</div>${hiF >= 27 ? `<div class="fp-n">${tr("fp_hotter", "It can feel hotter in the sun.")}</div>` : ""}</div>
     </div>`;
@@ -327,7 +329,7 @@ function renderNow(place, f) {
     ${ours ? `<p style="margin:8px 0 0">🌧️ <span>our model's chance of at least ${mm} mm over the day is <b>${chance(ours.p)}</b>${ours.clim != null ? ` (normal for the date ${pct(ours.clim)})` : ""}</span>;
       <span id="wx-ens">…</span></p>
       <div class="muted" style="margin-top:4px">The 7-day table's “chance of rain” (${proP == null ? "–" : proP + "%"} for this day, with ${proMM == null ? "–" : r1(proMM) + " mm"} expected) measures something else: the highest chance of any rain, even 0.1 mm, in any single hour, so it runs higher and isn't comparable.</div>
-      ${issuedNote()}<span class="muted small">Ours is for ${ours.label}; see the How Reliable Are We? tab for how each is tested.</span>` : ""}
+      ${issuedNote()}<span class="muted small">${tr("ours_for", "Ours is for {x}. The How Reliable Are We? tab shows how it is tested.", { x: ours.label })}</span>` : ""}
     <p class="muted small" style="margin:8px 0 0">Conditions and forecast: <a href="https://open-meteo.com">Open-Meteo</a> (ECMWF and other national weather models). The model uses its own grid, so "now" means the model's latest estimate, not a station reading.</p></details>`;
   // What the satellite sees right now near this place (EUMETSAT H SAF, as on the Live sky map).
   const sid = place.lat + "," + place.lon;
