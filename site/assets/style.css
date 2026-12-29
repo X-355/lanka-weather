@@ -529,6 +529,11 @@ details.fold .card { border: 0; padding: 6px 0; }
   /* name and switches on one line, so the page starts higher */
   header.top .wrap { flex-wrap: wrap; padding: 8px 16px 6px; gap: 6px 8px; }
   header.top .brand { flex: 1 1 auto; font-size: 15px; }
+  /* the name gives way, never the switches: it may wrap to two lines (the Tamil name is wider), so the language
+     and theme switches stay on the right of the same row in every language */
+  header.top .brand { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.2; }
+  html[lang="ta"] header.top .brand { font-size: 13.5px; }
+  html[lang="si"] header.top .brand { font-size: 14px; }
   header.top .top-right { gap: 6px; }
   header.top .lang-switch { flex-wrap: nowrap; }
   header.top .lang-switch button { padding: 0 7px; font-size: 12.5px; height: 30px; }
