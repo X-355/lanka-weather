@@ -93,7 +93,7 @@ nav.tabs button:hover { color: var(--text-primary); }
 .theme-switch:focus-visible .track { outline: 2px solid var(--series-1); outline-offset: 2px; }
 
 .banner { margin: 16px 0 0; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--warning); background: color-mix(in srgb, var(--warning) 12%, var(--surface-1)); font-size: 14px; }
-main section { scroll-margin-top: 80px; display: none; padding: 28px 0 48px; }
+main section { scroll-margin-top: 240px; display: none; padding: 28px 0 48px; }
 main section.active { display: block; }
 h1 { font-size: 26px; letter-spacing: -0.02em; margin: 0 0 4px; font-weight: 650; }
 h2 { font-size: 18px; margin: 36px 0 4px; font-weight: 620; letter-spacing: -0.01em; }
