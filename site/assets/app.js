@@ -91,6 +91,7 @@ const renderers = {};
 let active = "weather";
 
 // ------------------------------------------------------------------ shell
+const hashOf = tab => tab === "forecast" ? "rain" : tab, tabOf = hash => hash === "rain" ? "forecast" : hash || "weather";
 function setupTabs() {
   const buttons = document.querySelectorAll("nav.tabs button[data-tab]"), nav = document.querySelector("nav.tabs"), more = $("tabs-more");
   // Phones show four tabs and "More"; wider screens show them all (style.css).
@@ -105,7 +106,7 @@ function setupTabs() {
     buttons.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
     document.querySelector(`nav.tabs button[data-tab="${tab}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
     document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === tab));
-    if (!heavy && location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
+    if (!heavy) history.replaceState(null, "", tab === "weather" ? location.pathname + location.search : "#" + hashOf(tab));
     Promise.resolve(renderers[tab]?.()).then(settle).catch(e => console.error(e));
     scrollTo(0, 0);
     if (heavy) { $("hv-box").open = true; setTimeout(() => $("hv-box").scrollIntoView({ block: "start" }), 300); }
@@ -115,8 +116,10 @@ function setupTabs() {
   document.querySelectorAll("#reliability details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) { renderScoreboards(); renderChecker(); settle(); } }));
   buttons.forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
   const h = location.hash.slice(1);
-  go(h === "heavy" || document.getElementById(h)?.matches("main section") ? h : "weather");
-  addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== active && (k === "heavy" || document.getElementById(k)?.matches("main section"))) go(k); });
+  // Until 29 Dec 2026 the site opened on the rain forecast and wrote #forecast into the address, so old tabs, bookmarks
+  // and shared links carry it although they only meant "the site": they open the first page. Its own link is now #rain.
+  go(h === "rain" ? "forecast" : h === "forecast" ? "weather" : h === "heavy" || document.getElementById(h)?.matches("main section") ? h : "weather");
+  addEventListener("hashchange", () => { const k = tabOf(location.hash.slice(1)); if (k !== active && (k === "heavy" || document.getElementById(k)?.matches("main section"))) go(k); });
   let t;
   addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => Promise.resolve(renderers[active]?.()).then(settle), 150); });
   const isDark = () => document.documentElement.dataset.theme
