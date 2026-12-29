@@ -158,6 +158,8 @@ function ourForecast(place) {
   const f = state.forecast;
   if (!f) return null;
   const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
+  const own = (place.id || "").startsWith("d:") && f.towns.find(t => t.town === place.district);   // a district's main town: its own saved forecast, as on the front page
+  if (own) return { p: own.p_rain, ph: own.p_heavy, clim: own.p_clim, target: f.target_date, label: `${own.name} district` };
   let best = null, bd = 8;
   for (const p of f.places || []) { const d = km(place, p); if (d < bd) { bd = d; best = p; } }
   if (best) return { p: best.p_rain, ph: best.p_heavy, target: f.target_date,
@@ -371,7 +373,7 @@ function renderTimes(f, e) {
         <div class="tod-mm muted small">${c.past ? "past" : `${r1(c.mm)} mm`}</div>
         ${c.thunder && !c.past ? `<div class="tod-th ${c.thunder}">⚡ Lightning ${c.thunder}</div>` : ""}</div>`).join("")}</div>`).join("") +
     (anyThunder ? `<p class="notice" style="margin:10px 0 0;border-left-color:var(--serious)">${tr("lightning", `<b>Lightning safety:</b> when you hear thunder, get inside a building or a closed car. Stay off open paddy fields, beaches and water, away from lone trees and metal fences, and wait 30 minutes after the last thunder. Sri Lanka has one of the world's highest lightning death rates; most victims are outdoors working or walking.`)}</p>` : "") +
-    `<p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the average over those runs. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against.</p>`;
+    `<details class="small" style="margin-top:8px"><summary>${tr("wx_more", "About these numbers")}</summary><p class="muted small" style="margin:8px 0 0">Chance of at least 1 mm in each block: the share of the 51 ECMWF ensemble runs that give it. Amount: the average over those runs. Lightning: the forecast's thunderstorm signal (thunderstorm weather code, or high storm energy with rain likely); this is model guidance, not tested here, because there's no free lightning record over Sri Lanka to check it against.</p></details>`;
 }
 
 function renderHourly(f) {

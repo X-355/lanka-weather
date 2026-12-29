@@ -5,6 +5,7 @@
 // This is NOT an official warning service: official river levels are on rivernet.lk (Irrigation Department),
 // and spill-gate openings are announced by the Irrigation Department and the Mahaweli Authority.
 import { bars } from "./charts.js?v=dev";
+import { tr } from "./i18n.js?v=dev";
 import { snapshot } from "./snapshot.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
 import { placeLabelsOnTop, loadMapLibre, makeMap, whenLoaded, tooltip, resolveColour } from "./mapbase.js?v=dev";
@@ -208,7 +209,18 @@ async function drawMap() {
   }
 }
 
-function select(s) {
+// One plain line first: is anything high? Our reading of the model outlook, never a flood warning.
+function headline() {
+  const el = $("rv-head"); if (!el || !rivers.length) return;
+  const names = l => [...new Set(l.map(s => s.river))].join(", ");
+  const high = rivers.filter(s => ["critical", "serious"].includes(s.status[0])), up = rivers.filter(s => s.status[0] === "warning");
+  el.hidden = false;
+  el.innerHTML = (high.length ? tr("rv_high", "<b>Much higher than usual in the next 10 days:</b> {x}.", { x: names(high) })
+      : tr("rv_none", "<b>No river here is forecast to run much higher than usual</b> in the next 10 days."))
+    + (up.length ? ` <span class="small">${tr("rv_up", "A little higher than usual: {x}.", { x: names(up) })}</span>` : "")
+    + ` <span class="muted small">${tr("rv_model", "From a computer model, not a gauge, and not a flood warning.")}</span>`;
+}
+function select(s, scroll = true) {
   selected = s;
   if (map) drawMap();
   const d = s.d;
@@ -223,10 +235,10 @@ function select(s) {
              { name: "Long-term average", color: "var(--neutral)", kind: "line", values: d.river_discharge_mean },
              { name: "Wettest year on record", color: "var(--critical)", kind: "line", values: d.river_discharge_max }] }), { base: 280, max: 620 });
   fitSoon();
-  $("rv-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (scroll) $("rv-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-function selectRes(r) {
+function selectRes(r, scroll = true) {
   selected = r;
   if (map) drawMap();
   const t = today(), d = r.days;
@@ -242,7 +254,7 @@ function selectRes(r) {
       series: [{ name: "Rain over the catchment (past days, then forecast)", color: "var(--series-1)", values: d.rain }] }), { base: 280, max: 620 });
   else $("rv-chart").innerHTML = `<p class="muted small">Day-by-day rain isn't available right now.</p>`;
   fitSoon();
-  $("rv-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (scroll) $("rv-detail").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function tables() {
@@ -275,6 +287,8 @@ export async function renderRivers() {
   if (!reservoirs.length) $("rv-res").innerHTML = `<p class="muted small">Reservoir rain data unavailable right now.</p>`;
   drawMap();
   if (rivers.length || reservoirs.length) tables();
-  const worst = rivers.find(s => s.status[0] !== "good");
-  if (rivers.length) select(worst || rivers[0]);
+  headline();
+  // Open on the river furthest above its usual flow, not on one that is low.
+  const rank = { critical: 0, serious: 1, warning: 2, good: 3, neutral: 4 };
+  if (rivers.length) select([...rivers].sort((a, b) => rank[a.status[0]] - rank[b.status[0]] || (b.ratio ?? 0) - (a.ratio ?? 0))[0], false);
 }

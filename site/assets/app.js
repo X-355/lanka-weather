@@ -1,7 +1,7 @@
 import { startTranslator, tr, LANG } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { METAR_URL } from "./satrain.js?v=dev";
+import { METAR_URL, heatIndex } from "./satrain.js?v=dev";
 
 const C = {
   model: "var(--series-1)", nwp: "var(--series-2)", markov: "var(--series-3)", hybrid: "var(--series-4)",
@@ -92,20 +92,31 @@ let active = "forecast";
 
 // ------------------------------------------------------------------ shell
 function setupTabs() {
-  const buttons = document.querySelectorAll("nav.tabs button");
+  const buttons = document.querySelectorAll("nav.tabs button[data-tab]"), nav = document.querySelector("nav.tabs"), more = $("tabs-more");
+  // Phones show four tabs and "More"; wider screens show them all (style.css).
+  const openMore = on => { nav.classList.toggle("open", on); more.setAttribute("aria-expanded", on); };
+  more.addEventListener("click", () => openMore(!nav.classList.contains("open")));
   const go = tab => {
+    const heavy = tab === "heavy";   // its own tab until 29 Dec 2026, now a part of the forecast tab: old links still work
+    if (heavy) tab = "forecast";
     active = tab;
+    openMore(false);
+    more.classList.toggle("on", !!document.querySelector(`nav.tabs .extra[data-tab="${tab}"]`));
     buttons.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
     document.querySelector(`nav.tabs button[data-tab="${tab}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
     document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === tab));
-    if (location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
+    if (!heavy && location.hash.slice(1) !== tab) history.replaceState(null, "", "#" + tab);
     Promise.resolve(renderers[tab]?.()).then(settle).catch(e => console.error(e));
     scrollTo(0, 0);
+    if (heavy) { $("hv-box").open = true; setTimeout(() => $("hv-box").scrollIntoView({ block: "start" }), 300); }
   };
+  $("hv-box").addEventListener("toggle", () => { if ($("hv-box").open) { renderers.heavy(); settle(); } });
+  // Charts inside a closed part have no width: draw them again when it opens.
+  document.querySelectorAll("#reliability details.fold").forEach(d => d.addEventListener("toggle", () => { if (d.open) { renderScoreboards(); renderChecker(); settle(); } }));
   buttons.forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
   const h = location.hash.slice(1);
-  go(document.getElementById(h) ? h : "forecast");
-  addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== active && document.getElementById(k)) go(k); });
+  go(h === "heavy" || document.getElementById(h)?.matches("main section") ? h : "forecast");
+  addEventListener("hashchange", () => { const k = location.hash.slice(1); if (k !== active && (k === "heavy" || document.getElementById(k)?.matches("main section"))) go(k); });
   let t;
   addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => Promise.resolve(renderers[active]?.()).then(settle), 150); });
   const isDark = () => document.documentElement.dataset.theme
@@ -157,8 +168,90 @@ function townBundle(district) {
   return bundles[district];
 }
 
+// ------------------------------------------------------------------ the answer first: rain and heat for one place
+// Rain: our own saved forecast. Temperature: Open-Meteo, live; "feels like" is the same heat index as the Weather tab.
+const TOP = "lw-front-place";
+let topPlace = null;
+const heatCache = {};
+function setupTop() {
+  const sel = $("fp-place"), F = state.forecast;
+  if (!topPlace) {
+    let v = null;
+    try {
+      v = localStorage.getItem(TOP);
+      if (!v) {   // first visit here: the place last used on the Weather tab, if it has a forecast of its own
+        const m = (localStorage.getItem("lw-weather-place") || "").match(/^(.*?)(?: \([^)]*\))? — (.*) District/);
+        const d = m && state.meta.towns.find(t => t.name.toLowerCase() === m[2].toLowerCase());
+        if (d) v = (F.places || []).some(p => p.district === d.key && p.name === m[1] && p.name !== d.name) ? `t:${d.key}:${m[1]}` : d.key;
+      }
+    } catch { /* storage off: start with Colombo */ }
+    const ok = v && (v.startsWith("t:") ? (F.places || []).some(p => `t:${p.district}:${p.name}` === v) : state.meta.towns.some(t => t.key === v));
+    topPlace = ok ? v : "colombo";
+    selectedDistrict ??= parsePlace(topPlace).district;
+    sel.addEventListener("change", () => {
+      topPlace = sel.value;
+      try { localStorage.setItem(TOP, topPlace); } catch { /* not remembered */ }
+      selectedDistrict = parsePlace(topPlace).district;
+      renderTop(); renderMap(); renderDistrictPanel(); renderRank();
+    });
+  }
+  placeOptions(sel, topPlace);
+  renderTop();
+}
+function renderTop() {
+  const F = state.forecast, P = parsePlace(topPlace), town = state.meta.towns.find(t => t.key === P.district);
+  const r = P.town ? F.places.find(p => p.district === P.district && p.name === P.name) : F.towns.find(t => t.town === P.district);
+  const at = P.town ? r : town, day = relDay(F.target_date);
+  const when = day === "today" ? tr("fp_today", "today") : day === "tomorrow" ? tr("fp_tomorrow", "tomorrow") : wkd(F.target_date);
+  if (!r) { $("fc-top").hidden = true; return; }
+  $("fc-top").hidden = false;
+  const k = amountsOn() ? amountCats(r) : null;
+  const big = k && [["dry", tr("fp_dry", "dry")], ["light", "1–9.9 mm"], ["mid", "10–49.9 mm"]].sort((a, b) => k[b[0]] - k[a[0]])[0];
+  $("fp-rain").innerHTML = `<div class="fp-h">🌧️ ${tr("fp_rain", "Chance of rain {day}", { day: when })}</div><div class="fp-big">${chance(r.p_rain)}</div>
+    <div class="fp-s">${big ? tr("fp_most", "Most likely: <b>{x}</b>", { x: big[1] }) : ""}</div>`;
+  const box = $("fp-heat"), head = `<div class="fp-h">🌡️ ${tr("fp_heat", "Hottest {day}", { day: when })}</div>`;
+  const key = topPlace + F.target_date;
+  if (!heatCache[key]) box.innerHTML = head + `<div class="fp-big">…</div><div class="fp-s"></div>`;
+  $("fp-foot").innerHTML = `<a href="#weather" id="fp-more">${tr("fp_more", "Hour by hour, and the week →")}</a>`;
+  const want = topPlace;
+  topHeat(key, at, F.target_date).then(w => {
+    if (want !== topPlace) return;
+    if (!w) { box.innerHTML = head + `<div class="fp-big">–</div><div class="fp-s">${tr("fp_fail", "Couldn't load the temperature just now.")}</div>`; return; }
+    box.innerHTML = head + `<div class="fp-big">${Math.round(w.max)}°C</div><div class="fp-s">${tr("fp_feels", "Feels like <b>about {n}°C</b>", { n: Math.round(w.feels) })}</div>`;
+    $("fp-foot").innerHTML = `<span>${tr("fp_now", "Now: <b>{t}°C</b>, feels like about {f}°C.", { t: Math.round(w.now), f: Math.round(w.nowFeels) })}</span> ` +
+      (w.feels >= 27 ? `<span>${tr("feels_short", "⚠️ <b>It may feel hotter than this.</b> Keep cool and drink water.")}</span> ` : "") + `<a href="#weather" id="fp-more">${tr("fp_more", "Hour by hour, and the week →")}</a>`;
+  });
+}
+function topHeat(key, at, date) {
+  const c = heatCache[key];
+  if (c && Date.now() - c.at < 10 * 60e3) return c.p;
+  const qs = new URLSearchParams({ latitude: at.lat, longitude: at.lon, timezone: "Asia/Colombo", forecast_days: 3,
+    current: "temperature_2m,dew_point_2m", hourly: "temperature_2m,dew_point_2m", daily: "temperature_2m_max" });
+  const p = fetch(`https://api.open-meteo.com/v1/forecast?${qs}`, { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    const h = j.hourly, ix = h.time.map((t, i) => i).filter(i => h.time[i].startsWith(date) && h.temperature_2m[i] != null && h.dew_point_2m[i] != null);
+    const d = j.daily.time.indexOf(date), n = j.current;
+    if (d < 0 || ix.length < 20 || j.daily.temperature_2m_max[d] == null || n?.temperature_2m == null || n.dew_point_2m == null) return null;
+    return { max: j.daily.temperature_2m_max[d], feels: Math.max(...ix.map(i => heatIndex(h.temperature_2m[i], h.dew_point_2m[i]))),
+      now: n.temperature_2m, nowFeels: heatIndex(n.temperature_2m, n.dew_point_2m) };
+  }).catch(() => null);
+  heatCache[key] = { at: Date.now(), p };
+  p.then(v => { if (!v) delete heatCache[key]; });
+  return p;
+}
+
 // ------------------------------------------------------------------ forecast checker
 let mapMode = "rain";
+// When rain is near-certain in every district the chance map is one flat blue. Then it opens on the chance of a wetter
+// day (10–49.9 mm), says so, and the list below stays on the chance of rain until someone picks a map themselves.
+let autoMap = false, mapPicked = false;
+const listMode = () => autoMap ? "rain" : mapMode;
+const syncMapButtons = () => [...$("map-mode").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mapMode));
+function chooseMap() {
+  if (mapPicked || !state.forecast) return;
+  autoMap = amountsOn() && state.forecast.towns.length > 0 && state.forecast.towns.every(t => t.p_rain >= 0.9 && t.p_10 != null);
+  mapMode = autoMap ? "b10" : "rain";
+  syncMapButtons();
+}
 let selectedDistrict = null;
 
 // The published forecast is the hybrid; its backtest exists for district points (fair period), so show it here.
@@ -202,7 +295,7 @@ function amountSummary(d, name) {
   const per = A["10"]?.test_period ? ` (${A["10"].test_period[0].slice(0, 7)} → ${A["10"].test_period[1].slice(0, 7)})` : "";
   return `<div class="amt-sum"><b>How much rain at ${name}, ${forDay()}</b>${amountBar(d, true)}
     <div class="amt-key">${AMT.map(([key, label, col]) => `<span><i style="background:${col}"></i>${label} <b>${pct(k[key], k[key] < 0.1 && k[key] > 0 ? 1 : 0)}</b></span>`).join("")}</div>
-    <p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm${rg("10")} and ${sk("25")} for ≥ 25 mm${rg("25")}. Both picked out NASA's satellite-measured rain days well, but 25 mm+ is weaker and less certain, so treat its chance as a rough guide. 50 mm or more is rare, so its chance stays small even on stormy days.</p>${heavyPlainShort()}</div>`;
+    ${heavyPlainShort()}<details class="small" style="margin-top:6px"><summary>${tr("wx_more", "About these numbers")}</summary><p class="sub small" style="margin:4px 0 0">Daily totals at the district point. Tested on days the models never saw${per}: skill against the calendar odds ${sk("10")} for ≥ 10 mm${rg("10")} and ${sk("25")} for ≥ 25 mm${rg("25")}. Both picked out NASA's satellite-measured rain days well, but 25 mm+ is weaker and less certain, so treat its chance as a rough guide. 50 mm or more is rare, so its chance stays small even on stormy days.</p></details></div>`;
 }
 // Heavy rain (≥ 50 mm) in plain words, from the test counts (metrics.heavy_main), with the exact figures in brackets
 // for specialists. "1 in N" = test days with ≥ 50 mm per day the warning rule caught.
@@ -239,8 +332,13 @@ function satScore() {
 }
 function satHeadline() {
   const c = satScore(); if (!c) return "";
-  return `<div class="notice" style="margin:0 0 12px"><p style="margin:0">${tr("sat_headline", "<b>The headline score, against NASA satellite rain:</b> the published forecast (the hybrid) was <b>{sat} better than the calendar odds</b> (95% range {lo} to {hi}). ECMWF alone scored {ecmwf}, our model alone {model} and the simple \"yesterday's pattern\" method {markov}. We lead with this check because no model learned from the satellite. Against ERA5, which our model learned from and which counts more days as rainy, the hybrid scores {era}: that number flatters us. Against the satellite, our model alone is clearly behind ECMWF; the hybrid is clearly ahead of it.", c.v)}</p>
-    <p class="small muted" style="margin:6px 0 0">${tr("sat_headline_pro", "(For specialists: Brier skill vs climatology, NASA GPM IMERG ≥ 1 mm at the 25 district points. Every forecast recalibrated to the satellite's rain frequency on {fit0} → {fit1}, scored on {t0} → {t1}: {n} district-days on {days} days; 95% ranges from {B} resamples of whole days. ERA5 figure: same forecasts, ERA5 ≥ 1 mm, no recalibration, the fair comparison's later days.)", c.v)}</p></div>`;
+  const row = (n, x, on) => `<div class="cmp-row${on ? " on" : ""}"><span>${n}</span><span class="cmp-bar"><i style="width:${Math.max(0, Math.min(100, 100 * x / 0.6))}%"></i></span><b>${pct(x, 0)}</b></div>`;
+  return `<div class="card rel-top"><div class="rel-big">${c.v.sat}</div>
+    <p style="margin:0 0 4px"><b>${tr("rel_big", "better than just using the calendar.")}</b> ${tr("rel_big2", "Checked against rain seen by NASA's satellite. The true figure is most likely between {lo} and {hi}.", c.v)}</p>
+    <div class="cmp">${row(tr("rel_us", "The forecast we publish"), c.k.hybrid.bss, 1)}${c.k.ecmwf_cal ? row(tr("rel_ec", "ECMWF alone (Europe)"), c.k.ecmwf_cal.bss) : ""}${c.k.model ? row(tr("rel_own", "Our own model alone"), c.k.model.bss) : ""}${c.k.markov ? row(tr("rel_yest", "\"Same as yesterday\" method"), c.k.markov.bss) : ""}</div>
+    <p class="small" style="margin:8px 0 0">${tr("rel_plain", "Our own model alone is behind ECMWF. The two together, with four more professional forecasts, beat both.")}</p>
+    <details class="small" style="margin-top:8px"><summary>${tr("rel_spec", "The full explanation")}</summary><p style="margin:8px 0 0">${tr("sat_headline", "<b>The headline score, against NASA satellite rain:</b> the published forecast (the hybrid) was <b>{sat} better than the calendar odds</b> (95% range {lo} to {hi}). ECMWF alone scored {ecmwf}, our model alone {model} and the simple \"yesterday's pattern\" method {markov}. We lead with this check because no model learned from the satellite. Against ERA5, which our model learned from and which counts more days as rainy, the hybrid scores {era}: that number flatters us. Against the satellite, our model alone is clearly behind ECMWF; the hybrid is clearly ahead of it.", c.v)}</p>
+    <p class="small muted" style="margin:6px 0 0">${tr("sat_headline_pro", "(For specialists: Brier skill vs climatology, NASA GPM IMERG ≥ 1 mm at the 25 district points. Every forecast recalibrated to the satellite's rain frequency on {fit0} → {fit1}, scored on {t0} → {t1}: {n} district-days on {days} days; 95% ranges from {B} resamples of whole days. ERA5 figure: same forecasts, ERA5 ≥ 1 mm, no recalibration, the fair comparison's later days.)", c.v)}</p></details></div>`;
 }
 function renderDistrictPanel() {
   const panel = $("district-panel"), f = state.forecast;
@@ -285,9 +383,9 @@ function renderDistrictPanel() {
       { label: "Elevation", num: true, get: r => r.elevation == null ? "–" : `${r.elevation} m` },
       { label: "Tested skill*", num: true, get: skillCell, title: "Backtest skill vs climatology on 2022→ test years, Weather Lab model without the professional forecasts" },
     ], "compact")}</div>
-    <p class="sub small" style="margin:8px 0 0">${places.length ? (Object.keys(state.placesBacktest).length
+    <details class="small" style="margin-top:8px"><summary>${tr("dp_more", "About the town forecasts")}</summary><p class="sub small" style="margin:6px 0 0">${places.length ? (Object.keys(state.placesBacktest).length
         ? "Town forecasts use the same model, fed with each town's own weather. <b>*Tested skill</b> is the town's backtest on the test years: how much better than the town's own calendar odds (hover for detail). It is Weather Lab alone: the professional forecasts that feed the hybrid were only collected for the district points, so towns can't be backtested as hybrid yet. Most towns are places the model never trained on. Towns close together often share weather data, so similar numbers are expected." + hybridNote(selectedDistrict)
-        : "Town forecasts use the same model, fed with each town's own weather. Their backtest is still downloading (“not yet”); the published scores are for the district points. Towns close together often share weather data, so similar numbers are expected.") : "No town list for this district yet."}</p>
+        : "Town forecasts use the same model, fed with each town's own weather. Their backtest is still downloading (“not yet”); the published scores are for the district points. Towns close together often share weather data, so similar numbers are expected.") : "No town list for this district yet."}</p></details>
     <div id="dp-recent" class="dp-recent"></div>`;
   // Spare height under the town table: the district's rain over the last 30 days (hidden when there's no room).
   const rec = state.climate?.towns?.[selectedDistrict]?.recent;
@@ -331,11 +429,11 @@ function renderMap() {
   }
   districtMap($("fc-map"), { areas, labelNudge: NUDGE, selected: selectedDistrict,
     onClick: key => { selectedDistrict = key; renderMap(); renderDistrictPanel(); renderRank(); $("district-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); } });
-  $("fc-mean").hidden = mapMode !== "rain";
+  $("fc-mean").hidden = listMode() !== "rain";
   $("fc-mean").innerHTML = `<b>A high chance means rain is likely, not that it will be heavy.</b> Even one light shower (${state.meta.targets.rain_mm} mm) counts as rain.`;
   const dark = document.documentElement.dataset.theme === "dark";   // on a dark page the map gets lighter, not darker
-  $("map-note").innerHTML = (mapMode === "rain" ? `${dark ? "Brighter" : "Darker"} blue = higher chance of rain ${forDay()}. `
-      : BANDS[mapMode] ? `${dark ? "Brighter" : "Darker"} = higher chance that ${forDay()}'s total is ${BANDS[mapMode].label} (full colour at 60% or more). `
+  $("map-note").innerHTML = (autoMap ? `<b>${tr("map_auto", "Rain is likely everywhere, so this map shows where it could be heavier.")}</b> ` : "") + (mapMode === "rain" ? `${dark ? "Brighter" : "Darker"} blue = higher chance of rain ${forDay()}. `
+      : BANDS[mapMode] ? `<span>${tr(dark ? "map_band_d" : "map_band", (dark ? "Brighter" : "Darker") + " = higher chance of {x} {day} (full colour at 60% or more).", { x: BANDS[mapMode].label, day: relDay(f?.target_date) === "today" ? tr("fp_today", "today") : relDay(f?.target_date) === "tomorrow" ? tr("fp_tomorrow", "tomorrow") : "" })}</span> `
       : "Stronger purple = higher chance of 50 mm or more (full colour at 25% or more). <b>Research only: a faint colour does not mean safe.</b> ")
     + (missing ? `Hatched: no forecast yet for ${missing} districts. ` : "")
     + `<br><span class="muted">District map: <a href="https://mapsvg.com/maps/sri-lanka">MapSVG</a> via <a href="https://github.com/VictorCazanave/svg-maps">svg-maps</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span>`;
@@ -376,6 +474,8 @@ function methodNote(towns) {
 
 function renderForecastCards() {
   const f = state.forecast;
+  chooseMap();
+  if (f) setupTop();
   renderMap();
   renderDistrictPanel();
   if (!f) {
@@ -385,7 +485,8 @@ function renderForecastCards() {
   const rel = relDay(f.target_date);
   $("fc-h1").textContent = `Will it rain ${rel ?? "on " + wkd(f.target_date)}?`;
   $("fc-lede").innerHTML = `<span>Chance of at least ${state.meta.targets.rain_mm} mm of rain on <b>${fmtDate(f.target_date)}</b>, ${f.season}. Issued ${new Date(f.issued_at).toLocaleString((window.LOC || "en-GB"), { timeZone: "Asia/Colombo", dateStyle: "medium", timeStyle: "short" })} Sri Lanka time.</span>` +
-    methodNote(f.towns) + runNote(f);
+    (f.towns.every(t => !t.method || t.method === "hybrid") ? "" : methodNote(f.towns));   // anything unusual stays in sight
+  $("fc-how-text").innerHTML = methodNote(f.towns) + runNote(f);
   renderRank();
 }
 
@@ -395,7 +496,7 @@ let rankSort = "chance";
 function renderRank() {
   const f = state.forecast;
   if (!f) return;
-  const heavy = mapMode === "heavy", B = BANDS[mapMode], info = Object.fromEntries(state.meta.towns.map(t => [t.key, t]));
+  const heavy = listMode() === "heavy", B = BANDS[listMode()], info = Object.fromEntries(state.meta.towns.map(t => [t.key, t]));
   const val = t => (B ? B.val(t) : heavy ? t.p_heavy : t.p_rain) ?? 0, norm = t => (B ? B.norm(t) : heavy ? t.p_clim_heavy : t.p_clim) ?? 0;
   const rows = [...f.towns].sort(rankSort === "name" ? (a, b) => a.name.localeCompare(b.name)
     : rankSort === "province" ? (a, b) => (info[a.town].region + a.name).localeCompare(info[b.town].region + b.name)
@@ -458,10 +559,12 @@ document.addEventListener("click", e => {
   renderRank();
 });
 
+// With "cards" in tableClass each row becomes a small card on a phone: the label travels with its number.
 function scoreTable(rows, cols, tableClass = "") {
+  const lab = c => /\bcards\b/.test(tableClass) && !/sticky/.test(c.cls || "") ? `<span class="cl">${c.label}</span>` : "";
   const cl = c => [c.num ? "num" : "", c.cls || ""].join(" ").trim();
   return `<table class="data ${tableClass}"><thead><tr>${cols.map(c => `<th class="${cl(c)}" title="${c.title || ""}">${c.label}</th>`).join("")}</tr></thead>
-  <tbody>${rows.map(r => `<tr class="${r.hl ? "hl" : ""}">${cols.map(c => `<td class="${cl(c)}">${c.get(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  <tbody>${rows.map(r => `<tr class="${r.hl ? "hl" : ""}">${cols.map(c => `<td class="${cl(c)}">${lab(c)}${c.get(r)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 const SCORE_COLS = [
   { label: "Brier ↓", num: true, get: r => num(r.brier), title: "Mean squared error of the probability; lower is better" },
@@ -539,7 +642,7 @@ function renderLedger() {
     <div class="card kpi"><div class="label">${tr("live_era5", "Against ERA5 (flatters us)")}</div><div class="value">${p1(a.model.bss)}</div><div class="note">${tr("live_era5_n", "{n} forecasts, to {d}", { n: s.scored.toLocaleString(), d: s.last_target })}</div></div>
   </div><div class="card ledger-box" style="margin-top:12px"><p class="sub small" style="margin-top:0"><b>${head}</b> ${tr("live_gap", "Our score minus theirs is {g} points against NASA's satellite (95% range {lo} to {hi}, {n} days) and {g2} points against ERA5 ({lo2} to {hi2}, {n2} days). When a range includes zero, the gap could be luck.", { g2: pts(g2.est), lo2: pts(g2.lo), hi2: pts(g2.hi), n2: String(R2.n_days), g: pts(g.est), lo: pts(g.lo), hi: pts(g.hi), n: String(R.n_days) })}</p>
     <p class="sub small">${tr("live_measure", "These live scores use the chances exactly as published. The headline score at the top of this page comes from a longer test in which every forecast was first adjusted to how often the satellite sees rain, so the two can't be compared directly.")}</p>
-    <p class="sub small">${tr("live_era5_detail", "Against ERA5, which our model learned from: Brier score {b}, against {c} for the calendar odds; skill over the last 30 days {l}.", { b: num(a.model.brier), c: num(a.climatology.brier), l: p1(s.last30.model.bss) })}</p>${same}${meth}${rule}</div>`;
+    <p class="sub small">${tr("live_era5_detail", "Against ERA5, which our model learned from: Brier score {b}, against {c} for the calendar odds; skill over the last 30 days {l}.", { b: num(a.model.brier), c: num(a.climatology.brier), l: p1(s.last30.model.bss) })}</p><details class="small" style="margin-top:8px"><summary>${tr("led_more", "Which forecasts are scored, and how")}</summary>${same}${meth}${rule}</details></div>`;
     return;
   }
   $("fc-ledger").innerHTML = `<div class="grid kpis">
@@ -918,17 +1021,17 @@ function renderLandslide() {
   card.innerHTML = `${any.length ? lsTravel(any) : ""}<h2 style="margin:0 0 4px">Landslide rain watch</h2>
     <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
     ${head}
-    <p class="sub small" style="margin:0 0 6px"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level; a level counts as a warning only when at least two models reach it.</p>
+    <details class="small" style="margin:0 0 8px"><summary>${tr("how_read", "How to read this table")}</summary><p class="sub small" style="margin:6px 0"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level; a level counts as a warning only when at least two models reach it.</p></details>
     <div class="table-scroll">${scoreTable(rows, [
       { label: "District", get: r => r.name, cls: "sticky" },
       ...Object.keys(rows[0]?.nwp_mm || {}).map(k => ({ label: LS_NAMES[k] || k, num: true, title: LS_FULL[k] || k,
         get: r => { const v = r.nwp_mm?.[k]; return v == null ? `<span class="muted">–</span>` : `<span class="ls-mm${v >= 75 ? " hi" : ""}">${Math.round(v)}</span>`; } })),
       { label: "Highest", num: true, get: r => r.max == null ? "–" : `<b>${Math.round(r.max)} mm</b>` },
-      { label: "Weather Lab: chance ≥ 50 mm", num: true, title: "The Weather Lab's own tested forecast of 50 mm or more (the same as the Heavy-rain risk tab), with the normal chance for the date",
+      { label: "Weather Lab: chance ≥ 50 mm", num: true, title: "The Weather Lab's own tested forecast of 50 mm or more (the same as Heavy-rain risk on the Rain Forecast tab), with the normal chance for the date",
         get: r => r.p_heavy == null ? "–" : `<b>${pct(r.p_heavy, 1)}</b>${r.p_clim_heavy != null ? `<div class="muted small">normal ${pct(r.p_clim_heavy, 1)}</div>` : ""}` },
       ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]}/${r.vals.length}</b>` : `<span class="muted">0</span>` })),
       ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
-    ], "compact")}</div>
+    ], "compact cards")}</div>
     <p class="sub small" style="margin:8px 0 0"><span>These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division.</span> ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `<span>No tested chance of 75 mm or more (NBRO's warning levels) is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.</span>`}</p>`;
 }
 // ------------------------------------------------------------------ ground wetness (information only)
@@ -1010,20 +1113,23 @@ async function renderSoil() {
   }).sort((a, b) => (b.p[2] ?? -1) - (a.p[2] ?? -1));
   const C = meta.ifs?.check || {}, L3 = meta.layers;
   const G = { n: (C[L3[0]]?.n || 0).toLocaleString("en-US"), s: C[L3[0]]?.median_gap_anchored ?? "–", o: C[L3[0]]?.median_gap_old_era5 ?? "–" };
-  const cell = p => p == null ? `<td class="num muted">–</td>` : `<td class="num"><b${p >= 90 ? ' style="color:var(--serious)"' : ""}>${p >= 99 ? "≥ 99%" : Math.round(p) + "%"}</b><div class="muted small">${wetWord(p)}</div></td>`;
+  const cl = x => `<span class="cl">${x}</span>`;
+  const cell = (p, j) => p == null ? `<td class="num muted">${cl("Soil " + SOIL_LAYERS[j])}–</td>` : `<td class="num">${cl("Soil " + SOIL_LAYERS[j])}<b${p >= 90 ? ' style="color:var(--serious)"' : ""}>${p >= 99 ? "≥ 99%" : Math.round(p) + "%"}</b><div class="muted small">${wetWord(p)}</div></td>`;
   const repo = "https://github.com/X-355/lanka-weather/blob/main";
   card.innerHTML = `<h2 style="margin:0 0 4px">How wet the ground already is</h2>
-    <p class="notice" style="margin:0 0 10px;border-left-color:var(--neutral)"><b>Information, not a forecast.</b> We tested whether knowing how wet the ground is helps pick out the days when landslides were actually recorded (Disaster Management Centre and NASA records, ${T.test_events} landslide days from ${T.cutoff.slice(0, 4)} to ${T.end.slice(0, 4)}, with the rules fixed in advance). It didn't: rain that day, over the last 3 days and over the month before scored ${T.auc_rain_only.toFixed(2)} with or without it (0.5 is a coin toss, 1 is perfect). So these numbers are shown as they are and not turned into a chance. <a href="${repo}/experiments/landslide_soil_RULES.md" rel="noopener">Rules</a> · <a href="${repo}/reports/experiments/landslide_soil.json" rel="noopener">results</a>.</p>
+    <p class="small" style="margin:0 0 8px"><b>${tr("soil_plain", "Information, not a forecast: in our test it did not help pick out landslide days.")}</b></p>
+    <details class="small" style="margin:0 0 10px"><summary>${tr("wx_more", "About these numbers")}</summary><p class="sub small" style="margin:8px 0"><b>Information, not a forecast.</b> We tested whether knowing how wet the ground is helps pick out the days when landslides were actually recorded (Disaster Management Centre and NASA records, ${T.test_events} landslide days from ${T.cutoff.slice(0, 4)} to ${T.end.slice(0, 4)}, with the rules fixed in advance). It didn't: rain that day, over the last 3 days and over the month before scored ${T.auc_rain_only.toFixed(2)} with or without it (0.5 is a coin toss, 1 is perfect). So these numbers are shown as they are and not turned into a chance. <a href="${repo}/experiments/landslide_soil_RULES.md" rel="noopener">Rules</a> · <a href="${repo}/reports/experiments/landslide_soil.json" rel="noopener">results</a>.</p>
     ${live ? `<p class="sub small" style="margin:0 0 8px">Water in the soil in three layers down to 1 m at each district's point, compared with the same point's record for ${MONTHS_LONG[+today.slice(5, 7) - 1]} since ${meta.since}: 90% means wetter than 90% of past ${MONTHS_LONG[+today.slice(5, 7) - 1]} days. The top two layers are for today (<b>${fmtDate(today)}</b>): ERA5, the record, runs a few days behind, so they are ERA5's latest day (${fmtDate(asOf)}) plus the change ECMWF's forecast model shows since then. Checked on ${G.n} past cases it never saw, this lands a median of ${G.s} percentage points from ERA5's own value in the top layer, against ${G.o} for the few-days-old value. The deep layer is ERA5's own latest day (<b>${fmtDate(asOf)}</b>): it changes slowly, a few-days-old value was about as close as any estimate, and the forecast model's deep soil wobbles too much to add to it. Wet ground drains slowly, so the deep layer shows how much rain has built up over weeks. Rain totals are the forecast model's for the same point: the last 3 and 30 days up to yesterday, and the next 3 days from today. One point stands for a whole district, so slopes nearby can be much wetter or drier.</p>`
     : `<p class="sub small" style="margin:0 0 8px">Water in the soil in three layers down to 1 m at each district's point on <b>${asOf ? fmtDate(asOf) : "–"}</b>, the latest day in ERA5 (it runs a few days behind), compared with the same point's record for ${MONTHS_LONG[+(asOf || "0000-01").slice(5, 7) - 1]} since ${meta.since}: 90% means wetter than 90% of past ${MONTHS_LONG[+(asOf || "0000-01").slice(5, 7) - 1]} days. Wet ground drains slowly, so the deep layer shows how much rain has built up over weeks. ERA5 is used because it's what the record and the test use; the forecast model's soil differs from it a lot at some points. Rain totals are the forecast model's for the same point, up to yesterday. One point stands for a whole district, so slopes nearby can be much wetter or drier.</p>`}
-    <div class="table-scroll"><table class="data"><thead><tr><th class="sticky">District</th>${SOIL_LAYERS.map(l => `<th class="num">Soil ${l}</th>`).join("")}<th class="num">Rain, last 3 days</th><th class="num">Rain, last 30 days</th>${live ? `<th class="num">Rain, next 3 days</th>` : ""}</tr></thead>
-    <tbody>${rows.map(r => `<tr><td class="sticky">${r.name}</td>${r.p.map(cell).join("")}<td class="num">${r.r3 == null ? "–" : Math.round(r.r3) + " mm"}</td><td class="num">${r.r30 == null ? "–" : Math.round(r.r30) + " mm"}</td>${live ? `<td class="num">${r.n3 == null ? "–" : `<b${r.n3 >= 75 ? ' style="color:var(--serious)"' : ""}>${Math.round(r.n3)} mm</b>`}</td>` : ""}</tr>`).join("")}</tbody></table></div>
+    </details><div class="table-scroll"><table class="data cards"><thead><tr><th class="sticky">District</th>${SOIL_LAYERS.map(l => `<th class="num">Soil ${l}</th>`).join("")}<th class="num">Rain, last 3 days</th><th class="num">Rain, last 30 days</th>${live ? `<th class="num">Rain, next 3 days</th>` : ""}</tr></thead>
+    <tbody>${rows.map(r => `<tr><td class="sticky">${r.name}</td>${r.p.map(cell).join("")}<td class="num">${cl("Rain, last 3 days")}${r.r3 == null ? "–" : Math.round(r.r3) + " mm"}</td><td class="num">${cl("Rain, last 30 days")}${r.r30 == null ? "–" : Math.round(r.r30) + " mm"}</td>${live ? `<td class="num">${cl("Rain, next 3 days")}${r.n3 == null ? "–" : `<b${r.n3 >= 75 ? ' style="color:var(--serious)"' : ""}>${Math.round(r.n3)} mm</b>`}</td>` : ""}</tr>`).join("")}</tbody></table></div>
     <p class="muted small" style="margin:8px 0 0">Soil: ERA5 through <a href="https://open-meteo.com">Open-Meteo</a>, the same source as the record since ${meta.since} and the test${live ? `, brought up to today with ECMWF IFS (<a href="${repo}/reports/experiments/soil_ifs_map.json" rel="noopener">check</a>)` : ""}. Rain: ECMWF IFS through Open-Meteo. Landslide records: DesInventar Sri Lanka (Disaster Management Centre) and NASA's Global Landslide Catalog.</p>`;
 }
 const badgeLS = ([, lvl, colour, css]) => `<span class="status"><span class="dot" style="background:${css}"></span>${lvl} (${colour})</span>`;
 
 // ------------------------------------------------------------------ monsoon
 const SEASON_ORDER = ["NEM", "FIM", "SWM", "SIM"];
+const seasonName = s => tr("sn_" + s, { NEM: "Northeast monsoon", FIM: "First inter-monsoon", SWM: "Southwest monsoon", SIM: "Second inter-monsoon" }[s]);
 let moSeason = null;
 
 function setupMonsoon() {
@@ -1033,7 +1139,7 @@ function setupMonsoon() {
   $("mo-year").innerHTML = years.map(y => `<option>${y}</option>`).join("");
   const m = new Date(state.climate.last_day).getMonth() + 1;
   moSeason = { 12: "NEM", 1: "NEM", 2: "NEM", 3: "FIM", 4: "FIM", 10: "SIM", 11: "SIM" }[m] || "SWM";
-  $("mo-season-seg").innerHTML = SEASON_ORDER.map(s => `<button data-s="${s}" aria-pressed="${s === moSeason}">${s}</button>`).join("");
+  $("mo-season-seg").innerHTML = SEASON_ORDER.map(s => `<button data-s="${s}" aria-pressed="${s === moSeason}">${seasonName(s)}</button>`).join("");
   $("mo-season-seg").addEventListener("click", e => {
     const s = e.target.dataset.s; if (!s) return;
     moSeason = s;
@@ -1070,6 +1176,10 @@ renderers.monsoon = () => {
   const ytdLabel = MONTHS[0] + "–" + (partMonth && share < 1 ? `${ld.getDate()} ${MONTHS[lastMonth]}` : MONTHS[lastMonth]);
   const sp = t.seasons[moSeason]?.partial;
   const seasonNormal = (() => { const T = t.seasons[moSeason]; const xs = T.totals.filter((_, i) => T.years[i] <= b1); return xs.length ? xs.reduce((a, v) => a + v, 0) / xs.length : null; })();
+  // The answer first, only for the year still running (the partial month is compared with its own part of the normal).
+  const share100 = normYtd ? Math.round(100 * ytd / normYtd) : null;
+  $("mo-head").hidden = !(lastIsPartial && share100 != null);
+  $("mo-head").innerHTML = tr("mo_head", "{place} has had <b>{x}%</b> of its normal rain so far in {year}.", { place: P.name, x: share100, year });
   $("mo-kpis").innerHTML = `
     <div class="card kpi"><div class="label">${year} so far</div><div class="value">${Math.round(ytd).toLocaleString()} mm</div><div class="note">${normYtd ? Math.round(100 * ytd / normYtd) + "% of normal for " + ytdLabel : ""}</div></div>
     <div class="card kpi"><div class="label">Normal year</div><div class="value">${t.annual_normal.toLocaleString()} mm</div><div class="note">${b0}–${b1} average</div></div>
@@ -1115,9 +1225,9 @@ function heavyStatus(p, clim) {
   const ratio = clim > 0 ? p / clim : 0;
   if (p >= 0.25) return { label: "High", color: "var(--critical)", icon: "▲▲" };
   if (p >= 0.10 || ratio >= 4) return { label: "Elevated", color: "var(--serious)", icon: "▲" };
-  if (ratio >= 2) return { label: "Above normal", color: "var(--warning)", icon: "△" };
-  if (clim > 0 && ratio < 0.5) return { label: "Lower than usual", color: "var(--neutral)", icon: "▽" };
-  return { label: "Near normal", color: "var(--good)", icon: "" };
+  if (ratio >= 2) return { label: "Above normal", color: "color-mix(in oklab, " + HEAVY_COLOUR + " 60%, var(--surface-1))", icon: "" };   // the chance itself is still under 10%: no alarm colours
+  if (clim > 0 && ratio < 0.5) return { label: "Lower than usual", color: "var(--neutral)", icon: "" };
+  return { label: "Near normal", color: "var(--neutral)", icon: "" };   // never green: near normal isn't "safe"
 }
 
 function setupHeavy() {
@@ -1139,7 +1249,7 @@ renderers.heavy = () => {
       { label: "Normal for date", num: true, get: r => pct(r.p_clim_heavy, 1) },
       { label: "× normal", num: true, get: r => r.p_clim_heavy > 0 ? (r.p_heavy / r.p_clim_heavy).toFixed(1) + "×" : "–" },
       { label: "Heavy days / yr", num: true, get: r => H?.towns[r.town]?.per_year == null ? "–" : H.towns[r.town].per_year.toFixed(1) },
-    ]);
+    ], "cards");
   }
   const HS = state.metrics?.metrics?.heavy_fair, HM = state.metrics?.metrics?.heavy_main;
   const rng = a => a ? `<div class="muted small">${a[0].toFixed(2)}–${a[1].toFixed(2)}</div>` : "";
@@ -1272,7 +1382,7 @@ renderers.about = () => {
   const rows = [
     ["Chance of rain tomorrow (1 mm or more)", "Our model, corrected with five professional forecasts (the hybrid)",
       tested(satScore() ? tr("about_rain_status", "Yes: against NASA satellite rain, which no model learned from, {sat} better than the calendar odds on days it never saw ({era} against ERA5, which flatters it); also checked against rain gauges and CHIRPS, and scored every night", satScore().v) : `Yes: ${fs.hybrid ? `${pct(fs.hybrid.bss, 0)} better than the calendar odds on days it never saw` : "on days it never saw"}, also checked against rain gauges, NASA satellite rain and CHIRPS, and scored every night`)],
-    ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also the Heavy-rain risk tab)",
+    ["How much rain (1–9.9, 10–49.9, 50 mm or more)", "Our models for 10 mm+, 25 mm+ and 50 mm+ (also Heavy-rain risk, on the Rain Forecast tab)",
       tested(tr("about_amounts_status", "Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research only: in testing, even a 30% chance caught only about 1 in {n30} such days, so it is never a warning", { n30: heavyCounts()?.n30 ?? 13 }), "good")],
     ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
       tested("The models' numbers are shown as they are; a warning needs at least two of the five to agree, because one model alone has given false alarms. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
@@ -1369,8 +1479,7 @@ renderers.about = () => {
   if (amountsOn()) document.querySelectorAll("#map-mode .amt-mode").forEach(b => (b.hidden = false));
   $("map-mode").addEventListener("click", e => {
     const m = e.target.dataset.m; if (!m) return;
-    mapMode = m;
-    [...$("map-mode").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+    mapMode = m; mapPicked = true; autoMap = false; syncMapButtons();
     renderMap(); renderRank();
   });
   setupTabs();

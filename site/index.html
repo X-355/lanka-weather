@@ -39,17 +39,17 @@
   <div class="wrap">
     <div class="brand"><a href="./" class="brand-link">Sri Lanka Weather Lab</a> <small>experimental</small></div>
     <nav class="tabs" role="tablist">
-      <button role="tab" data-tab="forecast" aria-selected="true">Rain Forecast</button>
-      <button role="tab" data-tab="weather" aria-selected="false">Weather</button>
-      <button role="tab" data-tab="live" aria-selected="false">Live Sky</button>
-      <button role="tab" data-tab="rivers" aria-selected="false">Rivers &amp; Reservoirs</button>
-      <button role="tab" data-tab="island" aria-selected="false">Around the Island</button>
-      <button role="tab" data-tab="quakes" aria-selected="false">Earthquakes &amp; Tsunami</button>
-      <button role="tab" data-tab="monsoon" aria-selected="false">Monsoon &amp; Rainfall</button>
-      <button role="tab" data-tab="landslide" aria-selected="false">Landslide Watch</button>
-      <button role="tab" data-tab="heavy" aria-selected="false">Heavy-Rain Risk</button>
-      <button role="tab" data-tab="cricket" aria-selected="false">Cricket Weather</button>
-      <button role="tab" data-tab="reliability" aria-selected="false">How Reliable Are We?</button>
+      <button role="tab" data-tab="forecast" aria-selected="true"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 1 1 .6-7.95A5 5 0 0 1 17 8.5a3.3 3.3 0 0 1 .3 6.5M9 17.5l-1 3M13 17.5l-1 3M17 17.5l-1 3"/></svg><span>Rain Forecast</span></button>
+      <button role="tab" data-tab="weather" aria-selected="false"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span>Weather</span></button>
+      <button role="tab" data-tab="live" aria-selected="false"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg><span>Live Sky</span></button>
+      <button role="tab" data-tab="island" aria-selected="false"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Around the Island</span></button>
+      <button type="button" class="tabs-more" id="tabs-more" aria-expanded="false"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span data-tr="tab_more">More</span></button>
+      <button role="tab" class="extra" data-tab="rivers" aria-selected="false">Rivers &amp; Reservoirs</button>
+      <button role="tab" class="extra" data-tab="cricket" aria-selected="false">Cricket Weather</button>
+      <button role="tab" class="extra" data-tab="landslide" aria-selected="false">Landslide Watch</button>
+      <button role="tab" class="extra" data-tab="quakes" aria-selected="false">Earthquakes &amp; Tsunami</button>
+      <button role="tab" class="extra" data-tab="monsoon" aria-selected="false">Monsoon &amp; Rainfall</button>
+      <button role="tab" class="extra" data-tab="reliability" aria-selected="false">How Reliable Are We?</button>
     </nav>
     <div class="top-right"><div class="seg lang-switch" aria-label="Language"></div>
     <button class="theme-switch" id="theme" role="switch" aria-checked="false" aria-label="Dark mode">
@@ -71,6 +71,14 @@
   <section id="forecast" class="active">
     <h1 id="fc-h1">Will it rain tomorrow?</h1>
     <p class="lede" id="fc-lede">Loading…</p>
+    <div class="card fp" id="fc-top">
+      <label class="fp-place"><span aria-hidden="true">📍</span> <span class="fp-lbl" data-tr="fp_place">Your place</span> <select id="fp-place"></select></label>
+      <div class="fp-two">
+        <div class="fp-stat" id="fp-rain"></div>
+        <div class="fp-stat" id="fp-heat"></div>
+      </div>
+      <p class="small" id="fp-foot"></p>
+    </div>
     <div id="fc-metwarn"></div>
     <div class="grid map-layout">
       <div class="card">
@@ -92,6 +100,29 @@
       <p class="sub small" id="fc-rank-note" style="margin:8px 0 0"></p>
     </div>
     <p class="notice" id="fc-mean" style="margin:16px 0 0;border-left-color:var(--series-1)"></p>
+    <details class="fold" id="fc-how"><summary data-tr="fc_how">How this forecast was made</summary><p class="sub small" id="fc-how-text"></p></details>
+
+    <!-- ===== HEAVY RAIN (its own tab until 29 Dec 2026; #heavy still opens it) -->
+    <details class="fold" id="hv-box"><summary><span>Heavy-rain risk</span> <span class="muted small" data-tr="hv_sum">50 mm or more in a day · research only</span></summary>
+    <div class="notice"><b>Research only. This is not a warning service.</b> This is an experimental model with low skill for rare events. For warnings, follow the <a href="https://www.meteo.gov.lk" rel="noopener">Department of Meteorology</a> and the <a href="https://www.dmc.gov.lk" rel="noopener">Disaster Management Centre</a>.</div>
+    <p class="lede" id="hv-lede"></p>
+    <div class="card table-scroll" id="hv-table"></div>
+    <h2>How good is it at rare events?</h2>
+    <div id="hv-plain"></div>
+    <p class="sub" id="hv-skill"></p>
+    <div class="card table-scroll" id="hv-scorecard" style="margin-bottom:16px"></div>
+    <div class="grid two">
+      <div class="card">
+        <h2 style="margin-top:0">When do heavy-rain days happen?</h2>
+        <div class="controls" style="margin:6px 0"><label>District <select id="hv-town"></select></label></div>
+        <div id="hv-months"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Wettest recent days</h2>
+        <div id="hv-events"></div>
+      </div>
+    </div>
+    </details>
 
     <p class="notice" style="margin-top:20px"><span data-tr="rel_teaser">How well do these chances work? Every evening's forecast for the 25 districts is saved before the day starts and scored afterwards.</span> <a href="#reliability">See our full track record →</a></p>
   </section>
@@ -132,7 +163,6 @@
   <!-- ======================================================= LIVE SKY -->
   <section id="live">
     <h1>Live sky</h1>
-    <p class="lede">Clouds and rain over Sri Lanka from the Meteosat satellite over the Indian Ocean: the last three hours, updated every 15 minutes (each picture usually arrives about an hour after it's taken), then a satellite nowcast for the next 3 hours, then up to 12 hours from a forecast model. The page checks for new pictures every 5 minutes.</p>
     <div class="controls">
       <div role="group" aria-labelledby="ls-view-lbl"><span id="ls-view-lbl">View</span> <div class="seg" id="ls-view">
         <button data-v="rain" aria-pressed="true">Rain map</button><button data-v="sky" aria-pressed="false">Satellite clouds</button></div></div>
@@ -140,9 +170,6 @@
         <button data-v="ir" aria-pressed="true">Clouds</button><button data-v="enhanced" aria-pressed="false">Storm tops</button><button data-v="natural" aria-pressed="false" title="Daytime only">True colour</button><button data-v="none" aria-pressed="false">Off</button></div></div>
       <div class="sky-only" hidden role="group" aria-labelledby="ls-rain-lbl"><span id="ls-rain-lbl">Rain</span> <div class="seg" id="ls-rain">
         <button data-v="eum" aria-pressed="false" title="EUMETSAT estimate, every 15 minutes">Satellite</button><button data-v="imerg" aria-pressed="false" title="NASA IMERG, published about 5 hours late">NASA (5 h late)</button><button data-v="none" aria-pressed="true">Off</button></div></div>
-      <label class="check"><input type="checkbox" id="ls-nowcast" checked> Next 3 hours (satellite nowcast)</label>
-      <label class="check"><input type="checkbox" id="ls-future" checked> Then up to 12 hours (forecast model)</label>
-      <label class="check"><input type="checkbox" id="ls-tint"><span id="ls-tint-label" style="visibility:hidden"> Shade districts by the rain forecast for tomorrow</span></label>
     </div>
     <div class="card" style="padding:0;overflow:hidden">
       <div id="ls-map" style="height:min(70vh,620px);background:var(--surface-2)"></div>
@@ -153,7 +180,14 @@
       </div>
       <div id="ls-legend" class="map-legend"></div>
     </div>
-    <p class="sub small" id="ls-note" style="margin-top:10px"></p>
+    <div class="controls ls-checks">
+      <label class="check"><input type="checkbox" id="ls-nowcast" checked> Next 3 hours (satellite nowcast)</label>
+      <label class="check"><input type="checkbox" id="ls-future" checked> Then up to 12 hours (forecast model)</label>
+      <label class="check"><input type="checkbox" id="ls-tint"><span id="ls-tint-label" style="visibility:hidden"> Shade districts by the rain forecast for tomorrow</span></label>
+    </div>
+    <details class="fold"><summary data-tr="ls_about">About this map</summary>
+      <p class="sub small">Clouds and rain over Sri Lanka from the Meteosat satellite over the Indian Ocean: the last three hours, updated every 15 minutes (each picture usually arrives about an hour after it's taken), then a satellite nowcast for the next 3 hours, then up to 12 hours from a forecast model. The page checks for new pictures every 5 minutes.</p>
+      <p class="sub small" id="ls-note"></p></details>
     <div class="notice" style="border-left-color:var(--warning)"><b>No weather radar here yet.</b> No public radar covers Sri Lanka, so this tab (like the big weather sites) uses satellite pictures and satellite rain estimates. They're good for seeing storm systems approach, but coarser than radar. Sri Lanka's first Doppler weather radar is being installed in Puttalam; if the Department of Meteorology shares its feed, it would go here.</div>
   </section>
 
@@ -161,13 +195,14 @@
   <section id="rivers">
     <h1>Rivers &amp; reservoirs</h1>
     <p class="lede">The 10-day outlook for Sri Lanka's main rivers at their gauging stations, and how much rain is falling and forecast upstream of the major reservoirs.</p>
+    <div class="headline" id="rv-head" hidden></div>
     <div class="notice"><b>For official river levels and flood warnings</b>, use the Irrigation Department's <a href="https://rivernet.lk" rel="noopener">rivernet.lk</a>.
       Spill-gate openings are announced by the <a href="https://www.irrigation.gov.lk" rel="noopener">Irrigation Department</a> and the
       <a href="https://mahaweli.gov.lk" rel="noopener">Mahaweli Authority</a>. Disaster warnings: <a href="https://www.dmc.gov.lk" rel="noopener">Disaster Management Centre</a>, hotline <b>117</b>.
       This page is a model-based outlook, not a warning.</div>
     <p class="sub small" id="rv-status"></p>
     <div class="grid map-layout">
-      <div class="card" style="padding:0;overflow:hidden"><div id="rv-map" style="height:600px;background:var(--surface-2)"></div>
+      <div class="card" style="padding:0;overflow:hidden"><div id="rv-map" class="map-tall" style="background:var(--surface-2)"></div>
         <div class="legend" style="padding:8px 12px;margin:0">
           <span><svg width="12" height="12" style="margin-right:6px"><circle cx="6" cy="6" r="5" fill="var(--neutral)"/></svg>River gauging station</span>
           <span><svg width="12" height="12" style="margin-right:6px"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="var(--neutral)"/></svg>Reservoir</span>
@@ -204,6 +239,7 @@
       <a href="https://www.meteo.gov.lk" rel="noopener">Department of Meteorology</a> (National Tsunami Warning Centre) and the
       <a href="https://www.dmc.gov.lk" rel="noopener">Disaster Management Centre</a>. Emergency hotline: <b>117</b>.
       Regional bulletins: <a href="https://tsunami.incois.gov.in" rel="noopener">INCOIS (India)</a>, one of the Indian Ocean's tsunami service providers.</div>
+    <div id="eq-check" style="margin-top:12px"></div>
     <div class="card" style="margin-top:12px">
       <h2 style="margin-top:0">Natural warning signs: act without waiting</h2>
       <p style="margin:0 0 8px" data-tr="tsunami_signs_intro">If you are at the coast and any one of these happens, move away from the sea to high ground or inland straight away. A nearby tsunami can arrive within minutes, before any official warning.</p>
@@ -214,9 +250,8 @@
       </ul>
       <p class="sub small" style="margin:8px 0 0" data-tr="tsunami_stay">Stay away from the coast until officials say it's safe; tsunamis come in several waves. Guidance: <a href="https://itic.ioc-unesco.org" rel="noopener">International Tsunami Information Centre (UNESCO/IOC)</a>.</p>
     </div>
-    <div id="eq-check" style="margin-top:12px"></div>
     <p class="sub small" id="eq-status" style="margin-top:8px">Loading earthquakes from USGS…</p>
-    <div class="card" style="padding:0;overflow:hidden"><div id="eq-map" style="height:520px;background:var(--surface-2)"></div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="eq-map" class="map-tall" style="background:var(--surface-2)"></div>
       <div class="legend" style="padding:8px 12px;margin:0">
         <span><svg width="12" height="12" style="margin-right:6px"><circle cx="6" cy="6" r="5" fill="var(--critical)"/></svg>Last 24 hours</span>
         <span><svg width="12" height="12" style="margin-right:6px"><circle cx="6" cy="6" r="5" fill="var(--warning)"/></svg>1–3 days ago</span>
@@ -235,6 +270,7 @@
       <label>District <select id="mo-town"></select></label>
       <label>Compare year <select id="mo-year"></select></label>
     </div>
+    <div class="headline" id="mo-head" hidden></div>
     <div class="grid kpis" id="mo-kpis"></div>
     <div class="card" style="margin-top:12px">
       <h2 style="margin-top:0">Monthly rainfall vs normal</h2>
@@ -263,40 +299,18 @@
     <div class="card" id="ls-soil" style="margin-top:16px"></div>
   </section>
 
-  <!-- ======================================================= HEAVY -->
-  <section id="heavy">
-    <h1>Heavy-rain risk tracker</h1>
-    <div class="notice"><b>Research only. This is not a warning service.</b> This is an experimental model with low skill for rare events. For warnings, follow the <a href="https://www.meteo.gov.lk" rel="noopener">Department of Meteorology</a> and the <a href="https://www.dmc.gov.lk" rel="noopener">Disaster Management Centre</a>.</div>
-    <p class="lede" id="hv-lede"></p>
-    <div class="card table-scroll" id="hv-table"></div>
-    <h2>How good is it at rare events?</h2>
-    <div id="hv-plain"></div>
-    <p class="sub" id="hv-skill"></p>
-    <div class="card table-scroll" id="hv-scorecard" style="margin-bottom:16px"></div>
-    <div class="grid two">
-      <div class="card">
-        <h2 style="margin-top:0">When do heavy-rain days happen?</h2>
-        <div class="controls" style="margin:6px 0"><label>District <select id="hv-town"></select></label></div>
-        <div id="hv-months"></div>
-      </div>
-      <div class="card">
-        <h2 style="margin-top:0">Wettest recent days</h2>
-        <div id="hv-events"></div>
-      </div>
-    </div>
-  </section>
-
   <!-- ======================================================= ABOUT -->
   <section id="cricket">
     <h1>Cricket weather</h1>
     <p class="lede">The chance of rain during play at Sri Lanka's international grounds, or any school or club ground you add, for the next 7 days, dew for evening games and overcast air for swing, from professional forecasts.</p>
     <div class="card"><h2 style="margin-top:0"><span>Rain during play, by ground</span> <a class="tag untested" href="#about" title="Day-game rain chances at the six international grounds have been saved every evening since 18 December 2026 and will be scored against NASA satellite rain. See About.">Rain: test running, result from March 2027</a></h2>
-      <div class="controls" style="margin:0 0 10px"><div class="seg" id="ck-format" aria-label="Match format"></div>
+      <div class="controls" style="margin:0 0 10px">
         <label style="position:relative;flex:0 1 380px"><span>Your ground</span>
           <input id="ck-place" class="text" role="combobox" aria-autocomplete="list" aria-controls="ck-suggest" autocomplete="off" spellcheck="false"
             style="width:100%" placeholder="School, club or town — e.g. Trinity, Colts, Kandana">
           <div id="ck-suggest" role="listbox" class="suggest" style="display:none"></div>
-        </label></div>
+        </label>
+        <div class="seg" id="ck-format" aria-label="Match format"></div></div>
       <div id="ck-grounds"></div></div>
   </section>
 
@@ -321,18 +335,19 @@
     <div id="fc-ledger"></div>
     <div id="fc-ic"></div>
 
-    <h2>Backtest on unseen years</h2>
+    <details class="fold"><summary>Backtest on unseen years</summary>
     <p class="sub" id="fc-test-lede"></p>
     <div class="card table-scroll" id="fc-scoreboard"></div>
-
-    <h2>Against professional forecasts</h2>
+    </details>
+    <details class="fold"><summary>Against professional forecasts</summary>
     <p class="sub" id="fc-nwp-lede"></p>
     <div class="card table-scroll" id="fc-nwp"></div>
-
-    <h2>Checked against real rain</h2>
+    </details>
+    <details class="fold"><summary>Checked against real rain</summary>
     <p class="sub">The scores above use ERA5, a reconstruction of past weather. These use rain that was actually measured.</p>
     <div class="card table-scroll" id="fc-truths"></div>
-
+    </details>
+    <details class="fold"><summary><span data-tr="rel_charts">Charts: do the chances hold up, and where?</span></summary>
     <div class="grid" style="margin-top:12px">
       <div class="card">
         <h2 style="margin-top:0">When it says 70%, does it rain 70% of the time?</h2>
@@ -345,8 +360,8 @@
         <div id="fc-towns"></div>
       </div>
     </div>
-
-    <h2>Check any day in the test period</h2>
+    </details>
+    <details class="fold"><summary>Check any day in the test period</summary>
     <p class="sub">Pick a district and a date to see what each forecast said and what happened.</p>
     <div class="controls">
       <label>District <select id="ck-town"></select></label>
@@ -354,6 +369,7 @@
     </div>
     <div class="card" id="ck-result"></div>
     <div class="card" style="margin-top:12px"><div id="ck-timeline"></div></div>
+    </details>
   </section>
 
   <section id="about">
