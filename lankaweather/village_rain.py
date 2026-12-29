@@ -35,6 +35,7 @@ TZ = ZoneInfo("Asia/Colombo")
 SQUARES = ROOT / "config" / "village_squares.csv"
 REC = ROOT / "data" / "village_rain_record"
 SITE = SITE_DATA / "villages.json"
+SWITCH = ROOT / "config" / "village_rain.on"   # delete this file to switch the nightly save off
 FIELDS = ["p_rain", "p_10", "p_25", "p_heavy"]
 CHUNK, PAUSE = 50, 35          # Open-Meteo allows 600 weighted calls a minute; 50 squares cost about 300
 
@@ -92,6 +93,8 @@ def run(dry: bool = False) -> dict:
     path = REC / f"{target}.json"
     if not (18 <= now.hour < 22):
         return say("outside 18:00-22:00, nothing saved")
+    if not dry and not SWITCH.exists():
+        return say("switched off, nothing saved")
     if path.exists():
         return say("already saved")
     f = json.loads((SITE_DATA / "forecast.json").read_text())
