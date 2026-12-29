@@ -7,9 +7,9 @@
 # sudo crontab -e   — times in UTC (19:05 and 20:05 Sri Lanka time):
 #   35 13,14 * * * GH_TOKEN=$(cat /etc/lanka-weather/gh_token) /opt/lanka-weather/trigger-village.sh >> /var/log/lanka-weather-trigger.log 2>&1
 set -eu
-code=$(curl -sS -o /tmp/lw-trigger-village.out -w '%{http_code}' -X POST \
-  -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
-  https://api.github.com/repos/X-355/lanka-weather/actions/workflows/village_rain.yml/dispatches \
-  -d '{"ref":"main","inputs":{"dry_run":"false"}}')
+# One line per command (no "\" continuations): pasting into a browser SSH window can add blank lines, which
+# would cut a continued command in half ("curl: no URL specified", seen 29 Dec 2026).
+URL=https://api.github.com/repos/X-355/lanka-weather/actions/workflows/village_rain.yml/dispatches
+code=$(curl -sS -o /tmp/lw-trigger-village.out -w '%{http_code}' -X POST -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$URL" -d '{"ref":"main","inputs":{"dry_run":"false"}}')
 echo "$(date -u +%FT%TZ) village dispatch -> HTTP $code"
 [ "$code" = "204" ] || { cat /tmp/lw-trigger-village.out; exit 1; }
