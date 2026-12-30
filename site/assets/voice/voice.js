@@ -1,7 +1,6 @@
-// Voice search for the Weather tab: say a place, choose it from the closest names. Loaded only when the button is tapped.
+// Voice search: say a name, choose it from the closest ones. Loaded only when a 🎤 button is tapped (see voicebtn.js).
 // The speech engine (tinyasr, Apache License 2.0) runs on the visitor's own device: no sound ever leaves it.
 const V = new URL(import.meta.url).search, HERE = new URL(".", import.meta.url).href;
-const { buildIndex, match } = await import("./match.js" + V);
 
 // The voice packs: tinyasr's own files at one fixed version, checked after the download so nobody can swap them.
 // Our own copy first (the "Deploy site" job puts it there); the project's own page if that is missing or damaged.
@@ -15,6 +14,10 @@ const STORE = "lw-voice-1", mb = b => Math.round(b / 1e6);
 // [English, Sinhala, Tamil]
 const TEXT = {
   title: ["Say the name of your place", "ඔබේ ස්ථානයේ නම කියන්න", "உங்கள் இடத்தின் பெயரைச் சொல்லுங்கள்"],
+  title_ck: ["Say the name of your school, club or town", "ඔබේ පාසලේ, ක්‍රීඩා සමාජයේ හෝ නගරයේ නම කියන්න", "உங்கள் பாடசாலை, கழகம் அல்லது ஊரின் பெயரைச் சொல்லுங்கள்"],
+  ready_ck: ["Ready. Tap and say one name.", "සූදානම්. තට්ටු කර එක් නමක් කියන්න.", "தயார். தட்டி ஒரு பெயரைச் சொல்லுங்கள்."],
+  listen_ck: ["Listening… say one name", "අහගෙන ඉන්නවා… එක් නමක් කියන්න", "கேட்கிறது… ஒரு பெயரைச் சொல்லுங்கள்"],
+  nomatch_ck: ["No school, club or place on our list sounds like that. Try again, or type the name.", "අපේ ලැයිස්තුවේ එවැනි නමක් නැහැ. නැවත කියන්න, නැත්නම් ටයිප් කරන්න.", "எங்கள் பட்டியலில் அப்படி ஒரு பெயர் இல்லை. மீண்டும் சொல்லுங்கள் அல்லது தட்டச்சு செய்யுங்கள்."],
   sinhala: ["Speak in Sinhala. Tamil is in development.", "සිංහලෙන් කතා කරන්න. දෙමළ භාෂාව තවම සංවර්ධනය වෙමින් පවතී.", "தமிழ்க் குரல் தேடல் உருவாக்கத்தில் உள்ளது. இப்போதைக்கு சிங்களத்தில் மட்டுமே பேசலாம். தமிழில் தட்டச்சு செய்யலாம்."],
   ask: ["Your phone first downloads a voice pack: {n} MB, better on Wi-Fi.", "මුලින්ම ඔබේ දුරකථනයට හඬ පැකේජයක් බාගත වේ: MB {n}. Wi-Fi හරහා නම් වඩා හොඳයි.", "முதலில் உங்கள் தொலைபேசியில் குரல் தொகுப்பு ஒன்று பதிவிறக்கப்படும்: {n} MB. Wi-Fi சிறந்தது."],
   stays: ["Your voice stays on your phone. Typing works without any download.", "ඔබේ කටහඬ ඔබේ දුරකථනයෙන් පිටතට යන්නේ නැහැ. ටයිප් කිරීමට කිසිවක් බාගත කිරීම අවශ්‍ය නැහැ.", "உங்கள் குரல் உங்கள் தொலைபேசியை விட்டு வெளியே செல்லாது. தட்டச்சு செய்ய எந்தப் பதிவிறக்கமும் தேவையில்லை."],
@@ -48,17 +51,33 @@ const unzip = async b => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x
 const words = ws => (ws || []).map(w => w.text).join(" ").replace(/\s+/g, " ").trim();
 class Problem extends Error { constructor(k) { super(k); this.say = k; } }
 
-export function voiceSearch({ button, allPlaces, choose, lang: site, district }) {
+// One engine and one loaded pack for the whole page, whichever tab's button is used; `user` is the one listening now.
+let engine = null, wait = {}, user = null;
+const loaded = {};
+function start() {
+  return engine ||= (async () => {
+    let wasm = null;
+    for (const f of ["tinyasr-relaxed.wasm", "tinyasr.wasm"]) { const b = await bytes(HERE + f); if (WebAssembly.validate(b)) { wasm = b; break; } }
+    if (!wasm || !window.AudioWorkletNode || !window.DecompressionStream) throw new Problem("old");
+    const vad = await unzip(await bytes(HERE + "silero_vad.onnx.gz")), w = new Worker(HERE + "worker.js" + V);
+    w.onmessage = ({ data: m }) => { if (m.type === "ready" || m.type === "loaded") wait[m.type]?.(); else user?.(m); };
+    await new Promise((ok, no) => { wait = { ready: ok, error: no }; w.onerror = no; w.postMessage({ type: "init", wasm, vad }, [wasm, vad]); });
+    return w;
+  })().catch(e => { engine = null; throw e; });
+}
+
+// button: the 🎤 button. kind: "ck" for the Cricket tab's wording. ready(): loads the names. find(text): the closest names
+// as [{ name, sub, item, d }], best first. choose(item): what a tap does.
+export function voiceSearch({ button, kind = "", ready, find, choose, lang: site }) {
   const col = { en: 0, si: 1, ta: 2 }[site] ?? 0;
-  const T = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace(`{${a}}`, b), TEXT[k][col]);
+  const T = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace(`{${a}}`, b), (TEXT[`${k}_${kind}`] || TEXT[k])[col]);
   const label = button.textContent;
   // Sinhala only for now: Tamil is offered once Tamil speakers have tested it (they use the address with ?mic=ta)
   const lang = new URLSearchParams(location.search).get("mic") === "ta" ? "ta" : "si";
-  let engine = null, index = null, rec = null, ending = null, busy = false, wait = {};
-  const loaded = {};
+  let rec = null, ending = null, busy = false;
 
   const box = document.createElement("div");
-  box.id = "wx-voice"; box.setAttribute("role", "region"); box.setAttribute("aria-label", T("title"));
+  box.className = "voice-box"; box.setAttribute("role", "region"); box.setAttribute("aria-label", T("title"));
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
   const btn = (text, cls, fn) => { const b = el("button", text, cls); b.type = "button"; b.onclick = fn; return b; };
   const show = (...parts) => { box.replaceChildren(...parts); if (!box.isConnected) button.closest(".controls").after(box); };
@@ -68,17 +87,6 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   const note = () => lang === "si" && site !== "si" ? [el("div", T("sinhala"), "nb")] : lang === "si" ? [el("small", T("sinhala"))] : [];
 
   // ---- the engine and the packs
-  function start() {
-    return engine ||= (async () => {
-      let wasm = null;
-      for (const f of ["tinyasr-relaxed.wasm", "tinyasr.wasm"]) { const b = await bytes(HERE + f); if (WebAssembly.validate(b)) { wasm = b; break; } }
-      if (!wasm || !window.AudioWorkletNode || !window.DecompressionStream) throw new Problem("old");
-      const vad = await unzip(await bytes(HERE + "silero_vad.onnx.gz")), w = new Worker(HERE + "worker.js" + V);
-      w.onmessage = heard;
-      await new Promise((ok, no) => { wait = { ready: ok, error: no }; w.onerror = no; w.postMessage({ type: "init", wasm, vad }, [wasm, vad]); });
-      return w;
-    })().catch(e => { engine = null; throw e; });
-  }
   const cache = async () => { try { return await caches.open(STORE); } catch { return null; } };
   const saved = async l => { try { return !!(await (await cache())?.match(PACK[l].sha)); } catch { return false; } };
   async function open(l) {
@@ -104,22 +112,14 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
     show(el("div", T("opening")));
     const w = await start(), raw = await unzip(buf);
     await new Promise((ok, no) => { wait = { loaded: ok, error: no }; w.postMessage({ type: "model", lang: l, buf: raw }, [raw]); });
-    await list();
     loaded[l] = true;
-  }
-
-  async function list() {
-    if (index) return;
-    const ps = await allPlaces();
-    index = buildIndex(ps.map(p => [p.name, p.si, p.ta, p.district, "", p.lat, p.lon, p.osm ? "o" : "p", p.also]));
-    index.forEach((x, i) => { x.place = ps[i]; });
   }
 
   // ---- the button
   async function tap() {
     if (rec) return stop();
     if (busy) return;
-    if (loaded[lang]) return listen();
+    if (loaded[lang]) { await ready(); return listen(); }
     busy = true;
     try {
       if (await saved(lang)) return await prepare();
@@ -129,7 +129,7 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   }
   async function prepare() {
     busy = true;
-    try { await open(lang); show(el("div", T("ready")), btn(T("speak"), "go", listen), btn(T("close"), "no", shut)); }
+    try { await open(lang); await ready(); show(el("div", T("ready")), btn(T("speak"), "go", listen), btn(T("close"), "no", shut)); }
     catch (e) { console.warn(e); tell(e.say || "old"); }
     busy = false;
   }
@@ -150,7 +150,7 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   }
   async function listen() {
     if (busy || rec) return;
-    busy = true;
+    busy = true; user = heard;
     const w = await start(), r = { done: [], open: "", text: "", last: 0, n: 0, peak: 0, plain: false };
     const bar = el("i"), lv = el("div", "", "lv"), text = el("b", "", "t"); lv.append(bar); text.setAttribute("aria-live", "polite");
     r.line = text;
@@ -177,8 +177,7 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   async function stop() { if (!rec) return; ending = close(); busy = true; show(el("div", T("wait"))); (await start()).postMessage({ type: "stop" }); }
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 
-  function heard({ data: m }) {
-    if (m.type === "ready" || m.type === "loaded") return wait[m.type]?.();
+  function heard(m) {
     if (m.type === "error") {
       console.warn("voice:", m.text);
       if (!rec && !ending) return wait.error?.(new Error(m.text));
@@ -199,17 +198,13 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   // ---- choosing: never by itself, so a wrong guess can't show someone another village's weather
   function offer(text) {
     if (!text) return tell("nothing");
-    const hits = match(text, index);
+    const hits = find(text);
     const head = [el("small", T("heard")), el("b", text, "t")];
     if (!hits.length) return show(...head, el("div", T("nomatch")), btn(T("again"), "go", listen), btn(T("close"), "no", shut));
-    const row = h => {
-      const own = site === "si" ? h.si : site === "ta" ? h.ta : "", b = btn(own || h.name, "r", () => { shut(); choose(h.place); });
-      b.append(el("small", [district(h.district), own ? h.name : "", site === "si" ? "" : h.si, site === "ta" ? "" : h.ta].filter(Boolean).join(" · ")));
-      return b;
-    };
+    const row = h => { const b = btn(h.name, "r", () => { shut(); choose(h.item); }); b.append(el("small", h.sub)); return b; };
     const exact = hits.filter(h => h.d < .02).length, first = Math.min(8, exact || 8), rest = hits.slice(first);
     const more = btn(rest[0]?.d >= .02 && exact ? T("similar") : T("more", { n: rest.length }), "r", () => more.replaceWith(...rest.map(row)));
     show(...head, el("div", T("choose")), ...hits.slice(0, first).map(row), ...(rest.length ? [more] : []), btn(T("none"), "no", listen), btn(T("close"), "no", shut));
   }
-  return { tap, offer: async t => { await list(); offer(t); } };
+  return { tap, offer: async t => { await ready(); offer(t); } };
 }

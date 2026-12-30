@@ -1,6 +1,7 @@
 // Weather tab: the full picture for any district capital, town, or the visitor's own location.
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { tr, t, addNames, LANG } from "./i18n.js?v=dev";
+import { tr, t, addNames } from "./i18n.js?v=dev";
+import { addVoice, placeFinder } from "./voicebtn.js?v=dev";
 // Everything is fetched live in the browser from free, keyless services, and each card names its source:
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
@@ -112,7 +113,7 @@ const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u0
   // English spellings of Sinhala/Tamil names vary: Thudella/Tudella, Kapuwaththa/Kapuwatta, Kandy/Kandi…
   .replace(/([a-z])h/g, (m, c) => "tdkgbpc".includes(c) ? c : m).replace(/([a-z])\1+/g, "$1").replace(/v/g, "w");
 // What people call a place when it isn't its written name: everybody says "Nuwara" and means Kandy.
-const ALSO = {
+export const ALSO = {
   "Kandy|kandy": ["Nuwara", "නුවර", "நுவர"],
   "Trincomalee|trincomalee": ["Trinco", "ත්‍රිකුණාමලය", "ට්‍රින්කෝ", "திருமலை"],
   "Batticaloa|batticaloa": ["Batti", "மட்டு"],
@@ -139,23 +140,6 @@ function search(qs) {
     hits.push([score * 10 + (p.id.startsWith("d:") ? 3 : p.osm ? 0 : 1), p]);
   }
   return hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).slice(0, 12).map(h => h[1]);
-}
-
-// Voice search (assets/voice): off for everyone until it has been tested; the address with ?mic shows it. Nothing of it
-// is loaded before somebody taps the button.
-const VOICE = new URLSearchParams(location.search).has("mic");
-function addVoice(allPlaces, choose) {
-  const b = document.createElement("button");
-  b.id = "wx-say"; b.type = "button"; b.className = "theme-btn"; b.textContent = tr("voice_btn", "🎤 Say the place");
-  $("wx-locate").after(b);
-  if ($("foot-voice")) $("foot-voice").hidden = false;
-  let voice = null;
-  b.addEventListener("click", async () => {
-    b.disabled = true;
-    try { voice ||= (await import("./voice/voice.js?v=dev")).voiceSearch({ button: b, allPlaces, choose, lang: LANG, district: k => `${t(title(k))} ${t("District")}` }); voice.tap(); }
-    catch (e) { console.warn(e); voice = null; b.textContent = tr("voice_no", "🎤 Could not load, try again"); }
-    b.disabled = false;
-  });
 }
 
 let sugg = [], sel = -1;
@@ -751,7 +735,11 @@ export async function renderWeather(appState) {
   });
   $("wx-suggest").addEventListener("mousedown", e => { const b = e.target.closest("button"); if (b) { e.preventDefault(); choose(sugg[+b.dataset.i]); } });
   inp.addEventListener("blur", () => setTimeout(() => { $("wx-suggest").style.display = "none"; }, 150));
-  if (VOICE) addVoice(async () => { await useFull(); return places; }, choose);
+  addVoice($("wx-locate"), "🎤 Say the place", async () => {
+    await useFull();
+    const find = await placeFinder(places, p => [p.name, p.si, p.ta, p.district, "", p.lat, p.lon, p.osm ? "o" : "p", p.also], k => `${t(title(k))} ${t("District")}`);
+    return { ready: async () => {}, find, choose };
+  });
   $("wx-locate").addEventListener("click", () => { remember("here"); locate(); });
   // Open where the visitor was last time: their own location if they chose it (and already allowed it), else their last place.
   const last = recall();

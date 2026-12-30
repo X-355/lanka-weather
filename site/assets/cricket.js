@@ -4,7 +4,9 @@
 // Rain chances are the ensemble's own numbers; dew and swing are simple stated rules. The day-game rain chance
 // is on a live test (experiments/blocks_record/RULES.md); dew was checked (experiments/cricket_dew); swing is not tested.
 
-import { tr } from "./i18n.js?v=dev";
+import { tr, t } from "./i18n.js?v=dev";
+import { addVoice, placeFinder } from "./voicebtn.js?v=dev";
+import { ALSO } from "./weather.js?v=dev";
 
 const OM = "https://api.open-meteo.com/v1/forecast";
 const ENS = "https://ensemble-api.open-meteo.com/v1/ensemble";
@@ -181,6 +183,18 @@ function wireSearch() {
   });
   $("ck-suggest").addEventListener("click", ev => { const b = ev.target.closest("button[data-i]"); if (b) pick(sugg[+b.dataset.i]); });
   document.addEventListener("click", ev => { if (!ev.target.closest("#ck-place, #ck-suggest")) $("ck-suggest").style.display = "none"; });
+  addVoice(inp.closest("label"), "🎤 Say the name", async () => {
+    const all = await loadPlaces(), towns = all.filter(p => !p.school), sc = all.filter(p => p.school);
+    const [{ buildSchools, matchSchools }, place] = await Promise.all([import("./voice/schools.js?v=dev"),
+      placeFinder(towns, p => [p.name, p.si, p.ta, p.district, "", p.lat, p.lon, p.osm ? "o" : "p", ALSO[`${p.name}|${p.district}`]], k => `${t(title(k))} ${t("District")}`)]);
+    const index = buildSchools(sc);
+    return { kind: "ck", ready: async () => {}, choose: p => pick(p), find: text => {
+      const schools = matchSchools(text, index).map(h => ({ name: `${h.item.icon || "🏏 "}${h.name}`, sub: `${h.town} · ${h.ages}`, item: h.item, d: h.d }));
+      // a school named exactly: towns with a similar sound are only in the way
+      const near = schools[0]?.d <= .02 && !place(text).some(h => h.d <= .02) ? [] : place(text);
+      return [...schools, ...near].sort((a, b) => a.d - b.d).slice(0, 30);
+    } };
+  });
   // A saved school or club is looked up again in the current list, so a corrected place (or a removed entry) wins.
   (async () => {
     let m = null;
