@@ -1,0 +1,39 @@
+"""The place finder keeps its corrections when the source lists are refreshed."""
+import json
+
+import pandas as pd
+
+from lankaweather.config import ROOT
+from lankaweather.gazetteer import FIELDS, FIXES_CSV, _finish, tidy
+
+ROWS = json.loads((ROOT / "site" / "data" / "gazetteer.json").read_text())["rows"]
+
+
+def test_no_old_mistake_is_left():
+    fixes = pd.read_csv(FIXES_CSV, dtype=str, keep_default_na=False)
+    left = {(f.list, f.district, f.name, f.field, f.old) for f in fixes.itertuples() if f.old and f.field in ("si", "ta")}
+    here = {(r[7] if len(r) > 7 else "p", r[3], r[0], k, r[FIELDS[k]]) for r in ROWS for k in ("si", "ta")}
+    assert not left & here
+
+
+def test_thudella_north_is_north():
+    t = {r[0]: r for r in ROWS if r[3] == "gampaha" and r[0].startswith("Thudella ")}
+    assert t["Thudella North"][5] > t["Thudella South"][5]
+    assert "උතුර" in t["Thudella North"][1] and "දකුණ" in t["Thudella South"][1]
+
+
+def test_a_fix_stops_once_the_source_is_corrected():
+    row = ["Thudella North", "තුඩැල්ල උතුර", "", "gampaha", "", 7.09, 79.89, "g"]
+    assert tidy([list(row)]) == [row]
+
+
+def test_cut_words():
+    assert _finish("Dankotuwa Pahala East", "දන්කොටුව පහළගම නැගෙන") == "දන්කොටුව පහළගම නැගෙනහිර"
+    assert _finish("Moor Street", "මූර් වීදිය දකු") == "මූර් වීදිය දකු"
+
+
+def test_colombo_places_are_in_colombo():
+    at = {(r[0], r[3]) for r in ROWS}
+    for name in ("Grandpass", "Angoda", "Mulleriyawa", "Mattakkuliya", "Colombo 15"):
+        assert (name, "colombo") in at and (name, "gampaha") not in at
+    assert ("Pugoda", "gampaha") in at

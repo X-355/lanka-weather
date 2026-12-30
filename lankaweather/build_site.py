@@ -291,11 +291,13 @@ def build_places() -> None:
                 near.setdefault(key(i[0]), []).append((i[5], i[6]))
             km = lambda a, b: math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * math.cos(math.radians(a[0])))
             g = pd.read_csv(gn, dtype=str, keep_default_na=False)
-            for r in g.itertuples():
-                lat, lon = round(float(r.lat), 4), round(float(r.lon), 4)
-                if any(km((lat, lon), q) <= 3 for q in near.get(key(r.name), [])):
+            from .gazetteer import official_district, tidy
+            items = official_district(tidy(items), g)
+            for r in tidy([[r.name, r.name_si, r.name_ta, r.district, "", round(float(r.lat), 4), round(float(r.lon), 4), "g"]
+                           for r in g.itertuples()]):
+                if any(km((r[5], r[6]), q) <= 3 for q in near.get(key(r[0]), [])):
                     continue
-                items.append([r.name, r.name_si, r.name_ta, r.district, "", lat, lon, "g"])
+                items.append(r)
         have = {(i[0].lower().replace("-", " "), i[3]) for i in items}
         if pl is not None:  # forecast towns that the gazetteer lacks
             items += [[r.name, "", "", r.district, "", round(float(r.lat), 4), round(float(r.lon), 4)]

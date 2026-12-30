@@ -54,6 +54,62 @@ def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+FIXES_CSV = ROOT / "config" / "name_fixes.csv"
+FIELDS = {"name": 0, "si": 1, "ta": 2, "district": 3, "lat": 5, "lon": 6}
+# The official list cuts Sinhala names at a fixed length, often in the middle of the last word.
+CUT = [("east", "නැගෙනහිර"), ("west", "බටහිර"), ("north", "උතුර"), ("south", "දකුණ"), ("centre", "මධ්‍යම"),
+       ("center", "මධ්‍යම"), ("central", "මධ්‍යම"), ("town", "නගරය"), ("colony", "ජනපදය")]
+
+
+def _finish(name: str, raw: str) -> str:
+    """Complete a direction word that was cut off at the end of a Sinhala name (only when the English has it too)."""
+    si = re.sub("(?<!\u0dca)\u200d", "", raw)   # joiners that join nothing
+    words = si.split(" ")
+    if len(words) < 2 or len(raw.encode()) < 43:
+        return si
+    last, has = words[-1], set(re.findall(r"[a-z]+", name.lower()))
+    fits = {full for en, full in CUT if en in has and 2 <= len(last) < len(full) and full.startswith(last)}
+    return " ".join(words[:-1] + [fits.pop()]) if len(fits) == 1 else si
+
+
+def tidy(items: list[list]) -> list[list]:
+    """Correct known mistakes in the source lists (config/name_fixes.csv). A row there works only while the source
+    still has the old value, so a mistake corrected at the source is never "corrected" twice."""
+    fixes = {}
+    if FIXES_CSV.exists():
+        for f in pd.read_csv(FIXES_CSV, dtype=str, keep_default_na=False).itertuples():
+            fixes.setdefault((f.list, f.district, f.name), []).append(f)
+    for it in items:
+        src = it[7] if len(it) > 7 else "p"
+        if src == "g":
+            it[1] = _finish(it[0], it[1])
+        for f in fixes.get((src, it[3], it[0]), []):
+            i = FIELDS[f.field]
+            if str(it[i]) == f.old:
+                it[i] = float(f.new) if i > 3 else f.new
+    return items
+
+
+def official_district(items: list[list], gn: pd.DataFrame) -> list[list]:
+    """The district map is simplified, so near a border it can put a place on the wrong side. Where the five nearest
+    official divisions (the nearest within 600 m) all belong to one other district, that district is used."""
+    import math
+    from collections import defaultdict
+    cells = defaultdict(list)
+    for r in gn.itertuples():
+        a, o = float(r.lat), float(r.lon)
+        cells[round(a * 20), round(o * 20)].append((a, o, r.district))
+    for it in items:
+        if len(it) > 7 and it[7] == "g":
+            continue
+        a, o = it[5], it[6]
+        near = sorted((math.hypot((x - a) * 111, (y - o) * 111 * math.cos(math.radians(a))), d)
+                      for i in (-1, 0, 1) for j in (-1, 0, 1) for x, y, d in cells.get((round(a * 20) + i, round(o * 20) + j), []))[:5]
+        if len(near) == 5 and near[0][0] <= 0.6 and len({d for _, d in near}) == 1:
+            it[3] = near[0][1]
+    return items
+
+
 def fetch_osm() -> list[dict]:
     last = None
     for url in OVERPASS:

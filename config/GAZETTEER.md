@@ -30,3 +30,12 @@ name lies within 3 km.
 Named city/town/suburb/village/hamlet/neighbourhood points from OpenStreetMap (© OpenStreetMap contributors,
 ODbL) via the Overpass API, district by point-in-polygon against `config/districts.geojson`; places outside
 Sri Lanka and duplicates of postal towns within 3 km are dropped.
+
+## Corrections — `config/name_fixes.csv`
+
+The source lists contain mistakes: neighbouring villages with each other's names, North where the map says South, machine
+translations. Each correction is one row with the reason, and works only while the source still has the old value, so the
+monthly refresh neither undoes it nor corrects twice. Where both names of a pair were mixed up and nothing shows which
+spot is which, the names are made to agree and the row says "unconfirmed". Two rules run on the whole list: Sinhala names
+that the official list cuts off in the middle of a direction word are completed, and a place close to a district border gets
+the district of the five nearest official divisions when all five agree and the nearest is within 600 m.

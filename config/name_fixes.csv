@@ -1,0 +1,61 @@
+list,district,name,field,old,new,why
+g,gampaha,Thudella North,si,තුඩැල්ල දකුණ,තුඩැල්ල උතුර,map: the northern of the two
+g,gampaha,Thudella South,si,තුඩැල්ල උතුර,තුඩැල්ල දකුණ,map: the southern of the two
+g,kalutara,Magalkanda North,name,Magalkanda North,Magalkanda South,map: the southern of the two (Sinhala was right)
+g,kalutara,Magalkanda South,name,Magalkanda South,Magalkanda North,map: the northern of the two (Sinhala was right)
+g,jaffna,Imayanan East,name,Imayanan East,Imayanan West,map: 1 km west of Imayanan (Sinhala was right)
+g,gampaha,Wellaweediya East,si,වැල්ලවීදිය උතුර,වැල්ලවීදිය නැගෙනහිර,map: east of Wellaweediya
+g,kandy,Galagedara Madige South,si,ගලගෙදර මඩිගේ බටහිර,ගලගෙදර මඩිගේ දකුණ,map: due south of Galagedara Madige
+g,kandy,Rambukwella - East,si,රඹුක්වැල්ල දකුණ,රඹුක්වැල්ල නැගෙනහිර,map: due east of Rambukwella
+g,mullaitivu,Shemmalai East,si,සෙම්මලෙයි බටහිර,සෙම්මලෙයි නැගෙනහිර,map: south-east of Shemmalai
+g,mannar,Arippu East,si,අරිප්පු බටහිර,අරිප්පු නැගෙනහිර,names made to agree; which of the two spots is East is unconfirmed (1.2 km apart)
+g,mannar,Arippu West,si,අරිප්පු නැගෙනහිර,අරිප්පු බටහිර,names made to agree; which of the two spots is West is unconfirmed (1.2 km apart)
+g,badulla,Udupeella,name,Udupeella,Welikadagama,OpenStreetMap has Welikadagama here (Sinhala was right)
+g,badulla,Welikadagama,name,Welikadagama,Udupeella,swapped with its neighbour (Sinhala was right)
+g,nuwara_eliya,Mocha,name,Mocha,Moray,swapped with its neighbour (Sinhala was right)
+g,nuwara_eliya,Moray,name,Moray,Mocha,OpenStreetMap has Mocha here (Sinhala was right)
+g,ampara,Thambiluvil 1,name,Thambiluvil 1,Thambattai 1,OpenStreetMap has Thambattai here (Sinhala was right)
+g,ampara,Thambiluvil 2,name,Thambiluvil 2,Thambattai 2,OpenStreetMap has Thambattai here (Sinhala was right)
+g,matara,Aluth Weediya,si,ගල්බොක්ක බටහිර,අලුත්වීදිය,swapped with its neighbour
+g,matara,Galbokka West,si,අලුත්වීදිය,ගල්බොක්ක බටහිර,map: next to Galbokka East on the west side
+g,gampaha,Giriullagama,si,ලෝලුවාගොඩ දකුණ,ගිරිඋල්ලගම,map: north of Loluwagoda towards Giriulla
+g,gampaha,Loluwagoda South,si,ගිරිඋල්ලගම,ලෝලුවාගොඩ දකුණ,map: south of Loluwagoda
+g,colombo,Galwala,si,හත්බෝධිය,ගල්වල,names made to agree; which of the two spots is which is unconfirmed (0.4 km apart)
+g,colombo,Hathbodhiya,si,ගල්වල,හත්බෝධිය,names made to agree; which of the two spots is which is unconfirmed (0.4 km apart)
+g,gampaha,Galudupita,si,කෙරඟපොකුණ,ගල්උඩුපිට,names made to agree; which of the two spots is which is unconfirmed (1.0 km apart)
+g,gampaha,Kerangapokuna,si,ගල්උඩුපිට,කෙරඟපොකුණ,names made to agree; which of the two spots is which is unconfirmed (1.0 km apart)
+g,kegalle,Diyagama,si,කිවුල්පන,දියගම,names made to agree; which of the two spots is which is unconfirmed (1.2 km apart)
+g,kegalle,Kivulpana,si,දියගම,කිවුල්පන,names made to agree; which of the two spots is which is unconfirmed (1.2 km apart)
+g,ratnapura,Alupotha,si,නිරල්ගම,අළුපොත,names made to agree; which of the two spots is which is unconfirmed (1.8 km apart)
+g,ratnapura,Niralgama,si,අළුපොත,නිරල්ගම,names made to agree; which of the two spots is which is unconfirmed (1.8 km apart)
+g,kalutara,Kekulandala North,si,බේරගම,කැකුළන්දල උතුර,names made to agree; the spots of these three are unconfirmed
+g,kalutara,Kekulandala South,si,කැකුළන්දල උතුර,කැකුළන්දල දකුණ,names made to agree; the spots of these three are unconfirmed
+g,kalutara,Beragama,si,කැකුළන්දල දකුණ,බේරගම,names made to agree; the spots of these three are unconfirmed
+g,colombo,Boralesgamuwa West A,si,රත්තනපිටිය,බොරලැස්ගමුව බටහිර,swapped with Rattanapitiya
+g,colombo,Rattanapitiya,si,බොරලැස්ගමුව බටහිර,රත්තනපිටිය,OpenStreetMap has Rattanapitiya here
+g,ratnapura,Madampe South,si,කොට්ටල,මාදම්පෙ දකුණ,next to Madampe North; Kottala is a different division 4 km away
+g,anuradhapura,21 Colony West,si,22 ජනපදය බටහිර,21 ජනපදය බටහිර,typing mistake in the number
+g,galle,Batapola East,si,බටපොල නැගෙනනහිර,බටපොල නැගෙනහිර,typing mistake
+o,polonnaruwa,14 Canal,si,14 ala,14 ඇළ,Sinhala word in English letters
+o,trincomalee,Amarivayal,si,அமரிவயல்,,Tamil in the Sinhala column
+o,vavuniya,Sinnadampan,si,சின்னடம்பன்,,Tamil in the Sinhala column
+o,vavuniya,Sinnadampan,ta,,சின்னடம்பன்,Tamil in the Sinhala column
+p,kurunegala,Diddeniya,si,දෙණියාය,දිද්දෙණිය,the name of another town
+p,matale,Pallepola,si,පල්ලේපො,පල්ලේපොල,last letter missing
+p,batticaloa,Miravodai,si,මිරවෝඞායි,මිරවෝඩායි,wrong letter
+p,batticaloa,Thikkodai,si,තික්කොඞයි,තික්කොඩයි,wrong letter
+p,kalutara,Atale,ta,ஒரு கதை,,"machine translation of ""a tale"""
+p,badulla,Ballaketuwa,ta,பதுலு ஓய,,the name of another place
+p,kandy,Atabage,ta,அட்டாபேஜ்,,the English spelling read as English
+p,kandy,Danture,ta,டான்ச்சர்,,the English spelling read as English
+p,kandy,Dolosbage,ta,டோலோஸ்பேஜ்,,the English spelling read as English
+p,kandy,Pasbage,ta,பாஸ்பேஜ்,,the English spelling read as English
+p,kurunegala,Weuda,ta,வீடா,,the English spelling read as English
+p,colombo,Gem & Jewelry,ta,ரத்தினம் &amp; நகைகள்,ரத்தினம் & நகைகள்,web code in the name
+p,colombo,Colombo 1,lat,6.8759,6.9344,was in Wellawatta; Colombo 1 is Fort
+p,colombo,Colombo 1,lon,79.8607,79.8448,was in Wellawatta; Colombo 1 is Fort
+o,colombo,Fort,si,,කොටුව,Sinhala name was missing for Colombo Fort
+o,gampaha,Mattakkuliya,district,gampaha,colombo,official division list: Colombo
+o,gampaha,Mulleriyawa,district,gampaha,colombo,south of the Kelani river
+o,gampaha,Bomiriya,district,gampaha,colombo,official divisions around it are in Colombo
+o,gampaha,Ihala Bomiriya,district,gampaha,colombo,official divisions around it are in Colombo
