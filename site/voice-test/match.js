@@ -1,0 +1,78 @@
+// Finds the places whose name sounds closest to what the speech model wrote.
+// Every name (English, Sinhala or Tamil letters) becomes one simple sound key; keys are compared with an edit
+// distance in which sounds that are easily mixed up (k/g, t/d, p/b, a/e…) cost less than a real difference.
+const SI = Object.fromEntries("ක:k ඛ:k ග:g ඝ:g ඞ:n ඟ:ng ච:c ඡ:c ජ:j ඣ:j ඤ:n ඥ:n ට:t ඨ:t ඩ:d ඪ:d ණ:n ඬ:nd ත:t ථ:t ද:d ධ:d න:n ඳ:nd ප:p ඵ:p බ:b භ:b ම:m ඹ:mb ය:y ර:r ල:l ව:w ශ:s ෂ:s ස:s හ:h ළ:l ෆ:p".split(" ").map(x => x.split(":")));
+const TA = Object.fromEntries("க:k ங:n ச:s ஜ:j ஞ:n ட:t ண:n த:t ந:n ப:p ம:m ய:y ர:r ல:l வ:w ழ:l ள:l ற:r ன:n ஷ:s ஸ:s ஹ:h".split(" ").map(x => x.split(":")));
+const SIGN = { "ා": "a", "ැ": "a", "ෑ": "a", "ි": "i", "ී": "i", "ු": "u", "ූ": "u", "ෙ": "e", "ේ": "e", "ො": "o", "ෝ": "o", "ෛ": "ai", "ෞ": "au", "ෘ": "ru",
+  "ா": "a", "ி": "i", "ீ": "i", "ு": "u", "ூ": "u", "ெ": "e", "ே": "e", "ை": "ai", "ொ": "o", "ோ": "o", "ௌ": "au" };
+const VOWEL = { "අ": "a", "ආ": "a", "ඇ": "a", "ඈ": "a", "ඉ": "i", "ඊ": "i", "උ": "u", "ඌ": "u", "එ": "e", "ඒ": "e", "ඓ": "ai", "ඔ": "o", "ඕ": "o", "ඖ": "au",
+  "அ": "a", "ஆ": "a", "இ": "i", "ஈ": "i", "உ": "u", "ஊ": "u", "எ": "e", "ஏ": "e", "ஐ": "ai", "ஒ": "o", "ஓ": "o", "ஔ": "au" };
+const HAL = "්்";
+export function key(s) {
+  s = (s || "").normalize("NFC").toLowerCase();
+  let o = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], k = SI[c] || TA[c];
+    if (k) o += k + (SIGN[s[i + 1]] || HAL.includes(s[i + 1] || "x") ? "" : "a");
+    else if (SIGN[c]) o += SIGN[c];
+    else if (VOWEL[c]) o += VOWEL[c];
+    else if (c === "ං") o += "n";
+    else if (c >= "a" && c <= "z") o += c;
+  }
+  return o.replace(/([tdkgbpc])h/g, "$1").replace(/sh/g, "s").replace(/ck/g, "k").replace(/q/g, "k").replace(/x/g, "ks").replace(/[vw]/g, "w").replace(/z/g, "s").replace(/f/g, "p")
+    .replace(/ee/g, "i").replace(/oo/g, "u").replace(/([a-z])\1+/g, "$1");
+}
+// Officials split big villages into North, South, 1, 2…; people just say the village.
+const DIR = /[\s\-–]*(\b(north|south|east|west|central|\d+|[ivx]+|[a-e])\b|උතුර|දකුණ|නැගෙනහිර|බටහිර)[\s.\-–]*$/iu;
+const plain = s => { let t = (s || "").replace(/\(.*?\)/g, "").trim(), p; do { p = t; t = t.replace(DIR, "").trim(); } while (t !== p && t); return t || p; };
+
+const NEAR = {};
+const near = (cost, ...groups) => { for (const g of groups) for (const a of g) for (const b of g) if (a !== b) NEAR[a + b] = cost; };
+near(.6, "mn", "lr", "yi", "wu", "hk", "bw", "aeiou");
+near(.35, "kg", "td", "pb", "scj", "ae", "ei", "ou", "au");
+const skip = c => "aeiou".includes(c) ? .5 : c === "h" || c === "n" || c === "y" ? .7 : 1;
+let row = new Float32Array(80), prev = new Float32Array(80);
+export function distance(a, b, limit) {
+  prev[0] = 0; for (let j = 1; j <= b.length; j++) prev[j] = prev[j - 1] + skip(b[j - 1]);
+  for (let i = 1; i <= a.length; i++) {
+    let best = row[0] = prev[0] + skip(a[i - 1]);
+    for (let j = 1; j <= b.length; j++) {
+      const x = a[i - 1], y = b[j - 1];
+      row[j] = Math.min(prev[j - 1] + (x === y ? 0 : NEAR[x + y] ?? 1), prev[j] + skip(x), row[j - 1] + skip(y));
+      if (row[j] < best) best = row[j];
+    }
+    if (best > limit) return Infinity;
+    [row, prev] = [prev, row];
+  }
+  return prev[b.length];
+}
+export function buildIndex(rows) {
+  return rows.map(([name, si, ta, district, , lat, lon, src]) => {
+    const base = plain(name);
+    return { name, si, ta, district, lat, lon, base, village: src === "o" || src === "g",
+      keys: [...new Set([name, base, si, plain(si), ta, plain(ta)].filter(Boolean).map(key))].filter(k => k.length > 1 && k.length < 78) };
+  });
+}
+// The closest places, best first. Fewer than `n` when nothing else is close; none when nothing sounds like it.
+export function match(text, index, n = 3) {
+  const q = key(text).slice(0, 60);
+  if (q.length < 2) return [];
+  const best = new Map();
+  for (const p of index) {
+    let d = Infinity;
+    for (const k of p.keys) {
+      const len = Math.max(q.length, k.length);
+      if (Math.abs(q.length - k.length) > len * .45) continue;
+      d = Math.min(d, distance(q, k, len * .3) / len);
+    }
+    if (d > .3) continue;
+    // North, South, 1, 2 of one village are one answer; towns come before villages of the same sound
+    const g = `${key(p.base)}|${p.district}`, s = d + (p.village ? .01 : 0) + (p.name === p.base ? 0 : .002);
+    if (!best.has(g) || best.get(g).s > s) best.set(g, { p, d, s });
+  }
+  const r = [...best.values()].sort((a, b) => a.s - b.s);
+  if (!r.length) return [];
+  // the same name in several districts: show them all (up to 6), because only the person knows which one
+  const same = r.filter(x => x.d <= r[0].d + .001).length;
+  return r.slice(0, Math.max(n, Math.min(6, same))).map(x => ({ ...x.p, d: x.d }));
+}
