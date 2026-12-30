@@ -312,5 +312,6 @@ def build_places() -> None:
         have = {(i[0].lower().replace("-", " "), i[3]) for i in items}
         if pl is not None:  # forecast towns that the gazetteer lacks
             items += [[r.name, "", "", r.district, "", round(float(r.lat), 4), round(float(r.lon), 4)]
-                      for r in pl.itertuples() if (r.name.lower().replace("-", " "), r.district) not in have]
+                      for r in pl.itertuples() if (r.name.lower().replace("-", " "), r.district) not in have
+                      and not any(i[0].lower() == r.name.lower() and abs(i[5] - r.lat) < 0.05 and abs(i[6] - r.lon) < 0.05 for i in items)]
         _write("gazetteer.json", {"fields": ["name", "si", "ta", "district", "postcode", "lat", "lon", "src"], "rows": items})

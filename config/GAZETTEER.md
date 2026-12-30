@@ -61,3 +61,12 @@ next retraining. The point called Nedunkeni (8.95 N 80.63 E) is 13 km from that 
 Pudavaikaddikulam, the village next to it, so its forecast and its record go on unchanged. Moving it would have changed the
 comparison of one square (90_806) in the village rain test in the middle of the test. Neither change touches that test: the 466
 squares, and the nearest forecast town of each, are the same as before.
+
+**Schools, clubs and grounds, 30 December 2026.** Every school in `site/data/schools.json` was compared with the Ministry of
+Education's 2024 list of 10,060 government schools (address, zone, division) and, by distance only, with OpenStreetMap
+(`experiments/schools/moe_check.py`, started by hand; no school's own position is kept). Town corrections are in
+`config/school_fixes.csv` and are applied whenever the list is rebuilt. Private and international schools are not on the
+Ministry's list, so their town is the cricket association's word. The Dambulla and Hambantota stadiums were 2.0 and 2.6 km off on
+the Cricket tab; the running test (`lankaweather/blocks_record.py`) keeps its old points, because the European model it uses
+gives the same numbers at both. Twenty-three towns near a district border now carry the right district, which also decides
+whose official warnings they show.

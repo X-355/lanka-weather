@@ -19,9 +19,9 @@ export const GROUNDS = [
   { name: "R. Premadasa Stadium", city: "Khettarama (Colombo 10)", lat: 6.9397, lon: 79.8716 },
   { name: "SSC Ground", city: "Cinnamon Gardens (Colombo 7)", lat: 6.9051, lon: 79.8691 },
   { name: "Pallekele", city: "Kandy", lat: 7.2805, lon: 80.7228 },
-  { name: "Galle International Stadium", city: "Galle", lat: 6.0279, lon: 80.2168 },
-  { name: "Rangiri Dambulla", city: "Dambulla", lat: 7.8573, lon: 80.6513 },
-  { name: "Mahinda Rajapaksa Stadium", city: "Hambantota", lat: 6.3361, lon: 81.0122 },
+  { name: "Galle International Stadium", city: "Galle", lat: 6.0316, lon: 80.2160 },
+  { name: "Rangiri Dambulla", city: "Dambulla", lat: 7.8594, lon: 80.6339 },
+  { name: "Mahinda Rajapaksa Stadium", city: "Hambantota", lat: 6.3540, lon: 81.0268 },
 ];
 // Playing hours, Sri Lanka time (decimal hours; the window is the hours whose start falls inside it).
 const FORMATS = {

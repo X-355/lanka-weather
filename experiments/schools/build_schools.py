@@ -105,12 +105,36 @@ PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", 
     "pannala": "kurunegala", "pelawatte": "monaragala", "pelwatta": "monaragala", "pelwaththa": "monaragala", "peellawatte": "monaragala",
     "polgolla": "kandy", "pussellawa": "kandy", "rajagiriya": "colombo", "tuntota": "kegalle", "urapola": "gampaha",
     "wariyapola": "kurunegala", "wattegama": "kandy", "welikanda": "polonnaruwa", "wilgamuwa": "matale", "yakkala": "gampaha",
-    "angoda": "gampaha", "galahitiyawa": "gampaha", "kaduwela": "gampaha", "kochchikade": "puttalam"}
+    "angoda": "colombo", "galahitiyawa": "gampaha", "kaduwela": "colombo", "kochchikade": "gampaha"}
 PREFER = {fold(k): v for k, v in PREFER.items()}   # same spelling rules as the place index (Yakkala -> yakala)
 
 
 # Two villages called Udammita: the school is at Udammita, Kotugoda (Ministry of Education school census 2024, no. 1536).
 PLACE_FIX = {fold("Dr.Kulasinghe College"): (7.1136, 79.892)}
+
+
+def apply_fixes(rows):
+    """Town corrections (config/school_fixes.csv), each checked against the Ministry of Education's list of government
+    schools on 30 December 2026. A row with school "*" is for every school of that town."""
+    import csv
+    fixes = {}
+    for f in csv.DictReader(open(ROOT / "config" / "school_fixes.csv", encoding="utf-8")):
+        fixes[f["school"], f["town"]] = f
+    for r in rows:
+        f = fixes.get((r[0], r[1])) or fixes.get(("*", r[1]))
+        if f and (f["school"] != "*" or f["new_district"] == r[2] or f["why"] == "Colombo District"):
+            r[1], r[2], r[3], r[4] = f["new_town"], f["new_district"], float(f["lat"]), float(f["lon"])
+    # one school listed under two towns is now twice in one town: join the age groups
+    order = lambda a: (int(re.sub(r"\D", "", a) or 0), a)
+    out = {}
+    for r in rows:
+        k = (r[0], r[1])
+        if k not in out: out[k] = r; continue
+        e = out[k]
+        if "school" not in e[5]: e[5] = " ".join(sorted(set(e[5].split()) | set(r[5].split()), key=order))
+        also = sorted({x for q in (e, r) if len(q) > 6 for x in q[6].split(", ")})
+        if also: e[6:] = [", ".join(also)]
+    return list(out.values())
 
 
 def clean(raw):
@@ -263,7 +287,7 @@ def main():
     rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
                    for e in out.values()), key=lambda r: r[0].lower())
     rows = sorted(rows + extra_rows, key=lambda r: r[0].lower())
-    rows = merge(rows)   # one row per school where only the spelling differs (merge.py)
+    rows = merge(apply_fixes(rows))   # towns checked by hand; one row per school where only the spelling differs (merge.py)
     dst = ROOT / "site/data/schools.json"
     dst.write_text(json.dumps({"source": "Sri Lanka Schools Cricket Association member-school lists (schoolscricket.lk)",
                                "fields": ["school", "town", "district", "lat", "lon", "age groups", "also spelled"], "rows": rows},

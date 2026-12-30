@@ -567,3 +567,27 @@ p,ratnapura,Ratnapura,lat,6.6951,6.6858,town centre: the forecast town list and 
 p,ratnapura,Ratnapura,lon,80.3727,80.4036,town centre: the forecast town list and the official division agree
 p,ratnapura,Theppanawa,lat,6.7494,6.7721,town centre: OpenStreetMap and the official division agree
 p,ratnapura,Theppanawa,lon,80.346,80.3181,town centre: OpenStreetMap and the official division agree
+p,badulla,Kaltota,district,badulla,ratnapura,the official divisions around it are all in this district
+p,badulla,Kotamuduna,district,badulla,monaragala,the official divisions around it are all in this district
+p,colombo,Kandanapitiya,district,colombo,kalutara,the official divisions around it are all in this district
+p,colombo,Welmilla Junction,district,colombo,kalutara,the official divisions around it are all in this district
+p,galle,Alapaladeniya,district,galle,matara,the official divisions around it are all in this district
+p,galle,Mediripitiya,district,galle,matara,the official divisions around it are all in this district
+p,gampaha,Ambepussa,district,gampaha,kegalle,the official divisions around it are all in this district
+p,jaffna,Elephant Pass,district,jaffna,kilinochchi,the official divisions around it are all in this district
+p,kalutara,Bentota,district,kalutara,galle,the official divisions around it are all in this district
+p,kalutara,Haburugala,district,kalutara,galle,the official divisions around it are all in this district
+p,kalutara,Koralawella,district,kalutara,colombo,the official divisions around it are all in this district
+p,kandy,Makehelwala,district,kandy,kegalle,the official divisions around it are all in this district
+p,kandy,Rozella,district,kandy,nuwara_eliya,the official divisions around it are all in this district
+p,kegalle,Meetalawa,district,kegalle,kandy,the official divisions around it are all in this district
+p,kegalle,Pitawala,district,kegalle,nuwara_eliya,the official divisions around it are all in this district
+p,kurunegala,Badalgama,district,kurunegala,gampaha,the official divisions around it are all in this district
+p,kurunegala,Imbulgasdeniya,district,kurunegala,kegalle,the official divisions around it are all in this district
+p,kurunegala,Kotadeniyawa,district,kurunegala,gampaha,the official divisions around it are all in this district
+p,monaragala,Ellagala,district,monaragala,hambantota,the official divisions around it are all in this district
+p,monaragala,Mahagalwewa,district,monaragala,hambantota,the official divisions around it are all in this district
+p,puttalam,Kochchikade,district,puttalam,gampaha,the official divisions around it are all in this district
+p,ratnapura,Uswewa,district,ratnapura,hambantota,the official divisions around it are all in this district
+p,gampaha,Kaduwela,district,gampaha,colombo,Kaduwela divisional secretariat is in Colombo District
+o,kandy,Ambagamuwa,district,kandy,nuwara_eliya,its official divisions are in Nuwara Eliya District
