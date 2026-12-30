@@ -214,3 +214,24 @@ p,mannar,Sooriyakaddaikadhu,lat,8.9817,8.8537,the Ministry of Home Affairs villa
 p,mannar,Sooriyakaddaikadhu,lon,79.9232,79.9839,the Ministry of Home Affairs village list has it here only
 p,trincomalee,Mawadichenai,lat,8.6095,8.2691,the Ministry of Home Affairs village list has it here only
 p,trincomalee,Mawadichenai,lon,81.2164,81.3672,the Ministry of Home Affairs village list has it here only
+p,kurunegala,Ihala Kadigamuwa,lat,7.4416,7.5678,the Ministry of Home Affairs village list has it here only; postcode neighbours Ilukhena and Padiwela are here
+p,kurunegala,Ihala Kadigamuwa,lon,80.0228,79.9681,the Ministry of Home Affairs village list has it here only; postcode neighbours Ilukhena and Padiwela are here
+p,kandy,Gomagoda,lat,7.3051,7.3242,the Ministry of Home Affairs village list has it here only; postcode neighbours Rajawella and Kengalla are here
+p,kandy,Gomagoda,lon,80.6188,80.7408,the Ministry of Home Affairs village list has it here only; postcode neighbours Rajawella and Kengalla are here
+p,ratnapura,Pambagolla,lat,6.6905,6.7355,Pabagolla in the Ministry of Home Affairs village list; postcode neighbours Bolthumbe and Waleboda are here
+p,ratnapura,Pambagolla,lon,80.3799,80.6932,Pabagolla in the Ministry of Home Affairs village list; postcode neighbours Bolthumbe and Waleboda are here
+p,mannar,Athimottai,lat,8.9777,9.0528,Aththimoddai: the only one in Mannar in the Ministry of Home Affairs list
+p,mannar,Athimottai,lon,79.9163,80.0931,Aththimoddai: the only one in Mannar in the Ministry of Home Affairs list
+p,mannar,Periyakunchikulam,lat,8.9759,8.7184,Periya Kunchchukulam: the only one in Mannar in the Ministry of Home Affairs village list
+p,mannar,Periyakunchikulam,lon,79.917,80.1714,Periya Kunchchukulam: the only one in Mannar in the Ministry of Home Affairs village list
+p,ratnapura,Ekamutugama,lat,6.6701,6.4063,Ministry of Home Affairs village list: in Sevanagala; postcode is next to Sewanagala (70250)
+p,ratnapura,Ekamutugama,lon,80.3953,80.8705,Ministry of Home Affairs village list: in Sevanagala; postcode is next to Sewanagala (70250)
+p,ratnapura,Ekamutugama,district,ratnapura,monaragala,Ministry of Home Affairs village list: in Sevanagala; postcode is next to Sewanagala (70250)
+p,kegalle,Migastenna Sabara,lat,7.2523,7.0103,Meegasthenna near Yatiyantota (Sabara is short for Sabaragamuwa); postcode neighbours Hakbellawaka and Yatiyantota are here
+p,kegalle,Migastenna Sabara,lon,80.3396,80.2897,Meegasthenna near Yatiyantota (Sabara is short for Sabaragamuwa); postcode neighbours Hakbellawaka and Yatiyantota are here
+p,kegalle,Migastenna Sabara,si,මිගස්තැන්න සබර,මීගස්තැන්න,Meegasthenna near Yatiyantota (Sabara is short for Sabaragamuwa); postcode neighbours Hakbellawaka and Yatiyantota are here
+p,kegalle,Migastenna Sabara,ta,மிகஸ்தென்னா சபரா,மீகஸ்தென்ன,Meegasthenna near Yatiyantota (Sabara is short for Sabaragamuwa); postcode neighbours Hakbellawaka and Yatiyantota are here
+p,kegalle,Migastenna Sabara,name,Migastenna Sabara,Migastenna,Meegasthenna near Yatiyantota (Sabara is short for Sabaragamuwa); postcode neighbours Hakbellawaka and Yatiyantota are here
+p,puttalam,Alutgama,lat,7.5667,6.4326,postcode 12080 lies between Beruwala 12070 and Dharga Town 12090: the Aluthgama in Kalutara
+p,puttalam,Alutgama,lon,79.9,79.9989,postcode 12080 lies between Beruwala 12070 and Dharga Town 12090: the Aluthgama in Kalutara
+p,puttalam,Alutgama,district,puttalam,kalutara,postcode 12080 lies between Beruwala 12070 and Dharga Town 12090: the Aluthgama in Kalutara
