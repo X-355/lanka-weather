@@ -10,6 +10,7 @@
   publish-hf   upload model to the Hugging Face model repo
   publish-space upload site/ to a static Hugging Face Space
   gazetteer    refresh OpenStreetMap villages for the place finder (monthly)
+  moha         official GN division and village names in three languages (Ministry of Home Affairs)
   gauges       NOAA rain gauges in Sri Lanka (independent truth for the backtest)
   imerg        NASA IMERG satellite rain at the districts (needs EARTHDATA_TOKEN)
   snapshots    shared live data for the site (sky forecast grid, rivers, reservoirs)
@@ -109,6 +110,9 @@ def main(argv=None) -> int:
             except Exception as e:
                 logging.getLogger("gazetteer").warning("%s failed: %s", step.__name__, e)
         build_places()
+    elif c == "moha":
+        from .moha import fetch
+        print(json.dumps(fetch()))
     elif c == "check":
         # exit 0 when every town has history through the training/validation split, else 3
         from .config import ERA5_DIR, town_keys
