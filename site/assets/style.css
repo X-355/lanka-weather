@@ -523,6 +523,7 @@ details.fold .card { border: 0; padding: 6px 0; }
   table.data.sea-cards tr { grid-template-columns: repeat(3, 1fr); }
 }
 .fp-lbl, .fp-s b { white-space: nowrap; }
+html[lang="ta"] .fp-s b { white-space: normal; }   /* "dry weather" is wider than the box on a phone */
 .fp-h { min-height: 2.6em; }
 @media (min-width: 641px) { .fp-h { min-height: 0; } }
 @media (max-width: 640px) {
