@@ -82,33 +82,48 @@ def places(cell: str, district: str) -> tuple[list[dict], list[str]]:
 
 
 def by_table(pdf) -> dict | None:
-    """First reading: the ruled table. {(district, division code): level}, or None if a word is left over."""
-    out, seen = {}, False
+    """First reading: the ruled table. {(district, division code): level}, or None if anything in it is not understood."""
+    rows, cols = [], None
     for page in pdf.pages:
         for table in page.extract_tables():
-            cols = None
             for row in table:
                 cells = [re.sub(r"\s+", " ", c or "").strip() for c in row]
                 heads = {int(m[1]): i for i, c in enumerate(cells) if (m := re.match(r"Level\s*([123])\b", c, re.I))}
                 if len(heads) == 3:
-                    cols, seen = heads, True
+                    if cols and cols != heads:
+                        return None
+                    cols = heads
                     continue
-                if not cols and seen and len(cells) == 4:   # the table goes on on the next page
-                    cols = {1: 1, 2: 2, 3: 3}
                 if not cols or not any(cells):
                     continue
-                d = DIST.get(norm(" ".join(cells[:min(cols.values())])))
-                if not d:
+                if re.match(r"(Special )?Note\b|\*\s*newly", cells[0], re.I):
+                    return _levels(rows, cols)
+                if len(cells) <= max(cols.values()):
                     return None
-                for level, i in cols.items():
-                    got, left = places(cells[i], d)
-                    if left:
-                        return None
-                    for r in got:
-                        if (d, r["adm3_pcode"]) in out:
-                            return None
-                        out[(d, r["adm3_pcode"])] = level
-    return out if seen else None
+                rows.append(cells)
+    return None   # the note that ends every table was not found: part of it may be missing
+
+
+def _levels(rows: list[list[str]], cols: dict) -> dict | None:
+    out, first = {}, min(cols.values())
+    names = [DIST.get(norm(" ".join(c[:first]))) for c in rows]
+    for n, cells in enumerate(rows):
+        d = names[n]
+        if d is None and norm(" ".join(cells[:first])):
+            return None   # a district we do not know
+        # a row cut by the end of a page has its district name on one side only
+        around = [d] if d else [x for x in (names[n - 1] if n else None, names[n + 1] if n + 1 < len(names) else None) if x]
+        for level, i in cols.items():
+            if not norm(FILL.sub(" ", re.sub(r"\band\b", " ", cells[i]))):
+                continue
+            tries = [(x, *places(cells[i], x)) for x in around]
+            good = [(x, got) for x, got, left in tries if got and not left]
+            if len(good) != 1:
+                return None
+            for r in good[0][1]:
+                if out.setdefault((good[0][0], r["adm3_pcode"]), level) != level:
+                    return None
+    return out
 
 
 def by_words(pdf) -> dict | None:
@@ -125,9 +140,11 @@ def by_words(pdf) -> dict | None:
                     break
         if heads is None:
             continue
-        stop = next((w["top"] for w in ws if re.match(r"Note:?$|Special$|\*newly", w["text"]) and (n > heads[0] or w["top"] > heads[1])), 1e9)
+        stop = next((w["top"] for w in ws if re.match(r"Note:?$|\*newly", w["text"]) and (n > heads[0] or w["top"] > heads[1])), 1e9)
         words += [(n, w) for w in ws if (n > heads[0] or w["top"] > heads[1]) and w["top"] < stop]
-    if heads is None:
+        if stop < 1e9:   # the note that ends the table
+            break
+    else:
         return None
     # column edges: the lines drawn between the headings, or half-way
     names = {}
