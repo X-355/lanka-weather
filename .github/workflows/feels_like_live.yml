@@ -18,14 +18,25 @@ on:
     - cron: "20 9 1-20 1 *"
 permissions:
   contents: write
+  actions: write              # only so that it can switch itself off after 20 January 2027
 concurrency: { group: feels-like-live, cancel-in-progress: false }
 jobs:
   save:
     runs-on: ubuntu-latest
     timeout-minutes: 345
     steps:
-      - uses: actions/checkout@v4
+      - name: After 20 January 2027 the test is over; switch this workflow off for good
+        id: over
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ "$(TZ=Asia/Colombo date +%F)" \> "2027-01-20" ]; then
+            gh workflow disable feels_like_live.yml -R "$GITHUB_REPOSITORY" && echo "switched off"
+            echo "over=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.over.outputs.over != 'true'
+        uses: actions/checkout@v4
         with: { ref: main }
-      - run: |
+      - if: steps.over.outputs.over != 'true'
+        run: |
           git config user.name "lanka-weather-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 -u experiments/feels_like_live/save.py 320

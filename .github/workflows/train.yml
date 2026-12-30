@@ -24,6 +24,7 @@ jobs:
   # stays as a backup: a scheduled run skips itself if the model was already retrained this month.
   gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       go: ${{ steps.g.outputs.go }}
     steps:

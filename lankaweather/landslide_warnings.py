@@ -129,7 +129,7 @@ def _levels(rows: list[list[str]], cols: dict) -> dict | None:
 
 def by_words(pdf) -> dict | None:
     """Second reading, without the table's lines: every word by its place on the page, under the nearest heading."""
-    out, heads, words = {}, None, []
+    heads, words = None, []
     for n, page in enumerate(pdf.pages):
         ws = page.extract_words(use_text_flow=False, keep_blank_chars=False, x_tolerance=1.5)
         if heads is None:

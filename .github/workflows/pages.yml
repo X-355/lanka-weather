@@ -25,6 +25,7 @@ jobs:
   # GitHub's artifact store ("No artifacts named github-pages were found").
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       IC_ON: ${{ secrets.IC_CI_PEM != '' }}
     steps:
@@ -77,6 +78,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

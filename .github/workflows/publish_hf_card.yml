@@ -17,6 +17,7 @@ permissions:
 jobs:
   hf:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}

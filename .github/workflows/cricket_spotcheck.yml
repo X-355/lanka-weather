@@ -16,6 +16,7 @@ concurrency: { group: cricket-spotcheck, cancel-in-progress: false }
 jobs:
   save:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Save forecast

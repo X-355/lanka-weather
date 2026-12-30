@@ -10,6 +10,7 @@ concurrency: { group: schools, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: set -o pipefail; python3 experiments/schools/build_schools.py | tee -a "$GITHUB_STEP_SUMMARY"
