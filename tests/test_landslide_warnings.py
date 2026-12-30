@@ -45,3 +45,19 @@ def test_the_stored_file_is_complete():
         f = json.loads(L.OUT.read_text(encoding="utf-8"))
         assert f["url"].startswith("https://www.dmc.gov.lk/images/dmcreports/")
         assert f["areas"] is None or (f["from"] < f["to"] and all(d["divisions"] for a in f["areas"] for d in a["districts"]))
+
+
+def test_it_tries_again(monkeypatch):
+    calls = []
+
+    class Good:
+        def raise_for_status(self): pass
+
+    def get(*a, **k):
+        calls.append(1)
+        if len(calls) < 3:
+            raise L.requests.ConnectionError("no address")
+        return Good()
+    monkeypatch.setattr(L.requests, "get", get)
+    monkeypatch.setattr(L.time, "sleep", lambda s: None)
+    assert isinstance(L.fetch("x"), Good) and len(calls) == 3

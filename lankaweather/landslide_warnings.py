@@ -12,6 +12,7 @@ import csv
 import io
 import json
 import re
+import time
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -207,6 +208,20 @@ def read(blob: bytes) -> dict:
     return r
 
 
+def fetch(url: str, tries: int = 6) -> requests.Response:
+    """The Centre's site is sometimes out of reach for a moment (30 Dec 2026): try for about 4 minutes before giving up."""
+    for n in range(tries):
+        try:
+            r = requests.get(url, timeout=60, headers=UA)
+            r.raise_for_status()
+            return r
+        except requests.RequestException as e:
+            if n == tries - 1:
+                raise
+            print(f"try {n + 1}: {type(e).__name__}; again soon", flush=True)
+            time.sleep(10 * 2 ** min(n, 3))
+
+
 def newest(html: str) -> list[dict]:
     out = [{"title": t, "listed": f"{d}T{int(h.split(':')[0]):02d}:{h.split(':')[1]}+05:30", "url": BASE + u} for t, d, h, u in ROW.findall(html)]
     return sorted(out, key=lambda r: r["listed"], reverse=True)
@@ -218,8 +233,7 @@ def main() -> None:
     a = ap.parse_args()
     if a.test:
         return test(a.test)
-    html = requests.get(LIST, timeout=60, headers=UA)
-    html.raise_for_status()
+    html = fetch(LIST)
     rows = newest(html.text)
     if not rows:
         raise SystemExit("the list of warnings could not be read; nothing changed")
@@ -228,8 +242,7 @@ def main() -> None:
     if old.get("url") == top["url"] and old.get("areas"):
         print("already read:", top["url"])
         return
-    pdf = requests.get(top["url"], timeout=60, headers=UA)
-    pdf.raise_for_status()
+    pdf = fetch(top["url"])
     new = {"source": "National Building Research Institute, published by the Disaster Management Centre (dmc.gov.lk)", **top, **read(pdf.content)}
     if new != old:
         OUT.write_text(json.dumps(new, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
