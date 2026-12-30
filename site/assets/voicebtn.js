@@ -1,6 +1,6 @@
 // The 🎤 buttons (Weather and Cricket tabs), live since 30 December 2026. Nothing of the voice search itself
 // (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (then the address with
-// ?mic still shows it; ?mic=ta listens in Tamil, for testers).
+// ?mic still shows it; ?mic=ta listens in Tamil and ?mic=en in English, for testers).
 import { tr, LANG } from "./i18n.js?v=dev";
 import { twins } from "./twins.js?v=dev";
 
@@ -8,13 +8,13 @@ const ON = LANG !== "ta";   // hidden on the Tamil pages until Tamil speakers ha
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
 export const VOICE = able && (ON || new URLSearchParams(location.search).has("mic"));
 
-const TESTER = new URLSearchParams(location.search).get("mic") === "ta";
+const TESTER = { ta: LANG === "ta" ? "🎤 குரலில் தேடு" : "🎤 தமிழ்", en: "🎤 English test" }[new URLSearchParams(location.search).get("mic")];
 
 // after: the element the button follows. label: its English text. setup(): called at the first tap, gives { kind, ready, find, choose }.
 export function addVoice(after, label, setup) {
   if (!VOICE || !after) return;
   const b = document.createElement("button");
-  b.type = "button"; b.className = "theme-btn voice-btn"; b.textContent = TESTER ? (LANG === "ta" ? "🎤 குரலில் தேடு" : "🎤 தமிழ்") : tr("voice_btn", label);
+  b.type = "button"; b.className = "theme-btn voice-btn"; b.textContent = TESTER || tr("voice_btn", label);
   after.after(b);
   const foot = document.getElementById("foot-voice");
   if (foot) foot.hidden = false;
