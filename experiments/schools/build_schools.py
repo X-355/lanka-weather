@@ -50,7 +50,7 @@ def fold(t):
     return re.sub(r"([a-z])\1+", r"\1", t).replace("v", "w")
 
 
-ALIAS = {"col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mount lavinia", "mt lavinia": "mount lavinia",
+ALIAS = {"udammita": "udammita south", "col": "colombo", "colomb": "colombo", "coombo": "colombo", "mtl": "mount lavinia", "mt lavinia": "mount lavinia",
          "mt. lavinia": "mount lavinia", "mt.lavinia": "mount lavinia", "kollupitiya": "colombo 3", "kotahena": "colombo 13",
          "borella": "colombo 8", "grandpass": "colombo 14", "mutwal": "colombo 15", "dematagoda": "colombo 9",
          "maradana": "colombo 10", "bambalapitiya": "colombo 4", "wellawatte": "colombo 6", "pettah": "colombo 11",

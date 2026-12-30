@@ -31,6 +31,8 @@ MERGE = {
  "Kaikawala": {"Kaikawala MMV": ["Kaikawela MMV"]},
  "Ratmalana": {"Kandawala MV": ["Kandawela MV"]},
  "Ragama": {"Karunarathna Buddhist College": ["Karunarathne Buddist College"]},
+ "Kurunduwatte": {"Kurunduwatte Royal College": ["Kurunduwatta Royal College"]},
+ "Nawamedagama": {"Medagama Secondary School": ["Medagama Secondry School"]},
  "Kandy": {"Mahanama MV": ["Mahanama Maha Vidyalaya"]},
  "Malabe": {"Malabe Boys College": ["Malambe Boys College"]},
  "Dehiattakandiya": {"Medagama Secondary School": ["Medagama Secondry School"]},
