@@ -37,8 +37,9 @@ The source lists contain mistakes: neighbouring villages with each other's names
 translations. Each correction is one row with the reason, and works only while the source still has the old value, so the
 monthly refresh neither undoes it nor corrects twice. Where both names of a pair were mixed up and nothing shows which
 spot is which, the names are made to agree and the row says "unconfirmed". Two rules run on the whole list: Sinhala names
-that the official list cuts off in the middle of a direction word are completed, and a place close to a district border gets
-the district of the five nearest official divisions when all five agree and the nearest is within 600 m.
+that the official list cuts off in the middle of a direction word are completed, and a place that lies 300 m or
+more inside another district on the official map gets that district (125 places on 30 December 2026), as does one whose five
+nearest official divisions all agree with the nearest within 600 m.
 
 ## Official names — `config/moha_gn.csv`, `config/moha_villages.csv` (started by hand)
 

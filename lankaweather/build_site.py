@@ -265,6 +265,12 @@ def build_cyclones() -> None:
     build()
 
 
+# Sinhala and Tamil for forecast towns that no list has under this spelling (from the Ministry of Home Affairs' names)
+PLACE_NAMES = {"Chenkalady": ("චෙන්කලඩි", "செங்கலடி"), "Dehiwala-Mount Lavinia": ("දෙහිවල-ගල්කිස්ස", "தெஹிவளை-கல்கிசை"),
+               "Kotikawatta": ("කොටිකාවත්ත", "கொட்டிகாவத்தை"), "Pita Kotte": ("පිටකෝට්ටේ", "பிட்டகோட்டே"), "Dickwella": ("දික්වැල්ල", "திக்வெல்ல"),
+               "Sri Jayawardenepura Kotte": ("ශ්‍රී ජයවර්ධනපුර කෝට්ටේ", "ஸ்ரீ ஜயவர்தனபுர கோட்டை"), "Valvedditturai": ("වල්වෙට්ටිතුරෙයි", "வல்வெட்டித்துறை")}
+
+
 def build_places() -> None:
     """Town lists for the site: forecast towns (places.json) and the full place finder (gazetteer.json)."""
     from .config import ROOT
@@ -311,7 +317,7 @@ def build_places() -> None:
                 items.append(r)
         have = {(i[0].lower().replace("-", " "), i[3]) for i in items}
         if pl is not None:  # forecast towns that the gazetteer lacks
-            items += [[r.name, "", "", r.district, "", round(float(r.lat), 4), round(float(r.lon), 4)]
+            items += [[r.name, *PLACE_NAMES.get(r.name, ("", "")), r.district, "", round(float(r.lat), 4), round(float(r.lon), 4)]
                       for r in pl.itertuples() if (r.name.lower().replace("-", " "), r.district) not in have
                       and not any(i[0].lower() == r.name.lower() and abs(i[5] - r.lat) < 0.05 and abs(i[6] - r.lon) < 0.05 for i in items)]
         _write("gazetteer.json", {"fields": ["name", "si", "ta", "district", "postcode", "lat", "lon", "src"], "rows": items})

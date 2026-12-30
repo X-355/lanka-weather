@@ -101,7 +101,15 @@ function placeList(gaz, townList) {
     const twin = ps.find(p => p.name.toLowerCase() === c.name.toLowerCase() && near(c, p) && (p.si || p.ta));
     if (twin) { c.si = twin.si; c.ta = twin.ta; c.alt = twin.alt; }
   }
-  return [...caps, ...keep];
+  // Gampaha District's forecast point is in the middle of the district, about 14 km from the town: "Gampaha" means the town.
+  const main = caps.map(c => {
+    if (keep.length < 1000) return c;
+    const town = keep.find(p => !p.osm && p.name === c.name && p.district === c.district);
+    if (!town || Math.hypot(town.lat - c.lat, town.lon - c.lon) < 0.05) return c;
+    keep.splice(keep.indexOf(town), 1);
+    return { ...town, label: c.label, main: true };
+  });
+  return [...main, ...keep];
 }
 
 const LAST = "lw-weather-place";
@@ -137,7 +145,7 @@ function search(qs) {
     }
     if (score < 0) continue;
     // capitals first, then postal towns, then OpenStreetMap villages
-    hits.push([score * 10 + (p.id.startsWith("d:") ? 3 : p.osm ? 0 : 1), p]);
+    hits.push([score * 10 + (p.main || p.id.startsWith("d:") ? 3 : p.osm ? 0 : 1), p]);
   }
   return hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).slice(0, 12).map(h => h[1]);
 }

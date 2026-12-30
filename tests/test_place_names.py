@@ -71,5 +71,5 @@ def test_schools_are_in_the_right_town():
     """Checked against the Ministry of Education's list on 30 Dec 2026 (config/school_fixes.csv)."""
     rows = {(r[0], r[1]): r for r in json.loads((ROOT / "site" / "data" / "schools.json").read_text())["rows"]}
     for f in pd.read_csv(ROOT / "config" / "school_fixes.csv", dtype=str, keep_default_na=False).itertuples():
-        got = [r for (n, t), r in rows.items() if t == f.new_town and (f.school in ("*", n))]
+        got = [r for (n, t), r in rows.items() if t == f.new_town and (f.school in ("*", n) or len(r) > 6 and f.school in r[6].split(", "))]
         assert got and all(abs(r[3] - float(f.lat)) < 0.001 and r[2] == f.new_district for r in got if f.school != "*" or r[2] == f.new_district), f

@@ -31,6 +31,8 @@ out body;"""
 OSM_CSV = ROOT / "config" / "osm_places.csv"
 POSTAL_CSV = ROOT / "config" / "gazetteer.csv"
 DISTRICTS = ROOT / "config" / "districts.geojson"
+DS_GEOJSON = ROOT / "config" / "ds_divisions.geojson"
+KEEP_DISTRICT = {("Dolosbage", "kandy")}   # its schools are in Kandy District (Ministry of Education)
 
 
 def _shapes():
@@ -215,10 +217,30 @@ def official_names(gn: pd.DataFrame) -> pd.DataFrame:
 
 
 def official_district(items: list[list], gn: pd.DataFrame) -> list[list]:
-    """The district map is simplified, so near a border it can put a place on the wrong side. Where the five nearest
-    official divisions (the nearest within 600 m) all belong to one other district, that district is used."""
+    """The district map is simplified, so near a border it can put a place on the wrong side. A place that lies at least
+    300 m inside another district on the official map of divisional secretariats gets that district, unless an official
+    division of its name is within 4 km in the first one (then its point is probably on the wrong side of a river). Also,
+    where the five nearest official divisions (the nearest within 600 m) all belong to one other district, that one."""
     import math
     from collections import defaultdict
+    from shapely.geometry import Point, shape
+    from shapely.strtree import STRtree
+    parts = [(shape(f["geometry"]).buffer(0), f["properties"]["adm2_name"].lower().replace(" ", "_"))
+             for f in json.loads(DS_GEOJSON.read_text())["features"]]
+    tree, own = STRtree([p for p, _ in parts]), defaultdict(list)
+    for p, d in parts:
+        own[d].append(p)
+    named = defaultdict(list)
+    for r in gn.itertuples():
+        named[sound(r.name), r.district].append((float(r.lat), float(r.lon)))
+    for it in items:
+        if len(it) > 7 and it[7] == "g":
+            continue
+        q = Point(it[6], it[5])
+        d = next((parts[k][1] for k in tree.query(q) if parts[k][0].contains(q)), it[3])
+        if d != it[3] and (it[0], it[3]) not in KEEP_DISTRICT and it[3] in own and min(p.distance(q) for p in own[it[3]]) * 111 >= 0.3 \
+                and not any(math.hypot((x - it[5]) * 111, (y - it[6]) * 110) < 4 for x, y in named.get((sound(it[0]), it[3]), [])):
+            it[3] = d
     cells = defaultdict(list)
     for r in gn.itertuples():
         a, o = float(r.lat), float(r.lon)
