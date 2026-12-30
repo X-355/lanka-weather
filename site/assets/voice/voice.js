@@ -57,6 +57,7 @@ button.voice-btn.on { background: #c8321f; border-color: #c8321f; color: #fff; }
 .voice-box .go { font-weight: 700; background: #0b62a4; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; margin: 10px 8px 0 0; }
 .voice-box .no { background: none; border: 0; color: var(--text-secondary); padding: 10px 8px; margin-top: 6px; }
 .voice-box .nb { font-weight: 600; margin: 2px 0 6px; }
+.voice-log .row { border-top: 1px solid var(--border); padding: 6px 0; margin-top: 6px; }
 .voice-box progress { width: 100%; height: 12px; margin-top: 8px; }
 .voice-box .lv { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: 10px 0 8px; }
 .voice-box .lv i { display: block; height: 100%; width: 100%; background: #c8321f; transform: scaleX(.02); transform-origin: left; }
@@ -92,6 +93,28 @@ export function voiceSearch({ button, kind = "", ready, find, choose, lang: site
   // Sinhala only for now: Tamil is offered once Tamil speakers have tested it (they use the address with ?mic=ta)
   const lang = new URLSearchParams(location.search).get("mic") === "ta" ? "ta" : "si";
   let rec = null, ending = null, busy = false;
+
+  // Testers of the Tamil pack see a list of what was heard and chosen, kept on their own device, to send as a screenshot.
+  const TESTS = "lw-voice-tests", list = document.createElement("div");
+  list.className = "voice-box voice-log";
+  const tests = () => { try { return JSON.parse(localStorage.getItem(TESTS) || "[]"); } catch { return []; } };
+  let current = null;
+  function note1(heard, result) {
+    if (lang !== "ta") return;
+    const all = tests();
+    if (heard !== undefined) { current = Date.now(); all.push({ id: current, heard, result }); } else { const t = all.find(x => x.id === current); if (t) t.result = result; }
+    try { localStorage.setItem(TESTS, JSON.stringify(all.slice(-40))); } catch { /* storage off */ }
+    drawTests();
+  }
+  function drawTests() {
+    if (lang !== "ta") return;
+    const all = tests(), ok = all.filter(t => t.result?.startsWith("✅")).length;
+    list.replaceChildren(el("b", `சோதனை · Tamil test: ✅ ${ok} / ${all.length}`, "t"),
+      el("small", "சுமார் 10 ஊர்ப் பெயர்களைச் சொல்லுங்கள். பிறகு இந்தப் பட்டியலின் படத்தை அனுப்புங்கள். · Say about 10 place names, then send a screenshot of this list."),
+      ...all.slice().reverse().map(t => { const d = el("div", `🎤 ${t.heard || "—"}`, "row"); d.append(el("small", t.result)); return d; }),
+      ...(all.length ? [btn("அழி · Clear", "no", () => { try { localStorage.removeItem(TESTS); } catch { /* storage off */ } drawTests(); })] : []));
+    if (!list.isConnected) (box.isConnected ? box : button.closest(".controls")).after(list);
+  }
 
   const box = document.createElement("div");
   box.className = "voice-box"; box.setAttribute("role", "region"); box.setAttribute("aria-label", T("title"));
@@ -136,6 +159,7 @@ export function voiceSearch({ button, kind = "", ready, find, choose, lang: site
   async function tap() {
     if (rec) return stop();
     if (busy) return;
+    drawTests();
     if (loaded[lang]) { await ready(); return listen(); }
     busy = true;
     try {
@@ -214,14 +238,15 @@ export function voiceSearch({ button, kind = "", ready, find, choose, lang: site
 
   // ---- choosing: never by itself, so a wrong guess can't show someone another village's weather
   function offer(text) {
-    if (!text) return tell("nothing");
+    if (!text) { note1("", "❌ எதுவும் கேட்கவில்லை · nothing heard"); return tell("nothing"); }
     const hits = find(text);
+    note1(text, hits.length ? `… ${hits.slice(0, 3).map(h => h.name).join(", ")}` : "❌ பட்டியலில் இல்லை · no match");
     const head = [el("small", T("heard")), el("b", text, "t")];
     if (!hits.length) return show(...head, el("div", T("nomatch")), btn(T("again"), "go", listen), btn(T("close"), "no", shut));
-    const row = h => { const b = btn(h.name, "r", () => { shut(); choose(h.item); }); b.append(el("small", h.sub)); return b; };
+    const row = h => { const b = btn(h.name, "r", () => { note1(undefined, `✅ ${h.name}`); shut(); choose(h.item); }); b.append(el("small", h.sub)); return b; };
     const exact = hits.filter(h => h.d < .02).length, first = Math.min(8, exact || 8), rest = hits.slice(first);
     const more = btn(rest[0]?.d >= .02 && exact ? T("similar") : T("more", { n: rest.length }), "r", () => more.replaceWith(...rest.map(row)));
-    show(...head, el("div", T("choose")), ...hits.slice(0, first).map(row), ...(rest.length ? [more] : []), btn(T("none"), "no", listen), btn(T("close"), "no", shut));
+    show(...head, el("div", T("choose")), ...hits.slice(0, first).map(row), ...(rest.length ? [more] : []), btn(T("none"), "no", () => { note1(undefined, `❌ இவை இல்லை · none of these (${hits.slice(0, 3).map(h => h.name).join(", ")})`); listen(); }), btn(T("close"), "no", shut));
   }
   return { tap, offer: async t => { await ready(); offer(t); } };
 }

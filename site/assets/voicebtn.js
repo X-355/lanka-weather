@@ -7,11 +7,13 @@ const ON = true;
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
 export const VOICE = able && (ON || new URLSearchParams(location.search).has("mic"));
 
+const TESTER = new URLSearchParams(location.search).get("mic") === "ta";
+
 // after: the element the button follows. label: its English text. setup(): called at the first tap, gives { kind, ready, find, choose }.
 export function addVoice(after, label, setup) {
   if (!VOICE || !after) return;
   const b = document.createElement("button");
-  b.type = "button"; b.className = "theme-btn voice-btn"; b.textContent = tr("voice_btn", label);
+  b.type = "button"; b.className = "theme-btn voice-btn"; b.textContent = TESTER ? (LANG === "ta" ? "🎤 குரலில் தேடு" : "🎤 தமிழ்") : tr("voice_btn", label);
   after.after(b);
   const foot = document.getElementById("foot-voice");
   if (foot) foot.hidden = false;
