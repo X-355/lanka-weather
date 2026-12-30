@@ -2,6 +2,7 @@ import { startTranslator, tr, LANG } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
 import { METAR_URL } from "./satrain.js?v=dev";
+import { landslideWarning } from "./landslidewarn.js?v=dev";
 
 const C = {
   model: "var(--series-1)", nwp: "var(--series-2)", markov: "var(--series-3)", hybrid: "var(--series-4)",
@@ -1174,7 +1175,7 @@ function setupHeavy() {
   $("hv-town").addEventListener("change", () => renderers.heavy());
 }
 
-renderers.landslide = () => { renderLandslide(); return renderSoil(); };
+renderers.landslide = () => { landslideWarning(); renderLandslide(); return renderSoil(); };
 renderers.heavy = () => {
   const H = state.heavy, f = state.forecast, thr = state.meta.targets.heavy_mm;
   if (f) {
@@ -1250,6 +1251,7 @@ renderers.heavy = () => {
 
 // ------------------------------------------------------------------ weather (loaded on first visit)
 renderers.weather = async () => {
+  landslideWarning();
   showWarnings("weather");
   const { renderWeather } = await import("./weather.js?v=dev");
   renderWeather(state);

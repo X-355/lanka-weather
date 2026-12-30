@@ -36,7 +36,7 @@ a static HF Space).
 5. **Around the Island**: where the weather is good this week, and the sea for fishermen around the coast.
 6. **Earthquakes & Tsunami**: recent earthquakes (USGS) and what to do about tsunamis. It issues no warnings.
 7. **Monsoon & Rainfall**: monthly rainfall against the 1991–2020 normal, season totals by year, and the last 90 days.
-8. **Landslide Watch**: five professional forecasts against the rain amounts at which NBRO warns, and how wet the ground is.
+8. **Landslide Watch**: the official landslide warning (NBRI, from dmc.gov.lk; `lankaweather/landslide_warnings.py`), five professional forecasts against the rain amounts at which NBRO warns, and how wet the ground is.
 9. **Cricket Weather**: chance of rain during play and dew at the international grounds, or at a school or club you add.
 10. **How Reliable Are We?**: the live track record, the backtest on unseen years, comparisons with ECMWF, GFS, ICON, AIFS
     and GEM, checks against satellites and rain gauges, and a tool to look up any test day.
