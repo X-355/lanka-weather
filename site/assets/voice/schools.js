@@ -55,7 +55,9 @@ export function matchSchools(text, index, n = 3) {
     if (d < .05) d = 0;   // Senanayake and Senanayaka, Bandaranaike and Bandaranayake: one name, two spellings
     if (d <= .28) hits.push({ ...s, d: d + (s.int === wantInt ? 0 : .03) });
   }
-  hits.sort((x, y) => x.d - y.d || x.name.localeCompare(y.name) || x.town.localeCompare(y.town));
+  // the same name in many towns: the schools with more age-group teams on the list come first
+  const teams = h => (h.ages.match(/U\d+/g) || []).length;
+  hits.sort((x, y) => x.d - y.d || teams(y) - teams(x) || x.name.localeCompare(y.name) || x.town.localeCompare(y.town));
   const names = [...new Set(hits.map(h => key(core(h.name).join(" "))))].slice(0, n);
   return hits.filter(h => h.d <= .02 || names.includes(key(core(h.name).join(" "))));
 }

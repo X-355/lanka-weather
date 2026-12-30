@@ -25,6 +25,10 @@ a static HF Space).
    and next Poya, sea state, river levels (Copernicus GloFAS) and a cyclone check (GDACS). Our own rain forecast is made for
    the 25 districts, 166 towns (`config/places.csv`) and, since 29 December 2026, 466 squares of about 11 km that hold every
    other village on the list (`experiments/village_rain`, test running).
+   The 🎤 button (here and on Cricket Weather) finds a place, school or club by its spoken Sinhala name. Speech is turned
+   into text on the visitor's own device by [tinyasr](https://github.com/dkaraush/tinyasr) (Apache 2.0), after an optional
+   38 MB download; no sound leaves the device. Tamil is in development. How well it hears different people has not been
+   measured yet.
 2. **Rain Forecast**: a district map of tomorrow's rain chance, how much rain, and the towns in each district. The
    heavy-rain risk (research only, not a warning) is a part of this tab.
 3. **Live Sky**: animated Meteosat clouds and satellite rain estimates, a 3-hour nowcast, then a forecast model to 12 hours.

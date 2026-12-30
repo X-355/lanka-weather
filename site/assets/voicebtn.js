@@ -1,8 +1,11 @@
-// The 🎤 buttons (Weather and Cricket tabs). Off for everyone until tested: the address with ?mic shows them. Nothing of
-// the voice search itself (assets/voice) is loaded before somebody taps a button.
+// The 🎤 buttons (Weather and Cricket tabs), live since 30 December 2026. Nothing of the voice search itself
+// (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (the address with
+// ?mic still shows it; ?mic=ta listens in Tamil, for testers).
 import { tr, LANG } from "./i18n.js?v=dev";
 
-export const VOICE = new URLSearchParams(location.search).has("mic");
+const ON = true;
+const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
+export const VOICE = able && (ON || new URLSearchParams(location.search).has("mic"));
 
 // after: the element the button follows. label: its English text. setup(): called at the first tap, gives { kind, ready, find, choose }.
 export function addVoice(after, label, setup) {
