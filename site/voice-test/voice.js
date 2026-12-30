@@ -1,4 +1,4 @@
-import { buildIndex, match } from "./match.js";
+import { buildIndex, match } from "./match.js?2";
 const $ = id => document.getElementById(id);
 // The voice packs: tinyasr's own files at one fixed version, checked after download so nobody can swap them.
 const FROM = window.PACKS || "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
@@ -26,7 +26,7 @@ const hint = () => say(loaded[lang] ? "Ready. Say one place name." : saved[lang]
 
 async function boot() {
   const pick = async () => { for (const f of ["tinyasr-relaxed.wasm", "tinyasr.wasm"]) { const b = await bytes(f).catch(() => null); if (b && WebAssembly.validate(b)) return b; } throw new Error("this browser is too old for voice search"); };
-  const [wasm, vad, gaz] = await Promise.all([pick(), bytes("silero_vad.onnx.gz").then(unzip), fetch("../data/gazetteer.json").then(r => r.json())]);
+  const [wasm, vad, gaz] = await Promise.all([pick(), bytes("silero_vad.onnx.gz").then(unzip), fetch("../data/gazetteer.json", { cache: "no-cache" }).then(r => r.json())]);
   index = buildIndex(gaz.rows);
   try { const c = await caches.open(STORE); for (const l in PACK) saved[l] = !!(await c.match(PACK[l].sha)); } catch { /* storage off */ }
   worker = new Worker("worker.js");
@@ -123,12 +123,18 @@ function show(r) {
   if (!text) { say(r.peak < .001 ? "No sound came from the microphone. Is it muted?" : "I didn't hear a name. Try again, a little closer to the phone."); return; }
   const t0 = performance.now(), hits = match(text, index);
   say(hits.length ? "Which one did you say?" : "I heard that, but no place on our list sounds like it.");
+  const names = hits.slice(0, 6).map(h => h.name).join(", ") + (hits.length > 6 ? ` and ${hits.length - 6} more` : "");
   const li = document.createElement("li"), small = document.createElement("small");
-  li.append(`🎤 ${text}`); small.textContent = hits.length ? "Offered: " + hits.map(h => h.name).join(", ") : "No match"; li.append(small);
+  li.append(`🎤 ${text}`); small.textContent = hits.length ? "Offered: " + names : "No match"; li.append(small);
   $("log").prepend(li); $("none").hidden = true;
-  const pick = (h, b) => { small.textContent = h ? `✅ ${h.name}, ${title(h.district)}` : `❌ None of these (offered: ${hits.map(x => x.name).join(", ")})`; [...$("res").children].forEach(c => { c.disabled = true; c.style.opacity = c === b ? 1 : .4; }); say("Noted. Tap 🎤 for the next one."); };
+  const pick = (h, b) => { small.textContent = h ? `✅ ${h.name}, ${title(h.district)}` : `❌ None of these (offered: ${names})`; [...$("res").children].forEach(c => { c.disabled = true; c.style.opacity = c === b ? 1 : .4; }); say("Noted. Tap 🎤 for the next one."); };
   const btn = (big, sub, h) => { const b = document.createElement("button"), s = document.createElement("small"); b.type = "button"; b.append(big); s.textContent = sub; if (sub) b.append(s); b.onclick = () => pick(h, b); return b; };
-  $("res").replaceChildren(...hits.map(h => btn(h.name, [`${title(h.district)} District`, h.si, h.ta].filter(Boolean).join(" · "), h)), ...(hits.length ? [btn("None of these", "", null)] : []));
+  const row = h => btn(h.name, [`${title(h.district)} District`, h.si, h.ta].filter(Boolean).join(" · "), h);
+  // an exact match: names that only sound similar wait behind the button
+  const exact = hits.filter(h => h.d < .02).length, FIRST = Math.min(8, exact || 8), rest = hits.slice(FIRST), none = hits.length ? [btn("None of these", "", null)] : [];
+  const more = document.createElement("button"); more.type = "button"; more.textContent = rest[0]?.d >= .02 && exact ? "Show names that sound similar" : `Show ${rest.length} more`;
+  more.onclick = () => more.replaceWith(...rest.map(row));
+  $("res").replaceChildren(...hits.slice(0, FIRST).map(row), ...(rest.length ? [more] : []), ...none);
   console.log("match ms", Math.round(performance.now() - t0));
 }
 

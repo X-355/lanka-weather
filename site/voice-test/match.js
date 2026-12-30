@@ -53,7 +53,7 @@ export function buildIndex(rows) {
       keys: [...new Set([name, base, si, plain(si), ta, plain(ta)].filter(Boolean).map(key))].filter(k => k.length > 1 && k.length < 78) };
   });
 }
-// The closest places, best first. Fewer than `n` when nothing else is close; none when nothing sounds like it.
+// The places with the `n` closest names, best first, every part of each. Fewer when nothing else is close; none when nothing sounds like it.
 export function match(text, index, n = 3) {
   const q = key(text).slice(0, 60);
   if (q.length < 2) return [];
@@ -66,13 +66,16 @@ export function match(text, index, n = 3) {
       d = Math.min(d, distance(q, k, len * .3) / len);
     }
     if (d > .3) continue;
-    // North, South, 1, 2 of one village are one answer; towns come before villages of the same sound
+    // North, South, 1, 2 of one village sound the same: they stay together, under one entry
     const g = `${key(p.base)}|${p.district}`, s = d + (p.village ? .01 : 0) + (p.name === p.base ? 0 : .002);
-    if (!best.has(g) || best.get(g).s > s) best.set(g, { p, d, s });
+    const e = best.get(g);
+    if (!e) best.set(g, { d, s, all: [p] });
+    else { e.all.push(p); e.d = Math.min(e.d, d); e.s = Math.min(e.s, s); }
   }
   const r = [...best.values()].sort((a, b) => a.s - b.s);
   if (!r.length) return [];
-  // the same name in several districts: show them all (up to 6), because only the person knows which one
+  // the same name in several districts: show them all, because only the person knows which one
   const same = r.filter(x => x.d <= r[0].d + .001).length;
-  return r.slice(0, Math.max(n, Math.min(6, same))).map(x => ({ ...x.p, d: x.d }));
+  const order = (a, b) => (b.name === b.base) - (a.name === a.base) || a.name.localeCompare(b.name, "en", { numeric: true });
+  return r.slice(0, Math.max(n, same)).flatMap(x => x.all.sort(order).map(p => ({ ...p, d: x.d })));
 }
