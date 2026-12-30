@@ -80,6 +80,33 @@ def _count_places() -> int:
         return 0
 
 
+def _count_squares() -> int:
+    f = ROOT / "config" / "village_squares.csv"
+    return max(0, len(f.read_text(encoding="utf-8").strip().splitlines()) - 1) if f.exists() else 0
+
+
+def satellite(metrics: dict) -> str:
+    """The headline score, as on the site since 19 December 2026: against NASA satellite rain, which no model learned from."""
+    a = ((metrics["metrics"].get("imerg") or {}).get("strict") or {}).get("adjusted") or {}
+    k = a.get("skill") or {}
+    if "hybrid" not in k:
+        return ""
+    names = {"hybrid": "**Published forecast (hybrid)**", "ecmwf_cal": "ECMWF alone, calibrated",
+             "model": "This LightGBM model alone", "markov": "Markov chain (rain today x season)"}
+    rows = "\n".join(f"| {n} | {100 * k[i]['bss']:.0f}% ({100 * k[i]['lo']:.0f} to {100 * k[i]['hi']:.0f}) |" for i, n in names.items() if i in k)
+    return f"""## Headline score: against NASA satellite rain
+
+Truth: NASA GPM IMERG, at least 1 mm, which no model here learned from. {a['n']:,} district-days,
+{a['test_period'][0]} to {a['test_period'][1]}, every forecast first recalibrated to the satellite's rain frequency on earlier days.
+
+| Forecast | Better than the calendar odds (95% range) |
+|---|---|
+{rows}
+
+On its own, the model in this repo is behind ECMWF. The combination (`hybrid.json`) is what the site publishes.
+"""
+
+
 def model_card(meta: dict, metrics: dict) -> str:
     rain = metrics["metrics"]["rain"]
     comp = metrics["metrics"].get("nwp_comparison")
@@ -110,11 +137,15 @@ library_name: lightgbm
 
 # Sri Lanka Weather Lab — next-day rain
 
+Website: https://www.lankaweatherlab.org · Code and nightly record: https://github.com/X-355/lanka-weather
+
 Gradient-boosted trees (LightGBM) predicting the probability of **≥ {meta['targets']['rain_mm']} mm rain tomorrow**
 in Sri Lanka, plus a research-only heavy-rain (≥ {meta['targets']['heavy_mm']} mm) model.
 
-**Where it applies.** The model is trained and tested on the {len(meta['towns'])} district capitals. The website uses the
-same model, with each town's own weather inputs, for {n_places} towns (`config/places.csv`).{places_line}
+**Where it applies.** The model is trained and tested on {len(meta['towns'])} points, one for each district (its capital, except in
+Gampaha District, where the point is about 14 km from Gampaha town). The website uses the same model, with each town's own
+weather inputs, for {n_places} towns (`config/places.csv`) and, since 29 December 2026, for {_count_squares()} squares of about
+11 km that hold the other villages. The village forecasts are a running test, scored once on 10 April 2027.{places_line}
 
 - Version `{meta['version']}`, trained {meta['trained_at']}
 - Data: {meta['data_source']}, {meta['data_range'][0]} → {meta['data_range'][1]}
@@ -124,7 +155,10 @@ same model, with each town's own weather inputs, for {n_places} towns (`config/p
 - Files: `rain.txt`, `heavy.txt` (production refit on all data), `eval/` (the frozen models the scores below come from),
   `metadata.json` (feature list), baseline tables, `metrics.json`, `REPORT.md`.
 
-## Test-period scores (next-day rain)
+{satellite(metrics)}
+## Against ERA5 (next-day rain, this LightGBM model alone)
+
+The model learned from ERA5, so ERA5 flatters it.
 
 | Forecast | Brier ↓ | Skill vs climatology | AUC |
 |---|---|---|---|
@@ -135,11 +169,9 @@ same model, with each town's own weather inputs, for {n_places} towns (`config/p
 
 ## Limitations
 
-The headline scores use ERA5 reanalysis (~25 km grid) as truth. The same forecasts are also checked against NASA
-IMERG satellite rain and rain gauges (see `REPORT.md`); against those, skill is lower than against ERA5. Not an official forecast; the heavy-rain model is for research
+Training truth is ERA5 reanalysis (~25 km grid), which smooths out showers and underestimates extremes. Against satellite
+rain and rain gauges (see `REPORT.md`) skill is lower than against ERA5. Not an official forecast; the heavy-rain model is for research
 only. For warnings, use the Department of Meteorology Sri Lanka and the Disaster Management Centre.
-
-Code: https://github.com/X-355/lanka-weather
 """
 
 
@@ -151,10 +183,10 @@ def publish_model() -> None:
     api.create_repo(repo, repo_type="model", exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        shutil.copytree(MODELS, t, dirs_exist_ok=True)
+        shutil.copytree(MODELS, t, dirs_exist_ok=True, ignore=shutil.ignore_patterns("rain_v2"))   # rain v2 is still being tested
         for f in ["metrics.json", "REPORT.md", "amounts.json", "landslide.json"]:
-            if (REPORTS / f).exists():
-                shutil.copy(REPORTS / f, t / f)
+            if (REPORTS / f).exists():   # models/ has a landslide.json of its own: the report must not replace it
+                shutil.copy(REPORTS / f, t / ("landslide_report.json" if f == "landslide.json" else f))
         shutil.copy(ROOT / "config" / "config.yaml", t / "config.yaml")
         (t / "README.md").write_text(model_card(meta, metrics))
         api.upload_folder(repo_id=repo, repo_type="model", folder_path=tmp,
