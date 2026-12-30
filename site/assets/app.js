@@ -249,7 +249,7 @@ function heavyPlain() {
     br: pct(H.events / H.n, 1), h30: a.hits, m30: a.misses, f30: a.false_alarms, pod30: pct(a.pod, 1),
     h20: b.hits, m20: b.misses, f20: b.false_alarms, pod20: pct(b.pod, 1),
     bss: M ? pct(M.model.bss, 1) : "–", auc: M ? num(M.model.auc) : "–", ap: M ? num(M.model.avg_precision) : "–" };
-  return `<div class="notice" style="margin:0 0 10px"><p style="margin:0">${tr("heavy_plain", "<b>In plain words:</b> this is a research forecast, not a warning. In testing, even a 30% chance caught only about <b>1 in {n30}</b> days with 50 mm or more, and a 20% chance about <b>1 in {n20}</b>. Use it only as a sign that the odds are higher than usual. For warnings, follow the Department of Meteorology, the Disaster Management Centre (117) and NBRO.", v)}</p>
+  return `<div class="notice" style="margin:0 0 10px"><p style="margin:0">${tr("heavy_plain", "<b>In plain words:</b> this is a research forecast, not a warning. In testing, even a 30% chance caught only about <b>1 in {n30}</b> days with 50 mm or more, and a 20% chance about <b>1 in {n20}</b>. Use it only as a sign that the odds are higher than usual. For warnings, follow the Department of Meteorology, the Disaster Management Centre (117) and NBRI.", v)}</p>
     <p class="small muted" style="margin:6px 0 0">${tr("heavy_plain_pro", "(For specialists: {events} days with ≥ 50 mm out of {n} district-days in the unseen test years, 2022–2026, a base rate of {br}. Warning at ≥ 30%: {h30} caught, {m30} missed, {f30} false alarms, POD {pod30}. At ≥ 20%: {h20} caught, {m20} missed, {f20} false alarms, POD {pod20}. Brier skill {bss}, AUC {auc}, average precision {ap}: good at ranking risky days, poor at catching them.)", v)}</p></div>`;
 }
 // Headline score against NASA satellite rain (IMERG, ≥ 1 mm), which no model learned from: the stricter check.
@@ -907,27 +907,27 @@ async function renderMetWarnAll() {
 { let day = slISO(0); setInterval(() => { if (slISO(0) !== day) { day = slISO(0); if (state.forecast) { renderForecastCards(); renderMap(); renderDistrictPanel(); } } }, 60e3); }
 
 // ------------------------------------------------------------------ landslide rain watch
-// NBRO issues landslide warnings when rain in the past 24 hours passes 75 / 100 / 150 mm. For the landslide-prone
+// NBRI issues landslide warnings when rain in the past 24 hours passes 75 / 100 / 150 mm. For the landslide-prone
 // districts: how much rain each professional forecast gives tomorrow, and how many reach each level. A tested chance
 // appears only for levels that passed their test fixed in advance (forecast.landslide.show).
 const LS = [["75", "Level 1", "yellow", "var(--warning)"], ["100", "Level 2", "amber", "var(--serious)"], ["150", "Level 3", "red", "var(--critical)"]];
 const LS_NAMES = { ecmwf_ifs025: "ECMWF", gfs_seamless: "GFS", icon_seamless: "ICON", ecmwf_aifs025_single: "ECMWF AI", gem_global: "GEM" };
 const LS_FULL = { ecmwf_ifs025: "ECMWF IFS: the European centre's main model", gfs_seamless: "GFS: the US National Weather Service's model",
   icon_seamless: "ICON: the German weather service's model", ecmwf_aifs025_single: "ECMWF AIFS: the European centre's AI model", gem_global: "GEM: Environment Canada's model" };
-// Travel safety: shown when at least two models reach NBRO's first warning amount in a landslide-prone district.
-// It points to the official sources and never suggests roads (we have no road-level data; route advice is NBRO's,
+// Travel safety: shown when at least two models reach NBRI's first warning amount in a landslide-prone district.
+// It points to the official sources and never suggests roads (we have no road-level data; route advice is NBRI's,
 // the Road Development Authority's and the Police's job).
 const lsTravel = any => `<div class="notice" style="margin:0 0 12px;border-left-color:var(--serious)">
     <p style="margin:0 0 4px"><b>⚠️ Travelling through the hills?</b> <span>Heavy rain is forecast in these landslide-prone districts:</span> <b><span>${any.map(r => r.name).join(", ")}</span></b></p>
-    <p style="margin:0">Before you go, check NBRO's landslide warnings (<a href="https://www.nbro.gov.lk" rel="noopener">nbro.gov.lk</a>) and road closures announced by the Police and the Road Development Authority. Avoid driving at night in heavy rain. Watch for warning signs: cracks in the road or ground, tilting trees or poles, muddy water or new springs on slopes, falling rocks. If you see them, move away and call 117.</p></div>`;
+    <p style="margin:0">Before you go, check NBRI's landslide warnings (<a href="https://www.nbri.gov.lk" rel="noopener">nbri.gov.lk</a>) and road closures announced by the Police and the Road Development Authority. Avoid driving at night in heavy rain. Watch for warning signs: cracks in the road or ground, tilting trees or poles, muddy water or new springs on slopes, falling rocks. If you see them, move away and call 117.</p></div>`;
 // On the forecast page, only a one-line pointer when models agree on a warning amount; the full watch has its own tab.
 function renderLsAlert() {
   const box = $("fc-ls-alert"), r = lsRows();
   const any = r ? r.rows.filter(x => x.top) : [];
   box.hidden = !any.length;
   if (!any.length) return;
-  box.innerHTML = `<div class="notice" style="margin-top:16px;border-left-color:var(--serious)"><p style="margin:0">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRO warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>
-    <p style="margin:4px 0 0"><span>Travelling through the hills? Check NBRO's landslide warnings and road closures before you go, and avoid driving at night in heavy rain.</span> <a href="#landslide">See the landslide watch →</a></p></div>`;
+  box.innerHTML = `<div class="notice" style="margin-top:16px;border-left-color:var(--serious)"><p style="margin:0">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRI warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>
+    <p style="margin:4px 0 0"><span>Travelling through the hills? Check NBRI's landslide warnings and road closures before you go, and avoid driving at night in heavy rain.</span> <a href="#landslide">See the landslide watch →</a></p></div>`;
 }
 function lsRows() {
   const f = state.forecast, L = f?.landslide;
@@ -941,9 +941,9 @@ function lsRows() {
     return { ...t, vals, max: vals.length ? Math.max(...vals) : null, top, lone };
   }).sort((a, b) => (b.max ?? -1) - (a.max ?? -1)) };
 }
-// Never a green "No warning": NBRO issues alerts by division from its own rain gauges, so they can be in force
+// Never a green "No warning": NBRI issues alerts by division from its own rain gauges, so they can be in force
 // when the forecasts are low (26 Dec 2026: amber in six divisions of Kandy and Nuwara Eliya while no two forecasts reached 75 mm).
-const lsNotOfficial = (key, en) => `<p class="notice" style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--text-secondary)"></span><b>${tr(key, en)}</b></span> ${tr("ls_not_official", `This is not an official all-clear. NBRO may have alerts in force for your area: check <a href="https://www.nbro.gov.lk" rel="noopener">nbro.gov.lk</a> or call 117.`)}</p>`;
+const lsNotOfficial = (key, en) => `<p class="notice" style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--text-secondary)"></span><b>${tr(key, en)}</b></span> ${tr("ls_not_official", `This is not an official all-clear. NBRI may have alerts in force for your area: check <a href="https://www.nbri.gov.lk" rel="noopener">nbri.gov.lk</a> or call 117.`)}</p>`;
 function renderLandslide() {
   const f = state.forecast, card = $("fc-landslide"), r = lsRows();
   if (!r) { card.hidden = true; return; }
@@ -953,14 +953,14 @@ function renderLandslide() {
   const lone = rows.filter(r => r.lone);
   const loneP = lone.length ? `<p class="sub" style="margin:0 0 8px"><span>Only one of the five forecasts reaches 75 mm here, so it isn't counted as a warning (one model alone has given false alarms before):</span> <span>${lone.map(r => `<span>${r.name}</span> (${LS_NAMES[r.lone] || r.lone})`).join(", ")}</span>.</p>` : "";
   const head = (any.length
-    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRO warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>`
-    : lone.length ? `${lsNotOfficial("ls_low_most", "Most forecasts are below the warning amount.")}<p style="margin:0 0 8px"><span>No two of the five professional forecasts agree on NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</span></p>`
-    : `${lsNotOfficial("ls_low_all", "Forecast rain is below the warning amount.")}<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--text-secondary)"></span>None</span> of the five professional forecasts reaches NBRO's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`) + loneP;
+    ? `<p style="margin:0 0 8px">${badgeLS(any[0].top)} <span><b>${any.length} district${any.length > 1 ? "s" : ""}</b> with at least two of the five professional forecasts reaching NBRI warning amounts ${forDay()}:</span> <span>${any.slice(0, 6).map(r => r.name).join(", ")}${any.length > 6 ? "…" : ""}</span>.</p>`
+    : lone.length ? `${lsNotOfficial("ls_low_most", "Most forecasts are below the warning amount.")}<p style="margin:0 0 8px"><span>No two of the five professional forecasts agree on NBRI's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</span></p>`
+    : `${lsNotOfficial("ls_low_all", "Forecast rain is below the warning amount.")}<p style="margin:0 0 8px"><span class="status"><span class="dot" style="background:var(--text-secondary)"></span>None</span> of the five professional forecasts reaches NBRI's landslide-warning amount (75 mm) in any landslide-prone district ${forDay()}.</p>`) + loneP;
   const tested = LS.filter(([T]) => L.show?.[T]);
   card.innerHTML = `${any.length ? lsTravel(any) : ""}<h2 style="margin:0 0 4px">Landslide rain watch</h2>
-    <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRO warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
+    <p class="sub" style="margin:0 0 10px">${tr("landslide_intro", `NBRI warns of landslides when 24-hour rain passes <b>75 mm</b> (Level 1, watch), <b>100 mm</b> (Level 2, be ready to evacuate) or <b>150 mm</b> (Level 3, evacuate). Here: {day}'s rain in the landslide-prone districts from five professional forecasts.`, { day: forDay() })}</p>
     ${head}
-    <details class="small" style="margin:0 0 8px"><summary>${tr("how_read", "How to read this table")}</summary><p class="sub small" style="margin:6px 0"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRO warning level; a level counts as a warning only when at least two models reach it.</p></details>
+    <details class="small" style="margin:0 0 8px"><summary>${tr("how_read", "How to read this table")}</summary><p class="sub small" style="margin:6px 0"><b>How to read it:</b> each of the five middle columns is one professional weather model's forecast of ${forDay()}'s rain, in millimetres: ECMWF (Europe's main model), GFS (USA), ICON (Germany), ECMWF AI (Europe's AI model) and GEM (Canada). Numbers turn red at 75 mm. When the models agree, the forecast is more certain; one model alone showing a big number is a weaker warning than all five. The <b>Weather Lab</b> column is our own forecast: it gives chances rather than millimetres, here the tested chance of 50 mm or more, next to what's normal for the date. A Weather Lab chance of 75 mm or more isn't shown yet because it hasn't passed its test (see below). The last three columns count how many of the five models reach each NBRI warning level; a level counts as a warning only when at least two models reach it.</p></details>
     <div class="table-scroll">${scoreTable(rows, [
       { label: "District", get: r => r.name, cls: "sticky" },
       ...Object.keys(rows[0]?.nwp_mm || {}).map(k => ({ label: LS_NAMES[k] || k, num: true, title: LS_FULL[k] || k,
@@ -971,7 +971,7 @@ function renderLandslide() {
       ...LS.map(([T, lvl]) => ({ label: `≥ ${T} mm`, num: true, title: `${lvl}: how many of the five forecasts reach ${T} mm`, get: r => r[`nwp_n_${T}`] == null ? "–" : r[`nwp_n_${T}`] ? `<b>${r[`nwp_n_${T}`]}/${r.vals.length}</b>` : `<span class="muted">0</span>` })),
       ...tested.map(([T]) => ({ label: `Chance ≥ ${T}`, num: true, get: r => pct(r[`p_${T}`], 1) })),
     ], "compact cards")}</div>
-    <p class="sub small" style="margin:8px 0 0"><span>These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRO's warnings use its own rain gauges by division.</span> ${tr("official_ls", "<b>Follow NBRO and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `<span>No tested chance of 75 mm or more (NBRO's warning levels) is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.</span>`}</p>`;
+    <p class="sub small" style="margin:8px 0 0"><span>These are day totals for a ~25 km area at the district's main point; on hills, local rain is often heavier, and NBRI's warnings use its own rain gauges by division.</span> ${tr("official_ls", "<b>Follow NBRI and the Disaster Management Centre (hotline 117) for official warnings.</b>")} ${tested.length ? "" : `<span>No tested chance of 75 mm or more (NBRI's warning levels) is shown yet: on days the models never saw${L.test_period ? ` (${L.test_period[0].slice(0, 7)} → ${L.test_period[1].slice(0, 7)})` : ""}, there were too few days this wet to show that a chance beats the calendar odds, so the test fixed in advance isn't passed yet. It re-runs every month as more heavy days build up.</span>`}</p>`;
 }
 // ------------------------------------------------------------------ ground wetness (information only)
 // Soil water at 0–7, 7–28 and 28–100 cm now (ECMWF IFS via Open-Meteo), against the same point's ERA5 record for this
@@ -1346,7 +1346,9 @@ renderers.about = () => {
       tested(tr("about_amounts_status", "Yes: 10 mm+ and 25 mm+ passed a test fixed in advance. 50 mm+ is for research only: in testing, even a 30% chance caught only about 1 in {n30} such days, so it is never a warning", { n30: heavyCounts()?.n30 ?? 13 }), "good")],
     [tr("about_village_what", "Rain forecast for every village (Weather tab)"), tr("about_village_src", "The same method as for the towns, made for 466 squares of about 11 km that hold villages on our list. Villages in the same square share one forecast"),
       tested(tr("about_village_status", "Test running: saved every evening since 29 December 2026, with rules fixed in advance. Whether it beats the nearest town's forecast is checked once against NASA satellite rain, on 10 April 2027"), "warning")],
-    ["Landslide watch: rain against NBRO's amounts", "The five professional models' rain against NBRO's warning amounts, and our 50 mm+ chance",
+    [tr("about_lw_what", "Official landslide warnings"), tr("about_lw_src", "Reports issued by the National Building Research Institute (NBRI, formerly NBRO) and published by the Disaster Management Centre"),
+      tested(tr("about_lw_status", "A computer program reads some parts of the reports and shows them here unchanged. It could read 138 of the 153 reports issued in 2026. When it isn't sure it read a report correctly, we show only the link. This was added on 30 December 2026. If your area isn't shown here, that doesn't mean it is safe: look at the official report. The program can make mistakes. If in doubt, call 117."), "neutral")],
+    ["Landslide watch: rain against NBRI's amounts", "The five professional models' rain against NBRI's warning amounts, and our 50 mm+ chance",
       tested("The models' numbers are shown as they are; a warning needs at least two of the five to agree, because one model alone has given false alarms. Our own chance of 75 mm+ hasn't passed its test yet, so it isn't shown", "warning")],
     ["How wet the ground already is (landslide watch)", "Soil water at three depths down to 1 m from ERA5, compared with its record; for the top two layers, brought up to today with the change ECMWF's forecast model shows; and rain over the last and next few days",
       tested("Tested against real landslide records (Disaster Management Centre and NASA) with rules fixed in advance: it didn't add to rain alone, so it's shown as information, not as a chance", "warning")],
@@ -1383,7 +1385,7 @@ renderers.about = () => {
     <li>${tr("about_villages", "Since 29 December 2026 every other village on our list gets a rain forecast too, made for the square of about 11 km around it. This part is new and still being tested.")}</li>
     <li>It's our own machine-learning model, trained on weather since 1980, then corrected with five professional weather models, the way forecast offices do.</li>
     <li>It was tested fairly: a copy of the model was graded on years it had never seen, while the forecast you see is retrained every month on all the years. Every night's forecast is saved before the day starts and scored against the rain that actually fell. Nothing is changed afterwards.</li>
-    <li><b>It's experimental, not an official forecast.</b> For warnings, follow the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>, the Disaster Management Centre (hotline 117) and, for landslides, NBRO.</li>
+    <li><b>It's experimental, not an official forecast.</b> For warnings, follow the <a href="https://www.meteo.gov.lk">Department of Meteorology</a>, the Disaster Management Centre (hotline 117) and, for landslides, NBRI.</li>
   </ul>
 
   <h2>What's tested and what isn't</h2>

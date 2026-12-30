@@ -52,7 +52,7 @@ function html(s, full, checked) {
       return d.length ? `<p style="margin:4px 0 0;padding-left:10px;border-left:6px solid ${COL[a.level]}"><b>${LEVEL[a.level]()}</b><br>${tr("lw_parts", "In parts of:")} ${d.join(", ")}</p>` : "";
     }).join("");
     const body = full ? areas(f) + around : `${short}<details style="margin:6px 0 0"><summary>${tr("lw_areas", "See the areas")}</summary>${areas(f)}${around}</details>`;
-    return box(top, `<p style="margin:0">${head}</p>${times}${body}${act}${unsure}${by} ${link(pdf(f.url), tr("lw_open", "Open the report"))}</p>`);
+    return box(top, `<p style="margin:0">${head}</p>${times}${body}<p class="small" style="margin:6px 0 0"><b>${tr("lw_not_listed", "If your area isn't shown here, that doesn't mean it is safe. Look at the official report. The program that reads the reports can make mistakes.")}</b></p>${act}${unsure}${by} ${link(pdf(f.url), tr("lw_open", "Open the report"))}</p>`);
   }
   if (s.kind === "open") {
     const t = s.file?.from || s.top.listed;
