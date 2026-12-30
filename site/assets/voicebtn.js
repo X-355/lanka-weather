@@ -1,10 +1,10 @@
 // The 🎤 buttons (Weather and Cricket tabs), live since 30 December 2026. Nothing of the voice search itself
-// (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (the address with
+// (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (then the address with
 // ?mic still shows it; ?mic=ta listens in Tamil, for testers).
 import { tr, LANG } from "./i18n.js?v=dev";
 import { twins } from "./twins.js?v=dev";
 
-const ON = true;
+const ON = LANG !== "ta";   // hidden on the Tamil pages until Tamil speakers have tested the Tamil voice (it listens in Sinhala)
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
 export const VOICE = able && (ON || new URLSearchParams(location.search).has("mic"));
 
