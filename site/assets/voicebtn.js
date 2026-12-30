@@ -1,12 +1,12 @@
 // The 🎤 buttons (Weather and Cricket tabs), live since 30 December 2026. Nothing of the voice search itself
-// (assets/voice) is loaded before somebody taps a button. ON says which tab shows it in which language (the address with
+// (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (the address with
 // ?mic still shows it; ?mic=ta listens in Tamil, for testers).
 import { tr, LANG } from "./i18n.js?v=dev";
 import { twins } from "./twins.js?v=dev";
 
-// It listens in Sinhala. Weather: the Sinhala pages only, because people reading English or Tamil say the names their own way
-// (the English engine failed its test on 31 Dec 2026; Tamil waits for Tamil speakers). Cricket: all three languages.
-const ON = { "wx-locate": LANG === "si" };
+// It listens in Sinhala, so only the Sinhala pages have it: names said in English were mostly not found
+// (tests of 31 Dec 2026, computer voices: 50 of 150 school names), and Tamil waits for Tamil speakers to test it.
+const ON = LANG === "si";
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
 const ASKED = new URLSearchParams(location.search).has("mic");
 
@@ -14,7 +14,7 @@ const TESTER = new URLSearchParams(location.search).get("mic") === "ta" ? (LANG 
 
 // after: the element the button follows. label: its English text. setup(): called at the first tap, gives { kind, ready, find, choose }.
 export function addVoice(after, label, setup) {
-  if (!after || !able || !(ASKED || (ON[after.id] ?? true))) return;
+  if (!after || !able || !(ON || ASKED)) return;
   const b = document.createElement("button");
   b.type = "button"; b.className = "theme-btn voice-btn"; b.textContent = TESTER || tr("voice_btn", label);
   after.after(b);
