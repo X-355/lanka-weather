@@ -1,7 +1,8 @@
 # 🌧️ Sri Lanka Weather Lab
 
 An open experiment that tests whether a gradient-boosted tree model can predict **tomorrow's rain** for
-all 25 districts of Sri Lanka (one point per district capital). It is scored on years it never saw, against simple baselines and against professional
+all 25 districts of Sri Lanka (one point per district: its capital, except in Gampaha District, where the point is about
+14 km from Gampaha town, in the middle of the district). It is scored on years it never saw, against simple baselines and against professional
 weather models.
 
 Run by X-355. The code was written with the help of AI tools (Claude). The rules for each new test are fixed in
@@ -15,7 +16,7 @@ a static HF Space).
 |---|---|
 | Site | `https://www.lankaweatherlab.org/` (the old `x-355.github.io/lanka-weather/` link forwards there) |
 | Model | [`xi1514r/lanka-weather`](https://huggingface.co/xi1514r/lanka-weather) on Hugging Face |
-| Coverage | The 25 district capitals: Ampara, Anuradhapura, Badulla, Batticaloa, Colombo, Galle, Gampaha, Hambantota, Jaffna, Kalutara, Kandy, Kegalle, Kilinochchi, Kurunegala, Mannar, Matale, Matara, Monaragala, Mullaitivu, Nuwara Eliya, Polonnaruwa, Puttalam, Ratnapura, Trincomalee, Vavuniya |
+| Coverage | One point per district, at its capital (Gampaha District's is about 14 km from the town): Ampara, Anuradhapura, Badulla, Batticaloa, Colombo, Galle, Gampaha, Hambantota, Jaffna, Kalutara, Kandy, Kegalle, Kilinochchi, Kurunegala, Mannar, Matale, Matara, Monaragala, Mullaitivu, Nuwara Eliya, Polonnaruwa, Puttalam, Ratnapura, Trincomalee, Vavuniya |
 
 ## What's on the site
 
@@ -84,7 +85,7 @@ lankaweather/
   publish_hf.py           HF model repo + optional static Space
   synthetic.py            fake data with the real schema (CI only)
 site/                     static site (vanilla JS, no build step)
-.github/workflows/        ci, train (monthly), daily (nightly), pages
+.github/workflows/        ci, train (monthly), daily (nightly), pages, village_rain, landslide_warnings and the experiments
 data/raw/                 cached data (committed; makes runs incremental)
 models/ reports/ predictions/
 ```
@@ -128,7 +129,9 @@ archived ECMWF, NOAA GFS and DWD ICON forecasts. Solar irradiance from the
 [NASA POWER](https://power.larc.nasa.gov/) project. Town locations from [GeoNames](https://www.geonames.org/)
 (CC BY 4.0), plus some main towns added by hand with approximate centres (marked in `config/places.csv`). District
 boundaries from [MapSVG](https://mapsvg.com/maps/sri-lanka) via [svg-maps](https://github.com/VictorCazanave/svg-maps)
-(CC BY 4.0). Not an official forecast: use the
+(CC BY 4.0). Official place names from the [Ministry of Home Affairs](http://www.moha.gov.lk:8090/lifecode/home), the school list checked
+against the [Ministry of Education](https://moe.gov.lk)'s, and the official landslide warnings by the National Building Research
+Institute (NBRI), published by the Disaster Management Centre. The site's footer lists every source. Not an official forecast: use the
 [Department of Meteorology, Sri Lanka](https://www.meteo.gov.lk) and the
 [Disaster Management Centre](https://www.dmc.gov.lk) for warnings.
 
