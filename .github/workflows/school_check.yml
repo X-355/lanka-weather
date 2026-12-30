@@ -1,8 +1,9 @@
 name: Check school towns against OpenStreetMap
 
-# Started by hand. The result is a one-day artifact for comparing; nothing is committed.
+# Started by hand. It prints the differences; nothing is committed.
 on:
   workflow_dispatch:
+    inputs: { script: { default: osm_check.py } }
 permissions:
   contents: read
 jobs:
@@ -14,6 +15,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
-      - run: python experiments/schools/osm_check.py
-      - uses: actions/upload-artifact@v4
-        with: { name: osm-schools, path: osm_schools.json, retention-days: 1 }
+      - run: pip install -q pdfplumber
+      - run: python "experiments/schools/$SCRIPT"
+        env: { SCRIPT: "${{ inputs.script }}" }
