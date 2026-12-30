@@ -9,7 +9,7 @@ const VOWEL = { "අ": "a", "ආ": "a", "ඇ": "a", "ඈ": "a", "ඉ": "i", "ඊ
   "அ": "a", "ஆ": "a", "இ": "i", "ஈ": "i", "உ": "u", "ஊ": "u", "எ": "e", "ஏ": "e", "ஐ": "ai", "ஒ": "o", "ஓ": "o", "ஔ": "au" };
 const HAL = "්்";
 export function key(s) {
-  s = (s || "").normalize("NFC").toLowerCase();
+  s = (s || "").normalize("NFC").toLowerCase().replace(/සිංහ/g, "සිංගෙ");   // කුලසිංහ is Kulasinghe
   let o = "";
   for (let i = 0; i < s.length; i++) {
     const c = s[i], k = SI[c] || TA[c];

@@ -61,3 +61,97 @@ o,gampaha,Bomiriya,district,gampaha,colombo,official divisions around it are in 
 o,gampaha,Ihala Bomiriya,district,gampaha,colombo,official divisions around it are in Colombo
 o,badulla,Ella,si,,ඇල්ල,Sinhala name was missing for Ella
 o,badulla,Ella,ta,,எல்ல,Tamil name was missing for Ella
+p,ampara,Gonagolla,lat,7.4304,7.4352,"official list and OpenStreetMap agree (7.7 km away)"
+p,ampara,Gonagolla,lon,81.5589,81.6286,"official list and OpenStreetMap agree (7.7 km away)"
+p,anuradhapura,Galkulama,lat,8.3061,8.2752,"official list and OpenStreetMap agree (6.4 km away)"
+p,anuradhapura,Galkulama,lon,80.4504,80.4998,"official list and OpenStreetMap agree (6.4 km away)"
+p,anuradhapura,Karagahawewa,lat,8.3369,8.2403,"official list has it here; it was pinned on the district capital (14.4 km away)"
+p,anuradhapura,Karagahawewa,lon,80.4155,80.3288,"official list has it here; it was pinned on the district capital (14.4 km away)"
+p,anuradhapura,Viharapalugama,lat,8.363,8.342,"official list and OpenStreetMap agree (6.7 km away)"
+p,anuradhapura,Viharapalugama,lon,80.4054,80.341,"official list and OpenStreetMap agree (6.7 km away)"
+p,anuradhapura,Walahaviddawewa,lat,8.4589,8.5399,"official list and OpenStreetMap agree (17.0 km away)"
+p,anuradhapura,Walahaviddawewa,lon,80.866,80.723,"official list and OpenStreetMap agree (17.0 km away)"
+p,badulla,Dulgolla,lat,6.8568,6.8152,"official list and OpenStreetMap agree (14.7 km away)"
+p,badulla,Dulgolla,lon,80.8834,81.0106,"official list and OpenStreetMap agree (14.7 km away)"
+p,batticaloa,Ampilanthurai,lat,7.7166,7.5779,"official list has it here; it was pinned on the district capital (15.8 km away)"
+p,batticaloa,Ampilanthurai,lon,81.6988,81.7537,"official list has it here; it was pinned on the district capital (15.8 km away)"
+p,colombo,Akarawita,lat,6.8422,6.9475,"official list and OpenStreetMap agree (16.6 km away)"
+p,colombo,Akarawita,lon,80.003,80.1103,"official list and OpenStreetMap agree (16.6 km away)"
+p,galle,Ella Tanabaddegama,lat,6.0578,6.2497,"official list has it here; it was pinned on the district capital (22.1 km away)"
+p,galle,Ella Tanabaddegama,lon,80.2176,80.1658,"official list has it here; it was pinned on the district capital (22.1 km away)"
+p,galle,Karagoda,lat,6.0352,6.0941,"official list and OpenStreetMap agree (20.2 km away)"
+p,galle,Karagoda,lon,80.2105,80.384,"official list and OpenStreetMap agree (20.2 km away)"
+p,hambantota,Ihala Beligalla,lat,6.1536,6.096,"official list has it here; it was pinned on the district capital (41.7 km away)"
+p,hambantota,Ihala Beligalla,lon,81.1272,80.7507,"official list has it here; it was pinned on the district capital (41.7 km away)"
+p,jaffna,Varany,lat,9.6665,9.7286,"OpenStreetMap has it here; it was pinned on the district capital (24.9 km away)"
+p,jaffna,Varany,lon,80.011,80.2284,"OpenStreetMap has it here; it was pinned on the district capital (24.9 km away)"
+p,kalutara,Padagoda,lat,6.5658,6.4567,"official list has it here; it was pinned on the district capital (12.4 km away)"
+p,kalutara,Padagoda,lon,79.9836,80.0093,"official list has it here; it was pinned on the district capital (12.4 km away)"
+p,kandy,Hondiyadeniya,lat,7.321,7.1927,"official list has it here; it was pinned on the district capital (14.8 km away)"
+p,kandy,Hondiyadeniya,lon,80.6158,80.5794,"official list has it here; it was pinned on the district capital (14.8 km away)"
+p,kandy,Mangalagama,lat,7.2922,7.2877,"official list has it here; it was pinned on the district capital (7.5 km away)"
+p,kandy,Mangalagama,lon,80.6345,80.566,"official list has it here; it was pinned on the district capital (7.5 km away)"
+p,kandy,Uduwela,lat,7.2626,7.1036,"official list and OpenStreetMap agree (22.7 km away)"
+p,kandy,Uduwela,lon,80.633,80.5002,"official list and OpenStreetMap agree (22.7 km away)"
+p,kilinochchi,Kandavalai,lat,9.4091,9.4674,"official list and OpenStreetMap agree (7.0 km away)"
+p,kilinochchi,Kandavalai,lon,80.5219,80.4855,"official list and OpenStreetMap agree (7.0 km away)"
+p,kurunegala,Madahapola,lat,7.4505,7.7062,"official list and OpenStreetMap agree (43.9 km away)"
+p,kurunegala,Madahapola,lon,80.1943,80.4994,"official list and OpenStreetMap agree (43.9 km away)"
+p,kurunegala,Minuwangete,lat,7.5072,7.707,"official list and OpenStreetMap agree (23.8 km away)"
+p,kurunegala,Minuwangete,lon,80.3429,80.2436,"official list and OpenStreetMap agree (23.8 km away)"
+p,kurunegala,Mutugala,lat,7.4882,7.3756,"official list and OpenStreetMap agree (23.4 km away)"
+p,kurunegala,Mutugala,lon,80.3504,80.157,"official list and OpenStreetMap agree (23.4 km away)"
+p,kurunegala,Pujapitiya,lat,7.4981,7.3773,"official list has it here; it was pinned on the district capital (14.9 km away)"
+p,kurunegala,Pujapitiya,lon,80.3843,80.3243,"official list has it here; it was pinned on the district capital (14.9 km away)"
+p,mannar,Uyirtharasankulam,lat,8.9863,8.8609,"official list has it here; it was pinned on the district capital (19.3 km away)"
+p,mannar,Uyirtharasankulam,lon,79.9089,80.0308,"official list has it here; it was pinned on the district capital (19.3 km away)"
+p,matale,Wehigala,lat,7.4382,7.4089,"official list has it here; it was pinned on the district capital (7.2 km away)"
+p,matale,Wehigala,lon,80.6141,80.6721,"official list has it here; it was pinned on the district capital (7.2 km away)"
+p,matara,Wilpita,lat,5.946,6.1016,"official list has it here; it was pinned on the district capital (16.1 km away)"
+p,matara,Wilpita,lon,80.5577,80.5173,"official list has it here; it was pinned on the district capital (16.1 km away)"
+p,monaragala,Bibile,lat,6.8609,7.1601,"OpenStreetMap has it here; it was pinned on the district capital (35.9 km away)"
+p,monaragala,Bibile,lon,81.3503,81.2254,"OpenStreetMap has it here; it was pinned on the district capital (35.9 km away)"
+p,monaragala,Dombagahawela,lat,6.9077,6.9028,"official list and OpenStreetMap agree (7.3 km away)"
+p,monaragala,Dombagahawela,lon,81.5094,81.4433,"official list and OpenStreetMap agree (7.3 km away)"
+p,monaragala,Ruwalwela,lat,6.8611,7.0218,"official list and OpenStreetMap agree (18.1 km away)"
+p,monaragala,Ruwalwela,lon,81.3392,81.3893,"official list and OpenStreetMap agree (18.1 km away)"
+p,nuwara_eliya,Egodawela,lat,6.9645,7.0298,"official list and OpenStreetMap agree (12.7 km away)"
+p,nuwara_eliya,Egodawela,lon,80.7634,80.6568,"official list and OpenStreetMap agree (12.7 km away)"
+p,nuwara_eliya,Gonakele,lat,6.9838,7.0595,"official list and OpenStreetMap agree (10.4 km away)"
+p,nuwara_eliya,Gonakele,lon,80.7582,80.8195,"official list and OpenStreetMap agree (10.4 km away)"
+p,nuwara_eliya,Maturata,lat,6.9911,7.0799,"official list and OpenStreetMap agree (10.3 km away)"
+p,nuwara_eliya,Maturata,lon,80.8338,80.8015,"official list and OpenStreetMap agree (10.3 km away)"
+p,nuwara_eliya,Mipanawa,lat,6.9731,7.0385,"official list has it here; it was pinned on the district capital (18.9 km away)"
+p,nuwara_eliya,Mipanawa,lon,80.7666,80.9248,"official list has it here; it was pinned on the district capital (18.9 km away)"
+p,puttalam,Inginimitiya,lat,7.9867,7.9594,"official list and OpenStreetMap agree (17.3 km away)"
+p,puttalam,Inginimitiya,lon,79.9591,80.1273,"official list and OpenStreetMap agree (17.3 km away)"
+p,vavuniya,Kanagarayankulam,lat,8.7537,9.0493,"official list has it here; it was pinned on the district capital (31.6 km away)"
+p,vavuniya,Kanagarayankulam,lon,80.4958,80.5004,"official list has it here; it was pinned on the district capital (31.6 km away)"
+p,vavuniya,Maruthodai,lat,8.8686,8.9659,"official list and OpenStreetMap agree (20.8 km away)"
+p,vavuniya,Maruthodai,lon,80.5172,80.6792,"official list and OpenStreetMap agree (20.8 km away)"
+p,galle,Agaliya,lat,6.0085,6.1995,official list and postcode area agree (21.9 km away)
+p,galle,Agaliya,lon,80.2422,80.1926,official list and postcode area agree (21.9 km away)
+p,kalutara,Diwalakada,lat,6.5711,6.7005,official list and postcode area agree (17.1 km away)
+p,kalutara,Diwalakada,lon,80.0609,80.1453,official list and postcode area agree (17.1 km away)
+p,kandy,Mapakanda,lat,7.2302,7.0207,official list and postcode area agree (24.5 km away)
+p,kandy,Mapakanda,lon,80.6077,80.5367,official list and postcode area agree (24.5 km away)
+p,kegalle,Welihelatenna,lat,7.2831,7.0356,official list and postcode area agree (27.9 km away)
+p,kegalle,Welihelatenna,lon,80.3845,80.3422,official list and postcode area agree (27.9 km away)
+p,kurunegala,Pahamune,lat,7.481,7.4729,official list and postcode area agree (24.0 km away)
+p,kurunegala,Pahamune,lon,80.4123,80.1942,official list and postcode area agree (24.0 km away)
+p,anuradhapura,Kalpitiya,lat,8.3227,8.2368,the postcode belongs to puttalam and the maps have it there
+p,anuradhapura,Kalpitiya,lon,80.4086,79.7661,the postcode belongs to puttalam and the maps have it there
+p,anuradhapura,Kalpitiya,district,anuradhapura,puttalam,the postcode belongs to puttalam and the maps have it there
+p,matale,Hasalaka,lat,7.468,7.3521,the postcode belongs to kandy and the maps have it there
+p,matale,Hasalaka,lon,80.6248,80.9506,the postcode belongs to kandy and the maps have it there
+p,matale,Hasalaka,district,matale,kandy,the postcode belongs to kandy and the maps have it there
+p,nuwara_eliya,Doragala,lat,6.9563,7.0878,the postcode belongs to kandy and the maps have it there
+p,nuwara_eliya,Doragala,lon,80.7847,80.6134,the postcode belongs to kandy and the maps have it there
+p,nuwara_eliya,Doragala,district,nuwara_eliya,kandy,the postcode belongs to kandy and the maps have it there
+p,kalutara,Meegoda,lat,6.5894,6.8441,the postcode belongs to colombo and the maps have it there
+p,kalutara,Meegoda,lon,79.9637,80.046,the postcode belongs to colombo and the maps have it there
+p,kalutara,Meegoda,district,kalutara,colombo,the postcode belongs to colombo and the maps have it there
+p,kandy,Moragahapallama,lat,7.3027,7.2023,the postcode belongs to ampara and the maps have it there
+p,kandy,Moragahapallama,lon,80.6293,81.611,the postcode belongs to ampara and the maps have it there
+p,kandy,Moragahapallama,district,kandy,ampara,the postcode belongs to ampara and the maps have it there
+g,gampaha,Udammita,name,Udammita,Udammita (Veyangoda),a different village from Udammita North and South near Kotugoda

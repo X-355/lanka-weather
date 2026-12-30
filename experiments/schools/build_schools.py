@@ -109,6 +109,10 @@ PREFER = {"abhayapura": "trincomalee", "adampan": "mannar", "akurana": "kandy", 
 PREFER = {fold(k): v for k, v in PREFER.items()}   # same spelling rules as the place index (Yakkala -> yakala)
 
 
+# Two villages called Udammita: the school is at Udammita, Kotugoda (Ministry of Education school census 2024, no. 1536).
+PLACE_FIX = {fold("Dr.Kulasinghe College"): (7.1136, 79.892)}
+
+
 def clean(raw):
     s = re.sub(r"\s+", " ", raw.replace("’", "'").replace("”", "'").replace("©", "")).strip()
     s = re.sub(r"\(\s*[A-D]\s*\)", "", s)
@@ -253,6 +257,8 @@ def main():
         ar = colombo_area(allp, where) if isinstance(where, int) else None
         if ar and not any(fold(name) == k[0] for k in out):
             extra_rows.append([name, ar[0], ar[1], round(ar[2], 4), round(ar[3], 4), "school (not in SLSCA lists)"])
+    for k, e in out.items():
+        if k[0] in PLACE_FIX: e["lat"], e["lon"] = PLACE_FIX[k[0]]
     order = lambda a: (int(re.sub(r"\D", "", a)), a)
     rows = sorted(([e["n"], e["t"], e["d"], e["lat"], e["lon"], " ".join("U" + a for a in sorted(e["a"], key=order))]
                    for e in out.values()), key=lambda r: r[0].lower())

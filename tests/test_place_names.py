@@ -37,3 +37,10 @@ def test_colombo_places_are_in_colombo():
     for name in ("Grandpass", "Angoda", "Mulleriyawa", "Mattakkuliya", "Colombo 15"):
         assert (name, "colombo") in at and (name, "gampaha") not in at
     assert ("Pugoda", "gampaha") in at
+
+
+def test_towns_that_sat_on_their_district_capital():
+    at = {(r[0], r[3]): r for r in ROWS if len(r) == 7}
+    for name, district, lat, lon in (("Bibile", "monaragala", 7.160, 81.225), ("Kalpitiya", "puttalam", 8.237, 79.766),
+                                     ("Hasalaka", "kandy", 7.352, 80.951), ("Kahawatta", "ratnapura", 6.576, 80.575)):
+        assert abs(at[name, district][5] - lat) < 0.03 and abs(at[name, district][6] - lon) < 0.03

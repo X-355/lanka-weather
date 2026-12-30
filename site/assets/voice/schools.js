@@ -20,6 +20,11 @@ const LETTER = Object.fromEntries("ඒ:a බී:b සී:c ඩී:d ඊ:e එෆ
 const bare = w => w.normalize("NFC").replace(/\u200d/g, "");
 const WORD = new Map(SAME.map(([w, en]) => [bare(w), en])), LET = new Map(Object.entries(LETTER).map(([w, l]) => [bare(w), l])), DROP = new Set([...GENERAL].map(bare));
 
+// Titles and initials are often left out: "Kulasinghe College" for Dr. Kulasinghe College, "Rahula" for Sri Rahula.
+const TITLE = set("dr doctor sir prof professor rev ven hon sri mr de ඩොක්ටර් දොස්තර ආචාර්ය ආචාර්‍ය වෛද්‍ය මහාචාර්ය සර් ශ්‍රීමත් ශ්‍රී සිරි පූජ්‍ය ගරු டாக்டர் கலாநிதி சர் ஸ்ரீ ශ්රී".normalize("NFC"));
+const TITLES = new Set([...TITLE].map(bare));
+const short = ws => { const r = ws.filter(x => x.length > 1 && !TITLES.has(x)); return r.length && r.join("").length >= 4 && r.length < ws.length ? r : null; };
+
 // the words that count, in one spelling
 function core(text) {
   const w = (text || "").toLowerCase().replace(/['’]s?\b/g, "").replace(/\(.*?\)/g, " ").replace(/[.,&/–\-?!।\d]+/g, " ").trim().split(/\s+/).map(bare).filter(Boolean);
@@ -34,24 +39,26 @@ const letters = ws => { const a = ws.join(""); return ws.length > 1 && ws.every(
 
 export function buildSchools(rows) {   // rows: [{ name, town, district, lat, lon, ages }]
   return rows.map(s => {
-    const c = core(s.name), t = core(s.town.split(",")[0]), nm = c.join(" "), tn = t.join(" ");
+    const c = core(s.name), t = core(s.town.split(",")[0]), nm = c.join(" "), tn = t.join(" "), sh = short(c)?.join(" ");
     const has = nm.split(" ").some(x => t.includes(x));
     return { ...s, item: s, int: INT.test(s.name), acro: (s.name.match(/\b[A-Z]{3}\b/) || [""])[0].toLowerCase(),
-      keys: [...new Set([nm, ...(has ? [] : [`${nm} ${tn}`, `${tn} ${nm}`])].map(key))].filter(k => k.length > 1 && k.length < 78) };
+      keys: [...new Set([nm, ...(has ? [] : [`${nm} ${tn}`, `${tn} ${nm}`]), ...(sh ? [sh, ...(has ? [] : [`${sh} ${tn}`, `${tn} ${sh}`])] : [])].map(key))].filter(k => k.length > 1 && k.length < 78) };
   });
 }
 export function matchSchools(text, index, n = 3) {
-  const c = core(text), a = letters(c), qs = keys(c.join(" ")).map(q => q.slice(0, 60)), wantInt = INT.test(text);
+  const c = core(text), a = letters(c), full = keys(c.join(" ")), sh = short(c), qs = [...full, ...(sh ? keys(sh.join(" ")) : [])].map(q => q.slice(0, 60)), wantInt = INT.test(text);
   const hits = [];
   for (const s of index) {
     if (a && s.acro === a) { hits.push({ ...s, d: 0 }); continue; }
-    let d = Infinity;
-    for (const q of qs) if (q.length >= 3) for (const [i, k] of s.keys.entries()) {
+    let d = Infinity, cut = false;   // cut: matched only without the title or initials that were said
+    for (const [n, q] of qs.entries()) if (q.length >= 3) for (const [i, k] of s.keys.entries()) {
       const len = Math.max(q.length, k.length);
       if (Math.abs(q.length - k.length) > len * .45) continue;
-      d = Math.min(d, distance(q, k, len * .28) / len + (i ? .001 : 0));
+      const x = distance(q, k, len * .28) / len + (i ? .001 : 0);
+      if (x < d) { d = x; cut = n >= full.length; }
     }
     if (d < .05) d = 0;   // Senanayake and Senanayaka, Bandaranaike and Bandaranayake: one name, two spellings
+    if (cut) d += .005;
     if (d <= .28) hits.push({ ...s, d: d + (s.int === wantInt ? 0 : .03) });
   }
   // the same name in many towns: the schools with more age-group teams on the list come first

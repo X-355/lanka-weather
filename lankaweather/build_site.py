@@ -293,6 +293,12 @@ def build_places() -> None:
             g = pd.read_csv(gn, dtype=str, keep_default_na=False)
             from .gazetteer import official_district, tidy
             items = official_district(tidy(items), g)
+            # a town moved to its right place may now sit on its own OpenStreetMap point: keep the town
+            post = {}
+            for i in items:
+                if len(i) == 7:
+                    post.setdefault(key(i[0]), []).append((i[5], i[6]))
+            items = [i for i in items if len(i) == 7 or not any(km((i[5], i[6]), q) <= 3 for q in post.get(key(i[0]), []))]
             for r in tidy([[r.name, r.name_si, r.name_ta, r.district, "", round(float(r.lat), 4), round(float(r.lon), 4), "g"]
                            for r in g.itertuples()]):
                 if any(km((r[5], r[6]), q) <= 3 for q in near.get(key(r[0]), [])):
