@@ -71,4 +71,8 @@ Education's 2024 list of 10,060 government schools (address, zone, division) and
 Ministry's list, so their town is the cricket association's word. The Dambulla and Hambantota stadiums were 2.0 and 2.6 km off on
 the Cricket tab; the running test (`lankaweather/blocks_record.py`) keeps its old points, because the European model it uses
 gives the same numbers at both. Twenty-three towns near a district border now carry the right district, which also decides
-whose official warnings they show.
+whose official warnings they show (about 150 places, counting the villages).
+
+**Full audit, 30 December 2026.** 22 places that were on the list twice (same name and district, less than 1 km apart) are now
+listed once (`one_of_each` in `lankaweather/build_site.py`), which leaves 18,481. Four Sinhala names that were cut off in the
+source now have the Ministry's name.

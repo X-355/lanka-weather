@@ -73,3 +73,9 @@ def test_schools_are_in_the_right_town():
     for f in pd.read_csv(ROOT / "config" / "school_fixes.csv", dtype=str, keep_default_na=False).itertuples():
         got = [r for (n, t), r in rows.items() if t == f.new_town and (f.school in ("*", n) or len(r) > 6 and f.school in r[6].split(", "))]
         assert got and all(abs(r[3] - float(f.lat)) < 0.001 and r[2] == f.new_district for r in got if f.school != "*" or r[2] == f.new_district), f
+
+
+def test_no_place_is_listed_twice():
+    from lankaweather.build_site import one_of_each
+    rows = json.loads((ROOT / "site/data/gazetteer.json").read_text(encoding="utf-8"))["rows"]
+    assert len(one_of_each([list(r) for r in rows])) == len(rows)

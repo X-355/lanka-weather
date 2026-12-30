@@ -19,7 +19,7 @@ a static HF Space).
 
 ## What's on the site
 
-1. **Weather** (opens first): for any town or village (18,503 on the list) or your own location: the Department of
+1. **Weather** (opens first): for any town or village (18,481 on the list) or your own location: the Department of
    Meteorology's current warnings, conditions now, tomorrow's rain chance and highest temperature, rain by time of day,
    48-hour and 7-day forecasts, a farming week, air quality (Copernicus CAMS), heat/UV/outdoor/mosquito guides, sun, moon
    and next Poya, sea state, river levels (Copernicus GloFAS) and a cyclone check (GDACS). Our own rain forecast is made for

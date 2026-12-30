@@ -271,6 +271,22 @@ PLACE_NAMES = {"Chenkalady": ("චෙන්කලඩි", "செங்கலட
                "Sri Jayawardenepura Kotte": ("ශ්‍රී ජයවර්ධනපුර කෝට්ටේ", "ஸ்ரீ ஜயவர்தனபுர கோட்டை"), "Valvedditturai": ("වල්වෙට්ටිතුරෙයි", "வல்வெட்டித்துறை")}
 
 
+def one_of_each(items: list[list], km: float = 1.0) -> list[list]:
+    """The lists sometimes hold one place twice (same name and district, less than 1 km apart): keep the first and lend it
+    any Sinhala or Tamil name that only the other one has."""
+    import math
+    out, seen = [], {}
+    for i in items:
+        same = seen.setdefault((i[0].lower(), i[3]), [])
+        twin = next((o for o in same if math.hypot((o[5] - i[5]) * 111, (o[6] - i[6]) * 111 * math.cos(math.radians(i[5]))) < km), None)
+        if twin:
+            twin[1], twin[2] = twin[1] or i[1], twin[2] or i[2]
+        else:
+            same.append(i)
+            out.append(i)
+    return out
+
+
 def build_places() -> None:
     """Town lists for the site: forecast towns (places.json) and the full place finder (gazetteer.json)."""
     from .config import ROOT
@@ -320,4 +336,5 @@ def build_places() -> None:
             items += [[r.name, *PLACE_NAMES.get(r.name, ("", "")), r.district, "", round(float(r.lat), 4), round(float(r.lon), 4)]
                       for r in pl.itertuples() if (r.name.lower().replace("-", " "), r.district) not in have
                       and not any(i[0].lower() == r.name.lower() and abs(i[5] - r.lat) < 0.05 and abs(i[6] - r.lon) < 0.05 for i in items)]
+        items = one_of_each(items)
         _write("gazetteer.json", {"fields": ["name", "si", "ta", "district", "postcode", "lat", "lon", "src"], "rows": items})

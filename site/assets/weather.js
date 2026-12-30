@@ -168,7 +168,8 @@ const byLabel = label => places.find(p => p.label === label);
 // A place remembered from last time whose district was corrected since: the same name, if only one town has it.
 const byOldLabel = label => {
   const name = (label || "").split(" — ")[0].replace(/ \([\d.°N]+\)$/, ""), same = places.filter(p => p.name === name), towns = same.filter(p => !p.osm);
-  return same.length === 1 ? same[0] : towns.length === 1 ? towns[0] : null;
+  const here = same.filter(p => (label || "").includes(` — ${title(p.district)} District`));   // listed twice before, once now
+  return here.length === 1 ? here[0] : same.length === 1 ? same[0] : towns.length === 1 ? towns[0] : null;
 };
 
 function nearestDistrict(lat, lon) {
