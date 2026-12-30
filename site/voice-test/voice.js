@@ -1,4 +1,4 @@
-import { buildIndex, match } from "./match.js?2";
+import { buildIndex, match } from "./match.js?3";
 const $ = id => document.getElementById(id);
 // The voice packs: tinyasr's own files at one fixed version, checked after download so nobody can swap them.
 const FROM = window.PACKS || "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";

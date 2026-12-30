@@ -53,25 +53,56 @@ export function buildIndex(rows) {
       keys: [...new Set([name, base, si, plain(si), ta, plain(ta)].filter(Boolean).map(key))].filter(k => k.length > 1 && k.length < 78) };
   });
 }
+// People say "Colombo Fort" where the list only says "Fort". When the first or last word is a district's name, the
+// other words are also looked up on their own, inside that district only.
+let cities = null;
+function withoutCity(text, index) {
+  const w = text.trim().split(/\s+/);
+  if (w.length < 2) return [];
+  if (!cities) {
+    cities = new Map();
+    for (const p of index) {
+      const d = p.district.replace(/_/g, " "), own = cities.get(p.district) || cities.set(p.district, new Set([key(d)])).get(p.district);
+      if (p.name.toLowerCase() === d) for (const k of p.keys) own.add(k);
+    }
+  }
+  const out = [];
+  for (const [city, rest] of [[w[0], w.slice(1)], [w[w.length - 1], w.slice(0, -1)]]) {
+    const c = key(city), r = key(rest.join(" "));
+    if (r.length < 3) continue;
+    for (const [district, ks] of cities) for (const k of ks) {
+      const len = Math.max(c.length, k.length);
+      if (distance(c, k, len * .2) / len <= .2) { out.push({ q: r, district }); break; }
+    }
+  }
+  return out;
+}
 // The places with the `n` closest names, best first, every part of each. Fewer when nothing else is close; none when nothing sounds like it.
 export function match(text, index, n = 3) {
-  const q = key(text).slice(0, 60);
-  if (q.length < 2) return [];
+  text = text.replace(/[.,?!।]+/g, " ");
+  const whole = key(text).slice(0, 60);
+  if (whole.length < 2) return [];
   const best = new Map();
-  for (const p of index) {
-    let d = Infinity;
-    for (const k of p.keys) {
-      const len = Math.max(q.length, k.length);
-      if (Math.abs(q.length - k.length) > len * .45) continue;
-      d = Math.min(d, distance(q, k, len * .3) / len);
+  const look = (q, district, extra) => {
+    for (const p of index) {
+      if (district && p.district !== district) continue;
+      let d = Infinity;
+      for (const k of p.keys) {
+        const len = Math.max(q.length, k.length);
+        if (Math.abs(q.length - k.length) > len * .45) continue;
+        d = Math.min(d, distance(q, k, len * .3) / len);
+      }
+      if (d > .3) continue;
+      d += extra;
+      // North, South, 1, 2 of one village sound the same: they stay together, under one entry
+      const g = `${key(p.base)}|${p.district}`, s = d + (p.village ? .01 : 0) + (p.name === p.base ? 0 : .002);
+      const e = best.get(g);
+      if (!e) best.set(g, { d, s, all: [p] });
+      else { if (!e.all.includes(p)) e.all.push(p); e.d = Math.min(e.d, d); e.s = Math.min(e.s, s); }
     }
-    if (d > .3) continue;
-    // North, South, 1, 2 of one village sound the same: they stay together, under one entry
-    const g = `${key(p.base)}|${p.district}`, s = d + (p.village ? .01 : 0) + (p.name === p.base ? 0 : .002);
-    const e = best.get(g);
-    if (!e) best.set(g, { d, s, all: [p] });
-    else { e.all.push(p); e.d = Math.min(e.d, d); e.s = Math.min(e.s, s); }
-  }
+  };
+  look(whole, null, 0);
+  for (const c of withoutCity(text, index)) look(c.q, c.district, .01);
   const r = [...best.values()].sort((a, b) => a.s - b.s);
   if (!r.length) return [];
   // the same name in several districts: show them all, because only the person knows which one
