@@ -47,10 +47,10 @@ export function distance(a, b, limit) {
   return prev[b.length];
 }
 export function buildIndex(rows) {
-  return rows.map(([name, si, ta, district, , lat, lon, src]) => {
+  return rows.map(([name, si, ta, district, , lat, lon, src, also = []]) => {
     const base = plain(name);
     return { name, si, ta, district, lat, lon, base, village: src === "o" || src === "g",
-      keys: [...new Set([name, base, si, plain(si), ta, plain(ta)].filter(Boolean).map(key))].filter(k => k.length > 1 && k.length < 78) };
+      keys: [...new Set([name, base, si, plain(si), ta, plain(ta), ...also].filter(Boolean).map(key))].filter(k => k.length > 1 && k.length < 78) };
   });
 }
 // People say "Colombo Fort" where the list only says "Fort". When the first or last word is a district's name, the
@@ -108,5 +108,8 @@ export function match(text, index, n = 3) {
   // the same name in several districts: show them all, because only the person knows which one
   const same = r.filter(x => x.d <= r[0].d + .001).length;
   const order = (a, b) => (b.name === b.base) - (a.name === a.base) || a.name.localeCompare(b.name, "en", { numeric: true });
-  return r.slice(0, Math.max(n, same)).flatMap(x => x.all.sort(order).map(p => ({ ...p, d: x.d })));
+  // the same name twice within 4 km (two of our lists have it) is one place to the person: keep the one with more names
+  const twin = (a, b) => a.name === b.name && a.district === b.district && Math.hypot(a.lat - b.lat, a.lon - b.lon) < .035;
+  const once = ps => ps.filter((p, i) => !ps.some((q, j) => j !== i && twin(p, q) && (q.keys.length > p.keys.length || (q.keys.length === p.keys.length && j < i))));
+  return r.slice(0, Math.max(n, same)).flatMap(x => once(x.all.sort(order)).map(p => ({ ...p, d: x.d })));
 }

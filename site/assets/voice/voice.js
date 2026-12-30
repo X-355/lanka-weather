@@ -103,7 +103,7 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   async function list() {
     if (index) return;
     const ps = await allPlaces();
-    index = buildIndex(ps.map(p => [p.name, p.si, p.ta, p.district, "", p.lat, p.lon, p.osm ? "o" : "p"]));
+    index = buildIndex(ps.map(p => [p.name, p.si, p.ta, p.district, "", p.lat, p.lon, p.osm ? "o" : "p", p.also]));
     index.forEach((x, i) => { x.place = ps[i]; });
   }
 

@@ -111,8 +111,15 @@ const recall = () => { try { return localStorage.getItem(LAST); } catch { return
 const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\p{M}]/gu, "")
   // English spellings of Sinhala/Tamil names vary: Thudella/Tudella, Kapuwaththa/Kapuwatta, Kandy/Kandi…
   .replace(/([a-z])h/g, (m, c) => "tdkgbpc".includes(c) ? c : m).replace(/([a-z])\1+/g, "$1").replace(/v/g, "w");
+// What people call a place when it isn't its written name: everybody says "Nuwara" and means Kandy.
+const ALSO = {
+  "Kandy|kandy": ["Nuwara", "නුවර", "நுவர"],
+  "Trincomalee|trincomalee": ["Trinco", "ත්‍රිකුණාමලය", "ට්‍රින්කෝ", "திருமலை"],
+  "Batticaloa|batticaloa": ["Batti", "மட்டு"],
+  "Jaffna|jaffna": ["Yalpanam", "யாழ்"],
+};
 function populateSelect() {
-  for (const p of places) p._k = [fold(p.name), fold(p.si), fold(p.ta)];
+  for (const p of places) { p.also = ALSO[`${p.name}|${p.district}`] || []; p._k = [p.name, p.si, p.ta, ...p.also].map(fold); }
 }
 
 function search(qs) {
