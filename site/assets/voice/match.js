@@ -22,6 +22,8 @@ export function key(s) {
   return o.replace(/([tdkgbpc])h/g, "$1").replace(/sh/g, "s").replace(/ck/g, "k").replace(/q/g, "k").replace(/x/g, "ks").replace(/[vw]/g, "w").replace(/z/g, "s").replace(/f/g, "p")
     .replace(/ee/g, "i").replace(/oo/g, "u").replace(/([a-z])\1+/g, "$1");
 }
+// ඇ is written "a" in some English names and "e" in others (ඇල්ල is Ella, ඇඹිලිපිටිය Embilipitiya, මැදවච්චිය Medawachchiya): both are tried.
+export const keys = s => { const a = key(s), e = /[ඇඈැෑ]/.test(s || "") ? key(s.replace(/[ඇඈ]/g, "එ").replace(/[ැෑ]/g, "ෙ")) : a; return a === e ? [a] : [a, e]; };
 // Officials split big villages into North, South, 1, 2…; people just say the village.
 const DIR = /[\s\-–]*(\b(north|south|east|west|central|\d+|[ivx]+|[a-e])\b|උතුර|දකුණ|නැගෙනහිර|බටහිර)[\s.\-–]*$/iu;
 const plain = s => { let t = (s || "").replace(/\(.*?\)/g, "").trim(), p; do { p = t; t = t.replace(DIR, "").trim(); } while (t !== p && t); return t || p; };
@@ -50,7 +52,7 @@ export function buildIndex(rows) {
   return rows.map(([name, si, ta, district, , lat, lon, src, also = []]) => {
     const base = plain(name);
     return { name, si, ta, district, lat, lon, base, village: src === "o" || src === "g",
-      keys: [...new Set([name, base, si, plain(si), ta, plain(ta), ...also].filter(Boolean).map(key))].filter(k => k.length > 1 && k.length < 78) };
+      keys: [...new Set([name, base, si, plain(si), ta, plain(ta), ...also].filter(Boolean).flatMap(keys))].filter(k => k.length > 1 && k.length < 78) };
   });
 }
 // People say "Colombo Fort" where the list only says "Fort". When the first or last word is a district's name, the
@@ -68,11 +70,11 @@ function withoutCity(text, index) {
   }
   const out = [];
   for (const [city, rest] of [[w[0], w.slice(1)], [w[w.length - 1], w.slice(0, -1)]]) {
-    const c = key(city), r = key(rest.join(" "));
-    if (r.length < 3) continue;
+    const c = key(city), rs = keys(rest.join(" ")).filter(r => r.length >= 3);
+    if (!rs.length) continue;
     for (const [district, ks] of cities) for (const k of ks) {
       const len = Math.max(c.length, k.length);
-      if (distance(c, k, len * .2) / len <= .2) { out.push({ q: r, district }); break; }
+      if (distance(c, k, len * .2) / len <= .2) { for (const r of rs) out.push({ q: r, district }); break; }
     }
   }
   return out;
@@ -83,6 +85,7 @@ export function match(text, index, n = 3) {
   const whole = key(text).slice(0, 60);
   if (whole.length < 2) return [];
   const best = new Map();
+  const digits = /\d/.test(text);
   const look = (q, district, extra) => {
     for (const p of index) {
       if (district && p.district !== district) continue;
@@ -93,7 +96,7 @@ export function match(text, index, n = 3) {
         d = Math.min(d, distance(q, k, len * .3) / len);
       }
       if (d > .3) continue;
-      d += extra;
+      d += extra + (!digits && /^\d/.test(p.name) ? .08 : 0);   // "14 Canal" when no number was said
       // North, South, 1, 2 of one village sound the same: they stay together, under one entry
       const g = `${key(p.base)}|${p.district}`, s = d + (p.village ? .01 : 0) + (p.name === p.base ? 0 : .002);
       const e = best.get(g);
@@ -101,7 +104,7 @@ export function match(text, index, n = 3) {
       else { if (!e.all.includes(p)) e.all.push(p); e.d = Math.min(e.d, d); e.s = Math.min(e.s, s); }
     }
   };
-  look(whole, null, 0);
+  for (const q of keys(text)) look(q.slice(0, 60), null, 0);
   for (const c of withoutCity(text, index)) look(c.q, c.district, .01);
   const r = [...best.values()].sort((a, b) => a.s - b.s);
   if (!r.length) return [];

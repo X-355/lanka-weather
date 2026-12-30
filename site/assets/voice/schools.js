@@ -1,7 +1,7 @@
 // Finds a school, club or ground by its spoken name. The list is in English, people speak Sinhala: "රාජකීය විද්‍යාලය" is
 // Royal College. General words (College, විද්‍යාලය…) are left out, words with a different English name are translated,
 // and the rest is compared by sound like the place names (match.js).
-const { key, distance } = await import("./match.js" + new URL(import.meta.url).search);
+const { key, keys, distance } = await import("./match.js" + new URL(import.meta.url).search);
 
 const set = s => new Set(s.split(/\s+/));
 const GENERAL = set(`college school vidyalaya vidyalayam maha mv mmv ns int international central national boys boy secondary secondry high
@@ -41,13 +41,12 @@ export function buildSchools(rows) {   // rows: [{ name, town, district, lat, lo
   });
 }
 export function matchSchools(text, index, n = 3) {
-  const c = core(text), a = letters(c), q = key(c.join(" ")).slice(0, 60), wantInt = INT.test(text);
+  const c = core(text), a = letters(c), qs = keys(c.join(" ")).map(q => q.slice(0, 60)), wantInt = INT.test(text);
   const hits = [];
   for (const s of index) {
     if (a && s.acro === a) { hits.push({ ...s, d: 0 }); continue; }
-    if (q.length < 3) continue;
     let d = Infinity;
-    for (const [i, k] of s.keys.entries()) {
+    for (const q of qs) if (q.length >= 3) for (const [i, k] of s.keys.entries()) {
       const len = Math.max(q.length, k.length);
       if (Math.abs(q.length - k.length) > len * .45) continue;
       d = Math.min(d, distance(q, k, len * .28) / len + (i ? .001 : 0));
