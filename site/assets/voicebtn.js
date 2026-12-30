@@ -1,18 +1,20 @@
 // The 🎤 buttons (Weather and Cricket tabs), live since 30 December 2026. Nothing of the voice search itself
-// (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (then the address with
-// ?mic still shows it; ?mic=ta listens in Tamil and ?mic=en in English, for testers).
+// (assets/voice) is loaded before somebody taps a button. ON says which tab shows it in which language (the address with
+// ?mic still shows it; ?mic=ta listens in Tamil, for testers).
 import { tr, LANG } from "./i18n.js?v=dev";
 import { twins } from "./twins.js?v=dev";
 
-const ON = LANG === "si";   // Sinhala pages only: it listens in Sinhala. English failed its first test (31 Dec 2026); Tamil waits for Tamil speakers to test it
+// It listens in Sinhala. Weather: the Sinhala pages only, because people reading English or Tamil say the names their own way
+// (the English engine failed its test on 31 Dec 2026; Tamil waits for Tamil speakers). Cricket: all three languages.
+const ON = { "wx-locate": LANG === "si" };
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
-export const VOICE = able && (ON || new URLSearchParams(location.search).has("mic"));
+const ASKED = new URLSearchParams(location.search).has("mic");
 
-const TESTER = { ta: LANG === "ta" ? "🎤 குரலில் தேடு" : "🎤 தமிழ்", en: "🎤 English test" }[new URLSearchParams(location.search).get("mic")];
+const TESTER = new URLSearchParams(location.search).get("mic") === "ta" ? (LANG === "ta" ? "🎤 குரலில் தேடு" : "🎤 தமிழ்") : "";
 
 // after: the element the button follows. label: its English text. setup(): called at the first tap, gives { kind, ready, find, choose }.
 export function addVoice(after, label, setup) {
-  if (!VOICE || !after) return;
+  if (!after || !able || !(ASKED || (ON[after.id] ?? true))) return;
   const b = document.createElement("button");
   b.type = "button"; b.className = "theme-btn voice-btn"; b.textContent = TESTER || tr("voice_btn", label);
   after.after(b);
