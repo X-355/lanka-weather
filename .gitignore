@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 data/raw/live/
 site/data/live/
+site/assets/voice/pack/

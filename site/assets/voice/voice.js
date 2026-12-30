@@ -4,9 +4,10 @@ const V = new URL(import.meta.url).search, HERE = new URL(".", import.meta.url).
 const { buildIndex, match } = await import("./match.js" + V);
 
 // The voice packs: tinyasr's own files at one fixed version, checked after the download so nobody can swap them.
-const FROM = window.LW_PACKS || "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
+// Our own copy first (the "Deploy site" job puts it there); the project's own page if that is missing or damaged.
+const FROM = "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
 const PACK = {
-  si: { file: "gu-bn-pa-si-or-as.tzf.gz", size: 38290793, sha: "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d", name: "සිංහල" },
+  si: { file: "gu-bn-pa-si-or-as.tzf.gz", size: 38290793, sha: "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d", name: "සිංහල", own: "sinhala-5199fb89.bin" },
   ta: { file: "ta-te-kn-ml.tzf.gz", size: 38749394, sha: "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853", name: "தமிழ்" },
 };
 const STORE = "lw-voice-1", mb = b => Math.round(b / 1e6);
@@ -14,7 +15,7 @@ const STORE = "lw-voice-1", mb = b => Math.round(b / 1e6);
 // [English, Sinhala, Tamil]
 const TEXT = {
   title: ["Say the name of your place", "ඔබේ ස්ථානයේ නම කියන්න", "உங்கள் இடத்தின் பெயரைச் சொல்லுங்கள்"],
-  which: ["Which language will you speak?", "ඔබ කතා කරන්නේ කුමන භාෂාවෙන්ද?", "எந்த மொழியில் பேசுவீர்கள்?"],
+  sinhala: ["Speak in Sinhala. Tamil is in development.", "සිංහලෙන් කතා කරන්න. දෙමළ භාෂාව තවම සංවර්ධනය වෙමින් පවතී.", "தமிழ்க் குரல் தேடல் உருவாக்கத்தில் உள்ளது. இப்போதைக்கு சிங்களத்தில் மட்டுமே பேசலாம். தமிழில் தட்டச்சு செய்யலாம்."],
   ask: ["Your phone first downloads a voice pack: {n} MB, better on Wi-Fi.", "මුලින්ම ඔබේ දුරකථනයට හඬ පැකේජයක් බාගත වේ: MB {n}. Wi-Fi හරහා නම් වඩා හොඳයි.", "முதலில் உங்கள் தொலைபேசியில் குரல் தொகுப்பு ஒன்று பதிவிறக்கப்படும்: {n} MB. Wi-Fi சிறந்தது."],
   stays: ["Your voice stays on your phone. Typing works without any download.", "ඔබේ කටහඬ ඔබේ දුරකථනයෙන් පිටතට යන්නේ නැහැ. ටයිප් කිරීමට කිසිවක් බාගත කිරීම අවශ්‍ය නැහැ.", "உங்கள் குரல் உங்கள் தொலைபேசியை விட்டு வெளியே செல்லாது. தட்டச்சு செய்ய எந்தப் பதிவிறக்கமும் தேவையில்லை."],
   get: ["Download {n} MB", "MB {n} බාගන්න", "{n} MB பதிவிறக்கு"],
@@ -51,7 +52,9 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   const col = { en: 0, si: 1, ta: 2 }[site] ?? 0;
   const T = (k, v = {}) => Object.entries(v).reduce((s, [a, b]) => s.replace(`{${a}}`, b), TEXT[k][col]);
   const label = button.textContent;
-  let lang = PACK[site] ? site : null, engine = null, index = null, rec = null, ending = null, busy = false, wait = {};
+  // Sinhala only for now: Tamil is offered once Tamil speakers have tested it (they use the address with ?mic=ta)
+  const lang = new URLSearchParams(location.search).get("mic") === "ta" ? "ta" : "si";
+  let engine = null, index = null, rec = null, ending = null, busy = false, wait = {};
   const loaded = {};
 
   const box = document.createElement("div");
@@ -61,6 +64,8 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   const show = (...parts) => { box.replaceChildren(...parts); if (!box.isConnected) button.closest(".controls").after(box); };
   const shut = () => box.remove();
   const tell = k => show(el("b", T(k), "t"), btn(T("again"), "go", tap), btn(T("close"), "no", shut));
+
+  const note = () => lang === "si" && site !== "si" ? [el("div", T("sinhala"), "nb")] : lang === "si" ? [el("small", T("sinhala"))] : [];
 
   // ---- the engine and the packs
   function start() {
@@ -83,14 +88,17 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
     if (!buf) {
       const line = el("div"), bar = el("progress"); bar.max = P.size; bar.value = 0; line.textContent = T("down", { n: mb(P.size), a: 0 });
       show(line, bar);
-      try {
-        const r = await fetch(FROM + P.file); if (!r.ok) throw 0;
-        const rd = r.body.getReader(), parts = []; let got = 0;
-        for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; bar.value = got; line.textContent = T("down", { n: mb(P.size), a: mb(got) }); }
-        buf = await new Blob(parts).arrayBuffer();
-      } catch { throw new Problem("baddown"); }
-      const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b => b.toString(16).padStart(2, "0")).join("");
-      if (sum !== P.sha) throw new Problem("baddown");
+      for (const from of window.LW_PACKS ? [window.LW_PACKS + P.file] : [P.own && HERE + "pack/" + P.own, FROM + P.file].filter(Boolean)) {
+        try {
+          const r = await fetch(from); if (!r.ok) continue;
+          const rd = r.body.getReader(), parts = []; let got = 0;
+          for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; bar.value = got; line.textContent = T("down", { n: mb(P.size), a: mb(got) }); }
+          const b = await new Blob(parts).arrayBuffer();
+          const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map(x => x.toString(16).padStart(2, "0")).join("");
+          if (sum === P.sha) { buf = b; break; }
+        } catch (e) { console.warn(e); }
+      }
+      if (!buf) throw new Problem("baddown");
       try { await c?.put(P.sha, new Response(buf.slice(0))); } catch { /* no room: it is asked for again next time */ }
     }
     show(el("div", T("opening")));
@@ -111,14 +119,13 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
   async function tap() {
     if (rec) return stop();
     if (busy) return;
-    if (!lang) return show(el("b", T("which"), "t"), ...Object.entries(PACK).map(([k, P]) => btn(P.name, "go", () => { lang = k; tap(); })), btn(T("no"), "no", shut));
     if (loaded[lang]) return listen();
     busy = true;
     try {
       if (await saved(lang)) return await prepare();
     } finally { busy = false; }
     const n = mb(PACK[lang].size), hint = el("small", T("stays"));
-    show(el("b", T("title"), "t"), el("div", T("ask", { n })), hint, btn(T("get", { n }), "go", prepare), btn(T("no"), "no", () => { if (!PACK[site]) lang = null; shut(); }));
+    show(el("b", T("title"), "t"), ...note(), el("div", T("ask", { n })), hint, btn(T("get", { n }), "go", prepare), btn(T("no"), "no", shut));
   }
   async function prepare() {
     busy = true;
@@ -160,7 +167,7 @@ export function voiceSearch({ button, allPlaces, choose, lang: site, district })
       w.postMessage({ type: "start", lang });
       r.began = Date.now(); rec = r; busy = false;
       button.classList.add("on"); button.textContent = T("stop");
-      show(el("b", T("listen"), "t"), lv, text, el("small", T("self")));
+      show(el("b", T("listen"), "t"), ...(site === "si" ? [] : note()), lv, text, el("small", T("self")));
       // it stops 1.4 s after the last new letters, or after 9 s
       r.timer = setInterval(() => { const now = Date.now(); if ((r.last && now - r.last > 1400) || now - r.began > 9000) stop(); }, 100);
     } catch (e) { noMic(e); }

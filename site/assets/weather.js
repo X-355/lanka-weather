@@ -148,6 +148,7 @@ function addVoice(allPlaces, choose) {
   const b = document.createElement("button");
   b.id = "wx-say"; b.type = "button"; b.className = "theme-btn"; b.textContent = tr("voice_btn", "🎤 Say the place");
   $("wx-locate").after(b);
+  if ($("foot-voice")) $("foot-voice").hidden = false;
   let voice = null;
   b.addEventListener("click", async () => {
     b.disabled = true;

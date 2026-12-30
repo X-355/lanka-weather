@@ -57,6 +57,19 @@ jobs:
           IC_CI_PEM: ${{ secrets.IC_CI_PEM }}
           DO_NOT_TRACK: "1"
         run: bash ic/ci-identity.sh && bash ic/sync-website.sh || echo "::warning::Internet Computer upload failed (GitHub Pages is unaffected)"
+      # The Sinhala voice pack (38 MB, tinyasr, Apache 2.0) is not kept in this repository: it is fetched at one fixed
+      # version, or from the copy that is live now, and used only if its checksum is right. Without it the page takes it
+      # from tinyasr's own repository, so this step never fails the build.
+      - name: Voice pack
+        run: |
+          mkdir -p site/assets/voice/pack
+          f=site/assets/voice/pack/sinhala-5199fb89.bin
+          for u in "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/gu-bn-pa-si-or-as.tzf.gz" \
+                   "https://www.lankaweatherlab.org/assets/voice/pack/sinhala-5199fb89.bin"; do
+            curl -fsSL --max-time 120 "$u" -o "$f" && echo "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d  $f" | sha256sum -c && break
+            rm -f "$f"
+          done
+          ls -la site/assets/voice/pack
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
