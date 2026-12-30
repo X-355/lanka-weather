@@ -1371,6 +1371,8 @@ renderers.about = () => {
     ["Earthquakes & tsunami, cyclone watch", "USGS earthquakes; GDACS cyclone advisories",
       tested("Shown as reported. Official warnings: DMC and the Department of Meteorology", "neutral")],
     ["Monsoon & rainfall", "ERA5 rainfall records since 1980", tested("Past records, not forecasts", "neutral")],
+    [tr("about_voice_what", "Finding a place, school or club by voice (🎤)"), tr("about_voice_src", "tinyasr, a free speech-to-text program that runs on your own phone or computer"),
+      tested(tr("about_voice_status", "Not measured yet: so far one person has tried it, in Sinhala. Tamil is in development"), "warning")],
   ];
   $("about-body").innerHTML = `
   <h2 style="margin-top:0">In short</h2>
@@ -1408,6 +1410,10 @@ renderers.about = () => {
   <p>The forecast is made between 18:00 and 22:00 Sri Lanka time and saved before the day starts; a later run that evening never replaces it, and one started by hand after 22:00 saves nothing. About a day later it's checked against NASA's satellite rain, and about six days later against ERA5. The model is retrained every month on all the data up to then, test years included, so each new month of weather is added; the nightly record then shows how that model does.</p>
   <p>${tr("about_late_timers", "<b>Late backup runs.</b> A server starts the forecast at about 18:05, with GitHub's timers as backups. GitHub sometimes runs those timers hours late; a forecast made after 22:00 never replaces the saved one, is kept separately as \"off-schedule\" and is not counted in the scores. The How Reliable Are We? tab lists them.")}</p>
   <p><b>A known risk.</b> For the nightly forecast, the last 45 days of weather come from a live forecast service, because ERA5 is published about 5 days late. The two differ a little, and the nightly record measures what that costs. Checked on 250 saved forecasts (28 Nov to 7 Dec 2026) replayed with ERA5 inputs: the published chance moved by 2 points on average, and the live forecasts scored no worse against NASA's satellite rain.</p>
+
+  <h2>${tr("about_voice_h", "Finding your place by voice")}</h2>
+  <p>${tr("about_voice", "Since 30 December 2026 you can tap 🎤 and say the name of your town, village, school or club in Sinhala. Your voice is turned into text on your own phone and is never sent to us or anyone else. The first time, it downloads a voice pack of 38 MB, and it always asks before it does. It can hear a name wrong, so it shows the closest names and you choose. Tamil is in development.")}</p>
+  <p>${tr("about_names", "<b>Place names.</b> Our list has about {n} places, put together from public lists that contain mistakes. On 30 December 2026 we corrected about 500 Sinhala names and about 60 places listed under the wrong district. Some mistakes surely remain; if you see one, please tell us.", { n: "18,600" })}</p>
 
   <h2>Limits</h2>
   <p>${tr("about_limits", "A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain: even a 30% chance of 50 mm or more caught only about 1 in {n30} such days in testing. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested yet (their live record started on 18 December 2026). And this is a research project, not a weather service.", { n30: heavyCounts()?.n30 ?? 13 })}</p>
