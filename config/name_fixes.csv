@@ -155,3 +155,17 @@ p,kandy,Moragahapallama,lat,7.3027,7.2023,the postcode belongs to ampara and the
 p,kandy,Moragahapallama,lon,80.6293,81.611,the postcode belongs to ampara and the maps have it there
 p,kandy,Moragahapallama,district,kandy,ampara,the postcode belongs to ampara and the maps have it there
 g,gampaha,Udammita,name,Udammita,Udammita (Veyangoda),a different village from Udammita North and South near Kotugoda
+p,kalutara,Pannala,lat,6.566,7.3284,"postcode 60160 is Kurunegala and OpenStreetMap has Pannala town there"
+p,kalutara,Pannala,lon,79.9625,80.0241,"postcode 60160 is Kurunegala and OpenStreetMap has Pannala town there"
+p,kalutara,Pannala,district,kalutara,kurunegala,"postcode 60160 is Kurunegala and OpenStreetMap has Pannala town there"
+p,kurunegala,Udawatta,lat,7.4895,7.182,"postcode area and the official divisions Udawatta East and West agree"
+p,kurunegala,Udawatta,lon,80.3609,80.7989,"postcode area and the official divisions Udawatta East and West agree"
+p,kurunegala,Udawatta,district,kurunegala,nuwara_eliya,"postcode area and the official divisions Udawatta East and West agree"
+p,matale,Delwite,lat,7.471,7.5003,"postcode 60044 is Kurunegala; the official list has it there as Delvita"
+p,matale,Delwite,lon,80.6231,80.5437,"postcode 60044 is Kurunegala; the official list has it there as Delvita"
+p,matale,Delwite,district,matale,kurunegala,"postcode 60044 is Kurunegala; the official list has it there as Delvita"
+p,galle,Talgaspe,lat,6.0542,6.3081,"postcode area and postalcodes.info agree"
+p,galle,Talgaspe,lon,80.2245,80.1985,"postcode area and postalcodes.info agree"
+p,ratnapura,Bowalagama,lat,6.6793,6.3047,"postcode 82458 is Hambantota; postcode area and postalcodes.info agree"
+p,ratnapura,Bowalagama,lon,80.4065,80.7064,"postcode 82458 is Hambantota; postcode area and postalcodes.info agree"
+p,ratnapura,Bowalagama,district,ratnapura,hambantota,"postcode 82458 is Hambantota; postcode area and postalcodes.info agree"
