@@ -4,7 +4,7 @@
 import { tr, LANG } from "./i18n.js?v=dev";
 import { twins } from "./twins.js?v=dev";
 
-const ON = LANG !== "ta";   // hidden on the Tamil pages until Tamil speakers have tested the Tamil voice (it listens in Sinhala)
+const ON = LANG === "si";   // Sinhala pages only: it listens in Sinhala. English failed its first test (31 Dec 2026); Tamil waits for Tamil speakers to test it
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
 export const VOICE = able && (ON || new URLSearchParams(location.search).has("mic"));
 
