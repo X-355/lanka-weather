@@ -6,6 +6,7 @@
 
 import { tr, t } from "./i18n.js?v=dev";
 import { addVoice, placeFinder } from "./voicebtn.js?v=dev";
+import { twins, rank } from "./twins.js?v=dev";
 import { ALSO } from "./weather.js?v=dev";
 
 const OM = "https://api.open-meteo.com/v1/forecast";
@@ -114,14 +115,14 @@ const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u0
 async function loadPlaces() {
   if (places) return places;
   const [g, sc, cl] = await Promise.all(["data/gazetteer.json", "data/schools.json", "data/clubs.json"].map(f => fetch(f, { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null)));
-  const rows = g?.rows || [];
+  const rows = g?.rows || [], known = new Set(g?.towns);
   // SLSCA member schools (name + town only), found by school name or town
   const schools = (sc?.rows || []).map(([name, town, district, lat, lon, ages, also]) => ({ name, town, district, lat, lon, ages, school: true,
     _k: [name, ...(also ? also.split(", ") : [])].flatMap(n => [fold(n), ...town.split(", ").map(t => fold(`${n} ${t}`))]).concat(fold(town)) }));
   // SLC club-tournament clubs and grounds, placed at their home town
   const clubs = (cl?.rows || []).map(([name, town, district, lat, lon, kind]) => ({ name, town, district, lat, lon, school: true,
     ages: kind === "ground" ? "club ground" : kind, icon: kind === "ground" ? "🏟️ " : "🏏 ", _k: [fold(name), fold(`${name} ${town}`), fold(town)] }));
-  places = [...clubs, ...schools, ...rows.map(([name, si, ta, district, , lat, lon, src]) => ({ name, si, ta, district, lat, lon, osm: src === "o" || src === "g",
+  places = [...clubs, ...schools, ...rows.map(([name, si, ta, district, , lat, lon, src], n) => ({ name, si, ta, district, lat, lon, osm: src === "o" || src === "g", town1: known.has(n),
     _k: [fold(name), fold(si), fold(ta)] }))];
   return places;
 }
@@ -132,7 +133,7 @@ function search(qs) {
   for (const p of places) {
     let sc = -1;
     for (const k of p._k) { if (!k) continue; sc = Math.max(sc, k === q ? 3 : k.startsWith(q) ? 2 : k.includes(q) ? 1 : -1); }
-    if (sc >= 0) hits.push([sc * 10 + (p.school ? 2 : p.osm ? 0 : 1), p]);
+    if (sc >= 0) hits.push([sc * 10 + (p.school ? 2.5 : rank(p)), p]);
   }
   const out = [];
   for (const [, p] of hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length)) {
@@ -143,9 +144,10 @@ function search(qs) {
   return out;
 }
 function showSugg(list) {
+  const tw = twins(list, places); list = tw.list;
   sugg = list; sel = list.length ? 0 : -1;
   const box = $("ck-suggest");
-  box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${p.school ? p.icon || "🏏 " : ""}${p.name}</span> <span class="muted small">${p.school ? `${p.town} · ${p.ages}` : `${title(p.district)} District${[p.si, p.ta].filter(Boolean).length ? " · " + [p.si, p.ta].filter(Boolean).join(" · ") : ""}`}</span></button>`).join("")
+  box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}"><span>${p.school ? p.icon || "🏏 " : ""}${p.name}</span> <span class="muted small">${p.school ? `${p.town} · ${p.ages}` : `${title(p.district)} District${[p.si, p.ta].filter(Boolean).length ? " · " + [p.si, p.ta].filter(Boolean).join(" · ") : ""}`}</span>${tw.note(p) ? ` <span class="muted small">· ${tw.note(p)}</span>` : ""}</button>`).join("")
     || ($("ck-place").value.trim() ? `<div class="muted small" style="padding:8px 10px">No match. Try another spelling.</div>` : "");
   box.style.display = box.innerHTML ? "" : "none";
 }

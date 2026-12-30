@@ -2,6 +2,7 @@
 import { fill, fitSoon } from "./fit.js?v=dev";
 import { tr, t, addNames } from "./i18n.js?v=dev";
 import { addVoice, placeFinder } from "./voicebtn.js?v=dev";
+import { twins, rank } from "./twins.js?v=dev";
 // Everything is fetched live in the browser from free, keyless services, and each card names its source:
 //   Open-Meteo Forecast (ECMWF and other national models), Air Quality (Copernicus CAMS),
 //   Flood (Copernicus GloFAS), Marine; plus our own model's chance of rain and GDACS cyclones (nightly).
@@ -87,11 +88,11 @@ function placeList(gaz, townList) {
   const caps = state.meta.towns.map(t => ({ id: `d:${t.key}`, name: t.name, lat: t.lat, lon: t.lon, district: t.key,
     label: `${t.name} — ${t.name} District (capital)`, alt: "" }));
   let rows = gaz?.rows || (townList || []).map(p => [p.name, "", "", p.district, "", p.lat, p.lon]);
-  const seen = {};
+  const seen = {}, known = new Set(gaz?.towns);
   for (const r of rows) seen[`${r[0]}|${r[3]}`] = (seen[`${r[0]}|${r[3]}`] || 0) + 1;
-  const ps = rows.map(([name, si, ta, district, postcode, lat, lon, src]) => {
+  const ps = rows.map(([name, si, ta, district, postcode, lat, lon, src], n) => {
     const dup = seen[`${name}|${district}`] > 1;
-    return { id: `g:${name}|${district}|${postcode}|${lat}`, name, lat, lon, district, osm: src === "o" || src === "g", gn: src === "g", si, ta,
+    return { id: `g:${name}|${district}|${postcode}|${lat}`, name, lat, lon, district, osm: src === "o" || src === "g", gn: src === "g", town1: known.has(n), si, ta,
              label: `${name}${dup ? ` (${postcode || lat.toFixed(2) + "°N"})` : ""} — ${title(district)} District`, alt: [si, ta].filter(Boolean).join(" · ") };
   });
   // A postal/OSM entry for a district capital itself (same name, within 3 km) would just duplicate it.
@@ -144,18 +145,19 @@ function search(qs) {
       else if (k.includes(q)) score = Math.max(score, 1);
     }
     if (score < 0) continue;
-    // capitals first, then postal towns, then OpenStreetMap villages
-    hits.push([score * 10 + (p.main || p.id.startsWith("d:") ? 3 : p.osm ? 0 : 1), p]);
+    // capitals first, then known towns, postal towns and villages
+    hits.push([score * 10 + rank(p), p]);
   }
   return hits.sort((a, b) => b[0] - a[0] || a[1].name.length - b[1].name.length).slice(0, 12).map(h => h[1]);
 }
 
 let sugg = [], sel = -1;
 function showSuggestions(list) {
+  const tw = twins(list, places); list = tw.list;
   sugg = list; sel = list.length ? 0 : -1;
   const box = $("wx-suggest");
   box.innerHTML = list.map((p, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel}">
-    <span>${p.name}</span> <span class="muted small">${title(p.district)} District${p.alt ? " · " + p.alt : ""}${p.gn ? " · GN division" : p.osm ? " · village" : ""}</span></button>`).join("")
+    <span>${p.name}</span> <span class="muted small">${title(p.district)} District${p.alt ? " · " + p.alt : ""}${p.gn ? " · GN division" : p.osm && !p.town1 ? " · village" : ""}</span>${tw.note(p) ? ` <span class="muted small">· ${tw.note(p)}</span>` : ""}</button>`).join("")
     || ($("wx-place").value.trim() ? `<div class="muted small" style="padding:8px 10px">No match. Try another spelling, or use your location.</div>` : "");
   box.style.display = box.innerHTML ? "" : "none";
 }

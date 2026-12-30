@@ -2,6 +2,7 @@
 // (assets/voice) is loaded before somebody taps a button. To switch it off for everyone: ON = false (the address with
 // ?mic still shows it; ?mic=ta listens in Tamil, for testers).
 import { tr, LANG } from "./i18n.js?v=dev";
+import { twins } from "./twins.js?v=dev";
 
 const ON = true;
 const able = !!(window.WebAssembly && window.AudioWorkletNode && window.DecompressionStream && navigator.mediaDevices?.getUserMedia);
@@ -32,8 +33,11 @@ export async function placeFinder(places, row, district) {
   const { buildIndex, match } = await import("./voice/match.js?v=dev");
   const index = buildIndex(places.map(row));
   index.forEach((x, i) => { x.item = places[i]; });
-  return text => match(text, index).map(h => {
+  return text => {
+    const tw = twins(match(text, index), places, h => h.item);
+    return tw.list.map(h => {
     const own = LANG === "si" ? h.si : LANG === "ta" ? h.ta : "";
-    return { name: own || h.name, item: h.item, d: h.d, sub: [district(h.district), own ? h.name : "", LANG === "si" ? "" : h.si, LANG === "ta" ? "" : h.ta].filter(Boolean).join(" · ") };
-  });
+    return { name: own || h.name, item: h.item, d: h.d, sub: [district(h.district), tw.note(h), own ? h.name : "", LANG === "si" ? "" : h.si, LANG === "ta" ? "" : h.ta].filter(Boolean).join(" · ") };
+    });
+  };
 }

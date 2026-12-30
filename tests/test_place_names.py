@@ -79,3 +79,9 @@ def test_no_place_is_listed_twice():
     from lankaweather.build_site import one_of_each
     rows = json.loads((ROOT / "site/data/gazetteer.json").read_text(encoding="utf-8"))["rows"]
     assert len(one_of_each([list(r) for r in rows])) == len(rows)
+
+
+def test_the_known_town_is_marked():
+    g = json.loads((ROOT / "site/data/gazetteer.json").read_text(encoding="utf-8"))
+    known = {(g["rows"][i][0], g["rows"][i][3]) for i in g["towns"]}
+    assert ("Ambalangoda", "galle") in known and ("Ambalangoda", "colombo") not in known

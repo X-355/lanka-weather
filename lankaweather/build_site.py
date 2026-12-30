@@ -287,6 +287,29 @@ def one_of_each(items: list[list], km: float = 1.0) -> list[list]:
     return out
 
 
+def known_towns(items: list[list], pl) -> list[int]:
+    """Row numbers of the towns people mean first when a small village has the same name (Ambalangoda in Galle, not the
+    village near Polgasowita): our forecast towns, and what OpenStreetMap calls a town or a city."""
+    import math
+    from .config import ROOT
+    key = lambda n: n.lower().replace("-", " ")
+    want = [] if pl is None else [(r.name, r.district, float(r.lat), float(r.lon)) for r in pl.itertuples()]
+    osm = ROOT / "config" / "osm_places.csv"
+    if osm.exists():
+        o = pd.read_csv(osm, dtype=str, keep_default_na=False)
+        want += [(r.name, r.district, float(r.lat), float(r.lon)) for r in o.itertuples() if r.place in ("town", "city")]
+    rows = {}
+    for n, i in enumerate(items):
+        rows.setdefault(key(i[0]), []).append(n)
+    out = set()
+    for name, _, lat, lon in want:
+        far = lambda n: math.hypot((items[n][5] - lat) * 111, (items[n][6] - lon) * 110)
+        best = min(rows.get(key(name), []), key=far, default=None)
+        if best is not None and far(best) <= 5:
+            out.add(best)
+    return sorted(out)
+
+
 def build_places() -> None:
     """Town lists for the site: forecast towns (places.json) and the full place finder (gazetteer.json)."""
     from .config import ROOT
@@ -337,4 +360,5 @@ def build_places() -> None:
                       for r in pl.itertuples() if (r.name.lower().replace("-", " "), r.district) not in have
                       and not any(i[0].lower() == r.name.lower() and abs(i[5] - r.lat) < 0.05 and abs(i[6] - r.lon) < 0.05 for i in items)]
         items = one_of_each(items)
-        _write("gazetteer.json", {"fields": ["name", "si", "ta", "district", "postcode", "lat", "lon", "src"], "rows": items})
+        _write("gazetteer.json", {"fields": ["name", "si", "ta", "district", "postcode", "lat", "lon", "src"],
+                                  "towns": known_towns(items, pl), "rows": items})
