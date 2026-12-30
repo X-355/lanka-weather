@@ -200,13 +200,15 @@ function wireSearch() {
     let m = null;
     try { m = JSON.parse(localStorage.getItem(MINE) || "null"); } catch {}
     if (!m || !m.lat) return;
-    if (m.school) {
-      await loadPlaces();
-      const now = places.find(p => p.school && p.name === m.name && p.town === m.town);
-      if (!now) { try { localStorage.removeItem(MINE); } catch {} return; }
-      m = now;
-    }
-    pick(m, !!m.school);
+    await loadPlaces();
+    const same = places.filter(p => !!p.school === !!m.school && p.name === m.name), far = p => Math.hypot(p.lat - m.lat, p.lon - m.lon);
+    const near = l => l.sort((a, b) => far(a) - far(b))[0];
+    // the same entry; else a school whose town was corrected; else a town whose district was corrected
+    const now = m.school ? same.find(p => p.town === m.town) || (same.length === 1 ? same[0] : null)
+        || places.find(p => p.school && p.town === m.town && p._k.includes(fold(m.name)))   // a spelling joined to its school
+      : near(same.filter(p => p.district === m.district)) || near(same.filter(p => far(p) < 0.1)) || (same.length === 1 ? same[0] : null);
+    if (!now) { if (m.school || places.length > 5000) { try { localStorage.removeItem(MINE); } catch {} } return; }
+    pick(now, true);
   })();
 }
 

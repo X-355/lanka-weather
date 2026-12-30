@@ -52,8 +52,9 @@ villages have no positions of their own: they show which division a place belong
 compared with the official places of that name and with the towns that have the neighbouring postcodes: 93 sat on another village
 with the same name (Hakmana near Kandy, Rathgama near Ratnapura) and were moved where both agreed. Another 34 were 2.5 to 6 km off
 the town centre and were moved where two other sources agreed. The position of a division is the middle of its area, so a village
-can be a few kilometres from it. Not settled: Mahiyampathy, Kannakipuram 32405, Halmillawa Dambulla, Sudanapura, Kolongoda,
-Maldeniya 22021, Rambukwella 20128, Gambirigaswewa 50057, Muriyakadawala.
+can be a few kilometres from it. Later the same day the addresses in the Ministry of Education's
+school list settled six more (Kannakipuram, Muriyakadawala, Halmillawa Dambulla and Maldeniya moved; Kolongoda and Gambirigaswewa
+were right) and Sudanapura was placed between its postcode neighbours in Maharagama. Not settled: Mahiyampathy, Rambukwella 20128.
 
 **Two forecast towns, 30 December 2026.** Ragala's forecast point moved from 6.99 N 80.79 E (next to Nuwara Eliya) to the town at
 7.0118 N 80.8573 E, 8 km away, from the evening forecast of 30 December on; its backtest numbers are the old point's until the

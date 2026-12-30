@@ -157,6 +157,11 @@ function highlight(i) {
 }
 
 const byLabel = label => places.find(p => p.label === label);
+// A place remembered from last time whose district was corrected since: the same name, if only one town has it.
+const byOldLabel = label => {
+  const name = (label || "").split(" — ")[0].replace(/ \([\d.°N]+\)$/, ""), same = places.filter(p => p.name === name), towns = same.filter(p => !p.osm);
+  return same.length === 1 ? same[0] : towns.length === 1 ? towns[0] : null;
+};
 
 function nearestDistrict(lat, lon) {
   let best = null, bd = 1e9;
@@ -746,7 +751,7 @@ export async function renderWeather(appState) {
   const geo = await navigator.permissions?.query({ name: "geolocation" }).then(p => p.state).catch(() => null);
   if (last === "here" && geo === "granted") return locate();
   let start = byLabel(last);
-  if (!start && last && last !== "here") { await useFull(); start = byLabel(last); }   // a village chosen last time
+  if (!start && last && last !== "here") { await useFull(); start = byLabel(last) || byOldLabel(last); if (start) remember(start.label); }   // a village chosen last time
   start ||= places.find(p => p.id === "d:colombo");
   $("wx-place").value = start.label;
   load(start);

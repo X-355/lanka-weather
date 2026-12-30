@@ -12,7 +12,7 @@ MERGE = {
  "Gampaha": {"Bandaranayake College": ["Bandaranayaka College", "Bandaranayka College"]},
  "Veyangoda": {"Bandaranayake MMV": ["Bandaranayaka MMV"]},
  "Hunumulla": {"C.W.W.Kannangara Central College": ["C.W.W.Kannangara MMV"]},
- "Cinnamon Gardens (Colombo 7)": {"D.S.Senanayake College": ["D.S.Senanayaka College"]},
+ "Cinnamon Gardens (Colombo 7)": {"D.S.Senanayake College": ["D.S.Senanayaka College"], "Thurstan College": ["Thursatn College"]},
  "Kandana": {"De Mazenod College": ["De Mezenod College"], "St.Sebastian's College": ["St.Sebestian's College"]},
  "Slave Island (Colombo 2)": {"Defence Services College": ["Defense Services College"]},
  "Kurunegala": {"Defence Services College": ["Defense Service College"]},
