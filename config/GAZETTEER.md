@@ -39,3 +39,11 @@ monthly refresh neither undoes it nor corrects twice. Where both names of a pair
 spot is which, the names are made to agree and the row says "unconfirmed". Two rules run on the whole list: Sinhala names
 that the official list cuts off in the middle of a direction word are completed, and a place close to a district border gets
 the district of the five nearest official divisions when all five agree and the nearest is within 600 m.
+
+## Official names — `config/moha_gn.csv`, `config/moha_villages.csv` (started by hand)
+
+14,020 Grama Niladhari divisions and 52,488 villages with their Sinhala, Tamil and English names, from the Ministry of Home
+Affairs' [LIFe code lists](http://www.moha.gov.lk:8090/lifecode/home), read on 30 December 2026 (`python -m lankaweather
+moha`). The LIFe code is the same number as the boundary data's pcode, so names join their divisions; a name is used only
+when it also agrees with the division's English name, because some places are numbered differently in the two lists. The
+villages have no positions of their own: they show which division a place belongs to, and that moved 23 places on our list.

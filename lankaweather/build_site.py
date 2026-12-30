@@ -286,12 +286,10 @@ def build_places() -> None:
         if gn.exists():  # official Grama Niladhari divisions; skip ones that duplicate a named town within 3 km
             import math, re
             key = lambda n: re.sub(r"[^a-z0-9]", "", n.lower())
-            near = {}
-            for i in items:
-                near.setdefault(key(i[0]), []).append((i[5], i[6]))
             km = lambda a, b: math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * math.cos(math.radians(a[0])))
             g = pd.read_csv(gn, dtype=str, keep_default_na=False)
-            from .gazetteer import official_district, tidy
+            from .gazetteer import official_district, official_names, tidy
+            g = official_names(g)
             items = official_district(tidy(items), g)
             # a town moved to its right place may now sit on its own OpenStreetMap point: keep the town
             post = {}
@@ -299,9 +297,16 @@ def build_places() -> None:
                 if len(i) == 7:
                     post.setdefault(key(i[0]), []).append((i[5], i[6]))
             items = [i for i in items if len(i) == 7 or not any(km((i[5], i[6]), q) <= 3 for q in post.get(key(i[0]), []))]
+            named, near = {}, {}
+            for i in items:
+                named.setdefault(key(i[0]), []).append(i)
+                near.setdefault(key(i[0]), []).append((i[5], i[6]))
             for r in tidy([[r.name, r.name_si, r.name_ta, r.district, "", round(float(r.lat), 4), round(float(r.lon), 4), "g"]
                            for r in g.itertuples()]):
                 if any(km((r[5], r[6]), q) <= 3 for q in near.get(key(r[0]), [])):
+                    for i in named.get(key(r[0]), []):    # the same place from another list: lend it the names it lacks
+                        if (not i[1] or not i[2]) and km((r[5], r[6]), (i[5], i[6])) <= 3:
+                            i[1], i[2] = i[1] or r[1], i[2] or r[2]
                     continue
                 items.append(r)
         have = {(i[0].lower().replace("-", " "), i[3]) for i in items}

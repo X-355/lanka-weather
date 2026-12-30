@@ -25,7 +25,7 @@ export function key(s) {
 // ඇ is written "a" in some English names and "e" in others (ඇල්ල is Ella, ඇඹිලිපිටිය Embilipitiya, මැදවච්චිය Medawachchiya): both are tried.
 export const keys = s => { const a = key(s), e = /[ඇඈැෑ]/.test(s || "") ? key(s.replace(/[ඇඈ]/g, "එ").replace(/[ැෑ]/g, "ෙ")) : a; return a === e ? [a] : [a, e]; };
 // Officials split big villages into North, South, 1, 2…; people just say the village.
-const DIR = /[\s\-–]*(\b(north|south|east|west|central|\d+|[ivx]+|[a-e])\b|උතුර|දකුණ|නැගෙනහිර|බටහිර)[\s.\-–]*$/iu;
+const DIR = /[\s\-–]*(\b(north|south|east|west|central|\d+|[ivx]+|[a-e])\b|උතුර|දකුණ|නැගෙනහිර|බටහිර|வடக்கு|தெற்கு|கிழக்கு|மேற்கு|மத்தி)[\s.\-–]*$/iu;
 const plain = s => { let t = (s || "").replace(/\(.*?\)/g, "").trim(), p; do { p = t; t = t.replace(DIR, "").trim(); } while (t !== p && t); return t || p; };
 
 const NEAR = {};

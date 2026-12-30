@@ -42,5 +42,15 @@ def test_colombo_places_are_in_colombo():
 def test_towns_that_sat_on_their_district_capital():
     at = {(r[0], r[3]): r for r in ROWS if len(r) == 7}
     for name, district, lat, lon in (("Bibile", "monaragala", 7.160, 81.225), ("Kalpitiya", "puttalam", 8.237, 79.766),
-                                     ("Hasalaka", "kandy", 7.352, 80.951), ("Kahawatta", "ratnapura", 6.576, 80.575)):
+                                     ("Hasalaka", "kandy", 7.352, 80.951), ("Kahawatta", "ratnapura", 6.576, 80.575),
+                                     ("Thimbirigaskatuwa", "gampaha", 7.228, 79.869)):
         assert abs(at[name, district][5] - lat) < 0.03 and abs(at[name, district][6] - lon) < 0.03
+
+
+def test_official_names_are_used():
+    assert sum(1 for r in ROWS if r[2]) > 14000 and sum(1 for r in ROWS if r[1]) > 15000
+    one = lambda name, district: next(r for r in ROWS if r[0] == name and r[3] == district)
+    assert one("Galudupita", "gampaha")[1] == "ගල්උඩුපිට" and one("Kivulpana", "kegalle")[1] == "කිවුල්පන"
+    assert one("Udammita South", "gampaha")[2] == "உடம்மிட தெற்கு"
+    n, s = one("Magalkanda North", "kalutara"), one("Magalkanda South", "kalutara")
+    assert "උතුර" in n[1] and "දකුණ" in s[1]
