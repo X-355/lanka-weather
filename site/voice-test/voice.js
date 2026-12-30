@@ -1,4 +1,4 @@
-import { buildIndex, match } from "./match.js?3";
+import { buildIndex, match } from "../assets/voice/match.js?4";
 const $ = id => document.getElementById(id);
 // The voice packs: tinyasr's own files at one fixed version, checked after download so nobody can swap them.
 const FROM = window.PACKS || "https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/";
@@ -6,7 +6,7 @@ const PACK = {
   si: { file: "gu-bn-pa-si-or-as.tzf.gz", size: 38290793, sha: "5199fb8981ed019731d7baa1b078043607814b9c10ee76f0ef741a4583d9c83d", name: "Sinhala" },
   ta: { file: "ta-te-kn-ml.tzf.gz", size: 38749394, sha: "650a602c38c3472f0edc7aed79419fa059dc1b8887dc2e49e2333503add04853", name: "Tamil" },
 };
-const STORE = "lw-voice-1", mb = b => (b / 1e6).toFixed(0);
+const A = "../assets/voice/", STORE = "lw-voice-1", mb = b => (b / 1e6).toFixed(0);
 let lang = "si", worker, index = null, booted = false, busy = false, rec = null, waiting = {};
 const loaded = {}, saved = {};
 const say = t => { $("st").textContent = t; };
@@ -25,11 +25,11 @@ function paint() {
 const hint = () => say(loaded[lang] ? "Ready. Say one place name." : saved[lang] ? "Already on this phone, no download needed." : "Only once, if your browser keeps it. Wi-Fi is better.");
 
 async function boot() {
-  const pick = async () => { for (const f of ["tinyasr-relaxed.wasm", "tinyasr.wasm"]) { const b = await bytes(f).catch(() => null); if (b && WebAssembly.validate(b)) return b; } throw new Error("this browser is too old for voice search"); };
-  const [wasm, vad, gaz] = await Promise.all([pick(), bytes("silero_vad.onnx.gz").then(unzip), fetch("../data/gazetteer.json", { cache: "no-cache" }).then(r => r.json())]);
+  const pick = async () => { for (const f of ["tinyasr-relaxed.wasm", "tinyasr.wasm"]) { const b = await bytes(A + f).catch(() => null); if (b && WebAssembly.validate(b)) return b; } throw new Error("this browser is too old for voice search"); };
+  const [wasm, vad, gaz] = await Promise.all([pick(), bytes(A + "silero_vad.onnx.gz").then(unzip), fetch("../data/gazetteer.json", { cache: "no-cache" }).then(r => r.json())]);
   index = buildIndex(gaz.rows);
   try { const c = await caches.open(STORE); for (const l in PACK) saved[l] = !!(await c.match(PACK[l].sha)); } catch { /* storage off */ }
-  worker = new Worker("worker.js");
+  worker = new Worker(A + "worker.js");
   worker.onmessage = onWorker;
   worker.onerror = () => fail("The speech engine could not start on this browser.");
   await new Promise((ok, no) => { waiting = { ready: ok, error: no }; worker.postMessage({ type: "init", wasm, vad }, [wasm, vad]); });
@@ -64,7 +64,7 @@ async function openMic(plain, push) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: plain ? true : { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   const ctx = new AudioContext();
   try {
-    await ctx.audioWorklet.addModule("mic.js");
+    await ctx.audioWorklet.addModule(A + "mic.js");
     const node = new AudioWorkletNode(ctx, "mic");
     node.port.onmessage = e => push(e.data);
     ctx.createMediaStreamSource(stream).connect(node);

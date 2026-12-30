@@ -70,6 +70,18 @@ nav.tabs button[aria-selected="true"] { background: var(--surface-2); color: var
 nav.tabs button:hover { color: var(--text-primary); }
 .theme-btn { border: 1px solid var(--border); background: none; color: var(--text-secondary); border-radius: 8px; padding: 0 12px; height: 36px; cursor: pointer; font: inherit; font-size: 14px; }
 .theme-btn:hover { color: var(--text-primary); border-color: var(--axis); }
+/* voice search: the button turns red while it listens; the box below asks, listens and offers places */
+#wx-say.on { background: #c8321f; border-color: #c8321f; color: #fff; }
+#wx-voice { margin: 0 0 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); font-size: 15px; line-height: 1.45; max-width: 600px; }
+#wx-voice b.t { display: block; font-size: 17px; margin-bottom: 4px; }
+#wx-voice small { display: block; color: var(--text-secondary); font-size: 13px; }
+#wx-voice button { font: inherit; min-height: 44px; cursor: pointer; color: var(--text-primary); }
+#wx-voice .r { display: block; width: 100%; text-align: left; font-size: 16px; background: var(--surface-2); border: 0; border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+#wx-voice .go { font-weight: 700; background: #0b62a4; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; margin: 10px 8px 0 0; }
+#wx-voice .no { background: none; border: 0; color: var(--text-secondary); padding: 10px 8px; margin-top: 6px; }
+#wx-voice progress { width: 100%; height: 12px; margin-top: 8px; }
+#wx-voice .lv { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: 10px 0 8px; }
+#wx-voice .lv i { display: block; height: 100%; width: 100%; background: #c8321f; transform: scaleX(.02); transform-origin: left; }
 
 /* light/dark toggle: a pill with both icons; a circle slides behind the active one */
 .theme-switch { display: inline-flex; align-items: center; border: 0; background: none; cursor: pointer; padding: 2px; flex-shrink: 0; }
