@@ -239,3 +239,331 @@ p,nuwara_eliya,Kotmale,lat,7.0223,7.0608,most people mean the area near the dam 
 p,nuwara_eliya,Kotmale,lon,80.5911,80.5972,most people mean the area near the dam (local knowledge); postcode neighbours Nayapana Janapadaya and Maswela are here
 p,vavuniya,Vaarikkuttiyoor,lat,8.7385,8.7228,two school addresses on the Vavuniya District Secretariat list: Pavatkulam Unit 4 and Unit 6
 p,vavuniya,Vaarikkuttiyoor,lon,80.5094,80.3795,two school addresses on the Vavuniya District Secretariat list: Pavatkulam Unit 4 and Unit 6
+p,anuradhapura,Bogahawewa,lat,8.3255,8.814,"Ministry of Home Affairs village list and the postcodes around it agree: Bogahawewa, anuradhapura"
+p,anuradhapura,Bogahawewa,lon,80.2489,80.8104,"Ministry of Home Affairs village list and the postcodes around it agree: Bogahawewa, anuradhapura"
+p,anuradhapura,Dutuwewa,lat,8.628,8.3415,"Ministry of Home Affairs village list and the postcodes around it agree: Dutuwewa, anuradhapura"
+p,anuradhapura,Dutuwewa,lon,80.8654,80.7677,"Ministry of Home Affairs village list and the postcodes around it agree: Dutuwewa, anuradhapura"
+p,anuradhapura,Ihala Puliyankulama,lat,8.152,8.1734,"Ministry of Home Affairs village list and the postcodes around it agree: Ihala Puliyankulama, puttalam"
+p,anuradhapura,Ihala Puliyankulama,lon,80.5633,79.9993,"Ministry of Home Affairs village list and the postcodes around it agree: Ihala Puliyankulama, puttalam"
+p,anuradhapura,Ihala Puliyankulama,district,anuradhapura,puttalam,"Ministry of Home Affairs village list and the postcodes around it agree: Ihala Puliyankulama, puttalam"
+p,batticaloa,Palamunai,lat,7.6611,7.2711,"Ministry of Home Affairs village list and the postcodes around it agree: Palamunai, ampara"
+p,batticaloa,Palamunai,lon,81.7472,81.855,"Ministry of Home Affairs village list and the postcodes around it agree: Palamunai, ampara"
+p,batticaloa,Palamunai,district,batticaloa,ampara,"Ministry of Home Affairs village list and the postcodes around it agree: Palamunai, ampara"
+p,colombo,Dampe,lat,6.7718,6.8199,"Ministry of Home Affairs village list and the postcodes around it agree: Dampe, colombo"
+p,colombo,Dampe,lon,79.9159,80.0507,"Ministry of Home Affairs village list and the postcodes around it agree: Dampe, colombo"
+p,colombo,Kaluaggala,lat,6.9328,7.2524,"Ministry of Home Affairs village list and the postcodes around it agree: Kaluaggala, gampaha"
+p,colombo,Kaluaggala,lon,80.1066,80.0829,"Ministry of Home Affairs village list and the postcodes around it agree: Kaluaggala, gampaha"
+p,colombo,Kaluaggala,district,colombo,gampaha,"Ministry of Home Affairs village list and the postcodes around it agree: Kaluaggala, gampaha"
+p,galle,Weihena,lat,6.3078,6.1574,"Ministry of Home Affairs village list and the postcodes around it agree: Weihena, galle"
+p,galle,Weihena,lon,80.2349,80.2123,"Ministry of Home Affairs village list and the postcodes around it agree: Weihena, galle"
+p,gampaha,Galedanda,lat,6.9649,6.8252,"Ministry of Home Affairs village list and the postcodes around it agree: Galedanda, badulla"
+p,gampaha,Galedanda,lon,79.9319,80.9221,"Ministry of Home Affairs village list and the postcodes around it agree: Galedanda, badulla"
+p,gampaha,Galedanda,district,gampaha,badulla,"Ministry of Home Affairs village list and the postcodes around it agree: Galedanda, badulla"
+p,gampaha,Halpe,lat,7.2622,6.7399,"Ministry of Home Affairs village list and the postcodes around it agree: Halpe, ratnapura"
+p,gampaha,Halpe,lon,79.9291,80.8239,"Ministry of Home Affairs village list and the postcodes around it agree: Halpe, ratnapura"
+p,gampaha,Halpe,district,gampaha,ratnapura,"Ministry of Home Affairs village list and the postcodes around it agree: Halpe, ratnapura"
+p,gampaha,Miriswatta,lat,7.0727,6.3804,"Ministry of Home Affairs village list and the postcodes around it agree: Miriswatta, galle"
+p,gampaha,Miriswatta,lon,80.0158,80.0596,"Ministry of Home Affairs village list and the postcodes around it agree: Miriswatta, galle"
+p,gampaha,Miriswatta,district,gampaha,galle,"Ministry of Home Affairs village list and the postcodes around it agree: Miriswatta, galle"
+p,gampaha,Opatha,lat,7.1321,6.2665,"Ministry of Home Affairs village list and the postcodes around it agree: Opatha East, galle"
+p,gampaha,Opatha,lon,79.9263,80.4202,"Ministry of Home Affairs village list and the postcodes around it agree: Opatha East, galle"
+p,gampaha,Opatha,district,gampaha,galle,"Ministry of Home Affairs village list and the postcodes around it agree: Opatha East, galle"
+p,gampaha,Panawala,lat,7.1674,6.891,"Ministry of Home Affairs village list and the postcodes around it agree: Panawala, kegalle"
+p,gampaha,Panawala,lon,80.094,80.2707,"Ministry of Home Affairs village list and the postcodes around it agree: Panawala, kegalle"
+p,gampaha,Panawala,district,gampaha,kegalle,"Ministry of Home Affairs village list and the postcodes around it agree: Panawala, kegalle"
+p,kalutara,Henegama,lat,6.4839,7.0226,"Ministry of Home Affairs village list and the postcodes around it agree: Henegama, gampaha"
+p,kalutara,Henegama,lon,80.101,80.0484,"Ministry of Home Affairs village list and the postcodes around it agree: Henegama, gampaha"
+p,kalutara,Henegama,district,kalutara,gampaha,"Ministry of Home Affairs village list and the postcodes around it agree: Henegama, gampaha"
+p,kalutara,Hettimulla,lat,6.4581,7.2108,"Ministry of Home Affairs village list and the postcodes around it agree: Hettimulla, kegalle"
+p,kalutara,Hettimulla,lon,79.9908,80.3606,"Ministry of Home Affairs village list and the postcodes around it agree: Hettimulla, kegalle"
+p,kalutara,Hettimulla,district,kalutara,kegalle,"Ministry of Home Affairs village list and the postcodes around it agree: Hettimulla, kegalle"
+p,kalutara,Ratmale,lat,6.4612,5.9753,"Ministry of Home Affairs village list and the postcodes around it agree: Rathmale, matara"
+p,kalutara,Ratmale,lon,80.1981,80.6589,"Ministry of Home Affairs village list and the postcodes around it agree: Rathmale, matara"
+p,kalutara,Ratmale,district,kalutara,matara,"Ministry of Home Affairs village list and the postcodes around it agree: Rathmale, matara"
+p,kalutara,Weragala,lat,6.5294,7.1313,"Ministry of Home Affairs village list and the postcodes around it agree: Weragala, kegalle"
+p,kalutara,Weragala,lon,80.006,80.267,"Ministry of Home Affairs village list and the postcodes around it agree: Weragala, kegalle"
+p,kalutara,Weragala,district,kalutara,kegalle,"Ministry of Home Affairs village list and the postcodes around it agree: Weragala, kegalle"
+p,kandy,Lunugama,lat,7.1983,6.9935,"Ministry of Home Affairs village list and the postcodes around it agree: Waharaka, gampaha"
+p,kandy,Lunugama,lon,80.5806,80.0869,"Ministry of Home Affairs village list and the postcodes around it agree: Waharaka, gampaha"
+p,kandy,Lunugama,district,kandy,gampaha,"Ministry of Home Affairs village list and the postcodes around it agree: Waharaka, gampaha"
+p,kandy,Mangalagama,lat,7.2877,7.5224,"Ministry of Home Affairs village list and the postcodes around it agree: Gemunupura, batticaloa"
+p,kandy,Mangalagama,lon,80.566,81.5252,"Ministry of Home Affairs village list and the postcodes around it agree: Gemunupura, batticaloa"
+p,kandy,Mangalagama,district,kandy,batticaloa,"Ministry of Home Affairs village list and the postcodes around it agree: Gemunupura, batticaloa"
+p,kandy,Pubbiliya,lat,7.3863,7.7265,"Ministry of Home Affairs village list and the postcodes around it agree: Pubbiliya, matale"
+p,kandy,Pubbiliya,lon,80.4841,80.7255,"Ministry of Home Affairs village list and the postcodes around it agree: Pubbiliya, matale"
+p,kandy,Pubbiliya,district,kandy,matale,"Ministry of Home Affairs village list and the postcodes around it agree: Pubbiliya, matale"
+p,kandy,Uduwela,lat,7.1036,7.2554,"Ministry of Home Affairs village list and the postcodes around it agree: Uduwelawatta Colony, kandy"
+p,kandy,Uduwela,lon,80.5002,80.6364,"Ministry of Home Affairs village list and the postcodes around it agree: Uduwelawatta Colony, kandy"
+p,kegalle,Ihala Walpola,lat,7.3485,6.0695,"Ministry of Home Affairs village list and the postcodes around it agree: Ihala Walpala, galle"
+p,kegalle,Ihala Walpola,lon,80.4021,80.3762,"Ministry of Home Affairs village list and the postcodes around it agree: Ihala Walpala, galle"
+p,kegalle,Ihala Walpola,district,kegalle,galle,"Ministry of Home Affairs village list and the postcodes around it agree: Ihala Walpala, galle"
+p,kegalle,Ihalagama,lat,7.2224,6.6081,"Ministry of Home Affairs village list and the postcodes around it agree: Damahana, ratnapura"
+p,kegalle,Ihalagama,lon,80.2772,80.7379,"Ministry of Home Affairs village list and the postcodes around it agree: Damahana, ratnapura"
+p,kegalle,Ihalagama,district,kegalle,ratnapura,"Ministry of Home Affairs village list and the postcodes around it agree: Damahana, ratnapura"
+p,kegalle,Narangala,lat,7.1739,7.0271,"Ministry of Home Affairs village list and the postcodes around it agree: Narangala, badulla"
+p,kegalle,Narangala,lon,80.4344,80.9958,"Ministry of Home Affairs village list and the postcodes around it agree: Narangala, badulla"
+p,kegalle,Narangala,district,kegalle,badulla,"Ministry of Home Affairs village list and the postcodes around it agree: Narangala, badulla"
+p,kegalle,Narangoda,lat,7.197,7.3716,"Ministry of Home Affairs village list and the postcodes around it agree: Narangoda South, kurunegala"
+p,kegalle,Narangoda,lon,80.2962,80.0806,"Ministry of Home Affairs village list and the postcodes around it agree: Narangoda South, kurunegala"
+p,kegalle,Narangoda,district,kegalle,kurunegala,"Ministry of Home Affairs village list and the postcodes around it agree: Narangoda South, kurunegala"
+p,kegalle,Pannila,lat,6.8684,6.4325,"Ministry of Home Affairs village list and the postcodes around it agree: Pannila, kalutara"
+p,kegalle,Pannila,lon,80.3241,80.1073,"Ministry of Home Affairs village list and the postcodes around it agree: Pannila, kalutara"
+p,kegalle,Pannila,district,kegalle,kalutara,"Ministry of Home Affairs village list and the postcodes around it agree: Pannila, kalutara"
+p,kegalle,Pilawala,lat,7.3015,7.2975,"Ministry of Home Affairs village list and the postcodes around it agree: Pilawala South, kandy"
+p,kegalle,Pilawala,lon,80.3867,80.6827,"Ministry of Home Affairs village list and the postcodes around it agree: Pilawala South, kandy"
+p,kegalle,Pilawala,district,kegalle,kandy,"Ministry of Home Affairs village list and the postcodes around it agree: Pilawala South, kandy"
+p,kegalle,Uduwa,lat,7.1086,7.362,"Ministry of Home Affairs village list and the postcodes around it agree: Uduwa, kandy"
+p,kegalle,Uduwa,lon,80.3909,80.488,"Ministry of Home Affairs village list and the postcodes around it agree: Uduwa, kandy"
+p,kegalle,Uduwa,district,kegalle,kandy,"Ministry of Home Affairs village list and the postcodes around it agree: Uduwa, kandy"
+p,kurunegala,Andiyagala,lat,7.4667,7.9101,"Ministry of Home Affairs village list and the postcodes around it agree: Andiyagala, anuradhapura"
+p,kurunegala,Andiyagala,lon,80.1333,80.5194,"Ministry of Home Affairs village list and the postcodes around it agree: Andiyagala, anuradhapura"
+p,kurunegala,Andiyagala,district,kurunegala,anuradhapura,"Ministry of Home Affairs village list and the postcodes around it agree: Andiyagala, anuradhapura"
+p,kurunegala,Doluwa,lat,7.6216,7.1865,"Ministry of Home Affairs village list and the postcodes around it agree: Doluwa, kandy"
+p,kurunegala,Doluwa,lon,80.4187,80.6057,"Ministry of Home Affairs village list and the postcodes around it agree: Doluwa, kandy"
+p,kurunegala,Doluwa,district,kurunegala,kandy,"Ministry of Home Affairs village list and the postcodes around it agree: Doluwa, kandy"
+p,kurunegala,Ganegoda,lat,7.6333,6.3136,"Ministry of Home Affairs village list and the postcodes around it agree: Elpitiya Central, galle"
+p,kurunegala,Ganegoda,lon,80.4633,80.1652,"Ministry of Home Affairs village list and the postcodes around it agree: Elpitiya Central, galle"
+p,kurunegala,Ganegoda,district,kurunegala,galle,"Ministry of Home Affairs village list and the postcodes around it agree: Elpitiya Central, galle"
+p,kurunegala,Halmillawewa,lat,7.7708,7.5894,"Ministry of Home Affairs village list and the postcodes around it agree: Nithalawa, kurunegala"
+p,kurunegala,Halmillawewa,lon,80.4938,79.9968,"Ministry of Home Affairs village list and the postcodes around it agree: Nithalawa, kurunegala"
+p,kurunegala,Kandegedara,lat,7.3529,7.016,"Ministry of Home Affairs village list and the postcodes around it agree: Kandegedara Town, badulla"
+p,kurunegala,Kandegedara,lon,80.2077,81.0194,"Ministry of Home Affairs village list and the postcodes around it agree: Kandegedara Town, badulla"
+p,kurunegala,Kandegedara,district,kurunegala,badulla,"Ministry of Home Affairs village list and the postcodes around it agree: Kandegedara Town, badulla"
+p,kurunegala,Madalagama,lat,7.3432,6.5236,"Ministry of Home Affairs village list and the postcodes around it agree: Endana, ratnapura"
+p,kurunegala,Madalagama,lon,80.3095,80.5274,"Ministry of Home Affairs village list and the postcodes around it agree: Endana, ratnapura"
+p,kurunegala,Madalagama,district,kurunegala,ratnapura,"Ministry of Home Affairs village list and the postcodes around it agree: Endana, ratnapura"
+p,kurunegala,Magulagama,lat,7.6706,7.5432,"Ministry of Home Affairs village list and the postcodes around it agree: Magulagama, kurunegala"
+p,kurunegala,Magulagama,lon,80.2182,80.0931,"Ministry of Home Affairs village list and the postcodes around it agree: Magulagama, kurunegala"
+p,kurunegala,Nugawela,lat,7.334,7.3323,"Ministry of Home Affairs village list and the postcodes around it agree: Nugawela, kandy"
+p,kurunegala,Nugawela,lon,80.2238,80.5896,"Ministry of Home Affairs village list and the postcodes around it agree: Nugawela, kandy"
+p,kurunegala,Nugawela,district,kurunegala,kandy,"Ministry of Home Affairs village list and the postcodes around it agree: Nugawela, kandy"
+p,kurunegala,Pallewela,lat,7.4783,7.1984,"Ministry of Home Affairs village list and the postcodes around it agree: Pallewela, gampaha"
+p,kurunegala,Pallewela,lon,79.9948,80.089,"Ministry of Home Affairs village list and the postcodes around it agree: Pallewela, gampaha"
+p,kurunegala,Pallewela,district,kurunegala,gampaha,"Ministry of Home Affairs village list and the postcodes around it agree: Pallewela, gampaha"
+p,kurunegala,Ranorawa,lat,7.6009,8.3784,"Ministry of Home Affairs village list and the postcodes around it agree: Ranorawa, anuradhapura"
+p,kurunegala,Ranorawa,lon,80.2126,80.2309,"Ministry of Home Affairs village list and the postcodes around it agree: Ranorawa, anuradhapura"
+p,kurunegala,Ranorawa,district,kurunegala,anuradhapura,"Ministry of Home Affairs village list and the postcodes around it agree: Ranorawa, anuradhapura"
+p,kurunegala,Siyambalawewa,lat,7.8042,7.3973,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalawewa, ampara"
+p,kurunegala,Siyambalawewa,lon,80.4299,81.7059,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalawewa, ampara"
+p,kurunegala,Siyambalawewa,district,kurunegala,ampara,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalawewa, ampara"
+p,kurunegala,Udumulla,lat,7.4653,7.2495,"Ministry of Home Affairs village list and the postcodes around it agree: Karandupotha, kegalle"
+p,kurunegala,Udumulla,lon,80.4206,80.3786,"Ministry of Home Affairs village list and the postcodes around it agree: Karandupotha, kegalle"
+p,kurunegala,Udumulla,district,kurunegala,kegalle,"Ministry of Home Affairs village list and the postcodes around it agree: Karandupotha, kegalle"
+p,kurunegala,Wilgamuwa,lat,7.361,7.5208,"Ministry of Home Affairs village list and the postcodes around it agree: Wilgamuwa, matale"
+p,kurunegala,Wilgamuwa,lon,80.2054,80.9472,"Ministry of Home Affairs village list and the postcodes around it agree: Wilgamuwa, matale"
+p,kurunegala,Wilgamuwa,district,kurunegala,matale,"Ministry of Home Affairs village list and the postcodes around it agree: Wilgamuwa, matale"
+p,mannar,Puthukudiyiruppu,lat,9.0604,7.6373,"Ministry of Home Affairs village list and the postcodes around it agree: Puthukudiyiruppu, batticaloa"
+p,mannar,Puthukudiyiruppu,lon,79.8473,81.7642,"Ministry of Home Affairs village list and the postcodes around it agree: Puthukudiyiruppu, batticaloa"
+p,mannar,Puthukudiyiruppu,district,mannar,batticaloa,"Ministry of Home Affairs village list and the postcodes around it agree: Puthukudiyiruppu, batticaloa"
+p,matale,Hulugalla,lat,7.5924,7.79,"Ministry of Home Affairs village list and the postcodes around it agree: Hulugalla, kurunegala"
+p,matale,Hulugalla,lon,80.5799,80.1413,"Ministry of Home Affairs village list and the postcodes around it agree: Hulugalla, kurunegala"
+p,matale,Hulugalla,district,matale,kurunegala,"Ministry of Home Affairs village list and the postcodes around it agree: Hulugalla, kurunegala"
+p,nuwara_eliya,Egodawela,lat,7.0298,7.0668,"Ministry of Home Affairs village list and the postcodes around it agree: Egodawela, badulla"
+p,nuwara_eliya,Egodawela,lon,80.6568,81.0732,"Ministry of Home Affairs village list and the postcodes around it agree: Egodawela, badulla"
+p,nuwara_eliya,Egodawela,district,nuwara_eliya,badulla,"Ministry of Home Affairs village list and the postcodes around it agree: Egodawela, badulla"
+p,nuwara_eliya,Kotiyagala,lat,6.7855,6.6872,"Ministry of Home Affairs village list and the postcodes around it agree: Kotiyagala, monaragala"
+p,nuwara_eliya,Kotiyagala,lon,80.6854,81.5374,"Ministry of Home Affairs village list and the postcodes around it agree: Kotiyagala, monaragala"
+p,nuwara_eliya,Kotiyagala,district,nuwara_eliya,monaragala,"Ministry of Home Affairs village list and the postcodes around it agree: Kotiyagala, monaragala"
+p,puttalam,Gallewa,lat,7.887,7.9678,"Ministry of Home Affairs village list and the postcodes around it agree: Madadombe, kurunegala"
+p,puttalam,Gallewa,lon,80.0619,80.3119,"Ministry of Home Affairs village list and the postcodes around it agree: Madadombe, kurunegala"
+p,puttalam,Gallewa,district,puttalam,kurunegala,"Ministry of Home Affairs village list and the postcodes around it agree: Madadombe, kurunegala"
+p,puttalam,Kalkudah,lat,8.1174,7.9179,"Ministry of Home Affairs village list and the postcodes around it agree: Kalkudah, batticaloa"
+p,puttalam,Kalkudah,lon,79.7152,81.5598,"Ministry of Home Affairs village list and the postcodes around it agree: Kalkudah, batticaloa"
+p,puttalam,Kalkudah,district,puttalam,batticaloa,"Ministry of Home Affairs village list and the postcodes around it agree: Kalkudah, batticaloa"
+p,puttalam,Kottapitiya,lat,7.6359,7.8034,"Ministry of Home Affairs village list and the postcodes around it agree: Kottapitiya South, polonnaruwa"
+p,puttalam,Kottapitiya,lon,79.8171,80.8192,"Ministry of Home Affairs village list and the postcodes around it agree: Kottapitiya South, polonnaruwa"
+p,puttalam,Kottapitiya,district,puttalam,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Kottapitiya South, polonnaruwa"
+p,ratnapura,Kudawa,lat,6.4433,6.756,"Ministry of Home Affairs village list and the postcodes around it agree: Kudawa, ratnapura"
+p,ratnapura,Kudawa,lon,80.4171,80.4985,"Ministry of Home Affairs village list and the postcodes around it agree: Kudawa, ratnapura"
+p,ratnapura,Pallekanda,lat,6.636,6.1483,"Ministry of Home Affairs village list and the postcodes around it agree: Udadeniya, hambantota"
+p,ratnapura,Pallekanda,lon,80.6812,80.6752,"Ministry of Home Affairs village list and the postcodes around it agree: Udadeniya, hambantota"
+p,ratnapura,Pallekanda,district,ratnapura,hambantota,"Ministry of Home Affairs village list and the postcodes around it agree: Udadeniya, hambantota"
+p,ratnapura,Paragala,lat,6.5965,6.2392,"Ministry of Home Affairs village list and the postcodes around it agree: Paragala, matara"
+p,ratnapura,Paragala,lon,80.338,80.5355,"Ministry of Home Affairs village list and the postcodes around it agree: Paragala, matara"
+p,ratnapura,Paragala,district,ratnapura,matara,"Ministry of Home Affairs village list and the postcodes around it agree: Paragala, matara"
+p,ratnapura,Pothdeniya,lat,6.7082,6.288,"Ministry of Home Affairs village list and the postcodes around it agree: Pothdeniya, matara"
+p,ratnapura,Pothdeniya,lon,80.3827,80.6014,"Ministry of Home Affairs village list and the postcodes around it agree: Pothdeniya, matara"
+p,ratnapura,Pothdeniya,district,ratnapura,matara,"Ministry of Home Affairs village list and the postcodes around it agree: Pothdeniya, matara"
+p,kurunegala,Watareka,lat,7.3973,6.8505,"Ministry of Home Affairs village list and the postcodes around it agree: Watareka North and South, colombo"
+p,kurunegala,Watareka,lon,80.4354,80.067,"Ministry of Home Affairs village list and the postcodes around it agree: Watareka North and South, colombo"
+p,kurunegala,Watareka,district,kurunegala,colombo,"Ministry of Home Affairs village list and the postcodes around it agree: Watareka North and South, colombo"
+p,kurunegala,Kitulwala,lat,7.5063,7.2384,"Ministry of Home Affairs village list and the postcodes around it agree: Kithulwala, gampaha"
+p,kurunegala,Kitulwala,lon,80.5355,80.0869,"Ministry of Home Affairs village list and the postcodes around it agree: Kithulwala, gampaha"
+p,kurunegala,Kitulwala,district,kurunegala,gampaha,"Ministry of Home Affairs village list and the postcodes around it agree: Kithulwala, gampaha"
+p,kurunegala,Pujapitiya,lat,7.3773,7.3785,"Ministry of Home Affairs village list and the postcodes around it agree: Poojapitiya, kandy"
+p,kurunegala,Pujapitiya,lon,80.3243,80.5867,"Ministry of Home Affairs village list and the postcodes around it agree: Poojapitiya, kandy"
+p,kurunegala,Pujapitiya,district,kurunegala,kandy,"Ministry of Home Affairs village list and the postcodes around it agree: Poojapitiya, kandy"
+p,anuradhapura,Galapitagala,lat,8.0981,7.4355,"Ministry of Home Affairs village list and the postcodes around it agree: Galapitagala, ampara"
+p,anuradhapura,Galapitagala,lon,80.6826,81.6448,"Ministry of Home Affairs village list and the postcodes around it agree: Galapitagala, ampara"
+p,anuradhapura,Galapitagala,district,anuradhapura,ampara,"Ministry of Home Affairs village list and the postcodes around it agree: Galapitagala, ampara"
+p,kurunegala,Katiyawa,lat,7.6269,8.1022,"Ministry of Home Affairs village list and the postcodes around it agree: Katiyawa, anuradhapura"
+p,kurunegala,Katiyawa,lon,80.5501,80.3824,"Ministry of Home Affairs village list and the postcodes around it agree: Katiyawa, anuradhapura"
+p,kurunegala,Katiyawa,district,kurunegala,anuradhapura,"Ministry of Home Affairs village list and the postcodes around it agree: Katiyawa, anuradhapura"
+p,kurunegala,Mutugala,lat,7.3756,7.9689,"Ministry of Home Affairs village list and the postcodes around it agree: Muthugala, polonnaruwa"
+p,kurunegala,Mutugala,lon,80.157,81.1549,"Ministry of Home Affairs village list and the postcodes around it agree: Muthugala, polonnaruwa"
+p,kurunegala,Mutugala,district,kurunegala,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Muthugala, polonnaruwa"
+p,puttalam,Nelumwewa,lat,8.0135,7.8916,"Ministry of Home Affairs village list and the postcodes around it agree: Nelumwewa, polonnaruwa"
+p,puttalam,Nelumwewa,lon,79.87,81.204,"Ministry of Home Affairs village list and the postcodes around it agree: Nelumwewa, polonnaruwa"
+p,puttalam,Nelumwewa,district,puttalam,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Nelumwewa, polonnaruwa"
+p,kandy,Inguruwatta,lat,7.1768,7.3817,"Ministry of Home Affairs village list and the postcodes around it agree: Inguruwatta, kurunegala"
+p,kandy,Inguruwatta,lon,80.6022,80.4327,"Ministry of Home Affairs village list and the postcodes around it agree: Inguruwatta, kurunegala"
+p,kandy,Inguruwatta,district,kandy,kurunegala,"Ministry of Home Affairs village list and the postcodes around it agree: Inguruwatta, kurunegala"
+p,kurunegala,Pothupitiya,lat,7.3542,6.4296,"Ministry of Home Affairs village list and the postcodes around it agree: Pothupitiya, ratnapura"
+p,kurunegala,Pothupitiya,lon,80.1736,80.5114,"Ministry of Home Affairs village list and the postcodes around it agree: Pothupitiya, ratnapura"
+p,kurunegala,Pothupitiya,district,kurunegala,ratnapura,"Ministry of Home Affairs village list and the postcodes around it agree: Pothupitiya, ratnapura"
+p,kalutara,Atale,lat,6.45,7.1459,"Ministry of Home Affairs village list and the postcodes around it agree: Atala, kegalle"
+p,kalutara,Atale,lon,80.2667,80.2856,"Ministry of Home Affairs village list and the postcodes around it agree: Atala, kegalle"
+p,kalutara,Atale,district,kalutara,kegalle,"Ministry of Home Affairs village list and the postcodes around it agree: Atala, kegalle"
+p,kalutara,Atale,si,අටලේ,අටාල,"Ministry of Home Affairs village list and the postcodes around it agree: Atala, kegalle"
+p,ratnapura,Rathgama,lat,6.7152,6.0915,"Ministry of Home Affairs village list and the postcodes around it agree: Rathgama, galle"
+p,ratnapura,Rathgama,lon,80.4689,80.1416,"Ministry of Home Affairs village list and the postcodes around it agree: Rathgama, galle"
+p,ratnapura,Rathgama,district,ratnapura,galle,"Ministry of Home Affairs village list and the postcodes around it agree: Rathgama, galle"
+p,kandy,Hakmana,lat,7.3143,6.0839,"Ministry of Home Affairs village list and the postcodes around it agree: Hakmana, matara"
+p,kandy,Hakmana,lon,80.8042,80.645,"Ministry of Home Affairs village list and the postcodes around it agree: Hakmana, matara"
+p,kandy,Hakmana,district,kandy,matara,"Ministry of Home Affairs village list and the postcodes around it agree: Hakmana, matara"
+p,colombo,Siyambalagoda,lat,6.7923,6.2185,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalagoda, matara"
+p,colombo,Siyambalagoda,lon,79.9668,80.4892,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalagoda, matara"
+p,colombo,Siyambalagoda,district,colombo,matara,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalagoda, matara"
+p,badulla,Siripura,lat,6.9685,7.7293,"Ministry of Home Affairs village list and the postcodes around it agree: Siripura, polonnaruwa"
+p,badulla,Siripura,lon,80.9108,81.0166,"Ministry of Home Affairs village list and the postcodes around it agree: Siripura, polonnaruwa"
+p,badulla,Siripura,district,badulla,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Siripura, polonnaruwa"
+p,monaragala,Yudaganawa,lat,6.7743,8.0835,"Ministry of Home Affairs village list and the postcodes around it agree: Yudhaganawa, polonnaruwa"
+p,monaragala,Yudaganawa,lon,81.2351,80.943,"Ministry of Home Affairs village list and the postcodes around it agree: Yudhaganawa, polonnaruwa"
+p,monaragala,Yudaganawa,district,monaragala,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Yudhaganawa, polonnaruwa"
+p,puttalam,Yodaela,lat,7.5667,8.0778,"Ministry of Home Affairs village list and the postcodes around it agree: Yodha Ela, polonnaruwa"
+p,puttalam,Yodaela,lon,79.8667,80.9615,"Ministry of Home Affairs village list and the postcodes around it agree: Yodha Ela, polonnaruwa"
+p,puttalam,Yodaela,district,puttalam,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Yodha Ela, polonnaruwa"
+p,puttalam,Galamuna,lat,7.4662,8.0836,"Ministry of Home Affairs village list and the postcodes around it agree: Galamuna, polonnaruwa"
+p,puttalam,Galamuna,lon,79.8731,81.0293,"Ministry of Home Affairs village list and the postcodes around it agree: Galamuna, polonnaruwa"
+p,puttalam,Galamuna,district,puttalam,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Galamuna, polonnaruwa"
+p,kurunegala,Meegaswewa,lat,7.803,8.2018,"Ministry of Home Affairs village list and the postcodes around it agree: Meegaswewa, polonnaruwa"
+p,kurunegala,Meegaswewa,lon,80.3742,81.0848,"Ministry of Home Affairs village list and the postcodes around it agree: Meegaswewa, polonnaruwa"
+p,kurunegala,Meegaswewa,district,kurunegala,polonnaruwa,"Ministry of Home Affairs village list and the postcodes around it agree: Meegaswewa, polonnaruwa"
+p,colombo,Kehelwatta,lat,6.9335,6.7513,"Ministry of Home Affairs village list and the postcodes around it agree: Keselwatta next to Panadura, kalutara"
+p,colombo,Kehelwatta,lon,79.8598,79.9045,"Ministry of Home Affairs village list and the postcodes around it agree: Keselwatta next to Panadura, kalutara"
+p,colombo,Kehelwatta,district,colombo,kalutara,"Ministry of Home Affairs village list and the postcodes around it agree: Keselwatta next to Panadura, kalutara"
+p,colombo,Kehelwatta,si,කොහල්වත්ත,කෙසෙල්වත්ත,"Ministry of Home Affairs village list and the postcodes around it agree: Keselwatta next to Panadura, kalutara"
+p,kurunegala,Kalawedi Ulpotha,lat,7.9067,8.6266,"Ministry of Home Affairs village list and the postcodes around it agree: Kalawadi Ulpatha, anuradhapura"
+p,kurunegala,Kalawedi Ulpotha,lon,80.3753,80.7579,"Ministry of Home Affairs village list and the postcodes around it agree: Kalawadi Ulpatha, anuradhapura"
+p,kurunegala,Kalawedi Ulpotha,district,kurunegala,anuradhapura,"Ministry of Home Affairs village list and the postcodes around it agree: Kalawadi Ulpatha, anuradhapura"
+p,ampara,Namaloya,lat,7.3312,7.28,"Ministry of Home Affairs village list and the postcodes around it agree: Namaloya, ampara"
+p,ampara,Namaloya,lon,81.5322,81.5311,"Ministry of Home Affairs village list and the postcodes around it agree: Namaloya, ampara"
+p,kurunegala,Gonawila,lat,7.3988,7.3143,"Ministry of Home Affairs village list and the postcodes around it agree: Gonawila by Makandura, kurunegala"
+p,kurunegala,Gonawila,lon,80.2001,79.992,"Ministry of Home Affairs village list and the postcodes around it agree: Gonawila by Makandura, kurunegala"
+p,kilinochchi,Cheddiyakurichchi,lat,9.3727,9.5053,"Ministry of Home Affairs village list and the postcodes around it agree: Cheddiyakurichchi, kilinochchi"
+p,kilinochchi,Cheddiyakurichchi,lon,80.4118,80.2613,"Ministry of Home Affairs village list and the postcodes around it agree: Cheddiyakurichchi, kilinochchi"
+p,colombo,Arukwathupura,lat,6.871,6.8416,"Ministry of Home Affairs village list and the postcodes around it agree: Arukwatta, colombo"
+p,colombo,Arukwathupura,lon,79.9389,80.1054,"Ministry of Home Affairs village list and the postcodes around it agree: Arukwatta, colombo"
+p,galle,Wilanagama,lat,6.0042,7.4188,"Ministry of Home Affairs village list and the postcodes around it agree: Vilana Udagama, kandy"
+p,galle,Wilanagama,lon,80.4138,80.5947,"Ministry of Home Affairs village list and the postcodes around it agree: Vilana Udagama, kandy"
+p,galle,Wilanagama,district,galle,kandy,"Ministry of Home Affairs village list and the postcodes around it agree: Vilana Udagama, kandy"
+p,ratnapura,Moragala Kirillapone,lat,6.8577,6.2956,"Ministry of Home Affairs village list and the postcodes around it agree: Moragala, matara"
+p,ratnapura,Moragala Kirillapone,lon,80.2558,80.5943,"Ministry of Home Affairs village list and the postcodes around it agree: Moragala, matara"
+p,ratnapura,Moragala Kirillapone,district,ratnapura,matara,"Ministry of Home Affairs village list and the postcodes around it agree: Moragala, matara"
+p,anuradhapura,Dematawewa,lat,8.2833,8.3576,"Ministry of Home Affairs village list and the postcodes around it agree: Dematawewa, anuradhapura"
+p,anuradhapura,Dematawewa,lon,80.5833,80.8733,"Ministry of Home Affairs village list and the postcodes around it agree: Dematawewa, anuradhapura"
+p,anuradhapura,Pahala Halmillewa,lat,8.3046,8.2149,"Ministry of Home Affairs village list and the postcodes around it agree: Pahala Halmillewa, anuradhapura"
+p,anuradhapura,Pahala Halmillewa,lon,80.618,80.1968,"Ministry of Home Affairs village list and the postcodes around it agree: Pahala Halmillewa, anuradhapura"
+p,gampaha,Puwakpitiya,lat,7.038,6.9374,"Ministry of Home Affairs village list and the postcodes around it agree: Puwakpitiya, colombo"
+p,gampaha,Puwakpitiya,lon,80.0675,80.1914,"Ministry of Home Affairs village list and the postcodes around it agree: Puwakpitiya, colombo"
+p,gampaha,Puwakpitiya,district,gampaha,colombo,"Ministry of Home Affairs village list and the postcodes around it agree: Puwakpitiya, colombo"
+p,gampaha,Walpola (WP),lat,7.1944,7.0496,"Ministry of Home Affairs village list and the postcodes around it agree: Walpola, gampaha"
+p,gampaha,Walpola (WP),lon,79.9277,79.9256,"Ministry of Home Affairs village list and the postcodes around it agree: Walpola, gampaha"
+p,kalutara,Pimbura,lat,6.5587,6.5741,"Ministry of Home Affairs village list and the postcodes around it agree: Pimbura, ratnapura"
+p,kalutara,Pimbura,lon,80.1568,80.3648,"Ministry of Home Affairs village list and the postcodes around it agree: Pimbura, ratnapura"
+p,kalutara,Pimbura,district,kalutara,ratnapura,"Ministry of Home Affairs village list and the postcodes around it agree: Pimbura, ratnapura"
+p,kegalle,Alawala,lat,7.1981,7.1252,"Ministry of Home Affairs village list and the postcodes around it agree: Alawala, gampaha"
+p,kegalle,Alawala,lon,80.2865,80.1844,"Ministry of Home Affairs village list and the postcodes around it agree: Alawala, gampaha"
+p,kegalle,Alawala,district,kegalle,gampaha,"Ministry of Home Affairs village list and the postcodes around it agree: Alawala, gampaha"
+p,kurunegala,Kalugamuwa,lat,7.3922,7.45,"Ministry of Home Affairs village list and the postcodes around it agree: Kalugamuwa, kurunegala"
+p,kurunegala,Kalugamuwa,lon,80.4466,80.2586,"Ministry of Home Affairs village list and the postcodes around it agree: Kalugamuwa, kurunegala"
+p,kurunegala,Siyambalangamuwa,lat,7.5295,7.9444,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalangamuwa, kurunegala"
+p,kurunegala,Siyambalangamuwa,lon,80.3428,80.4531,"Ministry of Home Affairs village list and the postcodes around it agree: Siyambalangamuwa, kurunegala"
+p,matale,Alawatuwala,lat,7.4577,7.4627,"Ministry of Home Affairs village list and the postcodes around it agree: Alawathuwala, kurunegala"
+p,matale,Alawatuwala,lon,80.6243,80.5594,"Ministry of Home Affairs village list and the postcodes around it agree: Alawathuwala, kurunegala"
+p,matale,Alawatuwala,district,matale,kurunegala,"Ministry of Home Affairs village list and the postcodes around it agree: Alawathuwala, kurunegala"
+p,matara,Hawpe,lat,6.1329,6.0356,"Ministry of Home Affairs village list and the postcodes around it agree: Hawpe, galle"
+p,matara,Hawpe,lon,80.4897,80.3386,"Ministry of Home Affairs village list and the postcodes around it agree: Hawpe, galle"
+p,matara,Hawpe,district,matara,galle,"Ministry of Home Affairs village list and the postcodes around it agree: Hawpe, galle"
+p,nuwara_eliya,Ambatalawa,lat,7.05,6.9558,"Ministry of Home Affairs village list and the postcodes around it agree: Ambathalawa Village, nuwara_eliya"
+p,nuwara_eliya,Ambatalawa,lon,80.6667,80.5035,"Ministry of Home Affairs village list and the postcodes around it agree: Ambathalawa Village, nuwara_eliya"
+p,nuwara_eliya,Karandagolla,lat,7.057,7.1247,"Ministry of Home Affairs village list and the postcodes around it agree: Karandagolla, nuwara_eliya"
+p,nuwara_eliya,Karandagolla,lon,80.9007,80.7961,"Ministry of Home Affairs village list and the postcodes around it agree: Karandagolla, nuwara_eliya"
+p,puttalam,Tisogama,lat,7.5906,7.6423,"Ministry of Home Affairs village list and the postcodes around it agree: Thisogama, kurunegala"
+p,puttalam,Tisogama,lon,79.8321,79.9531,"Ministry of Home Affairs village list and the postcodes around it agree: Thisogama, kurunegala"
+p,puttalam,Tisogama,district,puttalam,kurunegala,"Ministry of Home Affairs village list and the postcodes around it agree: Thisogama, kurunegala"
+p,ratnapura,Malwatta,lat,6.51,7.3326,"Ministry of Home Affairs village list and the postcodes around it agree: Malwatte, ampara"
+p,ratnapura,Malwatta,lon,80.641,81.7434,"Ministry of Home Affairs village list and the postcodes around it agree: Malwatte, ampara"
+p,ratnapura,Malwatta,district,ratnapura,ampara,"Ministry of Home Affairs village list and the postcodes around it agree: Malwatte, ampara"
+p,kegalle,Kondeniya,lat,7.2721,7.2716,"Ministry of Home Affairs village list and the postcodes around it agree: Kondeniya, kegalle"
+p,kegalle,Kondeniya,lon,80.3812,80.4344,"Ministry of Home Affairs village list and the postcodes around it agree: Kondeniya, kegalle"
+p,kegalle,Rambukkana,lat,7.2792,7.3209,"Ministry of Home Affairs village list and the postcodes around it agree: Rambukkana Town, kegalle"
+p,kegalle,Rambukkana,lon,80.3834,80.39,"Ministry of Home Affairs village list and the postcodes around it agree: Rambukkana Town, kegalle"
+p,ampara,Nintavur,lat,7.3212,7.3539,town centre: OpenStreetMap has the town here
+p,ampara,Nintavur,lon,81.8578,81.8464,town centre: OpenStreetMap has the town here
+p,anuradhapura,Mahawilachchiya,lat,8.4708,8.489,town centre: OpenStreetMap and the official division agree
+p,anuradhapura,Mahawilachchiya,lon,80.2098,80.157,town centre: OpenStreetMap and the official division agree
+p,anuradhapura,Nochchiyagama,lat,8.2926,8.264,town centre: OpenStreetMap and the official division agree
+p,anuradhapura,Nochchiyagama,lon,80.2266,80.2105,town centre: OpenStreetMap and the official division agree
+p,badulla,Uraniya,lat,7.2605,7.2353,town centre: OpenStreetMap and the official division agree
+p,badulla,Uraniya,lon,81.0852,81.1093,town centre: OpenStreetMap and the official division agree
+p,batticaloa,Batticaloa,lat,7.731,7.7102,town centre: the forecast town list has the town here
+p,batticaloa,Batticaloa,lon,81.6747,81.6924,town centre: the forecast town list has the town here
+p,batticaloa,Kiran,lat,7.8678,7.8639,town centre: OpenStreetMap and the official division agree
+p,batticaloa,Kiran,lon,81.5103,81.5385,town centre: OpenStreetMap and the official division agree
+p,gampaha,Ambepussa,lat,7.2561,7.2424,town centre: OpenStreetMap and the official division agree
+p,gampaha,Ambepussa,lon,80.1693,80.2105,town centre: OpenStreetMap and the official division agree
+p,gampaha,Ja-Ela,lat,7.0858,7.0794,town centre: OpenStreetMap and the official division agree
+p,gampaha,Ja-Ela,lon,79.9254,79.8908,town centre: OpenStreetMap and the official division agree
+p,gampaha,Kaduwela,lat,6.9406,6.9357,town centre: OpenStreetMap and the official division agree
+p,gampaha,Kaduwela,lon,79.9523,79.9843,town centre: OpenStreetMap and the official division agree
+p,gampaha,Kelaniya,lat,6.9782,6.9553,town centre: the forecast town list and the official division agree
+p,gampaha,Kelaniya,lon,79.9116,79.922,town centre: the forecast town list and the official division agree
+p,gampaha,Mirigama,lat,7.2271,7.2475,town centre: OpenStreetMap and the official division agree
+p,gampaha,Mirigama,lon,80.1568,80.1299,town centre: OpenStreetMap and the official division agree
+p,gampaha,Negombo,lat,7.1955,7.2083,town centre: the forecast town list has the town here
+p,gampaha,Negombo,lon,79.8573,79.8358,town centre: the forecast town list has the town here
+p,gampaha,Tittapattara,lat,6.9136,6.9361,town centre: OpenStreetMap and the official division agree
+p,gampaha,Tittapattara,lon,80.0597,80.0891,town centre: OpenStreetMap and the official division agree
+p,hambantota,Lunugamwehera,lat,6.3384,6.347,town centre: OpenStreetMap has the town here
+p,hambantota,Lunugamwehera,lon,81.1442,81.1961,town centre: OpenStreetMap has the town here
+p,jaffna,Chavakachcheri,lat,9.6665,9.66,town centre: the forecast town list and the official division agree
+p,jaffna,Chavakachcheri,lon,80.1321,80.16,town centre: the forecast town list and the official division agree
+p,jaffna,Point Pedro,lat,9.7938,9.8167,town centre: the forecast town list and the official division agree
+p,jaffna,Point Pedro,lon,80.221,80.2333,town centre: the forecast town list and the official division agree
+p,kalutara,Horana,lat,6.7246,6.7159,town centre: the forecast town list and the official division agree
+p,kalutara,Horana,lon,80.04,80.0626,town centre: the forecast town list and the official division agree
+p,kalutara,Panadura,lat,6.7528,6.7132,town centre: the forecast town list has the town here
+p,kalutara,Panadura,lon,79.8949,79.9026,town centre: the forecast town list has the town here
+p,kalutara,Wadduwa,lat,6.6363,6.664,town centre: OpenStreetMap and the official division agree
+p,kalutara,Wadduwa,lon,79.9528,79.9305,town centre: OpenStreetMap and the official division agree
+p,kandy,Gampola,lat,7.1268,7.1636,town centre: OpenStreetMap and the official division agree
+p,kandy,Gampola,lon,80.5647,80.5703,town centre: OpenStreetMap and the official division agree
+p,kegalle,Mawanella,lat,7.231,7.253,town centre: the forecast town list and the official division agree
+p,kegalle,Mawanella,lon,80.4777,80.447,town centre: the forecast town list and the official division agree
+p,kilinochchi,Kilinochchi,lat,9.3803,9.3961,town centre: the forecast town list and the official division agree
+p,kilinochchi,Kilinochchi,lon,80.377,80.3982,town centre: the forecast town list and the official division agree
+p,mannar,Mannar,lat,8.981,8.9894,town centre: the forecast town list has the town here
+p,mannar,Mannar,lon,79.9044,79.8784,town centre: the forecast town list has the town here
+p,matale,Illukkumbura,lat,7.5441,7.5468,town centre: OpenStreetMap and the official division agree
+p,matale,Illukkumbura,lon,80.8018,80.7713,town centre: OpenStreetMap and the official division agree
+p,matara,Godapitiya,lat,6.0887,6.1259,town centre: OpenStreetMap and the official division agree
+p,matara,Godapitiya,lon,80.4791,80.4909,town centre: OpenStreetMap and the official division agree
+p,nuwara_eliya,Lindula,lat,6.9019,6.9272,town centre: OpenStreetMap and the official division agree
+p,nuwara_eliya,Lindula,lon,80.6716,80.687,town centre: OpenStreetMap and the official division agree
+p,nuwara_eliya,Madulla,lat,7.0194,7.0524,town centre: OpenStreetMap and the official division agree
+p,nuwara_eliya,Madulla,lon,80.9213,80.9279,town centre: OpenStreetMap and the official division agree
+p,nuwara_eliya,Nuwara Eliya,lat,6.948,6.9708,town centre: the forecast town list and the official division agree
+p,nuwara_eliya,Nuwara Eliya,lon,80.7885,80.7829,town centre: the forecast town list and the official division agree
+p,polonnaruwa,Attanakadawala,lat,7.9331,7.883,town centre: OpenStreetMap and the official division agree
+p,polonnaruwa,Attanakadawala,lon,80.8703,80.8457,town centre: OpenStreetMap and the official division agree
+p,polonnaruwa,Polonnaruwa,lat,7.9619,7.9397,town centre: the forecast town list and the official division agree
+p,polonnaruwa,Polonnaruwa,lon,80.9952,81.0027,town centre: the forecast town list and the official division agree
+p,ratnapura,Embilipitiya,lat,6.3162,6.343,town centre: the forecast town list has the town here
+p,ratnapura,Embilipitiya,lon,80.8433,80.849,town centre: the forecast town list has the town here
+p,ratnapura,Kuruwita,lat,6.8218,6.7761,town centre: OpenStreetMap and the official division agree
+p,ratnapura,Kuruwita,lon,80.3615,80.3669,town centre: OpenStreetMap and the official division agree
+p,ratnapura,Ratnapura,lat,6.6951,6.6858,town centre: the forecast town list and the official division agree
+p,ratnapura,Ratnapura,lon,80.3727,80.4036,town centre: the forecast town list and the official division agree
+p,ratnapura,Theppanawa,lat,6.7494,6.7721,town centre: OpenStreetMap and the official division agree
+p,ratnapura,Theppanawa,lon,80.346,80.3181,town centre: OpenStreetMap and the official division agree

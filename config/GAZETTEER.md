@@ -47,3 +47,10 @@ Affairs' [LIFe code lists](http://www.moha.gov.lk:8090/lifecode/home), read on 3
 moha`). The LIFe code is the same number as the boundary data's pcode, so names join their divisions; a name is used only
 when it also agrees with the division's English name, because some places are numbered differently in the two lists. The
 villages have no positions of their own: they show which division a place belongs to, and that moved 23 places on our list.
+
+**30 December 2026, every pin checked.** All 13,978 divisions lie inside their own divisional secretariat. Every postal town was
+compared with the official places of that name and with the towns that have the neighbouring postcodes: 93 sat on another village
+with the same name (Hakmana near Kandy, Rathgama near Ratnapura) and were moved where both agreed. Another 34 were 2.5 to 6 km off
+the town centre and were moved where two other sources agreed. The position of a division is the middle of its area, so a village
+can be a few kilometres from it. Not settled: Mahiyampathy, Kannakipuram 32405, Halmillawa Dambulla, Sudanapura, Kolongoda,
+Maldeniya 22021, Rambukwella 20128, Gambirigaswewa 50057, Muriyakadawala.

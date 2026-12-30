@@ -54,3 +54,14 @@ def test_official_names_are_used():
     assert one("Udammita South", "gampaha")[2] == "உடம்மிட தெற்கு"
     n, s = one("Magalkanda North", "kalutara"), one("Magalkanda South", "kalutara")
     assert "උතුර" in n[1] and "දකුණ" in s[1]
+
+
+def test_postal_towns_are_not_on_a_namesake():
+    """30 Dec 2026 check of every pin against the official village list and the postcodes: these sat on another village
+    with the same name, some of them in another province."""
+    rows = {(r[0], r[4]): r for r in json.loads((ROOT / "site" / "data" / "gazetteer.json").read_text())["rows"] if len(r) < 8}
+    for name, code, district, lat, lon in (("Hakmana", "81300", "matara", 6.08, 80.65), ("Rathgama", "80260", "galle", 6.09, 80.14),
+                                           ("Kalkudah", "30410", "batticaloa", 7.92, 81.56), ("Hettimulla", "71210", "kegalle", 7.21, 80.36),
+                                           ("Panadura", "12500", "kalutara", 6.71, 79.90)):
+        r = rows[name, code]
+        assert r[3] == district and abs(r[5] - lat) < 0.02 and abs(r[6] - lon) < 0.02, r
