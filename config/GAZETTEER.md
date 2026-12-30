@@ -54,3 +54,10 @@ with the same name (Hakmana near Kandy, Rathgama near Ratnapura) and were moved 
 the town centre and were moved where two other sources agreed. The position of a division is the middle of its area, so a village
 can be a few kilometres from it. Not settled: Mahiyampathy, Kannakipuram 32405, Halmillawa Dambulla, Sudanapura, Kolongoda,
 Maldeniya 22021, Rambukwella 20128, Gambirigaswewa 50057, Muriyakadawala.
+
+**Two forecast towns, 30 December 2026.** Ragala's forecast point moved from 6.99 N 80.79 E (next to Nuwara Eliya) to the town at
+7.0118 N 80.8573 E, 8 km away, from the evening forecast of 30 December on; its backtest numbers are the old point's until the
+next retraining. The point called Nedunkeni (8.95 N 80.63 E) is 13 km from that town. It stays where it is and is now called
+Pudavaikaddikulam, the village next to it, so its forecast and its record go on unchanged. Moving it would have changed the
+comparison of one square (90_806) in the village rain test in the middle of the test. Neither change touches that test: the 466
+squares, and the nearest forecast town of each, are the same as before.
