@@ -46,6 +46,23 @@ const TEXT = {
   old: ["Voice search can't run on this browser. You can still type the name.", "මෙම බ්‍රවුසරයේ කටහඬින් සෙවීම ක්‍රියා කරන්නේ නැහැ. ඔබට නම ටයිප් කළ හැකියි.", "இந்த உலாவியில் குரல் தேடல் இயங்காது. நீங்கள் பெயரைத் தட்டச்சு செய்யலாம்."],
 };
 
+// The design travels with the code, so a visitor never gets one without the other while an update is going out.
+const CSS = `
+button.voice-btn.on { background: #c8321f; border-color: #c8321f; color: #fff; }
+.voice-box { margin: 0 0 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-1); font-size: 15px; line-height: 1.45; max-width: 600px; }
+.voice-box b.t { display: block; font-size: 17px; margin-bottom: 4px; }
+.voice-box small { display: block; color: var(--text-secondary); font-size: 13px; }
+.voice-box button { font: inherit; min-height: 44px; cursor: pointer; color: var(--text-primary); }
+.voice-box .r { display: block; width: 100%; text-align: left; font-size: 16px; background: var(--surface-2); border: 0; border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+.voice-box .go { font-weight: 700; background: #0b62a4; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; margin: 10px 8px 0 0; }
+.voice-box .no { background: none; border: 0; color: var(--text-secondary); padding: 10px 8px; margin-top: 6px; }
+.voice-box .nb { font-weight: 600; margin: 2px 0 6px; }
+.voice-box progress { width: 100%; height: 12px; margin-top: 8px; }
+.voice-box .lv { height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden; margin: 10px 0 8px; }
+.voice-box .lv i { display: block; height: 100%; width: 100%; background: #c8321f; transform: scaleX(.02); transform-origin: left; }
+`;
+document.head.append(Object.assign(document.createElement("style"), { textContent: CSS }));
+
 const bytes = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.arrayBuffer(); };
 const unzip = async b => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : b; };
 const words = ws => (ws || []).map(w => w.text).join(" ").replace(/\s+/g, " ").trim();
