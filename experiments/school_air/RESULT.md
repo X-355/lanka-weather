@@ -49,3 +49,24 @@ The road result is the same: 236 of 251 (94%) are within 500 m of a road the map
 **Decision: no school gets a "factories nearby" note.** The label in rule 3 would be untrue for some of these places and
 unknown for most. The map also misses factories, so a school without a note would look cleaner than we know.
 A useful note needs an official list of industries, not this map.
+
+---
+
+## Third count, 30 Dec 2026: the corrected school list
+
+On 30 December about 90 schools on our list got the right town, and double entries were joined (791 entries now). The same
+rules and code were run again (`recount.js`). To tell a change of the list from a change of the map, the list of 28 December
+was counted on the same map download: it gives exactly the second count again (251 schools, 236 within 500 m).
+
+| | 28 Dec list | Corrected list |
+|---|---|---|
+| Schools found on the map | 251 | 267 |
+| Main road within 150 m | 166 (66%) | 179 (67%) |
+| Main road 150 to 500 m away | 70 (28%) | 71 (27%) |
+| Main road within 500 m | 236 (94%) | 250 (94%) |
+| Industrial area within 800 m | 76 (30%) | 76 (28%) |
+| Neither | 12 | 14 |
+
+19 schools were gained and 3 lost. The answer is the same. The 30-match check of rule 7 was not repeated: the matching method
+is unchanged, and the names and towns of the 19 new matches were read through, with nothing against them. 153 of the 267 are only
+a point on the map, so their distance is rough. The decisions above stand: no road or factory label on any school.
