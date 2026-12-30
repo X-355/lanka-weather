@@ -35,7 +35,7 @@ FILL = re.compile(r"divisional\s+secretariat(?:e)?s?|divisions?\s*\(s\)|division
 # the reports' other spellings of division names
 ALSO = {"ambangangakorale": "Ambanganga", "laggalapallegama": "Laggala", "bibila": "Bibile", "kandyfourgravets": "Gangawata Korale",
         "gangawatakorale": "Gangawata Korale", "haliela": "Hali-Ela", "uvaparanagama": "Uvaparanagama",
-        "kotmaleeast": "Kothmale East", "kotmalewest": "Kothmale West", "talawakele": "Thalawakele", "ambagamuwa": "Ambagamuwa Korale"}
+        "kotmaleeast": "Kothmale East", "kotmalewest": "Kothmale West", "talawakele": "Thalawakele", "thalawalele": "Thalawakele", "udadumbara": "Ududumbara", "ambagamuwa": "Ambagamuwa Korale"}
 DIST_ALSO = {"moneragala": "Monaragala", "rathnapura": "Ratnapura", "kurunagala": "Kurunegala", "nuwaraeliya": "Nuwara Eliya",
              "kaluthara": "Kalutara", "hambanthota": "Hambantota", "mathale": "Matale", "mathara": "Matara"}
 

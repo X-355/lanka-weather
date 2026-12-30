@@ -52,11 +52,36 @@ async function warnings(cors, ctx) {
   return resp;
 }
 
+// The Disaster Management Centre's list of landslide warnings (issued by NBRI): title, date, time and link of the newest
+// three reports, nothing else. Kept 5 minutes, so the source is asked at most ~12 times an hour. The areas are read from the
+// PDF elsewhere (lankaweather/landslide_warnings.py); here we only say which report is the newest.
+const LANDSLIDE = "https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=276&report_type_id=5&lang=en";
+const LS_ROW = /<tr[^>]*>\s*<td>\s*([^<]*?)\s*<\/td>\s*<td>\s*(\d{4}-\d{2}-\d{2})\s*<\/td>\s*<td>\s*(\d{1,2}):(\d{2})\s*<\/td>[\s\S]*?href="(\/images\/dmcreports\/[^"]+\.pdf)"/gi;
+async function landslide(cors, ctx) {
+  const cache = caches.default, key = new Request("https://metar.cache/landslide");
+  const hit = await cache.match(key);
+  if (hit) { const h = new Headers(hit.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v); return new Response(hit.body, { headers: h }); }
+  try {
+    const r = await fetch(LANDSLIDE, { headers: { "User-Agent": "Sri Lanka Weather Lab (github.com/X-355/lanka-weather)" }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) throw new Error(`source ${r.status}`);
+    const rows = [...(await r.text()).matchAll(LS_ROW)].map(m => ({ title: plain(m[1]).slice(0, 120), listed: `${m[2]}T${m[3].padStart(2, "0")}:${m[4]}+05:30`, url: "https://www.dmc.gov.lk" + m[5] }))
+      .sort((a, b) => b.listed.localeCompare(a.listed)).slice(0, 3);
+    if (!rows.length) throw new Error("no reports found in the list");   // never pass an empty list on: it would look like "no warnings"
+    const resp = new Response(JSON.stringify({ source: "Disaster Management Centre, Sri Lanka (dmc.gov.lk)", fetched: new Date().toISOString(), reports: rows }),
+      { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+    ctx.waitUntil(cache.put(key, resp.clone()));
+    return resp;
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e.message || e) }), { status: 502, headers: { ...cors, "Content-Type": "application/json" } });
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS" };
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     if (new URL(request.url).pathname.replace(/\/+$/, "") === "/warnings") return warnings(cors, ctx);
+    if (new URL(request.url).pathname.replace(/\/+$/, "") === "/landslide") return landslide(cors, ctx);
     const cache = caches.default, key = new Request("https://metar.cache/lk");
     let hit = await cache.match(key);
     if (hit) { const h = new Headers(hit.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v); return new Response(hit.body, { headers: h }); }
