@@ -42,6 +42,16 @@ for i in range(1, 11):
                     d = next((k for k, x in enumerate(c) if re.match(r"\d\d\.[A-Z]", x)), None)
                     if d: moe.append((c[1], c[2], c[3], c[d][3:], c[d + 1], c[d + 2]))
 print("MOE", len(moe), collections.Counter(m[3] for m in moe))
+if "--lists" in sys.argv or __import__("os").environ.get("LISTS"):
+    for m in moe: print("M|" + "|".join(m))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from build_schools import BASE, PAGES, SCHOOLISH, Cells
+    for pg in PAGES:
+        par = Cells(); par.feed(requests.get(BASE + pg, headers=H, timeout=60).text)
+        for row in par.rows:
+            cell = next((c for c in row if SCHOOLISH.search(c) and len(c) < 90), None)
+            if cell and cell.lower() != "school": print("C|" + pg[:-1].replace("member-schools-", "").replace("tournament-", "") + "|" + cell)
+    sys.exit()
 osm = []
 Q = """[out:json][timeout:280];area["ISO3166-1"="LK"][admin_level=2]->.a;(nwr["amenity"~"^(school|college)$"]["name"](area.a););out center tags;"""
 for url in OVERPASS * 2:

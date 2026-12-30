@@ -3,7 +3,7 @@ name: Check school towns against OpenStreetMap
 # Started by hand. It prints the differences; nothing is committed.
 on:
   workflow_dispatch:
-    inputs: { script: { default: osm_check.py } }
+    inputs: { script: { default: moe_check.py }, lists: { default: "", description: "1 = only print the two source lists" } }
 permissions:
   contents: read
 jobs:
@@ -17,4 +17,4 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pip install -q pdfplumber
       - run: python "experiments/schools/$SCRIPT"
-        env: { SCRIPT: "${{ inputs.script }}" }
+        env: { SCRIPT: "${{ inputs.script }}", LISTS: "${{ inputs.lists }}" }
