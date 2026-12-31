@@ -33,11 +33,15 @@ export const distSL = (lat, lon) => Math.min(...COAST.map(([a, b]) => km(lat, lo
 const inBox = (z, lat, lon) => lon >= z.lon0 && lon <= z.lon1 && lat >= z.lat0 && lat <= z.lat1;
 export const zoneOf = (lat, lon) => ZONES.find(z => inBox(z, lat, lon))?.name || null;
 
+// The feed's text goes into the page as text only, and its links only to USGS, whatever the feed contains.
+const plain = s => String(s ?? "").replace(/[<>&"'`]/g, "");
+const link = u => /^https:\/\/earthquake\.usgs\.gov\/[\w\-./?=%]*$/.test(u) ? u : "https://earthquake.usgs.gov/earthquakes/map/";
+
 export function parse(features) {
   return features.map(f => {
     const [lon, lat, depth] = f.geometry.coordinates, p = f.properties;
-    return { id: f.id, mag: p.mag, place: p.place, time: p.time, lat, lon, depth, url: p.url, tsunami: p.tsunami === 1,
-             alert: p.alert, status: p.status, dist: distSL(lat, lon), zone: zoneOf(lat, lon) };
+    return { id: plain(f.id), mag: typeof p.mag === "number" ? p.mag : null, place: plain(p.place), time: Number(p.time), lat: Number(lat), lon: Number(lon), depth: Number(depth), url: link(p.url), tsunami: p.tsunami === 1,
+             alert: p.alert == null ? p.alert : plain(p.alert), status: plain(p.status), dist: distSL(lat, lon), zone: zoneOf(lat, lon) };
   }).filter(q => q.mag != null && inBox(REGION, q.lat, q.lon));
 }
 

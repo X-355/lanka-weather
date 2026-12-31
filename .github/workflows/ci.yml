@@ -6,6 +6,9 @@ on:
     paths: ["lankaweather/**", "tests/**", "config/**", "requirements.txt", ".github/workflows/ci.yml"]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest

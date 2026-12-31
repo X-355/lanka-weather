@@ -81,6 +81,9 @@ const fmtDay = (s, i) => i === 0 ? "Today" : i === 1 ? "Tomorrow" : new Date(s +
 const q = (base, params) => fetch(`${base}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : Promise.reject(r.status));
 
 let state, places = [], built = false, cyclones = null, current = null;
+// GDACS's words go into the page as text only, and its links only to GDACS.
+const safeCyclones = c => c && { ...c, events: (c.events || []).map(e => ({ ...Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "string" && k !== "url" ? v.replace(/[<>"'`]/g, "") : v])),
+  url: /^https:\/\/(www\.)?gdacs\.org\/[^\s"'<>]*$/.test(e.url) ? e.url : null })) };
 
 const title = k => k.split("_").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
 
@@ -736,7 +739,7 @@ export async function renderWeather(appState) {
   const json = u => fetch(u, { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const fullList = json("data/gazetteer.json").then(async gaz => gaz ? placeList(gaz, null) : placeList(null, await json("data/places.json")));
   villagesReady = Promise.race([json("data/villages.json").then(v => { villages = v; }), new Promise(r => setTimeout(r, 4000))]);   // a slow line never holds the page up
-  json("data/cyclones.json").then(c => { cyclones = c; if (current) renderCyclones(); });
+  json("data/cyclones.json").then(c => { cyclones = safeCyclones(c); if (current) renderCyclones(); });
   places = placeList(null, []);
   populateSelect();
   let full = false;
