@@ -351,7 +351,7 @@ const D = {
 const SI_NAMES = {
   "No Tsunami Threat for Sri Lanka": "ශ්‍රී ලංකාවට සුනාමි තර්ජනයක් නැහැ", "Very rough": "ඉතා රළුයි",
   "R. Premadasa Stadium": "ආර්. ප්‍රේමදාස ක්‍රීඩාංගණය", "Khettarama (Colombo 10)": "කෙත්තාරාම (කොළඹ 10)",
-  "SSC Ground": "SSC ක්‍රීඩාංගණය", "Cinnamon Gardens (Colombo 7)": "කුරුඳුවත්ත (කොළඹ 7)", "Pallekele": "පල්ලෙකැලේ",
+  "SSC Ground": "SSC ක්‍රීඩාංගණය", "Cinnamon Gardens (Colombo 7)": "කුරුඳුවත්ත (කොළඹ 7)", "Pallekele": "පල්ලේකැලේ",
   "Galle International Stadium": "ගාල්ල ජාත්‍යන්තර ක්‍රීඩාංගණය", "Rangiri Dambulla": "රංගිරි දඹුල්ල",
   "Mahinda Rajapaksa Stadium": "මහින්ද රාජපක්ෂ ක්‍රීඩාංගණය", "Kalu Ganga": "කළු ගඟ", "Kelani Ganga": "කැලණි ගඟ",
   "Mahaweli Ganga": "මහවැලි ගඟ", "Gin Ganga": "ගිං ගඟ", "Nilwala Ganga": "නිල්වලා ගඟ", "Walawe Ganga": "වලවේ ගඟ",
@@ -360,7 +360,7 @@ const SI_NAMES = {
   "Gal Oya": "ගල් ඔය", "Maduru Oya": "මාදුරු ඔය", "Mee Oya": "මී ඔය", "Lower Kirindi Oya": "පහළ කිරිඳි ඔය",
   "Lower Deduru Oya": "පහළ දැදුරු ඔය", "Lower Kala Oya": "පහළ කලා ඔය", "Lower Gal Oya": "පහළ ගල් ඔය",
   "Ellagawa": "ඇල්ලගාව", "Hanwella": "හංවැල්ල", "Kitulgala": "කිතුල්ගල", "Nagalagam Street": "නාගලගම් වීදිය",
-  "Putupaula": "පුටුපාවුල", "Pitabeddara": "පිටබැද්දර", "Giriulla": "ගිරිඋල්ල", "Tawalama": "තවලම",
+  "Putupaula": "පුටුපාවුල", "Pitabeddara": "පිටබැද්දර", "Giriulla": "ගිරිවුල්ල", "Tawalama": "තවලම",
   "Thalgahagoda": "තල්ගහගොඩ", "Dunamale": "දූනමලේ", "Thanthirimale": "තන්තිරිමලේ", "Manampitiya": "මනම්පිටිය",
   "Randenigala": "රන්දෙණිගල", "Rantambe": "රන්ටැඹේ", "Moragahakanda": "මොරගහකන්ද", "Victoria": "වික්ටෝරියා",
   "Kotmale": "කොත්මලේ", "Udawalawe": "උඩවලවේ", "Lunugamvehera": "ලුණුගම්වෙහෙර", "Kalawewa": "කලාවැව",
@@ -375,8 +375,8 @@ const SI_NAMES = {
   "Kotikawatta": "කොටිකාවත්ත", "Maharagama": "මහරගම", "Moratuwa": "මොරටුව", "Mulleriyawa": "මුල්ලේරියාව",
   "Padukka": "පාදුක්ක", "Pita Kotte": "පිටකෝට්ටේ", "Sri Jayawardenepura Kotte": "ශ්‍රී ජයවර්ධනපුර කෝට්ටේ",
   "Ambalangoda": "අම්බලන්ගොඩ", "Baddegama": "බද්දේගම", "Elpitiya": "ඇල්පිටිය", "Hikkaduwa": "හික්කඩුව",
-  "Karapitiya": "කරාපිටිය", "Koggala": "කොග්ගල", "Talpe": "තල්පේ", "Divulapitiya": "දිවුලපිටිය", "Kandana": "කඳාන",
-  "Katunayake": "කටුනායක", "Kelaniya": "කැලණිය", "Minuwangoda": "මිනුවන්ගොඩ", "Nittambuwa": "නිට්ටඹුව",
+  "Karapitiya": "කරාපිටිය", "Koggala": "කොග්ගල", "Talpe": "තල්පෙ", "Divulapitiya": "දිවුලපිටිය", "Kandana": "කඳාන",
+  "Katunayake": "කටුනායක", "Kelaniya": "කැළණිය", "Minuwangoda": "මිනුවන්ගොඩ", "Nittambuwa": "නිට්ටඹුව",
   "Peliyagoda": "පෑලියගොඩ", "Seeduwa": "සීදුව", "Veyangoda": "වෙයන්ගොඩ", "Wattala": "වත්තල", "Welisara": "වැලිසර",
   "Ambalantota": "අම්බලන්තොට", "Beliatta": "බෙලිඅත්ත", "Tissamaharama": "තිස්සමහාරාම", "Weeraketiya": "වීරකැටිය",
   "Chavakachcheri": "චාවකච්චේරි", "Kayts": "කයිට්ස්", "Nallur": "නල්ලූර්", "Valvedditturai": "වල්වෙට්ටිතුරෙයි",
@@ -393,7 +393,7 @@ const SI_NAMES = {
   "Talawakele": "තලවකැලේ", "Walapane": "වලපනේ", "Dimbulagala": "දිඹුලාගල", "Hingurakgoda": "හිඟුරක්ගොඩ",
   "Medirigiriya": "මැදිරිගිරිය", "Anamaduwa": "ආනමඩුව", "Marawila": "මාරවිල", "Wennappuwa": "වෙන්නප්පුව",
   "Balangoda": "බලන්ගොඩ", "Eheliyagoda": "ඇහැළියගොඩ", "Embilipitiya": "ඇඹිලිපිටිය", "Pelmadulla": "පැල්මඩුල්ල",
-  "Kinniya": "කින්නියා", "Kuchchaveli": "කුච්චවේලි", "Mutur": "මූතූර්", "Cheddikulam": "චෙඩ්ඩිකුලම්",
+  "Kinniya": "කින්නියා", "Kuchchaveli": "කුච්චවේලි", "Mutur": "මුතුර්", "Cheddikulam": "චෙඩ්ඩිකුලම්",
   "Omanthai": "ඕමන්තයි", "Ja Ela": "ජා-ඇල", "Digana": "දිගන", "Hendala": "හැඳල", "Kaduruwela": "කදුරුවෙල",
   "Kantale": "කන්තලේ", "Sammanthurai": "සම්මන්තුරේ", "Wattegama": "වත්තේගම",
 };
@@ -681,7 +681,7 @@ const T = {
   ],
   met_notice_head: [   // a "No Tsunami Threat" bulletin is a notice, not a warning
     "කාලගුණ විද්‍යා දෙපාර්තමේන්තුවේ නිල නිවේදනය",
-    "வளிமண்டலவியல் திணைக்களத்தின் அதிகாரப்பூர்வ எச்சரிக்கை"
+    "வளிமண்டலவியல் திணைக்களத்தின் அதிகாரப்பூர்வ அறிவிப்பு"
   ],
   hours_n: ["පැය {n}", "{n} h"],
   met_warn_head: [

@@ -127,6 +127,9 @@ export const ALSO = {
   "Trincomalee|trincomalee": ["Trinco", "ත්‍රිකුණාමලය", "ට්‍රින්කෝ", "திருமலை"],
   "Batticaloa|batticaloa": ["Batti", "மட்டு"],
   "Jaffna|jaffna": ["Yalpanam", "யாழ்"],
+  // Common Sinhala spellings that differ from the official list
+  "Kelaniya|gampaha": ["කැලණිය"], "Mutur|trincomalee": ["මූතූර්", "මුතූර්"], "Giriulla|kurunegala": ["ගිරිඋල්ල"],
+  "Talpe|galle": ["තල්පේ"], "Pallekele|kandy": ["පල්ලෙකැලේ"], "Pallekele|kurunegala": ["පල්ලෙකැලේ"],
 };
 function populateSelect() {
   for (const p of places) { p.also = ALSO[`${p.name}|${p.district}`] || []; p._k = [p.name, p.si, p.ta, ...p.also].map(fold); }

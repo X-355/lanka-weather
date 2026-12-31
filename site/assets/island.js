@@ -170,7 +170,7 @@ async function renderMetWarn() {
     div.className = "notice";
     div.style.cssText = `margin:0 0 10px;border-left:6px solid ${lv}`;
     const h = document.createElement("p"); h.style.margin = "0";
-    h.innerHTML = `<b>⚠️ ${/^no\b.*\bthreat\b/i.test(w.level || "") ? tr("met_notice_head", "Official warning from the Department of Meteorology") : tr("met_warn_head", "Official warning from the Department of Meteorology")}</b> · `;
+    h.innerHTML = `<b>⚠️ ${/^no\b.*\bthreat\b/i.test(w.level || "") ? tr("met_notice_head", "Official notice from the Department of Meteorology") : tr("met_warn_head", "Official warning from the Department of Meteorology")}</b> · `;
     const lvl = document.createElement("b"); lvl.style.color = lv; lvl.textContent = w.level; h.appendChild(lvl);
     div.appendChild(h);
     const ti = document.createElement("p"); ti.style.margin = "6px 0 0"; ti.innerHTML = "<b></b>"; ti.firstChild.textContent = c.title || en.title || ""; div.appendChild(ti);
