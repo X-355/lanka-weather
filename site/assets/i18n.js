@@ -340,6 +340,7 @@ const D = {
   "Official tsunami warnings for Sri Lanka": ["ශ්‍රී ලංකාව සඳහා නිල සුනාමි අනතුරු ඇඟවීම්", "இலங்கைக்கான அதிகாரப்பூர்வ சுனாமி எச்சரிக்கைகள்"],
   "Natural warning signs: act without waiting": ["ස්වාභාවික අනතුරු සලකුණු: බලා නොසිට ක්‍රියා කරන්න", "இயற்கை எச்சரிக்கை அறிகுறிகள்: காத்திருக்காமல் செயல்படுங்கள்"],
   "This week's earthquakes": ["මෙම සතියේ භූමිකම්පා", "இந்த வார நிலநடுக்கங்கள்"],
+  "No Tsunami Threat for Sri Lanka": ["ශ්‍රී ලංකාවට සුනාමි තර්ජනයක් නැහැ", "இலங்கைக்குச் சுனாமி அச்சுறுத்தல் இல்லை"],   // the Met Department's notice title
   "Research only. This is not a warning service.": ["පර්යේෂණ සඳහා පමණි. මෙය අනතුරු ඇඟවීමේ සේවාවක් නොවේ.", "ஆய்வுக்காக மட்டுமே. இது எச்சரிக்கை சேவை அல்ல."],
   "Monsoon & rainfall dashboard": ["මෝසම් සහ වර්ෂාපතන පුවරුව", "பருவமழை மற்றும் மழைவீழ்ச்சித் தகவல்"],
   "Monthly rainfall vs normal": ["සාමාන්‍යයට සාපේක්ෂව මාසික වර්ෂාපතනය", "வழக்கத்துடன் ஒப்பிட்ட மாதாந்திர மழை"],
@@ -350,7 +351,7 @@ const D = {
 // Names of towns, rivers, reservoirs and cricket grounds, Sinhala only so far (town names mostly from data/gazetteer.json).
 // Tamil keeps showing the English name until it has its own list.
 const SI_NAMES = {
-  "No Tsunami Threat for Sri Lanka": "ශ්‍රී ලංකාවට සුනාමි තර්ජනයක් නැහැ", "Very rough": "ඉතා රළුයි",
+  "Very rough": "ඉතා රළුයි",
   "R. Premadasa Stadium": "ආර්. ප්‍රේමදාස ක්‍රීඩාංගණය", "Khettarama (Colombo 10)": "කෙත්තාරාම (කොළඹ 10)",
   "SSC Ground": "SSC ක්‍රීඩාංගණය", "Cinnamon Gardens (Colombo 7)": "කුරුඳුවත්ත (කොළඹ 7)", "Pallekele": "පල්ලේකැලේ",
   "Galle International Stadium": "ගාල්ල ජාත්‍යන්තර ක්‍රීඩාංගණය", "Rangiri Dambulla": "රංගිරි දඹුල්ල",
