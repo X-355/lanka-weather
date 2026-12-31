@@ -270,7 +270,7 @@ const D = {
   "Kalpitiya": ["කල්පිටිය", "கற்பிட்டி"],
   "Chilaw": ["හලාවත", "சிலாபம்"],
   "Beruwala": ["බේරුවල", "பேருவளை"],
-  "Point Pedro": ["පේදුරු තුඩුව", "பருத்தித்துறை"],
+  "Point Pedro": ["පේදුරුතුඩුව", "பருத்தித்துறை"],
   "Jaffna": ["යාපනය", "யாழ்ப்பாணம்"],
   "Kilinochchi": ["කිලිනොච්චිය", "கிளிநொச்சி"],
   "Mannar": ["මන්නාරම", "மன்னார்"],
@@ -393,7 +393,7 @@ const SI_NAMES = {
   "Talawakele": "තලවකැලේ", "Walapane": "වලපනේ", "Dimbulagala": "දිඹුලාගල", "Hingurakgoda": "හිඟුරක්ගොඩ",
   "Medirigiriya": "මැදිරිගිරිය", "Anamaduwa": "ආනමඩුව", "Marawila": "මාරවිල", "Wennappuwa": "වෙන්නප්පුව",
   "Balangoda": "බලන්ගොඩ", "Eheliyagoda": "ඇහැළියගොඩ", "Embilipitiya": "ඇඹිලිපිටිය", "Pelmadulla": "පැල්මඩුල්ල",
-  "Kinniya": "කින්නියා", "Kuchchaveli": "කුච්චවේලි", "Mutur": "මුතුර්", "Cheddikulam": "චෙඩ්ඩිකුලම්",
+  "Kinniya": "කින්නියා", "Kuchchaveli": "කුච්චවේලි", "Mutur": "මූතූර්", "Cheddikulam": "චෙඩ්ඩිකුලම්",
   "Omanthai": "ඕමන්තයි", "Ja Ela": "ජා-ඇල", "Digana": "දිගන", "Hendala": "හැඳල", "Kaduruwela": "කදුරුවෙල",
   "Kantale": "කන්තලේ", "Sammanthurai": "සම්මන්තුරේ", "Wattegama": "වත්තේගම",
 };

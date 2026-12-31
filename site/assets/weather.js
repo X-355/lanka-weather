@@ -124,12 +124,13 @@ const fold = t => (t || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u0
 // What people call a place when it isn't its written name: everybody says "Nuwara" and means Kandy.
 export const ALSO = {
   "Kandy|kandy": ["Nuwara", "නුවර", "நுவர"],
-  "Trincomalee|trincomalee": ["Trinco", "ත්‍රිකුණාමලය", "ට්‍රින්කෝ", "திருமலை"],
+  "Trincomalee|trincomalee": ["Trinco", "තිරිකුණාමලය", "ත්‍රිකුණාමළය", "ට්‍රින්කෝ", "திருமலை"],
   "Batticaloa|batticaloa": ["Batti", "மட்டு"],
   "Jaffna|jaffna": ["Yalpanam", "யாழ்"],
-  // Common Sinhala spellings that differ from the official list
-  "Kelaniya|gampaha": ["කැලණිය"], "Mutur|trincomalee": ["මූතූර්", "මුතූර්"], "Giriulla|kurunegala": ["ගිරිඋල්ල"],
-  "Talpe|galle": ["තල්පේ"], "Pallekele|kandy": ["පල්ලෙකැලේ"], "Pallekele|kurunegala": ["පල්ලෙකැලේ"],
+  // Other Sinhala spellings in use (post office, Ministry or everyday)
+  "Kelaniya|gampaha": ["කැලණිය"], "Mutur|trincomalee": ["මුතුර්", "මුතූර්", "මුත්තූර්"], "Giriulla|kurunegala": ["ගිරිඋල්ල"],
+  "Nallur|jaffna": ["නල්ලුර්"], "Vavuniya|vavuniya": ["වව්නියාව", "වවුනියා"], "Kilinochchi|kilinochchi": ["කිළිනොච්චි", "කිලිනොච්චි"],
+  "Mullaitivu|mullaitivu": ["මුලතිවු"], "Arugam Bay|ampara": ["ආරුගම", "ආරුගම්බේ"], "Talpe|galle": ["තල්පේ"], "Pallekele|kandy": ["පල්ලෙකැලේ"], "Pallekele|kurunegala": ["පල්ලෙකැලේ"],
 };
 function populateSelect() {
   for (const p of places) { p.also = ALSO[`${p.name}|${p.district}`] || []; p._k = [p.name, p.si, p.ta, ...p.also].map(fold); }
