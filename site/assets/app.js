@@ -1423,7 +1423,7 @@ renderers.about = () => {
 
   <h2>Limits</h2>
   <p>${tr("about_limits", "A ~25 km square can't capture a single shower on one hillside. Heavy-rain days are rare, so skill on them is low and uncertain: even a 30% chance of 50 mm or more caught only about 1 in {n30} such days in testing. Our tested forecasts are for the whole calendar day; the time-of-day blocks come from ECMWF's ensemble and aren't tested yet (their live record started on 18 December 2026). And this is a research project, not a weather service.", { n30: heavyCounts()?.n30 ?? 13 })}</p>
-  <p>${tr("about_lang", "The Sinhala and Tamil versions were translated by us and are being checked by native speakers. Some names of towns, rivers and places are still in English. If anything reads wrong, use the link at the top of the page.")}</p>
+  <p>${tr("about_lang", "The Sinhala and Tamil versions were translated by us. On 31 December 2026 speakers of both languages corrected them. Some place names are still in English, mostly on the Tamil pages. We'd be glad if more people checked them, especially Sri Lankan Tamil speakers: if anything reads wrong, use the link at the top of the page.")}</p>
   <p class="muted small">Full evaluation report: <a href="data/REPORT.md">REPORT.md</a> · the models on Hugging Face: <a href="https://huggingface.co/xi1514r/lanka-weather">xi1514r/lanka-weather</a> · code: <a href="https://github.com/X-355/lanka-weather">github.com/X-355/lanka-weather</a></p>`;
 };
 
