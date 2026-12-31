@@ -2,7 +2,7 @@
 // Fetched live in the browser from Open-Meteo (forecast + marine), many places per request. Both views are simple,
 // stated rules on professional forecasts; neither is tested here, and each says so.
 
-import { tr, t, LANG } from "./i18n.js?v=dev";
+import { tr, t, LANG, when } from "./i18n.js?v=dev";
 import { METAR_URL } from "./satrain.js?v=dev";
 const OM = "https://api.open-meteo.com/v1/forecast";
 const MARINE = "https://marine-api.open-meteo.com/v1/marine";
@@ -113,7 +113,7 @@ async function renderGood() {
   const dow = dates.map(t => new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "short" }));
   const chip = (d, j) => `<span class="wk-1"><span class="wk-l">${dow[j]}</span><span class="wk-d ${d.good ? "good" : d.wet ? "wet" : "rough"}" title="${d.good ? "Good day" : d.wet ? `Rain (${r1(d.mm)} mm)` : "Dry but rough sea"}${d.wave != null ? ` · waves ${w1(d.wave)} m` : ""}">${d.good ? "☀" : d.wet ? "☂" : "🌊"}</span></span>`;
   const best = rows.filter(r => r.good === rows[0].good).map(r => r.name);
-  box.innerHTML = `<p style="margin:0 0 10px"><span>Best this week:</span> <b>${best.slice(0, 4).join(", ")}</b> <span>(${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</span></p>
+  box.innerHTML = `<p style="margin:0 0 10px"><span>Best this week:</span> <b>${best.slice(0, 4).map(t).join(", ")}</b> <span>(${rows[0].good} good day${rows[0].good === 1 ? "" : "s"} of 7).</span></p>
     <div class="table-scroll"><table class="data compact cards good-cards"><thead><tr><th class="sticky">Place</th><th>Area</th><th class="num">Good days</th>
       <th>${dates.map((t, j) => `<span class="wk-h" title="${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: "long", day: "numeric", month: "short" })}"${j === 0 ? ' style="font-weight:700;color:var(--text-primary)"' : ""}>${new Date(t + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { weekday: document.documentElement.lang === "en" ? "narrow" : "short" })}</span>`).join("")}</th>
       <th class="num">${sunDay}</th><th class="num">Rain, week</th><th class="num" title="Highest corrected wave height over the week (beaches only)">Waves, max</th><th>Notes</th></tr></thead><tbody>
@@ -153,7 +153,7 @@ async function renderMetWarn() {
     box.innerHTML = `<p class="small muted" style="margin:0 0 10px">${tr("met_warn_fail", "Couldn't reach the Department of Meteorology's warnings just now. Check their marine page:")} ${link}</p>`;
     return;
   }
-  const fmt = d => d ? new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  const fmt = d => d ? when(d) : "";
   const marine = j.warnings.filter(w => /marine|sea|fish|naval/i.test(w.type));
   if (!marine.length) {
     box.innerHTML = `<p class="small" style="margin:0 0 10px">✅ ${tr("met_warn_none", "No marine warning from the Department of Meteorology right now (checked {time}).", { time: fmt(j.fetched) })} ${link}</p>`;

@@ -270,6 +270,7 @@ const D = {
   "Kalpitiya": ["කල්පිටිය", "கற்பிட்டி"],
   "Chilaw": ["හලාවත", "சிலாபம்"],
   "Beruwala": ["බේරුවල", "பேருவளை"],
+  "Yala": ["යාල", "யால"],
   "Point Pedro": ["පේදුරුතුඩුව", "பருத்தித்துறை"],
   "Jaffna": ["යාපනය", "யாழ்ப்பாணம்"],
   "Kilinochchi": ["කිලිනොච්චිය", "கிளிநொச்சி"],
@@ -628,7 +629,7 @@ const T = {
     "சிங்கள, தமிழ் பதிப்புகள் எங்களால் மொழிபெயர்க்கப்பட்டு, தாய்மொழியாளர்களால் சரிபார்க்கப்பட்டு வருகின்றன. சில நகரங்கள், ஆறுகள், இடங்களின் பெயர்கள் இன்னும் ஆங்கிலத்தில் உள்ளன. ஏதேனும் தவறாகப் படித்தால், பக்கத்தின் மேலே உள்ள இணைப்பைப் பயன்படுத்துங்கள்."
   ],
   heavy_plain_short: [
-    "50 mm + කොටස පර්යේෂණ සඳහා පමණි, කිසි විටෙක අනතුරු ඇඟවීමක් නොවේ: පරීක්ෂණයේදී, 30% ක සම්භාවිතාවක් පවා මි.මී. 50 හෝ වැඩි දින {n30} න් 1 ක් පමණ පමණක් අල්ලා ගත්තේය.",
+    "මි.මී. 50 + කොටස පර්යේෂණ සඳහා පමණි, කිසි විටෙක අනතුරු ඇඟවීමක් නොවේ: පරීක්ෂණයේදී, 30% ක සම්භාවිතාවක් පවා මි.මී. 50 හෝ වැඩි දින {n30} න් 1 ක් පමණ පමණක් අල්ලා ගත්තේය.",
     "50 மி.மீ. + பங்கு ஆய்வுக்கு மட்டுமே, ஒருபோதும் எச்சரிக்கை அல்ல: சோதனையில், 30% வாய்ப்பு கூட 50 மி.மீ. அல்லது அதற்கு மேல் பெய்த நாட்களில் ஏறக்குறைய {n30} இல் 1 ஐ மட்டுமே பிடித்தது."
   ],
   heavy_plain: [
@@ -840,11 +841,29 @@ export function tr(key, en, vars = {}) {
 /** A short label. */
 export const t = en => (col >= 0 && D[en] ? D[en][col] : en);
 
+/** A date and time in Sri Lanka, for a sentence: "27 Dec, 12:00", "දෙසැම්බර් 27, 12:00". */
+export function when(d) {
+  const f = o => new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", ...o });
+  const time = f({ hour: "2-digit", minute: "2-digit", hour12: false }), day = f({ day: "numeric" }), month = f({ month: "long" });
+  return col < 0 ? `${day} ${f({ month: "short" })}, ${time}` : `${month === "May" ? ["මැයි", "மே"][col] : t(month)} ${day}, ${time}`;
+}
+
+// A number with its unit, alone in a table cell or a label.
+const UNITS = {
+  "h": ["පැය {n}", "{n} மணி"], "mm": ["මි.මී. {n}", "{n} மி.மீ."], "m": ["මීටර් {n}", "{n} மீ."], "km": ["කි.මී. {n}", "{n} கி.மீ."],
+  "km/h": ["පැයට කි.මී. {n}", "மணிக்கு {n} கி.மீ."], "m³/s": ["තත්පරයට ඝන මීටර් {n}", "வினாடிக்கு {n} கன மீ."],
+};
+const UNIT = /^(\s*[(≈~<>≥≤ ]*)(\d[\d.,]*(?:[–-]\d[\d.,]*)?) (h|mm|m|km|km\/h|m³\/s)(\)?\s*)$/;
+const MAY = /^May$|((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? )?(\d{1,2} )May\b/g;
 // Translate whole text pieces as they appear (leading/trailing symbols and spaces are kept).
 const RE = /^([^\p{L}]*)([\p{L}][\s\S]*?[\p{L}.?!)]|[\p{L}])([^\p{L}.?!)]*)$/u;
 function text(node) {
   const v = node.nodeValue;
   if (!v || !v.trim()) return;
+  const u = v.match(UNIT);
+  if (u) { if (!node.parentElement?.closest("svg")) node.nodeValue = u[1] + UNITS[u[3]][col].replace("{n}", u[2]) + u[4]; return; }
+  const may = v.replace(MAY, (_, d, n) => `${d ? t(d.slice(0, 3)) + d.slice(3) : ""}${n || ""}${["මැයි", "மே"][col]}`);   // "May" is also an English word, so it is only a month here
+  if (may !== v) { node.nodeValue = may; return; }
   const m = v.match(RE);
   if (!m) return;
   const hit = D[m[2]] || D[m[2].replace(/\s+/g, " ")];

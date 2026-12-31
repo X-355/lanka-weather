@@ -384,6 +384,14 @@ path.dm-sel { filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35)); }
 .wk-d.wet { background: color-mix(in oklab, var(--series-1) 28%, transparent); }
 .wk-d.rough { background: color-mix(in oklab, var(--warning) 30%, transparent); }
 .wk-h { width: 22px; margin-right: 2px; }
+@media (min-width: 641px) {   /* Sinhala and Tamil day names are longer than one letter */
+  :is(html[lang="si"], html[lang="ta"]) :is(.wk-h, .wk-1) { display: inline-block; width: 36px; margin-right: 2px; text-align: center; }
+  html[lang="ta"] :is(.wk-h, .wk-1) { width: 38px; }
+  html[lang="ta"] .wk-h { font-size: 10.5px; }
+  html[lang="ta"] .good-cards th { white-space: normal; }
+  html[lang="ta"] .good-cards th:has(.wk-h) { white-space: nowrap; }
+  :is(html[lang="si"], html[lang="ta"]) .wk-d { margin-right: 0; }
+}
 
 .farm-line { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .farm-line:last-of-type { border-bottom: 0; }

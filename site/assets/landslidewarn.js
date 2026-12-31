@@ -3,14 +3,13 @@
 // PDF by lankaweather/landslide_warnings.py. Areas are named only when the file is about the newest report and is still in
 // force. Otherwise the reader is sent to the report. "No warning" is never said when the check failed.
 import { METAR_URL } from "./satrain.js?v=dev";
-import { tr, LANG } from "./i18n.js?v=dev";
+import { tr, LANG, when } from "./i18n.js?v=dev";
 
 const LIST = "https://www.dmc.gov.lk/index.php?option=com_dmcreports&view=reports&Itemid=276&report_type_id=5&lang=en";
 const RAW = "https://raw.githubusercontent.com/X-355/lanka-weather/main/site/data/landslide_warning.json";
 const COL = { 3: "#c62828", 2: "#ef6c00", 1: "#f9a825" };
 const RECENT = 48 * 3600e3;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const when = d => new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false });
 const pdf = u => /^https:\/\/www\.dmc\.gov\.lk\/images\/dmcreports\/[^"'<>\s]+\.pdf$/i.test(u || "") ? u : LIST;
 const link = (u, text) => `<a href="${esc(u)}" rel="noopener">${text}</a>`;
 const get = u => fetch(u, { cache: "no-cache", signal: AbortSignal.timeout(12000) }).then(r => r.ok ? r.json() : null).catch(() => null);

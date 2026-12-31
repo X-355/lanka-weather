@@ -1,4 +1,4 @@
-import { startTranslator, tr, LANG } from "./i18n.js?v=dev";
+import { startTranslator, tr, LANG, when } from "./i18n.js?v=dev";
 import { bars, districtMap, dotplot, hbars, reliability, timeline } from "./charts.js?v=dev";
 import { fill, fitSoon } from "./fit.js?v=dev";
 import { METAR_URL } from "./satrain.js?v=dev";
@@ -873,7 +873,7 @@ async function renderMetWarnAll() {
     metWarnDone = false; retryMetWarn(); return;
   }
   metWarnFails = 0;
-  const fmt = d => d ? new Date(d).toLocaleString("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+  const fmt = d => d ? when(d) : "";
   const link = `<a href="https://meteo.gov.lk/warnings" rel="noopener">meteo.gov.lk</a>`;
   if (!j.warnings.length) {
     box.innerHTML = `<p class="small" style="margin:0 0 12px">✅ ${tr("met_warn_none_all", "No warnings from the Department of Meteorology right now (checked {time}).", { time: fmt(j.fetched) })} ${link}</p>`;
