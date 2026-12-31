@@ -888,7 +888,7 @@ async function renderMetWarnAll() {
     const div = document.createElement("div");
     div.className = "notice"; div.style.cssText = `margin:0 0 10px;border-left:6px solid ${lv}`;
     const p = document.createElement("p"); p.style.margin = "0";
-    p.innerHTML = `<b>⚠️ ${tr("met_warn_head", "Official warning from the Department of Meteorology")}</b> · `;
+    p.innerHTML = `<b>⚠️ ${/^no\b.*\bthreat\b/i.test(w.level || "") ? tr("met_notice_head", "Official warning from the Department of Meteorology") : tr("met_warn_head", "Official warning from the Department of Meteorology")}</b> · `;
     const lvl = document.createElement("b"); lvl.style.color = lv; lvl.textContent = w.level || ""; p.appendChild(lvl);
     div.appendChild(p);
     const ti = document.createElement("p"); ti.style.margin = "4px 0 0";

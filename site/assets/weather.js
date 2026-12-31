@@ -1,6 +1,6 @@
 // Weather tab: the full picture for any district capital, town, or the visitor's own location.
 import { fill, fitSoon } from "./fit.js?v=dev";
-import { tr, t, addNames } from "./i18n.js?v=dev";
+import { tr, t, addNames, LANG } from "./i18n.js?v=dev";
 import { addVoice, placeFinder } from "./voicebtn.js?v=dev";
 import { twins, rank } from "./twins.js?v=dev";
 // Everything is fetched live in the browser from free, keyless services, and each card names its source:
@@ -166,6 +166,12 @@ function highlight(i) {
   [...$("wx-suggest").children].forEach((b, j) => b.setAttribute?.("aria-selected", j === i));
 }
 
+// What the search box shows. The English label stays the stored one, so a remembered place still opens in any language.
+const shown = p => {
+  if (LANG !== "si") return p.label;
+  const extra = p.label.match(/ \(([^)]*)\) — /);   // postcode or latitude, when two places share a name
+  return `${p.si || t(p.name)}${extra ? ` (${extra[1]})` : ""} — ${t(title(p.district))} දිස්ත්‍රික්කය${p.label.endsWith("(capital)") ? " (ප්‍රධාන නගරය)" : ""}`;
+};
 const byLabel = label => places.find(p => p.label === label);
 // A place remembered from last time whose district was corrected since: the same name, if only one town has it.
 const byOldLabel = label => {
@@ -595,7 +601,7 @@ function renderSun(f, place) {
   const sun = d?.sunshine_duration?.[1], uv = d?.uv_index_max?.[1] == null ? null : Math.round(d.uv_index_max[1]), [uvk, uvl, uvadv] = uvLevel(uv), sv = solarVsNormal(f, place);
   const solarWord = r => r >= 1.05 ? "a sunnier day than normal" : r >= 0.9 ? "about a normal day" : r >= 0.6 ? "a duller day than normal" : "a very dull day";
   $("wx-sun").innerHTML = `<div class="grid kpis">
-    <div class="kpi"><div class="label">Sunshine tomorrow</div><div class="value" style="font-size:22px">${sun == null ? "–" : `${(sun / 3600).toFixed(1)} h`}</div><div class="note">${sun == null || !d.daylight_duration?.[1] ? "" : `of ${(d.daylight_duration[1] / 3600).toFixed(1)} h daylight`}</div></div>
+    <div class="kpi"><div class="label">Sunshine tomorrow</div><div class="value" style="font-size:22px">${sun == null ? "–" : tr("hours_n", "{n} h", { n: (sun / 3600).toFixed(1) })}</div><div class="note">${sun == null || !d.daylight_duration?.[1] ? "" : `of ${(d.daylight_duration[1] / 3600).toFixed(1)} h daylight`}</div></div>
     <div class="kpi"><div class="label">UV tomorrow</div><div class="value" style="font-size:22px">${uv == null ? "–" : `${Math.round(uv)}`}</div><div class="note">${uv == null ? "" : `${badge(uvk, uvl)} <span>${uvadv}</span>`}</div></div>
     <div class="kpi"><div class="label">Solar panels tomorrow</div><div class="value" style="font-size:22px">${sv ? `${Math.round(100 * sv.ratio)}%` : "–"}</div><div class="note">${sv ? `of a normal ${new Date(d.time[1] + "T00:00").toLocaleDateString((window.LOC || "en-GB"), { month: "long" })} day: ${solarWord(sv.ratio)} (${sv.kwh.toFixed(1)} vs ${sv.normal.toFixed(1)} kWh/m² sunlight)` : ""}</div></div>
     <div class="kpi"><div class="label">Sunrise</div><div class="value" style="font-size:22px">${d ? fmtTime(d.sunrise[0]) : "–"}</div></div>
@@ -734,7 +740,7 @@ export async function renderWeather(appState) {
   useFull();
   const choose = p => {
     if (!p) return;
-    $("wx-place").value = p.label;
+    $("wx-place").value = shown(p);
     $("wx-suggest").style.display = "none";
     remember(p.label);
     $("wx-place").blur();
@@ -764,6 +770,6 @@ export async function renderWeather(appState) {
   let start = byLabel(last);
   if (!start && last && last !== "here") { await useFull(); start = byLabel(last) || byOldLabel(last); if (start) remember(start.label); }   // a village chosen last time
   start ||= places.find(p => p.id === "d:colombo");
-  $("wx-place").value = start.label;
+  $("wx-place").value = shown(start);
   load(start);
 }
