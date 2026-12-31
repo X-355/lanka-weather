@@ -153,7 +153,7 @@ const D = {
   "Sun & moon": ["හිරු සහ සඳ", "சூரியனும் சந்திரனும்"],
   "River levels": ["ගංගා ජල මට්ටම්", "ஆற்று நீர்மட்டம்"],
   "Today": ["අද", "இன்று"], "play over": ["ක්‍රීඩාව අවසන්", "ஆட்டம் முடிந்தது"], "rest of play": ["ඉතිරි ක්‍රීඩා කාලය", "மீதமுள்ள ஆட்டம்"], "Today counts only the hours of play still to come.": ["අද සඳහා ගණන් ගන්නේ තවම ඉදිරියේ ඇති ක්‍රීඩා පැය පමණි.", "இன்றைக்கு, இனி வரவிருக்கும் ஆட்ட மணிநேரங்கள் மட்டுமே கணக்கிடப்படுகின்றன."], "Tomorrow": ["හෙට", "நாளை"], "today": ["අද", "இன்று"], "tomorrow": ["හෙට", "நாளை"],
-  "Night": ["රාත්‍රිය", "இரவு"], "Overnight": ["මධ්‍යම රාත්‍රියෙන් පසු", "இரவு முழுவதும்"], "Morning": ["උදෑසන", "காலை"], "Afternoon": ["පස්වරුව", "பிற்பகல்"], "Evening": ["රාත්‍රිය", "மாலை"],
+  "Night": ["රාත්‍රිය", "இரவு"], "Overnight": ["මධ්‍යම රාත්‍රියෙන් පසු", "நள்ளிரவுக்குப் பின்"], "Morning": ["උදෑසන", "காலை"], "Afternoon": ["පස්වරුව", "பிற்பகல்"], "Evening": ["රාත්‍රිය", "இரவு"],
   "past": ["ගත වී ඇත", "கடந்தது"],
   "Lightning likely": ["අකුණු අවදානම ඉහළයි", "மின்னல் வாய்ப்பு அதிகம்"],
   "Lightning possible": ["අකුණු ඇති විය හැක", "மின்னல் வாய்ப்புண்டு"],
@@ -987,10 +987,11 @@ export function startTranslator() {
     "இந்தத் தளம் அண்மையில் தமிழில் மொழிபெயர்க்கப்பட்டது. ஏதேனும் தவறாகவோ விசித்திரமாகவோ இருந்தால் எங்களுக்குத் தெரிவியுங்கள்: "][col]
     + `<a href="${issue}" target="_blank" rel="noopener">${["නිවැරදි කිරීමක් යෝජනා කරන්න", "திருத்தம் ஒன்றைப் பரிந்துரையுங்கள்"][col]}</a>`;
   document.querySelector("header.top")?.after(note);
-  if (LANG === "ta") {   // hints inside the search boxes
-    const hint = { "wx-place": "நகரம் அல்லது கிராமத்தின் பெயரைத் தட்டச்சு செய்யுங்கள்", "ck-place": "பாடசாலை, கழகம் அல்லது ஊர், உதாரணம்: Trinity, Colts, Kandana" };
-    for (const [id, v] of Object.entries(hint)) document.getElementById(id)?.setAttribute("placeholder", v);
-  }
+  const HINTS = {   // inside the search boxes
+    "wx-place": ["නගරයේ හෝ ගමේ නම ටයිප් කරන්න", "நகரம் அல்லது கிராமத்தின் பெயரைத் தட்டச்சு செய்யுங்கள்"],
+    "ck-place": ["පාසල, ක්‍රීඩා සමාජය හෝ නගරය, උදා: Trinity, Colts, Kandana", "பாடசாலை, கழகம் அல்லது ஊர், உதாரணம்: Trinity, Colts, Kandana"],
+  };
+  for (const [id, v] of Object.entries(HINTS)) document.getElementById(id)?.setAttribute("placeholder", v[col]);
   document.querySelectorAll("[data-tr]").forEach(el => { const k = el.dataset.tr; if (T[k]) el.innerHTML = T[k][col]; });
   const run = () => {
     translate(document.body);

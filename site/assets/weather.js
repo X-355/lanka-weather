@@ -359,7 +359,7 @@ function renderNow(place, f) {
     <div class="wx-checks"><div class="small" id="wx-raincheck"></div><div id="wx-measured" class="small"></div><div id="wx-satrain" class="small"></div><div id="wx-airport-top" class="small"></div></div>
     <div class="grid kpis wx-kpis">
         <div class="kpi"><div class="label">Humidity</div><div class="value" style="font-size:20px">${r0(c.relative_humidity_2m)}%</div></div>
-        <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:20px">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
+        <div class="kpi"><div class="label">Wind</div><div class="value" style="font-size:${LANG === "en" ? "20px" : `${LANG === "ta" ? 12.5 : 15}px;letter-spacing:0;line-height:1.35;overflow-wrap:anywhere`}">${r0(c.wind_speed_10m)} km/h ${compass(c.wind_direction_10m)}</div><div class="note">gusts ${r0(c.wind_gusts_10m)} km/h</div></div>
         <div class="kpi"><div class="label">Cloud cover</div><div class="value" style="font-size:20px">${r0(c.cloud_cover)}%</div></div>
         <div class="kpi"><div class="label">UV index</div><div class="value" style="font-size:20px">${r1(c.uv_index)}</div><div class="note">${uvLevel(c.uv_index)[1]}</div></div>
     </div>
