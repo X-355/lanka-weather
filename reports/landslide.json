@@ -1,44 +1,44 @@
 {
  "rule": "(same as the rain amounts): a level is shown only if, on the later half of\nthe professional-forecast period (days the fit never saw),\n  1. its Brier skill against the calendar odds has a 95% range above 0 (whole days resampled), and\n  2. it ranks days with that much NASA IMERG satellite rain better than chance (AUC 95% range above 0.5), and\n  3. the test half has at least 20 such days in ERA5 (fewer is too few to judge).\nA level that fails is not shown as a chance; the site then says how many of the five professional forecasts\nreach that amount, as plain information.",
- "generated_at": "2026-12-03T16:22:31Z",
+ "generated_at": "2027-01-01T21:27:37Z",
  "fit_period": [
   "2025-02-18",
-  "2026-01-05"
+  "2026-01-19"
  ],
  "test_period": [
-  "2026-01-06",
-  "2026-11-27"
+  "2026-01-20",
+  "2026-12-26"
  ],
  "levels": {
   "75": {
    "name": "Level 1 (yellow)",
-   "events_fit": 67,
+   "events_fit": 68,
    "events_test": 20,
-   "events_test_prone": 16,
+   "events_test_prone": 17,
    "scores": {
     "hybrid": {
-     "n": 8050,
-     "base_rate": 0.002484472049689441,
-     "brier": 0.002309944123906152,
-     "bss": 0.05978899405732374,
-     "log_loss": 0.0105169248339111,
-     "auc": 0.9774595267745952,
-     "avg_precision": 0.13171120401541278,
-     "accuracy": 0.9975155279503105,
+     "n": 8425,
+     "base_rate": 0.002373887240356083,
+     "brier": 0.002251318879554869,
+     "bss": 0.04055614870523183,
+     "log_loss": 0.010569427751165426,
+     "auc": 0.9740035693039857,
+     "avg_precision": 0.09512141763881869,
+     "accuracy": 0.997626112759644,
      "pod": 0.0,
      "far": null,
      "csi": 0.0,
      "freq_bias": 0.0
     },
     "nwp_share": {
-     "n": 8050,
-     "base_rate": 0.002484472049689441,
-     "brier": 0.002817391304347827,
-     "bss": -0.1467560123989562,
-     "log_loss": 0.02048036120161089,
-     "auc": 0.6431382316313824,
-     "avg_precision": 0.017391304347826084,
-     "accuracy": 0.9975155279503105,
+     "n": 8425,
+     "base_rate": 0.002373887240356083,
+     "brier": 0.0028011869436201787,
+     "bss": -0.19378094937619572,
+     "log_loss": 0.020891319907717372,
+     "auc": 0.6174598453301606,
+     "avg_precision": 0.01132240016309149,
+     "accuracy": 0.997626112759644,
      "pod": 0.0,
      "far": null,
      "csi": 0.0,
@@ -46,26 +46,26 @@
     }
    },
    "bootstrap": {
-    "n_days": 322,
-    "n": 8050,
+    "n_days": 337,
+    "n": 8425,
     "B": 1000,
     "skill": {
      "hybrid": {
-      "bss": 0.0598,
-      "lo": -0.0245,
-      "hi": 0.1103
+      "bss": 0.0406,
+      "lo": -0.0588,
+      "hi": 0.0912
      },
      "nwp_share": {
-      "bss": -0.1468,
-      "lo": -0.5709,
-      "hi": -0.0221
+      "bss": -0.1938,
+      "lo": -0.6049,
+      "hi": -0.0474
      }
     },
     "diff": {
      "hybrid - nwp_share": {
-      "est": 0.2065,
-      "lo": 0.0889,
-      "hi": 0.5893,
+      "est": 0.2343,
+      "lo": 0.1044,
+      "hi": 0.5581,
       "share_positive": 1.0
      }
     }
@@ -74,94 +74,95 @@
     {
      "bin_lo": 0.0,
      "bin_hi": 0.2,
-     "n": 8045,
-     "mean_p": 0.0023097340657401433,
-     "obs_freq": 0.0023617153511497823
+     "n": 8417,
+     "mean_p": 0.002545208131654022,
+     "obs_freq": 0.002257336343115124
     },
     {
      "bin_lo": 0.2,
      "bin_hi": 0.4,
-     "n": 5,
-     "mean_p": 0.21292079677914746,
-     "obs_freq": 0.2
+     "n": 8,
+     "mean_p": 0.22755430366759605,
+     "obs_freq": 0.125
     }
    ],
    "imerg": {
     "label": "NASA IMERG \u2265 75 mm",
     "period": [
-     "2026-01-06",
-     "2026-11-27"
+     "2026-01-20",
+     "2026-12-26"
     ],
-    "n": 8050,
-    "n_days": 322,
+    "n": 8425,
+    "n_days": 337,
     "towns": 25,
-    "wet_freq_truth": 0.002,
-    "wet_freq_era5": 0.541,
+    "wet_freq_truth": 0.003,
+    "wet_freq_era5": 0.556,
     "mean_forecast": {
-     "hybrid": 0.002,
+     "hybrid": 0.003,
      "nwp_share": 0.003
     },
-    "agreement_with_era5": 0.461,
+    "agreement_with_era5": 0.447,
     "ranking": {
      "auc": {
       "hybrid": {
-       "auc": 0.9415,
-       "lo": 0.9052,
-       "hi": 0.9706
+       "auc": 0.9278,
+       "lo": 0.9034,
+       "hi": 0.9597
       },
       "nwp_share": {
-       "auc": 0.618,
-       "lo": 0.4941,
-       "hi": 0.7433
+       "auc": 0.5665,
+       "lo": 0.4926,
+       "hi": 0.6743
       }
      },
      "diff": {
       "hybrid - nwp_share": {
-       "est": 0.3235,
-       "lo": 0.1966,
-       "hi": 0.4275,
+       "est": 0.3613,
+       "lo": 0.2726,
+       "hi": 0.4319,
        "share_positive": 1.0
       }
      }
     },
     "adjusted": {
      "fit_period": [
-      "2026-01-06",
-      "2026-06-19"
+      "2026-01-20",
+      "2026-07-10"
      ],
      "test_period": [
-      "2026-06-20",
-      "2026-11-27"
+      "2026-07-11",
+      "2026-12-26"
      ],
-     "n_days": 161,
-     "n": 4025,
+     "n_days": 169,
+     "n": 4225,
      "B": 1000,
      "skill": {
       "hybrid": {
-       "bss": -0.0878,
-       "lo": -0.5235,
-       "hi": -0.0064
+       "bss": -0.0513,
+       "lo": -0.198,
+       "hi": -0.0112
       },
       "nwp_share": {
-       "bss": 0.0079,
-       "lo": -0.0313,
-       "hi": 0.0532
+       "bss": -0.0018,
+       "lo": -0.0187,
+       "hi": 0.0204
       }
      },
      "diff": {
       "hybrid - nwp_share": {
-       "est": -0.0957,
-       "lo": -0.5661,
-       "hi": -0.011,
-       "share_positive": 0.01
+       "est": -0.0496,
+       "lo": -0.1969,
+       "hi": -0.0082,
+       "share_positive": 0.004
       }
      }
     }
    },
    "at_30pct": {
-    "warned_days": 0,
-    "came_true": 0,
-    "caught": 0,
+    "warned": 0,
+    "hits": 0,
+    "false_alarms": 0,
+    "missed": 20,
     "events": 20
    },
    "decision": {
@@ -178,28 +179,28 @@
    "events_test_prone": 7,
    "scores": {
     "hybrid": {
-     "n": 8050,
-     "base_rate": 0.0008695652173913044,
-     "brier": 0.0008744052963529374,
-     "bss": -0.009214293104182314,
-     "log_loss": 0.00519270170286772,
-     "auc": 0.969769631090034,
-     "avg_precision": 0.015748607536330138,
-     "accuracy": 0.9991304347826087,
+     "n": 8425,
+     "base_rate": 0.0008308605341246291,
+     "brier": 0.0008387588624769682,
+     "bss": -0.012980318680718472,
+     "log_loss": 0.005087659692994416,
+     "auc": 0.9682822523164647,
+     "avg_precision": 0.014292633199758285,
+     "accuracy": 0.9991691394658754,
      "pod": 0.0,
      "far": null,
      "csi": 0.0,
      "freq_bias": 0.0
     },
     "nwp_share": {
-     "n": 8050,
-     "base_rate": 0.0008695652173913044,
-     "brier": 0.0010732919254658386,
-     "bss": -0.2387637133161038,
-     "log_loss": 0.00850267690822066,
-     "auc": 0.5684978952416475,
-     "avg_precision": 0.0037215320910973086,
-     "accuracy": 0.9991304347826087,
+     "n": 8425,
+     "base_rate": 0.0008308605341246291,
+     "brier": 0.001082492581602374,
+     "bss": -0.3073407976195264,
+     "log_loss": 0.008446358877396774,
+     "auc": 0.5679156908665105,
+     "avg_precision": 0.003093118553059206,
+     "accuracy": 0.9991691394658754,
      "pod": 0.0,
      "far": null,
      "csi": 0.0,
@@ -207,27 +208,27 @@
     }
    },
    "bootstrap": {
-    "n_days": 322,
-    "n": 8050,
+    "n_days": 337,
+    "n": 8425,
     "B": 1000,
     "skill": {
      "hybrid": {
-      "bss": -0.0092,
-      "lo": -0.1863,
-      "hi": 0.0074
+      "bss": -0.013,
+      "lo": -0.2174,
+      "hi": 0.0048
      },
      "nwp_share": {
-      "bss": -0.2388,
-      "lo": -2.4462,
-      "hi": -0.0496
+      "bss": -0.3073,
+      "lo": -2.8653,
+      "hi": -0.0639
      }
     },
     "diff": {
      "hybrid - nwp_share": {
-      "est": 0.2295,
-      "lo": 0.0501,
-      "hi": 2.3034,
-      "share_positive": 1.0
+      "est": 0.2944,
+      "lo": 0.064,
+      "hi": 2.78,
+      "share_positive": 0.999
      }
     }
    },
@@ -235,87 +236,88 @@
     {
      "bin_lo": 0.0,
      "bin_hi": 0.2,
-     "n": 8050,
-     "mean_p": 0.0010153141325583864,
-     "obs_freq": 0.0008695652173913044
+     "n": 8425,
+     "mean_p": 0.0010819203239212747,
+     "obs_freq": 0.0008308605341246291
     }
    ],
    "imerg": {
     "label": "NASA IMERG \u2265 100 mm",
     "period": [
-     "2026-01-06",
-     "2026-11-27"
+     "2026-01-20",
+     "2026-12-26"
     ],
-    "n": 8050,
-    "n_days": 322,
+    "n": 8425,
+    "n_days": 337,
     "towns": 25,
-    "wet_freq_truth": 0.0,
-    "wet_freq_era5": 0.541,
+    "wet_freq_truth": 0.001,
+    "wet_freq_era5": 0.556,
     "mean_forecast": {
      "hybrid": 0.001,
      "nwp_share": 0.001
     },
-    "agreement_with_era5": 0.459,
+    "agreement_with_era5": 0.444,
     "ranking": {
      "auc": {
       "hybrid": {
-       "auc": 0.9597,
-       "lo": 0.9173,
-       "hi": 0.9917
+       "auc": 0.9426,
+       "lo": 0.9184,
+       "hi": 0.9774
       },
       "nwp_share": {
-       "auc": 0.6637,
-       "lo": 0.4961,
-       "hi": 0.9975
+       "auc": 0.5679,
+       "lo": 0.4953,
+       "hi": 0.7972
       }
      },
      "diff": {
       "hybrid - nwp_share": {
-       "est": 0.296,
-       "lo": -0.0072,
-       "hi": 0.4763,
-       "share_positive": 0.892
+       "est": 0.3747,
+       "lo": 0.1683,
+       "hi": 0.4585,
+       "share_positive": 0.98
       }
      }
     },
     "adjusted": {
      "fit_period": [
-      "2026-01-06",
-      "2026-06-19"
+      "2026-01-20",
+      "2026-07-10"
      ],
      "test_period": [
-      "2026-06-20",
-      "2026-11-27"
+      "2026-07-11",
+      "2026-12-26"
      ],
-     "n_days": 161,
-     "n": 4025,
+     "n_days": 169,
+     "n": 4225,
      "B": 1000,
      "skill": {
       "hybrid": {
-       "bss": -0.0101,
-       "lo": -5.9362,
-       "hi": 0.0122
+       "bss": -0.0052,
+       "lo": -0.0649,
+       "hi": 0.0055
       },
       "nwp_share": {
-       "bss": 0.0058,
-       "lo": 0.0026,
-       "hi": 0.9715
+       "bss": 0.0027,
+       "lo": -0.0019,
+       "hi": 0.0268
       }
      },
      "diff": {
       "hybrid - nwp_share": {
-       "est": -0.0159,
-       "lo": -6.9042,
-       "hi": 0.0073,
-       "share_positive": 0.119
+       "est": -0.0079,
+       "lo": -0.0802,
+       "hi": 0.0004,
+       "share_positive": 0.039
       }
      }
     }
    },
    "at_30pct": {
-    "warned_days": 0,
-    "came_true": 0,
-    "caught": 0,
+    "warned": 0,
+    "hits": 0,
+    "false_alarms": 0,
+    "missed": 7,
     "events": 7
    },
    "decision": {
@@ -332,11 +334,11 @@
    "events_test_prone": 0,
    "scores": {
     "hybrid": {
-     "n": 8050,
+     "n": 8425,
      "base_rate": 0.0,
-     "brier": 3.732069196185951e-07,
-     "bss": -0.9585776626902416,
-     "log_loss": 0.00018125146442080932,
+     "brier": 3.6509791557132686e-07,
+     "bss": -0.9787805959148739,
+     "log_loss": 0.00018735955137936904,
      "auc": null,
      "avg_precision": null,
      "accuracy": 1.0,
@@ -346,11 +348,11 @@
      "freq_bias": null
     },
     "nwp_share": {
-     "n": 8050,
+     "n": 8425,
      "base_rate": 0.0,
-     "brier": 2.4844720496894414e-05,
-     "bss": -129.38427757644206,
-     "log_loss": 0.0002385413645034569,
+     "brier": 5.222551928783383e-05,
+     "bss": -282.055147046311,
+     "log_loss": 0.0003912191260844026,
      "auc": null,
      "avg_precision": null,
      "accuracy": 1.0,
@@ -361,27 +363,27 @@
     }
    },
    "bootstrap": {
-    "n_days": 322,
-    "n": 8050,
+    "n_days": 337,
+    "n": 8425,
     "B": 1000,
     "skill": {
      "hybrid": {
-      "bss": -0.9586,
-      "lo": -3.5773,
-      "hi": 0.4989
+      "bss": -0.9788,
+      "lo": -3.9502,
+      "hi": 0.4497
      },
      "nwp_share": {
-      "bss": -129.3843,
-      "lo": -249.6683,
-      "hi": -28.0403
+      "bss": -282.0551,
+      "lo": -509.3482,
+      "hi": -80.4524
      }
     },
     "diff": {
      "hybrid - nwp_share": {
-      "est": 128.4257,
-      "lo": 26.4848,
-      "hi": 249.8669,
-      "share_positive": 0.993
+      "est": 281.0764,
+      "lo": 79.4759,
+      "hi": 506.7077,
+      "share_positive": 0.999
      }
     }
    },
@@ -389,8 +391,8 @@
     {
      "bin_lo": 0.0,
      "bin_hi": 0.2,
-     "n": 8050,
-     "mean_p": 0.00010103484700256002,
+     "n": 8425,
+     "mean_p": 0.00010915041412092533,
      "obs_freq": 0.0
     }
    ],
@@ -398,9 +400,10 @@
     "error": "too few satellite days at this amount to check"
    },
    "at_30pct": {
-    "warned_days": 0,
-    "came_true": 0,
-    "caught": 0,
+    "warned": 0,
+    "hits": 0,
+    "false_alarms": 0,
+    "missed": 0,
     "events": 0
    },
    "decision": {

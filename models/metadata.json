@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0+20261203",
-  "trained_at": "2026-12-03T12:54:09Z",
+  "version": "0.1.0+20270101",
+  "trained_at": "2027-01-01T21:26:10Z",
   "data_source": "Open-Meteo ERA5 reanalysis",
   "features": [
     "precip",
@@ -100,7 +100,7 @@
   },
   "data_range": [
     "1980-01-01",
-    "2026-11-27"
+    "2026-12-26"
   ],
   "split": {
     "train": [
@@ -113,20 +113,20 @@
     ],
     "test": [
       "2022-01-01",
-      "2026-11-27"
+      "2026-12-26"
     ]
   },
   "rows": {
     "train": 356100,
     "valid": 27400,
-    "test": 44800
+    "test": 45525
   },
   "best_iteration": {
     "y_rain": 963,
     "y_heavy": 135
   },
   "production_rounds": {
-    "y_rain": 1158,
+    "y_rain": 1160,
     "y_heavy": 162
   },
   "towns": [
@@ -167,14 +167,14 @@
         "log1p_gem_global"
       ],
       "coef": [
-        0.421832,
-        0.298363,
-        0.166868,
-        0.114862,
-        2.386056,
-        -0.174911
+        0.422933,
+        0.305888,
+        0.144958,
+        0.118599,
+        2.344968,
+        -0.156643
       ],
-      "intercept": -3.057773
+      "intercept": -3.040856
     },
     "heavy": {
       "inputs": [
@@ -186,28 +186,66 @@
         "log1p_gem_global"
       ],
       "coef": [
-        0.495418,
-        0.102363,
-        0.041482,
-        -0.004092,
-        1.898188,
-        0.023965
+        0.479996,
+        0.113617,
+        0.073686,
+        0.001353,
+        1.959155,
+        -0.007278
       ],
-      "intercept": -7.27844
+      "intercept": -7.606786
+    },
+    "rain3": {
+      "inputs": [
+        "logit_p",
+        "log1p_ecmwf_ifs025",
+        "log1p_gfs_seamless",
+        "log1p_icon_seamless"
+      ],
+      "coef": [
+        0.562177,
+        1.289362,
+        0.499779,
+        0.357449
+      ],
+      "intercept": -1.990158,
+      "fit_period": [
+        "2024-02-05",
+        "2026-12-26"
+      ]
+    },
+    "heavy3": {
+      "inputs": [
+        "logit_p",
+        "log1p_ecmwf_ifs025",
+        "log1p_gfs_seamless",
+        "log1p_icon_seamless"
+      ],
+      "coef": [
+        0.635806,
+        1.070014,
+        0.295491,
+        0.202897
+      ],
+      "intercept": -4.873863,
+      "fit_period": [
+        "2024-02-05",
+        "2026-12-26"
+      ]
     },
     "ecmwf_cal_rain": {
       "inputs": [
         "log1p_ecmwf"
       ],
       "coef": [
-        2.245589
+        2.23752
       ],
-      "intercept": -2.344893
+      "intercept": -2.337723
     },
     "fit_period": [
       "2025-02-18",
-      "2026-11-27"
+      "2026-12-26"
     ],
-    "n": 16200
+    "n": 16925
   }
 }
