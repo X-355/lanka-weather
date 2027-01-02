@@ -48,6 +48,8 @@ jobs:
           ls -la site/data/live || true
       - name: Stamp asset URLs with this commit (so browsers never mix old and new code)
         run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" site/index.html site/assets/*.js
+      - name: Keep the footer's last year current (Sri Lanka time)
+        run: sed -i "s/© 2026–2027 /© 2026–$(TZ=Asia/Colombo date +%Y) /" site/index.html
       # The same files also go to the Internet Computer website (ic/), once it exists and the CI key is a secret.
       - uses: actions/setup-node@v4
         if: env.IC_ON == 'true'

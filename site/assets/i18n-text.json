@@ -2303,9 +2303,9 @@
 "මි.මී. {0} + {1}.{2}%",
 "{0} மி.மீ. + {1}.{2}%"
 ],
-"© {0} xi{1}r · ⟦0⟧MIT License⟦/0⟧": [
-"© {0} xi{1}r · ⟦0⟧MIT බලපත්‍රය⟦/0⟧",
-"© {0} xi{1}r · ⟦0⟧MIT உரிமம்⟦/0⟧"
+"© {0}–{1} xi{2}r · ⟦0⟧MIT License⟦/0⟧": [
+"© {0}–{1} xi{2}r · ⟦0⟧MIT බලපත්‍රය⟦/0⟧",
+"© {0}–{1} xi{2}r · ⟦0⟧MIT உரிமம்⟦/0⟧"
 ],
 "Rain map: EUMETSAT's satellite rain estimate (H SAF), not radar; clouds: Meteosat pictures (EUMETSAT). The next {0} hours slide them along their recent motion": [
 "වැසි සිතියම: EUMETSAT හි චන්ද්‍රිකා වැසි ඇස්තමේන්තුව (H SAF), රේඩාර් නොවේ; වලාකුළු: Meteosat රූප (EUMETSAT). ඉදිරි පැය {0} තුළ ඒවා මෑත චලනය ඔස්සේ ගෙන යයි",
